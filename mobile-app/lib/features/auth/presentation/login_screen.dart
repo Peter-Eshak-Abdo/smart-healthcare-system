@@ -8,6 +8,7 @@ import '../../../core/platform/platform_services.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../l10n/app_localizations.dart';
+import '../data/auth_repository.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -30,28 +31,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _signIn() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      await FirebaseConfig.signInWithEmailAndPassword(
-        email: _emailCtrl.text.trim(),
-        password: _passCtrl.text,
-      );
+      final AuthDestination dest = await ref
+          .read(authRepositoryProvider)
+          .signInAndResolve(email: _emailCtrl.text.trim(), password: _passCtrl.text);
       if (!mounted) return;
-      final AppPortalMode mode = ref.read(activeRoleModeProvider);
-      switch (mode) {
-        case AppPortalMode.patient:
-          context.go('/p/home');
-        case AppPortalMode.paramedic:
-          context.go('/er/scan');
-        case AppPortalMode.pharmacist:
-          context.go('/rx/scan');
-      }
+      ref.read(activeRoleModeProvider.notifier).state = switch (dest) {
+        AuthDestination.paramedic => AppPortalMode.paramedic,
+        AuthDestination.pharmacist => AppPortalMode.pharmacist,
+        _ => AppPortalMode.patient,
+      };
+      context.go(dest.route);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = e.toString());
+      setState(() => _error = describeAuthError(e, l10n));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -62,7 +60,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ShColors colors = context.shColors;
     final Locale locale = ref.watch(localeProvider);
-    final AppPortalMode selectedMode = ref.watch(activeRoleModeProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -93,28 +90,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               style: TextStyle(color: colors.mutedForeground),
             ),
             const SizedBox(height: 20),
-            SegmentedButton<AppPortalMode>(
-              segments: <ButtonSegment<AppPortalMode>>[
-                ButtonSegment<AppPortalMode>(
-                  value: AppPortalMode.patient,
-                  label: Text(l10n.modePatient),
-                ),
-                ButtonSegment<AppPortalMode>(
-                  value: AppPortalMode.paramedic,
-                  label: Text(l10n.modeParamedic),
-                ),
-                ButtonSegment<AppPortalMode>(
-                  value: AppPortalMode.pharmacist,
-                  label: Text(l10n.modePharmacist),
-                ),
-              ],
-              selected: <AppPortalMode>{selectedMode},
-              onSelectionChanged: (Set<AppPortalMode> val) {
-                if (val.isNotEmpty) {
-                  ref.read(activeRoleModeProvider.notifier).state = val.first;
-                }
-              },
-            ),
             const SizedBox(height: 20),
             if (_error != null)
               Container(
@@ -130,15 +105,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
             TextField(
+              key: const Key('login-email'),
               controller: _emailCtrl,
               keyboardType: TextInputType.emailAddress,
+              autofillHints: const <String>[AutofillHints.email],
               textDirection: TextDirection.ltr,
-              decoration: InputDecoration(labelText: l10n.authPhoneOrEmail),
+              decoration: InputDecoration(labelText: l10n.authEmail),
             ),
             const SizedBox(height: 12),
             TextField(
+              key: const Key('login-password'),
               controller: _passCtrl,
               obscureText: true,
+              autofillHints: const <String>[AutofillHints.password],
+              onSubmitted: (_) => _loading ? null : _signIn(),
               textDirection: TextDirection.ltr,
               decoration: InputDecoration(labelText: l10n.authPassword),
             ),
@@ -150,7 +130,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Text(_loading ? '…' : l10n.authSignInBtn),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Text(l10n.authNoAccount),
+                TextButton(
+                  key: const Key('go-register'),
+                  onPressed: _loading ? null : () => context.push('/register'),
+                  child: Text(l10n.authCreateAccount),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => context.push('/card'),
               icon: const Icon(Icons.medical_information_outlined),

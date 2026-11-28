@@ -13,6 +13,7 @@ import '../../../core/services/haptic_service.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/face_mesh_scanner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/presentation/sign_out_button.dart';
 
 class ErScanScreen extends ConsumerStatefulWidget {
   const ErScanScreen({super.key});
@@ -195,7 +196,10 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
     final ShColors colors = context.shColors;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.modeParamedic)),
+      appBar: AppBar(
+        title: Text(l10n.modeParamedic),
+        actions: const <Widget>[SignOutButton()],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsetsDirectional.all(16),

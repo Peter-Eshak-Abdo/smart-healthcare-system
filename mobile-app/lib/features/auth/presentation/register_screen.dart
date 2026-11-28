@@ -1,441 +1,392 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class RegisterScreen extends StatefulWidget {
+import '../../../core/providers/app_providers.dart';
+import '../../../core/theme/sh_colors.dart';
+import '../../../l10n/app_localizations.dart';
+import '../data/auth_repository.dart';
+
+/// Self-service sign-up (patient or clinical staff) wired to `POST /v1/auth/register`.
+class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
   @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
+  ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends State<RegisterScreen> {
-  final _pageController = PageController();
-  final _step1FormKey = GlobalKey<FormState>();
-  final _step2FormKey = GlobalKey<FormState>();
+class _RegisterScreenState extends ConsumerState<RegisterScreen> {
+  final GlobalKey<FormState> _step1Key = GlobalKey<FormState>();
+  final GlobalKey<FormState> _step2Key = GlobalKey<FormState>();
 
-  int _currentStep = 0;
-  String _selectedRole = 'patient';
-  bool _obscurePassword = true;
-  bool _obscureConfirm = true;
-  bool _isSubmitting = false;
-
-  // Step 1 controllers
-  final _phoneController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
-
-  // Step 2 controllers
-  final _fullNameController = TextEditingController();
-  final _nationalIdController = TextEditingController();
-  final _dobController = TextEditingController();
-  final _licenseController = TextEditingController();
-  final _specialtyController = TextEditingController();
+  int _step = 0;
+  String _role = 'patient';
   String _sex = 'male';
-  String _bloodType = 'O+';
+  String _bloodType = 'unknown';
+  String? _specialty;
+  DateTime? _dob;
+  bool _acceptTerms = false;
+  bool _obscure = true;
+  bool _submitting = false;
+  String? _error;
+
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _email = TextEditingController();
+  final TextEditingController _phone = TextEditingController();
+  final TextEditingController _password = TextEditingController();
+  final TextEditingController _confirm = TextEditingController();
+  final TextEditingController _nationalId = TextEditingController();
+  final TextEditingController _license = TextEditingController();
+
+  static const List<String> _bloodTypes = <String>[
+    'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-',
+  ];
+  static const Map<String, (String, String)> _specialties = <String, (String, String)>{
+    'general_practice': ('طب عام', 'General Practice'),
+    'internal_medicine': ('باطنة', 'Internal Medicine'),
+    'cardiology': ('قلب وأوعية دموية', 'Cardiology'),
+    'emergency_medicine': ('طب الطوارئ', 'Emergency Medicine'),
+  };
+
+  bool get _isStaff => _role != 'patient';
 
   @override
   void dispose() {
-    _pageController.dispose();
-    _phoneController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
-    _fullNameController.dispose();
-    _nationalIdController.dispose();
-    _dobController.dispose();
-    _licenseController.dispose();
-    _specialtyController.dispose();
+    for (final TextEditingController c in <TextEditingController>[
+      _name, _email, _phone, _password, _confirm, _nationalId, _license,
+    ]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
-  void _nextStep() {
-    if (_step1FormKey.currentState?.validate() ?? false) {
-      setState(() => _currentStep = 1);
-      _pageController.animateToPage(
-        1,
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeOutCubic,
-      );
+  String _isoDate(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  Future<void> _pickDob() async {
+    final DateTime now = DateTime.now();
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _dob ?? DateTime(now.year - 25),
+      firstDate: DateTime(1900),
+      lastDate: now,
+    );
+    if (picked != null) setState(() => _dob = picked);
+  }
+
+  void _next() {
+    if (_step1Key.currentState?.validate() ?? false) {
+      setState(() {
+        _step = 1;
+        _error = null;
+      });
     }
   }
 
-  void _previousStep() {
-    setState(() => _currentStep = 0);
-    _pageController.animateToPage(
-      0,
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeOutCubic,
-    );
+  Future<void> _submit() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    if (!(_step2Key.currentState?.validate() ?? false)) return;
+    if (_dob == null) {
+      setState(() => _error = '${l10n.authDateOfBirth}: ${l10n.authErrRequired}');
+      return;
+    }
+    if (!_acceptTerms) {
+      setState(() => _error = l10n.authErrTerms);
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+
+    final String email = _email.text.trim().toLowerCase();
+    final String nid = _nationalId.text.trim();
+    final Map<String, Object?> payload = <String, Object?>{
+      'role': _role,
+      'email': email,
+      'phone': _phone.text.trim(),
+      'password': _password.text,
+      'confirm_password': _confirm.text,
+      'full_name': _name.text.trim(),
+      'date_of_birth': _isoDate(_dob!),
+      'sex': _sex,
+      'preferred_locale': ref.read(localeProvider).languageCode == 'en' ? 'en' : 'ar',
+      'accept_terms': true,
+      if (nid.isNotEmpty) 'national_id': nid,
+      if (!_isStaff) 'blood_type': _bloodType,
+      if (_isStaff) 'license_number': _license.text.trim(),
+      if (_isStaff && _specialty != null) 'specialty_code': _specialty,
+    };
+
+    final AuthRepository repo = ref.read(authRepositoryProvider);
+    try {
+      await repo.register(payload);
+      final AuthDestination dest =
+          await repo.signInAndResolve(email: email, password: _password.text);
+      if (mounted) context.go(dest.route);
+    } catch (e) {
+      if (mounted) setState(() => _error = describeAuthError(e, l10n));
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
-  Future<void> _submit() async {
-    if (!(_step2FormKey.currentState?.validate() ?? false)) return;
-    setState(() => _isSubmitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    if (!mounted) return;
-    setState(() => _isSubmitting = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم إنشاء الحساب بنجاح / Account created')),
-    );
-  }
+  String? _required(String? v, AppLocalizations l10n) =>
+      (v == null || v.trim().isEmpty) ? l10n.authErrRequired : null;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isMedicalStaff =
-        _selectedRole == 'doctor' ||
-        _selectedRole == 'pharmacist' ||
-        _selectedRole == 'paramedic';
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ShColors colors = context.shColors;
+    final bool ar = ref.watch(localeProvider).languageCode == 'ar';
+
+    final List<(String, String, IconData)> roles = <(String, String, IconData)>[
+      ('patient', l10n.modePatient, Icons.person_outline),
+      ('doctor', l10n.authRoleDoctor, Icons.medical_services_outlined),
+      ('pharmacist', l10n.modePharmacist, Icons.local_pharmacy_outlined),
+      ('paramedic', l10n.modeParamedic, Icons.emergency_outlined),
+    ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('إنشاء حساب جديد'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(l10n.authRegisterTitle)),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Animated Stepper Header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: Row(
-                children: [
-                  _StepBadge(
-                    stepNumber: 1,
-                    label: 'بيانات الدخول',
-                    isActive: _currentStep == 0,
-                    isCompleted: _currentStep > 0,
-                  ),
-                  Expanded(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 350),
-                      height: 3,
-                      margin: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: _currentStep > 0
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.outlineVariant,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  _StepBadge(
-                    stepNumber: 2,
-                    label: 'البيانات الشخصية',
-                    isActive: _currentStep == 1,
-                    isCompleted: false,
-                  ),
-                ],
-              ),
+        child: ListView(
+          padding: const EdgeInsetsDirectional.all(20),
+          children: <Widget>[
+            Text(
+              _step == 0 ? '1/2 · ${l10n.authStepCredentials}' : '2/2 · ${l10n.authStepPersonal}',
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-            Expanded(
-              child: PageView(
-                controller: _pageController,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  // Step 1: Credentials & Role
-                  SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
-                    child: Form(
-                      key: _step1FormKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          DropdownButtonFormField<String>(
-                            initialValue: _selectedRole,
-                            decoration: const InputDecoration(
-                              labelText: 'نوع الحساب / Account Role',
-                              prefixIcon: Icon(Icons.badge_outlined),
-                              border: OutlineInputBorder(),
-                            ),
-                            items: const [
-                              DropdownMenuItem(value: 'patient', child: Text('مريض (Patient)')),
-                              DropdownMenuItem(value: 'doctor', child: Text('طبيب (Doctor)')),
-                              DropdownMenuItem(value: 'pharmacist', child: Text('صيدلي (Pharmacist)')),
-                              DropdownMenuItem(value: 'paramedic', child: Text('مسعف (Paramedic)')),
-                              DropdownMenuItem(value: 'admin', child: Text('إدارة (Admin)')),
-                            ],
-                            onChanged: (val) {
-                              if (val != null) setState(() => _selectedRole = val);
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _phoneController,
-                            keyboardType: TextInputType.phone,
-                            decoration: const InputDecoration(
-                              labelText: 'رقم الهاتف / Phone Number',
-                              prefixIcon: Icon(Icons.phone_outlined),
-                              border: OutlineInputBorder(),
-                            ),
-                            validator: (v) =>
-                                (v == null || v.trim().length < 8) ? 'أدخل رقم هاتف صحيح' : null,
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            decoration: const InputDecoration(
-                              labelText: 'البريد الإلكتروني / Email',
-                              prefixIcon: Icon(Icons.email_outlined),
-                              border: OutlineInputBorder(),
-                            ),
-                            validator: (v) =>
-                                (v == null || !v.contains('@')) ? 'أدخل بريد إلكتروني صحيح' : null,
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _passwordController,
-                            obscureText: _obscurePassword,
-                            decoration: InputDecoration(
-                              labelText: 'كلمة المرور / Password',
-                              prefixIcon: const Icon(Icons.lock_outline),
-                              border: const OutlineInputBorder(),
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                                ),
-                                onPressed: () =>
-                                    setState(() => _obscurePassword = !_obscurePassword),
-                              ),
-                            ),
-                            validator: (v) =>
-                                (v == null || v.length < 8) ? 'كلمة المرور 8 أحرف على الأقل' : null,
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _confirmPasswordController,
-                            obscureText: _obscureConfirm,
-                            decoration: InputDecoration(
-                              labelText: 'تأكيد كلمة المرور / Confirm Password',
-                              prefixIcon: const Icon(Icons.lock_reset_outlined),
-                              border: const OutlineInputBorder(),
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _obscureConfirm ? Icons.visibility_off : Icons.visibility,
-                                ),
-                                onPressed: () =>
-                                    setState(() => _obscureConfirm = !_obscureConfirm),
-                              ),
-                            ),
-                            validator: (v) => v != _passwordController.text
-                                ? 'كلمة المرور غير متطابقة'
-                                : null,
-                          ),
-                          const SizedBox(height: 28),
-                          FilledButton.icon(
-                            onPressed: _nextStep,
-                            icon: const Icon(Icons.arrow_forward),
-                            label: const Text('التالي: البيانات الشخصية'),
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Step 2: Personal Information
-                  SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
-                    child: Form(
-                      key: _step2FormKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          TextFormField(
-                            controller: _fullNameController,
-                            decoration: const InputDecoration(
-                              labelText: 'الاسم الكامل / Full Name',
-                              prefixIcon: Icon(Icons.person_outline),
-                              border: OutlineInputBorder(),
-                            ),
-                            validator: (v) =>
-                                (v == null || v.trim().length < 2) ? 'أدخل الاسم الكامل' : null,
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _nationalIdController,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'الرقم القومي / National ID',
-                              prefixIcon: Icon(Icons.credit_card_outlined),
-                              border: OutlineInputBorder(),
-                            ),
-                            validator: (v) =>
-                                (v == null || v.trim().length < 6) ? 'أدخل الرقم القومي' : null,
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _dobController,
-                            decoration: const InputDecoration(
-                              labelText: 'تاريخ الميلاد (YYYY-MM-DD)',
-                              prefixIcon: Icon(Icons.calendar_today_outlined),
-                              border: OutlineInputBorder(),
-                            ),
-                            validator: (v) =>
-                                (v == null || v.trim().isEmpty) ? 'أدخل تاريخ الميلاد' : null,
-                          ),
-                          const SizedBox(height: 16),
-                          DropdownButtonFormField<String>(
-                            initialValue: _sex,
-                            decoration: const InputDecoration(
-                              labelText: 'النوع / Sex',
-                              prefixIcon: Icon(Icons.wc_outlined),
-                              border: OutlineInputBorder(),
-                            ),
-                            items: const [
-                              DropdownMenuItem(value: 'male', child: Text('ذكر (Male)')),
-                              DropdownMenuItem(value: 'female', child: Text('أنثى (Female)')),
-                            ],
-                            onChanged: (val) {
-                              if (val != null) setState(() => _sex = val);
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            child: _selectedRole == 'patient'
-                                ? DropdownButtonFormField<String>(
-                                    key: const ValueKey('patient_fields'),
-                                    initialValue: _bloodType,
-                                    decoration: const InputDecoration(
-                                      labelText: 'فصيلة الدم / Blood Type',
-                                      prefixIcon: Icon(Icons.bloodtype_outlined),
-                                      border: OutlineInputBorder(),
-                                    ),
-                                    items: const [
-                                      'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'
-                                    ]
-                                        .map((b) => DropdownMenuItem(value: b, child: Text(b)))
-                                        .toList(),
-                                    onChanged: (val) {
-                                      if (val != null) setState(() => _bloodType = val);
-                                    },
-                                  )
-                                : isMedicalStaff
-                                    ? Column(
-                                        key: const ValueKey('staff_fields'),
-                                        children: [
-                                          TextFormField(
-                                            controller: _licenseController,
-                                            decoration: const InputDecoration(
-                                              labelText: 'رقم الترخيص الطبي / License Number',
-                                              prefixIcon: Icon(Icons.verified_user_outlined),
-                                              border: OutlineInputBorder(),
-                                            ),
-                                            validator: (v) => (v == null || v.trim().length < 3)
-                                                ? 'رقم الترخيص مطلوب للطاقم الطبي'
-                                                : null,
-                                          ),
-                                          const SizedBox(height: 16),
-                                          TextFormField(
-                                            controller: _specialtyController,
-                                            decoration: const InputDecoration(
-                                              labelText: 'التخصص / Specialty',
-                                              prefixIcon: Icon(Icons.medical_services_outlined),
-                                              border: OutlineInputBorder(),
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    : const SizedBox.shrink(),
-                          ),
-                          const SizedBox(height: 28),
-                          Row(
-                            children: [
-                              OutlinedButton.icon(
-                                onPressed: _previousStep,
-                                icon: const Icon(Icons.arrow_back),
-                                label: const Text('السابق'),
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 16,
-                                    horizontal: 20,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: FilledButton.icon(
-                                  onPressed: _isSubmitting ? null : _submit,
-                                  icon: _isSubmitting
-                                      ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(strokeWidth: 2),
-                                        )
-                                      : const Icon(Icons.check_circle_outline),
-                                  label: const Text('إنشاء الحساب'),
-                                  style: FilledButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(vertical: 16),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+            const SizedBox(height: 12),
+            if (_error != null)
+              Container(
+                key: const Key('register-error'),
+                margin: const EdgeInsetsDirectional.only(bottom: 14),
+                padding: const EdgeInsetsDirectional.all(12),
+                decoration: BoxDecoration(
+                  color: colors.danger.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(_error!, style: TextStyle(color: colors.danger)),
               ),
+            if (_step == 0)
+              Form(
+                key: _step1Key,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(l10n.authAccountType),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        for (final (String value, String label, IconData icon) in roles)
+                          ChoiceChip(
+                            key: Key('role-$value'),
+                            avatar: Icon(icon, size: 18),
+                            label: Text(label),
+                            selected: _role == value,
+                            onSelected: (_) => setState(() => _role = value),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const Key('reg-name'),
+                      controller: _name,
+                      decoration: InputDecoration(labelText: l10n.authFullName),
+                      validator: (String? v) =>
+                          (v == null || v.trim().length < 2) ? l10n.authErrRequired : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      key: const Key('reg-email'),
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      textDirection: TextDirection.ltr,
+                      decoration: InputDecoration(labelText: l10n.authEmail),
+                      validator: (String? v) =>
+                          RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v?.trim() ?? '')
+                              ? null
+                              : l10n.authErrEmail,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      key: const Key('reg-phone'),
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      textDirection: TextDirection.ltr,
+                      decoration: InputDecoration(
+                        labelText: l10n.authPhone,
+                        hintText: '01001234567',
+                      ),
+                      validator: (String? v) =>
+                          RegExp(r'^(\+?20|0)?1[0125]\d{8}$').hasMatch(
+                            (v ?? '').replaceAll(RegExp(r'[\s-]'), ''),
+                          )
+                              ? null
+                              : l10n.authErrPhone,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      key: const Key('reg-password'),
+                      controller: _password,
+                      obscureText: _obscure,
+                      textDirection: TextDirection.ltr,
+                      decoration: InputDecoration(
+                        labelText: l10n.authPassword,
+                        suffixIcon: IconButton(
+                          icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+                          onPressed: () => setState(() => _obscure = !_obscure),
+                        ),
+                      ),
+                      validator: (String? v) =>
+                          (v == null || v.length < 8) ? l10n.authErrPasswordShort : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      key: const Key('reg-confirm'),
+                      controller: _confirm,
+                      obscureText: _obscure,
+                      textDirection: TextDirection.ltr,
+                      decoration: InputDecoration(labelText: l10n.authConfirmPassword),
+                      validator: (String? v) =>
+                          v != _password.text ? l10n.authErrPasswordMismatch : null,
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      key: const Key('reg-next'),
+                      onPressed: _next,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.symmetric(vertical: 14),
+                        child: Text(l10n.authNext),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Form(
+                key: _step2Key,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    TextFormField(
+                      key: const Key('reg-nid'),
+                      controller: _nationalId,
+                      keyboardType: TextInputType.number,
+                      textDirection: TextDirection.ltr,
+                      maxLength: 14,
+                      decoration: InputDecoration(
+                        labelText: _isStaff ? l10n.authNationalIdOptional : l10n.authNationalId,
+                      ),
+                      validator: (String? v) {
+                        final String t = v?.trim() ?? '';
+                        if (_isStaff && t.isEmpty) return null;
+                        return RegExp(r'^\d{14}$').hasMatch(t) ? null : l10n.authErrNationalId;
+                      },
+                    ),
+                    const SizedBox(height: 4),
+                    OutlinedButton.icon(
+                      key: const Key('reg-dob'),
+                      onPressed: _pickDob,
+                      icon: const Icon(Icons.calendar_today_outlined),
+                      label: Text(
+                        _dob == null ? l10n.authDateOfBirth : '${l10n.authDateOfBirth}: ${_isoDate(_dob!)}',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: _sex,
+                      decoration: InputDecoration(labelText: l10n.authSex),
+                      items: <DropdownMenuItem<String>>[
+                        DropdownMenuItem<String>(value: 'male', child: Text(l10n.authMale)),
+                        DropdownMenuItem<String>(value: 'female', child: Text(l10n.authFemale)),
+                      ],
+                      onChanged: (String? v) => setState(() => _sex = v ?? 'male'),
+                    ),
+                    const SizedBox(height: 12),
+                    if (!_isStaff)
+                      DropdownButtonFormField<String>(
+                        initialValue: _bloodType,
+                        decoration: InputDecoration(labelText: l10n.authBloodType),
+                        items: <DropdownMenuItem<String>>[
+                          DropdownMenuItem<String>(value: 'unknown', child: Text(l10n.authBloodUnknown)),
+                          for (final String b in _bloodTypes)
+                            DropdownMenuItem<String>(value: b, child: Text(b)),
+                        ],
+                        onChanged: (String? v) => setState(() => _bloodType = v ?? 'unknown'),
+                      )
+                    else ...<Widget>[
+                      TextFormField(
+                        key: const Key('reg-license'),
+                        controller: _license,
+                        textDirection: TextDirection.ltr,
+                        decoration: InputDecoration(labelText: l10n.authLicenseNumber),
+                        validator: (String? v) =>
+                            (v == null || v.trim().length < 3) ? l10n.authErrLicense : _required(v, l10n),
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String?>(
+                        initialValue: _specialty,
+                        decoration: InputDecoration(labelText: l10n.authSpecialty),
+                        items: <DropdownMenuItem<String?>>[
+                          const DropdownMenuItem<String?>(value: null, child: Text('—')),
+                          for (final MapEntry<String, (String, String)> e in _specialties.entries)
+                            DropdownMenuItem<String?>(
+                              value: e.key,
+                              child: Text(ar ? e.value.$1 : e.value.$2),
+                            ),
+                        ],
+                        onChanged: (String? v) => setState(() => _specialty = v),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    CheckboxListTile(
+                      key: const Key('reg-terms'),
+                      contentPadding: EdgeInsetsDirectional.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _acceptTerms,
+                      onChanged: (bool? v) => setState(() => _acceptTerms = v ?? false),
+                      title: Text(l10n.authAcceptTerms),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: <Widget>[
+                        OutlinedButton(
+                          onPressed: _submitting ? null : () => setState(() => _step = 0),
+                          child: Text(l10n.authBack),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton(
+                            key: const Key('reg-submit'),
+                            onPressed: _submitting ? null : _submit,
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.symmetric(vertical: 14),
+                              child: _submitting
+                                  ? const SizedBox.square(
+                                      dimension: 18,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    )
+                                  : Text(l10n.authSubmitRegister),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: _submitting ? null : () => context.go('/login'),
+              child: Text(l10n.authHaveAccount),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _StepBadge extends StatelessWidget {
-  const _StepBadge({
-    required this.stepNumber,
-    required this.label,
-    required this.isActive,
-    required this.isCompleted,
-  });
-
-  final int stepNumber;
-  final String label;
-  final bool isActive;
-  final bool isCompleted;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final bgColor = isActive || isCompleted
-        ? theme.colorScheme.primary
-        : theme.colorScheme.surfaceContainerHighest;
-    final fgColor = isActive || isCompleted
-        ? theme.colorScheme.onPrimary
-        : theme.colorScheme.onSurfaceVariant;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
-          alignment: Alignment.center,
-          child: isCompleted
-              ? Icon(Icons.check, size: 18, color: fgColor)
-              : Text(
-                  '$stepNumber',
-                  style: TextStyle(color: fgColor, fontWeight: FontWeight.bold),
-                ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      ],
     );
   }
 }

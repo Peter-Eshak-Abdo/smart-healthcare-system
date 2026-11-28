@@ -469,6 +469,318 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ماسح QR المباشر مش متاح على النظام ده. اكتب كود الروشتة SH1. يدوي تحت.'**
   String get platformScannerUnavailable;
+
+  /// No description provided for @authNoAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'معندكش حساب؟'**
+  String get authNoAccount;
+
+  /// No description provided for @authCreateAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل حساب جديد'**
+  String get authCreateAccount;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك حساب؟ سجّل دخول'**
+  String get authHaveAccount;
+
+  /// No description provided for @authEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get authEmail;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب جديد'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authStepCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الدخول'**
+  String get authStepCredentials;
+
+  /// No description provided for @authStepPersonal.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات الشخصية'**
+  String get authStepPersonal;
+
+  /// No description provided for @authAccountType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الحساب'**
+  String get authAccountType;
+
+  /// No description provided for @authRoleDoctor.
+  ///
+  /// In ar, this message translates to:
+  /// **'طبيب'**
+  String get authRoleDoctor;
+
+  /// No description provided for @authFullName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم بالكامل'**
+  String get authFullName;
+
+  /// No description provided for @authPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الموبايل'**
+  String get authPhone;
+
+  /// No description provided for @authConfirmPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة السر'**
+  String get authConfirmPassword;
+
+  /// No description provided for @authNationalId.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي (14 رقم)'**
+  String get authNationalId;
+
+  /// No description provided for @authNationalIdOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي (اختياري)'**
+  String get authNationalIdOptional;
+
+  /// No description provided for @authDateOfBirth.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get authDateOfBirth;
+
+  /// No description provided for @authSex.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get authSex;
+
+  /// No description provided for @authMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get authMale;
+
+  /// No description provided for @authFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنثى'**
+  String get authFemale;
+
+  /// No description provided for @authBloodType.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصيلة الدم'**
+  String get authBloodType;
+
+  /// No description provided for @authBloodUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش عارف'**
+  String get authBloodUnknown;
+
+  /// No description provided for @authLicenseNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم ترخيص مزاولة المهنة'**
+  String get authLicenseNumber;
+
+  /// No description provided for @authSpecialty.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصص (اختياري)'**
+  String get authSpecialty;
+
+  /// No description provided for @authAcceptTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق على شروط الاستخدام وسياسة الخصوصية'**
+  String get authAcceptTerms;
+
+  /// No description provided for @authNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get authNext;
+
+  /// No description provided for @authBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get authBack;
+
+  /// No description provided for @authSubmitRegister.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الحساب'**
+  String get authSubmitRegister;
+
+  /// No description provided for @authErrRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحقل ده مطلوب'**
+  String get authErrRequired;
+
+  /// No description provided for @authErrEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب بريد إلكتروني صحيح'**
+  String get authErrEmail;
+
+  /// No description provided for @authErrPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم موبايل صحيح، مثلاً 01001234567'**
+  String get authErrPhone;
+
+  /// No description provided for @authErrPasswordShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر لازم تكون 8 حروف على الأقل'**
+  String get authErrPasswordShort;
+
+  /// No description provided for @authErrPasswordMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر وتأكيدها مش زي بعض'**
+  String get authErrPasswordMismatch;
+
+  /// No description provided for @authErrNationalId.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي لازم يكون 14 رقم'**
+  String get authErrNationalId;
+
+  /// No description provided for @authErrLicense.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الترخيص مطلوب للطاقم الطبي'**
+  String get authErrLicense;
+
+  /// No description provided for @authErrTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم توافق على الشروط الأول'**
+  String get authErrTerms;
+
+  /// No description provided for @authPendingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك قيد المراجعة'**
+  String get authPendingTitle;
+
+  /// No description provided for @authPendingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمنا بيانات الترخيص بتاعتك. أول ما الإدارة توثّق الترخيص هتقدر تدخل على طول.'**
+  String get authPendingBody;
+
+  /// No description provided for @authCheckAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد تاني'**
+  String get authCheckAgain;
+
+  /// No description provided for @authWebOnlyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم بوابة الويب'**
+  String get authWebOnlyTitle;
+
+  /// No description provided for @authWebOnlyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات الأطباء والإدارة بتشتغل من بوابة الويب. افتحها من المتصفح وسجّل بنفس البيانات.'**
+  String get authWebOnlyBody;
+
+  /// No description provided for @errInvalidCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني أو كلمة السر غلط.'**
+  String get errInvalidCredentials;
+
+  /// No description provided for @errTooManyAttempts.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كتير. استنى شوية وجرّب تاني.'**
+  String get errTooManyAttempts;
+
+  /// No description provided for @errOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش اتصال بالإنترنت أو السيرفر مش متاح.'**
+  String get errOffline;
+
+  /// No description provided for @errFirebaseNotConfigured.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات Firebase مش موجودة في التطبيق (dart-define).'**
+  String get errFirebaseNotConfigured;
+
+  /// No description provided for @errEmailTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني ده متسجل قبل كده. جرّب تسجّل دخول.'**
+  String get errEmailTaken;
+
+  /// No description provided for @errPhoneTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الموبايل ده متسجل قبل كده.'**
+  String get errPhoneTaken;
+
+  /// No description provided for @errNationalIdTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي ده متسجل لحساب تاني.'**
+  String get errNationalIdTaken;
+
+  /// No description provided for @errNationalIdInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي مش صحيح أو مش مطابق لتاريخ الميلاد.'**
+  String get errNationalIdInvalid;
+
+  /// No description provided for @errValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'في بيانات ناقصة أو مش مظبوطة، راجعها.'**
+  String get errValidation;
+
+  /// No description provided for @errProfileMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب ده مش متسجل عندنا. اعمل حساب جديد الأول.'**
+  String get errProfileMissing;
+
+  /// No description provided for @errSuspended.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب ده موقوف. كلّم الإدارة.'**
+  String get errSuspended;
+
+  /// No description provided for @errSessionEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجلسة خلصت، سجّل دخول تاني.'**
+  String get errSessionEnded;
+
+  /// No description provided for @errGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة غير متوقعة، جرّب تاني.'**
+  String get errGeneric;
 }
 
 class _AppLocalizationsDelegate
