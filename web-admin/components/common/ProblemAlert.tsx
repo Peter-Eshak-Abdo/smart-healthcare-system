@@ -3,6 +3,7 @@
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ApiRequestError } from '@/lib/api/errors';
+import { authErrorKey } from '@/lib/auth/portal';
 
 export function ProblemAlert({
   error,
@@ -14,15 +15,17 @@ export function ProblemAlert({
   const tErr = useTranslations('errors');
   const tCommon = useTranslations('nav.common');
 
-  const code = error instanceof ApiRequestError ? error.code : 'GENERIC';
   const reqId = error instanceof ApiRequestError ? error.problem.request_id : undefined;
 
-  let msg = tErr('GENERIC');
-  try {
-    msg = tErr(code as never);
-  } catch {
-    msg = tErr('GENERIC');
-  }
+  // next-intl returns the raw key path for missing messages instead of throwing,
+  // so check existence explicitly and fall back through the API code, then GENERIC.
+  const candidates = [
+    authErrorKey(error),
+    error instanceof ApiRequestError ? error.code : null,
+    'GENERIC',
+  ].filter((k): k is string => Boolean(k));
+  const key = candidates.find((k) => tErr.has(k as never)) ?? 'GENERIC';
+  const msg = tErr(key as never);
 
   return (
     <div

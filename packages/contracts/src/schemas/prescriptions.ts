@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   AlertSeveritySchema,
-  createPageResponseSchema,
+  DocIdSchema,
   LocalizedTextSchema,
   MrnSchema,
   PaginationQuerySchema,
@@ -11,6 +11,7 @@ import {
   SexSchema,
   TimestampSchema,
   UuidSchema,
+  createPageResponseSchema,
 } from './common.js';
 
 export const RxFrequencySchema = z.enum([
@@ -44,13 +45,13 @@ export const CancelReasonCodeSchema = z.enum([
 export const CheckPrescriptionItemSchema = z
   .object({
     client_key: z.string().trim().min(1).max(32),
-    drug_id: UuidSchema,
+    drug_id: DocIdSchema,
   })
   .strict();
 
 export const CheckPrescriptionsRequestSchema = z
   .object({
-    patient_id: UuidSchema,
+    patient_id: DocIdSchema,
     items: z.array(CheckPrescriptionItemSchema).min(1).max(20),
   })
   .strict();
@@ -95,7 +96,7 @@ export const CheckPrescriptionsResponseSchema = z
 export const IssuePrescriptionItemInputSchema = z
   .object({
     client_key: z.string().trim().min(1).max(32),
-    drug_id: UuidSchema,
+    drug_id: DocIdSchema,
     dose: z.string().trim().min(1).max(60),
     route: z.string().trim().min(1).max(40),
     frequency: RxFrequencySchema,
@@ -122,7 +123,7 @@ export const AlertOverrideInputSchema = z
 
 export const IssuePrescriptionRequestSchema = z
   .object({
-    patient_id: UuidSchema,
+    patient_id: DocIdSchema,
     encounter_id: UuidSchema,
     items: z.array(IssuePrescriptionItemInputSchema).min(1).max(20),
     overrides: z.array(AlertOverrideInputSchema).default([]),
@@ -140,15 +141,15 @@ export const CancelPrescriptionRequestSchema = z
 
 export const DoctorPrescriptionsQuerySchema = PaginationQuerySchema.extend({
   status: PrescriptionStatusSchema.optional(),
-  patient_id: UuidSchema.optional(),
+  patient_id: DocIdSchema.optional(),
 }).strict();
 
 export const PrescriptionDetailItemSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     drug: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         brand_name: z.string(),
         generic_name: z.string(),
         strength: z.string(),
@@ -172,14 +173,14 @@ export const PrescriptionDetailItemSchema = z
 
 export const PrescriptionDetailSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     rx_number: RxNumberSchema,
     status: PrescriptionStatusSchema,
     issued_at: TimestampSchema,
     expires_at: TimestampSchema,
     patient: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         mrn: MrnSchema,
         full_name: z.string(),
         age: z.number().int(),
@@ -188,7 +189,7 @@ export const PrescriptionDetailSchema = z
       .strict(),
     prescriber: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         name: z.string(),
         license_number: z.string(),
         specialty: z.string().nullable(),
@@ -212,11 +213,11 @@ export const PrescriptionDetailSchema = z
     dispensations: z.array(
       z
         .object({
-          id: UuidSchema,
+          id: DocIdSchema,
           dispensed_at: TimestampSchema,
           pharmacy: z
             .object({
-              id: UuidSchema,
+              id: DocIdSchema,
               name: z.string(),
             })
             .strict(),
@@ -245,14 +246,14 @@ export const PrescriptionDetailSchema = z
 
 export const DoctorPrescriptionListItemSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     rx_number: RxNumberSchema,
     status: PrescriptionStatusSchema,
     issued_at: TimestampSchema,
     expires_at: TimestampSchema,
     patient: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         mrn: MrnSchema,
         full_name: z.string(),
       })

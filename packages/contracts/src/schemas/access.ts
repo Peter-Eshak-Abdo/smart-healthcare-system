@@ -2,12 +2,13 @@ import { z } from 'zod';
 import {
   AccessScopeSchema,
   AppRoleSchema,
-  createPageResponseSchema,
+  DocIdSchema,
   GrantStatusSchema,
   GrantTypeSchema,
   PaginationQuerySchema,
   TimestampSchema,
   UuidSchema,
+  createPageResponseSchema,
 } from './common.js';
 
 export const CreateShareCodeRequestSchema = z
@@ -28,7 +29,7 @@ export const CreateShareCodeResponseSchema = z
 
 export const AccessGrantDtoSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     grant_type: GrantTypeSchema,
     practitioner: z
       .object({

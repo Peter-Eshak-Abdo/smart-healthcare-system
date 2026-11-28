@@ -23,7 +23,7 @@ import { OfflineRibbon } from '@/components/common/OfflineRibbon';
 import { signOutFirebaseBrowser } from '@/lib/firebase/client';
 import { useRxBuilderStore } from '@/stores/rx-builder.store';
 
-export type PortalKind = 'doctor' | 'pharmacy' | 'er' | 'admin';
+export type PortalKind = 'patient' | 'doctor' | 'pharmacy' | 'er' | 'admin';
 
 export function AppShell({
   portal,
@@ -51,6 +51,7 @@ export function AppShell({
   const tNavPh = useTranslations('nav.pharmacy');
   const tNavEr = useTranslations('nav.er');
   const tNavAdm = useTranslations('nav.admin');
+  const tPatient = useTranslations('patient');
   const tErr = useTranslations('errors');
 
   const timeoutMs = portal === 'admin' ? 10 * 60_000 : 15 * 60_000;
@@ -62,7 +63,8 @@ export function AppShell({
     await signOutFirebaseBrowser();
     queryClient.clear();
     clearDrafts();
-    router.push((locale === 'ar' ? '/login' : '/en/login') as never);
+    router.replace((locale === 'ar' ? '/login' : '/en/login') as never);
+    router.refresh();
   }, [clearDrafts, locale, queryClient, router]);
 
   useEffect(() => {
@@ -98,7 +100,9 @@ export function AppShell({
 
   const prefix = locale === 'ar' ? '' : '/en';
   const navItems: Array<{ href: string; label: string; icon: ReactNode }> =
-    portal === 'doctor'
+    portal === 'patient'
+      ? [{ href: `${prefix}/patient`, label: tPatient('title'), icon: <Activity className="h-4 w-4" /> }]
+      : portal === 'doctor'
       ? [
           { href: `${prefix}/doctor`, label: tNavDoc('dashboard'), icon: <Activity className="h-4 w-4" /> },
           { href: `${prefix}/doctor/patients`, label: tNavDoc('patients'), icon: <Users className="h-4 w-4" /> },
@@ -161,6 +165,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => void handleLogout()}
+              data-testid="logout-button"
               className="mt-2 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-start text-sm font-medium text-destructive hover:bg-danger-surface"
             >
               <LogOut className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -213,6 +218,16 @@ export function AppShell({
               >
                 <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{tCommon('language')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                aria-label={tCommon('logout')}
+                data-testid="logout-button-mobile"
+                className="inline-flex items-center rounded-xl border border-border bg-card p-2 text-destructive hover:bg-danger-surface md:hidden"
+              >
+                <LogOut className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </button>
             </div>
           </header>

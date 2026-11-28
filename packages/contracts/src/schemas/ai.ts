@@ -1,9 +1,13 @@
 import { z } from 'zod';
-import { LocaleSchema, UuidSchema } from './common.js';
+import {
+  DocIdSchema,
+  LocaleSchema,
+  UuidSchema,
+} from './common.js';
 
 export const PatientAiSummaryParamSchema = z
   .object({
-    patientId: UuidSchema,
+    patientId: DocIdSchema,
   })
   .strict();
 
@@ -15,7 +19,7 @@ export const AiLocaleQuerySchema = z
 
 export const PatientAiSummaryResponseSchema = z
   .object({
-    patient_id: UuidSchema,
+    patient_id: DocIdSchema,
     headline: z.string(),
     critical_alerts: z.array(z.string()),
     active_conditions: z.array(z.string()),

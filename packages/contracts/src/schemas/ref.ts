@@ -1,10 +1,13 @@
 import { z } from 'zod';
-import { LocalizedTextSchema, UuidSchema } from './common.js';
+import {
+  DocIdSchema,
+  LocalizedTextSchema,
+} from './common.js';
 
 export const RefDrugsQuerySchema = z
   .object({
     query: z.string().trim().min(1).max(100).optional(),
-    equivalent_to: UuidSchema.optional(),
+    equivalent_to: DocIdSchema.optional(),
     limit: z.coerce.number().int().min(1).max(50).default(20),
   })
   .strict()
@@ -23,7 +26,7 @@ export const RefDrugIngredientSchema = z
 
 export const RefDrugDtoSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     code: z.string(),
     brand_name: z.string(),
     generic_name: z.string(),

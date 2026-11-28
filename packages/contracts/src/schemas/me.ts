@@ -2,18 +2,18 @@ import { z } from 'zod';
 import {
   AccountStatusSchema,
   AppRoleSchema,
+  DocIdSchema,
   FacilityTypeSchema,
   LicenseStatusSchema,
   LocaleSchema,
   LocalizedTextSchema,
   MrnSchema,
   PhoneE164Schema,
-  UuidSchema,
 } from './common.js';
 
 export const MeFacilitySchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     name: z.string(),
     type: FacilityTypeSchema,
   })
@@ -33,7 +33,7 @@ export const MePractitionerSchema = z
     license_status: LicenseStatusSchema,
     specialty: MeSpecialtySchema.nullable(),
     facilities: z.array(MeFacilitySchema),
-    active_facility_id: UuidSchema.nullable(),
+    active_facility_id: DocIdSchema.nullable(),
   })
   .strict();
 
@@ -47,7 +47,7 @@ export const MePatientSchema = z
 
 export const MeResponseSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     role: AppRoleSchema,
     status: AccountStatusSchema,
     full_name: z.string(),

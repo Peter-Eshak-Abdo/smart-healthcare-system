@@ -2,14 +2,15 @@ import { z } from 'zod';
 import {
   AccountStatusSchema,
   AppRoleSchema,
-  createPageResponseSchema,
   DateSchema,
+  DocIdSchema,
   FacilityTypeSchema,
   LicenseStatusSchema,
   PaginationQuerySchema,
   PhoneE164Schema,
   TimestampSchema,
   UuidSchema,
+  createPageResponseSchema,
 } from './common.js';
 
 export const AdminUsersQuerySchema = PaginationQuerySchema.extend({
@@ -30,7 +31,7 @@ export const AdminUserPractitionerSummarySchema = z
 
 export const AdminUserDtoSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     full_name: z.string(),
     email: z.string().email().nullable(),
     role: AppRoleSchema,
@@ -67,7 +68,7 @@ export const AdminInviteUserRequestSchema = z
 
 export const AdminInviteUserResponseSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     invite_sent: z.literal(true),
   })
   .strict();
@@ -81,7 +82,7 @@ export const AdminSetUserStatusRequestSchema = z
 
 export const AdminSetUserStatusResponseSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     status: AccountStatusSchema,
   })
   .strict();
@@ -96,7 +97,7 @@ export const AdminSetUserRoleRequestSchema = z
 export const AdminSetUserRoleResponseSchema = z.union([
   z
     .object({
-      id: UuidSchema,
+      id: DocIdSchema,
       role: AppRoleSchema,
     })
     .strict(),
@@ -109,7 +110,7 @@ export const AdminSetUserRoleResponseSchema = z.union([
 
 export const AdminApprovalResponseSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     approved: z.boolean(),
     executed: z.boolean(),
   })
@@ -125,7 +126,7 @@ export const AdminSetLicenseStatusRequestSchema = z
 
 export const AdminSetLicenseStatusResponseSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     license_status: LicenseStatusSchema,
     license_status_changed_at: TimestampSchema,
   })
@@ -147,7 +148,7 @@ export const AdminFacilityPatchSchema = AdminFacilityInputSchema.partial().exten
 
 export const AdminFacilityDtoSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     name: z.string(),
     type: FacilityTypeSchema,
     address: z.string().nullable(),
@@ -165,21 +166,21 @@ export const AdminFacilitiesResponseSchema = z
 
 export const AdminAddFacilityMemberRequestSchema = z
   .object({
-    practitioner_id: UuidSchema,
+    practitioner_id: DocIdSchema,
     role_at_facility: z.string().trim().min(2).max(80).optional(),
   })
   .strict();
 
 export const AdminAddFacilityMemberResponseSchema = z
   .object({
-    facility_id: UuidSchema,
-    practitioner_id: UuidSchema,
+    facility_id: DocIdSchema,
+    practitioner_id: DocIdSchema,
     added: z.literal(true),
   })
   .strict();
 
 export const AdminAuditQuerySchema = PaginationQuerySchema.extend({
-  actor_id: UuidSchema.optional(),
+  actor_id: DocIdSchema.optional(),
   action: z.string().trim().max(80).optional(),
   patient_mrn: z.string().trim().max(32).optional(),
   outcome: z.enum(['success', 'denied', 'error']).optional(),
@@ -193,14 +194,14 @@ export const AdminAuditEventDtoSchema = z
     occurred_at: TimestampSchema,
     actor: z
       .object({
-        id: UuidSchema.nullable(),
+        id: DocIdSchema.nullable(),
         name: z.string().nullable(),
         role: z.string().nullable(),
       })
       .strict(),
     action: z.string(),
     resource_type: z.string(),
-    resource_id: UuidSchema.nullable(),
+    resource_id: DocIdSchema.nullable(),
     patient_mrn_last4: z.string().nullable(),
     outcome: z.enum(['success', 'denied', 'error']),
     reason: z.string().nullable(),
@@ -225,10 +226,10 @@ export const AdminEmergencySessionsQuerySchema = PaginationQuerySchema.extend({
 
 export const AdminEmergencySessionDtoSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     paramedic: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         name: z.string(),
       })
       .strict(),
@@ -255,7 +256,7 @@ export const AdminReviewEmergencySessionRequestSchema = z
 
 export const AdminReviewEmergencySessionResponseSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     review_status: z.enum(['appropriate', 'inappropriate']),
     reviewed_at: TimestampSchema,
   })
@@ -263,8 +264,8 @@ export const AdminReviewEmergencySessionResponseSchema = z
 
 export const AdminSecurityFlagDtoSchema = z
   .object({
-    id: UuidSchema,
-    user_id: UuidSchema,
+    id: DocIdSchema,
+    user_id: DocIdSchema,
     flag_type: z.string(),
     details: z.record(z.unknown()),
     created_at: TimestampSchema,
@@ -281,13 +282,13 @@ export const AdminSecurityFlagsResponseSchema = z
 export const AdminResolveDrugRequestSchema = z
   .object({
     action: z.enum(['added', 'rejected']),
-    drug_id: UuidSchema.optional(),
+    drug_id: DocIdSchema.optional(),
   })
   .strict();
 
 export const AdminResolveDrugResponseSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     status: z.enum(['added', 'rejected']),
   })
   .strict();
@@ -300,7 +301,7 @@ export const AdminMetricsResponseSchema = z
     override_rate_by_doctor: z.array(
       z
         .object({
-          doctor_id: UuidSchema,
+          doctor_id: DocIdSchema,
           doctor_name: z.string(),
           override_rate: z.number().min(0).max(1),
         })

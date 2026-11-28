@@ -1,63 +1,86 @@
 'use client';
 
-import type { MeResponse } from '@smarthealth/contracts';
 import {
+  getMultiFactorResolver,
   GoogleAuthProvider,
   signInWithEmailAndPassword,
   signInWithPopup,
+  type MultiFactorError,
+  type User,
 } from 'firebase/auth';
-import { LockKeyhole, ShieldCheck } from 'lucide-react';
+import { Loader2, LockKeyhole, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
-import { apiFetch } from '@/lib/api/client';
+import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
+import { completeSignIn } from '@/lib/auth/session-client';
 import {
   getFirebaseBrowserAuth,
-  syncFirebaseSessionCookie,
+  isFirebaseConfigured,
+  setPendingMfaResolver,
 } from '@/lib/firebase/client';
 
-function resolvePortalHome(role: MeResponse['role'], prefix: string): string {
-  switch (role) {
-    case 'doctor':
-      return `${prefix}/doctor`;
-    case 'pharmacist':
-      return `${prefix}/pharmacy`;
-    case 'paramedic':
-      return `${prefix}/er`;
-    case 'admin':
-      return `${prefix}/admin`;
-    default:
-      return `${prefix}/not-authorized`;
-  }
+function readNextParam(): string | null {
+  if (typeof window === 'undefined') return null;
+  return new URLSearchParams(window.location.search).get('next');
 }
 
 export default function LoginPage() {
   const locale = useLocale() as 'ar' | 'en';
-  const prefix = locale === 'ar' ? '' : `/${locale}`;
+  const prefix = localePrefix(locale);
   const router = useRouter();
   const tApp = useTranslations('app');
   const tAuth = useTranslations('auth');
-  const tErr = useTranslations('errors');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<unknown>(null);
+  const [resuming, setResuming] = useState(true);
+  const [error, setError] = useState<unknown>(
+    isFirebaseConfigured() ? null : new AuthFlowError('FIREBASE_NOT_CONFIGURED'),
+  );
+  const resumedOnce = useRef(false);
 
-  const completeStaffLogin = async (token: string) => {
-    await syncFirebaseSessionCookie(token);
-    try {
-      const me = await apiFetch<MeResponse>('/v1/me', { locale });
-      if (['doctor', 'pharmacist', 'paramedic', 'admin'].includes(me.role)) {
-        router.push(resolvePortalHome(me.role, prefix) as never);
-        return;
-      }
-    } catch {
-      // User does not have an active staff profile yet; request admin approval.
+  const finish = async (user: User) => {
+    const { destination } = await completeSignIn(user, locale, readNextParam());
+    router.replace(destination as never);
+  };
+
+  // Already signed in (e.g. the cookie expired but Firebase still holds a session): resume silently.
+  useEffect(() => {
+    if (resumedOnce.current) return;
+    resumedOnce.current = true;
+    const auth = getFirebaseBrowserAuth();
+    if (!auth) {
+      setResuming(false);
+      return;
     }
-    await fetch('/api/staff-requests', { method: 'POST' });
-    router.push(`${prefix}/pending-approval` as never);
+    void auth
+      .authStateReady()
+      .then(async () => {
+        if (auth.currentUser) await finish(auth.currentUser);
+      })
+      .catch((err: unknown) => setError(err))
+      .finally(() => setResuming(false));
+  }, []);
+
+  const handleSignInError = (err: unknown) => {
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code: unknown }).code)
+        : '';
+    const auth = getFirebaseBrowserAuth();
+    if (code === 'auth/multi-factor-auth-required' && auth) {
+      setPendingMfaResolver(getMultiFactorResolver(auth, err as MultiFactorError));
+      const next = readNextParam();
+      router.push(
+        `${prefix}/mfa/verify${next ? `?next=${encodeURIComponent(next)}` : ''}` as never,
+      );
+      return;
+    }
+    setError(err);
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -65,17 +88,15 @@ export default function LoginPage() {
     setError(null);
     const auth = getFirebaseBrowserAuth();
     if (!auth) {
-      setError(new Error(tErr('GENERIC')));
+      setError(new AuthFlowError('FIREBASE_NOT_CONFIGURED'));
       return;
     }
-
     setSubmitting(true);
     try {
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-      const token = await cred.user.getIdToken();
-      await completeStaffLogin(token);
+      await finish(cred.user);
     } catch (err) {
-      setError(err);
+      handleSignInError(err);
     } finally {
       setSubmitting(false);
     }
@@ -85,22 +106,21 @@ export default function LoginPage() {
     setError(null);
     const auth = getFirebaseBrowserAuth();
     if (!auth) {
-      setError(new Error(tErr('GENERIC')));
+      setError(new AuthFlowError('FIREBASE_NOT_CONFIGURED'));
       return;
     }
-
     setSubmitting(true);
     try {
-      const provider = new GoogleAuthProvider();
-      const cred = await signInWithPopup(auth, provider);
-      const token = await cred.user.getIdToken();
-      await completeStaffLogin(token);
+      const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+      await finish(cred.user);
     } catch (err) {
-      setError(err);
+      handleSignInError(err);
     } finally {
       setSubmitting(false);
     }
   };
+
+  const busy = submitting || resuming;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-6">
@@ -117,7 +137,7 @@ export default function LoginPage() {
         <p className="mt-2 text-sm text-muted-foreground">{tAuth('loginSubtitle')}</p>
 
         {error !== null && (
-          <div className="mt-4">
+          <div className="mt-4" data-testid="login-error">
             <ProblemAlert error={error} />
           </div>
         )}
@@ -129,6 +149,7 @@ export default function LoginPage() {
             </label>
             <input
               id="login-email"
+              name="email"
               type="email"
               required
               autoComplete="username"
@@ -145,6 +166,7 @@ export default function LoginPage() {
             </label>
             <input
               id="login-password"
+              name="password"
               type="password"
               required
               autoComplete="current-password"
@@ -157,24 +179,38 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={busy}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-95 disabled:opacity-50"
           >
-            <LockKeyhole className="h-4 w-4" />
-            <span>{submitting ? '…' : tAuth('signIn')}</span>
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>{tAuth('signIn')}</span>
           </button>
         </form>
 
         <div className="mt-4">
           <button
             type="button"
-            disabled={submitting}
+            disabled={busy}
             onClick={() => void handleGoogleSignIn()}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50"
           >
             <span>{tAuth('signInWithGoogle')}</span>
           </button>
         </div>
+
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          {tAuth('noAccount')}{' '}
+          <Link
+            href={`${prefix}/register` as never}
+            className="font-bold text-primary hover:underline"
+          >
+            {tAuth('createAccount')}
+          </Link>
+        </p>
       </div>
     </main>
   );

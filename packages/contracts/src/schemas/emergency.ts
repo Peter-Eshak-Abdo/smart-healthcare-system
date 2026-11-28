@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   AllergySeveritySchema,
   BloodTypeSchema,
+  DocIdSchema,
   SexSchema,
   TimestampSchema,
   UuidSchema,
@@ -23,7 +24,7 @@ export const EmergencySessionParamSchema = z
 
 export const EmergencySessionSummarySchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     expires_at: TimestampSchema,
     low_confidence: z.boolean(),
   })
@@ -109,7 +110,7 @@ export const EmergencyProfileResponseSchema = z
   .object({
     session: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         expires_at: TimestampSchema,
         low_confidence: z.boolean(),
         method: z.enum(['face', 'emergency_card_qr', 'manual_search']),

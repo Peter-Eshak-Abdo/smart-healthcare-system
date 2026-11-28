@@ -14,6 +14,7 @@ export default async function NotAuthorizedPage({
   const prefix = locale === 'en' ? '/en' : '';
   const tAuth = await getTranslations('auth');
   const tCommon = await getTranslations('nav.common');
+  const tErr = await getTranslations('errors');
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-6">
@@ -22,6 +23,9 @@ export default async function NotAuthorizedPage({
           <ShieldAlert className="h-6 w-6" />
         </div>
         <h1 className="mt-4 text-xl font-bold text-foreground">{tAuth('notAuthorizedTitle')}</h1>
+        {reason === 'suspended' && (
+          <p className="mt-2 text-sm text-muted-foreground">{tErr('ACCOUNT_SUSPENDED')}</p>
+        )}
         {reason === 'license' && (
           <p className="mt-2 text-sm text-muted-foreground">{tAuth('notAuthorizedLicense')}</p>
         )}
