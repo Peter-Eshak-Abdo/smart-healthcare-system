@@ -52,3 +52,7 @@ mobile-app/coverage/
 .DS_Store
 Thumbs.db
 *.log
+
+# Playwright
+web-admin/test-results/
+web-admin/playwright-report/
