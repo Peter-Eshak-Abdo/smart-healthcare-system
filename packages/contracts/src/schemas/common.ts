@@ -4,6 +4,11 @@ import { z } from 'zod';
 extendZodWithOpenApi(z);
 
 export const UuidSchema = z.string().uuid();
+/**
+ * Firestore document id: Firebase Auth UIDs (28 chars), seeded slugs (`fac-cairo-clinic-01`,
+ * `drug-amoxil-500`) and server-generated UUIDs. No `/`, so it can never address a sub-path.
+ */
+export const DocIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/, 'Invalid id');
 export const TimestampSchema = z.string().datetime({ offset: true });
 export const DateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
 export const PhoneE164Schema = z.string().regex(/^\+[1-9]\d{6,14}$/, 'Expected E.164 phone');
@@ -183,7 +188,7 @@ export function createPageResponseSchema<T extends z.ZodTypeAny>(itemSchema: T) 
 
 export const IdParamSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
   })
   .strict();
 

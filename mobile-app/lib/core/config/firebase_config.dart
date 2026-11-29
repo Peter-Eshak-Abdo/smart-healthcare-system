@@ -21,6 +21,10 @@ class FirebaseConfig {
     defaultValue: '/downloads/smarthealth.apk',
   );
 
+  /// `host:port` of the Firebase Auth emulator for local demos / tests, e.g. `10.0.2.2:9099`.
+  static const String authEmulatorHost =
+      String.fromEnvironment('FIREBASE_AUTH_EMULATOR_HOST');
+
   static bool _initialized = false;
 
   static bool get isInitialized => _initialized;
@@ -55,6 +59,13 @@ class FirebaseConfig {
       } else {
         await Firebase.initializeApp();
       }
+      if (authEmulatorHost.contains(':')) {
+        final List<String> parts = authEmulatorHost.split(':');
+        await FirebaseAuth.instance.useAuthEmulator(
+          parts.first,
+          int.tryParse(parts.last) ?? 9099,
+        );
+      }
       _initialized = true;
     } catch (_) {
       // Allows widget tests and offline emergency card access without native Firebase config.
@@ -62,10 +73,19 @@ class FirebaseConfig {
     }
   }
 
-  static Future<String?> currentIdToken() async {
+  static bool get isSignedIn {
+    if (!_initialized && Firebase.apps.isEmpty) return false;
+    try {
+      return FirebaseAuth.instance.currentUser != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<String?> currentIdToken({bool forceRefresh = false}) async {
     if (!_initialized && Firebase.apps.isEmpty) return null;
     try {
-      return await FirebaseAuth.instance.currentUser?.getIdToken();
+      return await FirebaseAuth.instance.currentUser?.getIdToken(forceRefresh);
     } catch (_) {
       return null;
     }
@@ -76,6 +96,9 @@ class FirebaseConfig {
     required String password,
   }) async {
     await initializeSafely();
+    if (!_initialized && Firebase.apps.isEmpty) {
+      throw FirebaseAuthException(code: 'not-configured');
+    }
     return FirebaseAuth.instance.signInWithEmailAndPassword(
       email: email.trim(),
       password: password,

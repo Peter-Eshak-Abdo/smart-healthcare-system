@@ -43,12 +43,24 @@ class DeviceKeyService {
     return base64Encode(raw);
   }
 
-  Future<String> signChallenge(String challengeToken) async {
+  /// Signs the server's framed step-up payload:
+  /// `"SH-STEPUP-v1" 0x00 nonce 0x00 purpose 0x00 deviceId` (see backend `buildStepUpSignedPayload`).
+  Future<String> signStepUpChallenge({
+    required String nonceB64,
+    required String purpose,
+    required String deviceId,
+  }) async {
     final EcKeyPair pair = await _getOrCreateKeyPair();
-    final Signature sig = await _ecdsa.sign(
-      utf8.encode(challengeToken),
-      keyPair: pair,
-    );
+    final List<int> message = <int>[
+      ...utf8.encode('SH-STEPUP-v1'),
+      0,
+      ...base64Decode(nonceB64),
+      0,
+      ...utf8.encode(purpose),
+      0,
+      ...utf8.encode(deviceId),
+    ];
+    final Signature sig = await _ecdsa.sign(message, keyPair: pair);
     return base64Encode(sig.bytes);
   }
 }

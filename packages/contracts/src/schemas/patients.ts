@@ -6,9 +6,9 @@ import {
   ConditionStatusSchema,
   ConsentTypeSchema,
   ContactRelationshipSchema,
-  createPageResponseSchema,
   DataSourceSchema,
   DateSchema,
+  DocIdSchema,
   EncounterTypeSchema,
   EncounterVisibilitySchema,
   LocalizedTextSchema,
@@ -20,6 +20,7 @@ import {
   SexSchema,
   TimestampSchema,
   UuidSchema,
+  createPageResponseSchema,
 } from './common.js';
 
 export const OnboardingConsentSchema = z
@@ -42,7 +43,7 @@ export const PatientOnboardingRequestSchema = z
 
 export const PatientOnboardingResponseSchema = z
   .object({
-    patient_id: UuidSchema,
+    patient_id: DocIdSchema,
     mrn: MrnSchema,
     date_of_birth: DateSchema,
     sex: SexSchema,
@@ -75,7 +76,7 @@ export const ConsentResponseSchema = z
 
 export const AllergyDtoSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     allergen_type: AllergenTypeSchema,
     allergen: z
       .object({
@@ -94,7 +95,7 @@ export const AllergyDtoSchema = z
 
 export const ChronicConditionDtoSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     icd10_code: z.string().nullable(),
     name: LocalizedTextSchema,
     status: ConditionStatusSchema,
@@ -106,7 +107,7 @@ export const CurrentMedicationDtoSchema = z
   .object({
     drug: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         display: z.string(),
       })
       .strict(),
@@ -174,18 +175,18 @@ export const DiagnosisSummaryDtoSchema = z
 export const MedicalHistoryEncounterItemSchema = z
   .object({
     kind: z.literal('encounter'),
-    id: UuidSchema,
+    id: DocIdSchema,
     started_at: TimestampSchema,
     encounter_type: EncounterTypeSchema,
     facility: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         name: z.string(),
       })
       .strict(),
     doctor: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         name: z.string(),
         specialty: z
           .object({
@@ -226,19 +227,19 @@ export const EncounterIdParamSchema = z
 
 export const PatientEncounterDetailSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     started_at: TimestampSchema,
     ended_at: TimestampSchema.nullable(),
     encounter_type: EncounterTypeSchema,
     facility: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         name: z.string(),
       })
       .strict(),
     doctor: z
       .object({
-        id: UuidSchema,
+        id: DocIdSchema,
         name: z.string(),
       })
       .strict(),
@@ -248,7 +249,7 @@ export const PatientEncounterDetailSchema = z
     prescriptions: z.array(
       z
         .object({
-          id: UuidSchema,
+          id: DocIdSchema,
           rx_number: RxNumberSchema,
           status: PrescriptionStatusSchema,
         })
@@ -275,7 +276,7 @@ export const UpdateEncounterVisibilityRequestSchema = z
 
 export const UpdateEncounterVisibilityResponseSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     visibility: EncounterVisibilitySchema,
   })
   .strict();
@@ -286,7 +287,7 @@ export const PatientPrescriptionsQuerySchema = PaginationQuerySchema.extend({
 
 export const PatientPrescriptionListItemSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     rx_number: RxNumberSchema,
     status: PrescriptionStatusSchema,
     issued_at: TimestampSchema,
@@ -329,7 +330,7 @@ export const EmergencyContactPatchSchema = EmergencyContactInputSchema.partial()
 
 export const EmergencyContactDtoSchema = z
   .object({
-    id: UuidSchema,
+    id: DocIdSchema,
     full_name: z.string(),
     relationship: ContactRelationshipSchema,
     phone: z.string(),

@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { LocaleSchema, LocalizedTextSchema, TimestampSchema, UuidSchema } from './common.js';
+import {
+  DocIdSchema,
+  LocaleSchema,
+  LocalizedTextSchema,
+  TimestampSchema,
+  UuidSchema,
+} from './common.js';
 
 export const TriageLevelSchema = z.enum([
   'emergency',
@@ -83,7 +89,7 @@ export const AssistantSessionDetailResponseSchema = z
     messages: z.array(
       z
         .object({
-          id: UuidSchema,
+          id: DocIdSchema,
           role: z.enum(['user', 'assistant']),
           text: z.string(),
           triage_level: TriageLevelSchema.nullable(),

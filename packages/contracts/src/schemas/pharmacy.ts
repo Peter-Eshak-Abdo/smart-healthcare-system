@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import {
   AllergySeveritySchema,
-  createPageResponseSchema,
   DateSchema,
+  DocIdSchema,
   LicenseStatusSchema,
   PaginationQuerySchema,
   PrescriptionStatusSchema,
@@ -11,6 +11,7 @@ import {
   SexSchema,
   TimestampSchema,
   UuidSchema,
+  createPageResponseSchema,
 } from './common.js';
 import { PrescriptionDetailSchema } from './prescriptions.js';
 
@@ -18,7 +19,7 @@ export const VerifyPickupTokenModeSchema = z
   .object({
     mode: z.literal('pickup_token'),
     pickup_token: z.string().startsWith('SH1.'),
-    pharmacy_id: UuidSchema,
+    pharmacy_id: DocIdSchema,
   })
   .strict();
 
@@ -27,7 +28,7 @@ export const VerifyRxCodeSmsModeSchema = z
     mode: z.literal('rx_code'),
     rx_number: RxNumberSchema,
     verification_code: z.string().trim().min(4).max(12),
-    pharmacy_id: UuidSchema,
+    pharmacy_id: DocIdSchema,
     presence: z.discriminatedUnion('method', [
       z
         .object({
@@ -136,7 +137,7 @@ export const DispenseItemInputSchema = z
   .object({
     prescription_item_id: UuidSchema,
     quantity: z.number().positive(),
-    substituted_drug_id: UuidSchema.nullable().optional(),
+    substituted_drug_id: DocIdSchema.nullable().optional(),
     batch_number: z.string().trim().max(64).optional(),
     expiry_date: DateSchema.optional(),
   })
@@ -190,7 +191,7 @@ export const PharmacyHistoryItemSchema = z
     prescription_id: UuidSchema,
     rx_number: RxNumberSchema,
     dispensed_at: TimestampSchema,
-    pharmacy_id: UuidSchema,
+    pharmacy_id: DocIdSchema,
     item_count: z.number().int(),
   })
   .strict();

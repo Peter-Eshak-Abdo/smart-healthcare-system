@@ -16,7 +16,10 @@ class StepUpService {
   final DeviceKeyService _deviceKey;
   final LocalAuthentication _localAuth;
 
-  Future<String?> runBiometricStepUp({required String reason}) async {
+  Future<String?> runBiometricStepUp({
+    required String reason,
+    String purpose = 'pickup_token',
+  }) async {
     if (!PlatformServices.supportsBiometrics) return null;
     try {
       final bool supported = await _localAuth.isDeviceSupported();
@@ -37,17 +40,22 @@ class StepUpService {
     final String deviceId = await _deviceKey.getOrCreateDeviceId();
     final Map<String, Object?> ch = await _api.postJson(
       '/v1/auth/step-up/challenge',
-      body: <String, Object?>{'device_id': deviceId},
+      body: <String, Object?>{'device_id': deviceId, 'purpose': purpose},
     );
-    final String challengeToken = ch['challenge_token']?.toString() ?? '';
-    if (challengeToken.isEmpty) return null;
+    final String challengeId = ch['challenge_id']?.toString() ?? '';
+    final String nonceB64 = ch['nonce_b64']?.toString() ?? '';
+    if (challengeId.isEmpty || nonceB64.isEmpty) return null;
 
-    final String signatureB64 = await _deviceKey.signChallenge(challengeToken);
+    final String signatureB64 = await _deviceKey.signStepUpChallenge(
+      nonceB64: nonceB64,
+      purpose: purpose,
+      deviceId: deviceId,
+    );
     final Map<String, Object?> verified = await _api.postJson(
       '/v1/auth/step-up/verify',
       body: <String, Object?>{
+        'challenge_id': challengeId,
         'device_id': deviceId,
-        'challenge_token': challengeToken,
         'signature_b64': signatureB64,
       },
     );

@@ -201,4 +201,166 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get platformScannerUnavailable =>
       'ماسح QR المباشر مش متاح على النظام ده. اكتب كود الروشتة SH1. يدوي تحت.';
+
+  @override
+  String get authNoAccount => 'معندكش حساب؟';
+
+  @override
+  String get authCreateAccount => 'اعمل حساب جديد';
+
+  @override
+  String get authHaveAccount => 'عندك حساب؟ سجّل دخول';
+
+  @override
+  String get authEmail => 'البريد الإلكتروني';
+
+  @override
+  String get authRegisterTitle => 'إنشاء حساب جديد';
+
+  @override
+  String get authStepCredentials => 'بيانات الدخول';
+
+  @override
+  String get authStepPersonal => 'البيانات الشخصية';
+
+  @override
+  String get authAccountType => 'نوع الحساب';
+
+  @override
+  String get authRoleDoctor => 'طبيب';
+
+  @override
+  String get authFullName => 'الاسم بالكامل';
+
+  @override
+  String get authPhone => 'رقم الموبايل';
+
+  @override
+  String get authConfirmPassword => 'تأكيد كلمة السر';
+
+  @override
+  String get authNationalId => 'الرقم القومي (14 رقم)';
+
+  @override
+  String get authNationalIdOptional => 'الرقم القومي (اختياري)';
+
+  @override
+  String get authDateOfBirth => 'تاريخ الميلاد';
+
+  @override
+  String get authSex => 'النوع';
+
+  @override
+  String get authMale => 'ذكر';
+
+  @override
+  String get authFemale => 'أنثى';
+
+  @override
+  String get authBloodType => 'فصيلة الدم';
+
+  @override
+  String get authBloodUnknown => 'مش عارف';
+
+  @override
+  String get authLicenseNumber => 'رقم ترخيص مزاولة المهنة';
+
+  @override
+  String get authSpecialty => 'التخصص (اختياري)';
+
+  @override
+  String get authAcceptTerms => 'موافق على شروط الاستخدام وسياسة الخصوصية';
+
+  @override
+  String get authNext => 'التالي';
+
+  @override
+  String get authBack => 'السابق';
+
+  @override
+  String get authSubmitRegister => 'إنشاء الحساب';
+
+  @override
+  String get authErrRequired => 'الحقل ده مطلوب';
+
+  @override
+  String get authErrEmail => 'اكتب بريد إلكتروني صحيح';
+
+  @override
+  String get authErrPhone => 'اكتب رقم موبايل صحيح، مثلاً 01001234567';
+
+  @override
+  String get authErrPasswordShort => 'كلمة السر لازم تكون 8 حروف على الأقل';
+
+  @override
+  String get authErrPasswordMismatch => 'كلمة السر وتأكيدها مش زي بعض';
+
+  @override
+  String get authErrNationalId => 'الرقم القومي لازم يكون 14 رقم';
+
+  @override
+  String get authErrLicense => 'رقم الترخيص مطلوب للطاقم الطبي';
+
+  @override
+  String get authErrTerms => 'لازم توافق على الشروط الأول';
+
+  @override
+  String get authPendingTitle => 'حسابك قيد المراجعة';
+
+  @override
+  String get authPendingBody =>
+      'استلمنا بيانات الترخيص بتاعتك. أول ما الإدارة توثّق الترخيص هتقدر تدخل على طول.';
+
+  @override
+  String get authCheckAgain => 'اتأكد تاني';
+
+  @override
+  String get authWebOnlyTitle => 'استخدم بوابة الويب';
+
+  @override
+  String get authWebOnlyBody =>
+      'حسابات الأطباء والإدارة بتشتغل من بوابة الويب. افتحها من المتصفح وسجّل بنفس البيانات.';
+
+  @override
+  String get errInvalidCredentials => 'البريد الإلكتروني أو كلمة السر غلط.';
+
+  @override
+  String get errTooManyAttempts => 'محاولات كتير. استنى شوية وجرّب تاني.';
+
+  @override
+  String get errOffline => 'مفيش اتصال بالإنترنت أو السيرفر مش متاح.';
+
+  @override
+  String get errFirebaseNotConfigured =>
+      'إعدادات Firebase مش موجودة في التطبيق (dart-define).';
+
+  @override
+  String get errEmailTaken =>
+      'البريد الإلكتروني ده متسجل قبل كده. جرّب تسجّل دخول.';
+
+  @override
+  String get errPhoneTaken => 'رقم الموبايل ده متسجل قبل كده.';
+
+  @override
+  String get errNationalIdTaken => 'الرقم القومي ده متسجل لحساب تاني.';
+
+  @override
+  String get errNationalIdInvalid =>
+      'الرقم القومي مش صحيح أو مش مطابق لتاريخ الميلاد.';
+
+  @override
+  String get errValidation => 'في بيانات ناقصة أو مش مظبوطة، راجعها.';
+
+  @override
+  String get errProfileMissing =>
+      'الحساب ده مش متسجل عندنا. اعمل حساب جديد الأول.';
+
+  @override
+  String get errSuspended => 'الحساب ده موقوف. كلّم الإدارة.';
+
+  @override
+  String get errSessionEnded => 'الجلسة خلصت، سجّل دخول تاني.';
+
+  @override
+  String get errGeneric => 'حصلت مشكلة غير متوقعة، جرّب تاني.';
 }

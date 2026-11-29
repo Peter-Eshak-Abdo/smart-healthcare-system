@@ -202,4 +202,172 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get platformScannerUnavailable =>
       'Live QR camera scanner is unavailable on this platform. Enter the SH1. token manually below.';
+
+  @override
+  String get authNoAccount => 'Don\'t have an account?';
+
+  @override
+  String get authCreateAccount => 'Create a new account';
+
+  @override
+  String get authHaveAccount => 'Have an account? Sign in';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authRegisterTitle => 'Create a new account';
+
+  @override
+  String get authStepCredentials => 'Sign-in details';
+
+  @override
+  String get authStepPersonal => 'Personal details';
+
+  @override
+  String get authAccountType => 'Account type';
+
+  @override
+  String get authRoleDoctor => 'Doctor';
+
+  @override
+  String get authFullName => 'Full name';
+
+  @override
+  String get authPhone => 'Mobile number';
+
+  @override
+  String get authConfirmPassword => 'Confirm password';
+
+  @override
+  String get authNationalId => 'National ID (14 digits)';
+
+  @override
+  String get authNationalIdOptional => 'National ID (optional)';
+
+  @override
+  String get authDateOfBirth => 'Date of birth';
+
+  @override
+  String get authSex => 'Sex';
+
+  @override
+  String get authMale => 'Male';
+
+  @override
+  String get authFemale => 'Female';
+
+  @override
+  String get authBloodType => 'Blood type';
+
+  @override
+  String get authBloodUnknown => 'Don\'t know';
+
+  @override
+  String get authLicenseNumber => 'Professional licence number';
+
+  @override
+  String get authSpecialty => 'Specialty (optional)';
+
+  @override
+  String get authAcceptTerms =>
+      'I accept the terms of service and privacy policy';
+
+  @override
+  String get authNext => 'Next';
+
+  @override
+  String get authBack => 'Back';
+
+  @override
+  String get authSubmitRegister => 'Create account';
+
+  @override
+  String get authErrRequired => 'This field is required';
+
+  @override
+  String get authErrEmail => 'Enter a valid email';
+
+  @override
+  String get authErrPhone => 'Enter a valid mobile number, e.g. 01001234567';
+
+  @override
+  String get authErrPasswordShort => 'Password must be at least 8 characters';
+
+  @override
+  String get authErrPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get authErrNationalId => 'National ID must be 14 digits';
+
+  @override
+  String get authErrLicense => 'Licence number is required for clinical staff';
+
+  @override
+  String get authErrTerms => 'You must accept the terms first';
+
+  @override
+  String get authPendingTitle => 'Your account is under review';
+
+  @override
+  String get authPendingBody =>
+      'We received your licence details. You can sign in as soon as an administrator verifies your licence.';
+
+  @override
+  String get authCheckAgain => 'Check again';
+
+  @override
+  String get authWebOnlyTitle => 'Use the web portal';
+
+  @override
+  String get authWebOnlyBody =>
+      'Doctor and admin accounts work from the web portal. Open it in a browser and sign in with the same details.';
+
+  @override
+  String get errInvalidCredentials => 'Wrong email or password.';
+
+  @override
+  String get errTooManyAttempts =>
+      'Too many attempts. Please wait and try again.';
+
+  @override
+  String get errOffline =>
+      'No internet connection or the server is unreachable.';
+
+  @override
+  String get errFirebaseNotConfigured =>
+      'Firebase is not configured in this build (dart-define).';
+
+  @override
+  String get errEmailTaken =>
+      'This email is already registered. Try signing in.';
+
+  @override
+  String get errPhoneTaken => 'This mobile number is already registered.';
+
+  @override
+  String get errNationalIdTaken =>
+      'This National ID belongs to another account.';
+
+  @override
+  String get errNationalIdInvalid =>
+      'National ID is invalid or does not match the date of birth.';
+
+  @override
+  String get errValidation =>
+      'Some fields are missing or invalid. Please review them.';
+
+  @override
+  String get errProfileMissing =>
+      'This account is not registered yet. Please create an account first.';
+
+  @override
+  String get errSuspended =>
+      'This account is suspended. Contact the administrator.';
+
+  @override
+  String get errSessionEnded => 'Your session ended. Please sign in again.';
+
+  @override
+  String get errGeneric => 'Something went wrong. Please try again.';
 }

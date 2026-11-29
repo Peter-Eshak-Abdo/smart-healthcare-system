@@ -8,6 +8,7 @@ import '../../../core/platform/platform_services.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/presentation/sign_out_button.dart';
 
 class RxScanScreen extends ConsumerStatefulWidget {
   const RxScanScreen({super.key});
@@ -90,7 +91,10 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
     final ShColors colors = context.shColors;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.modePharmacist)),
+      appBar: AppBar(
+        title: Text(l10n.modePharmacist),
+        actions: const <Widget>[SignOutButton()],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsetsDirectional.all(16),

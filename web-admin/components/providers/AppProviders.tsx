@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { startSessionCookieSync } from '@/lib/firebase/client';
 
 export type ThemeMode = 'light' | 'dark' | 'emergency' | 'sunlight';
 
@@ -46,6 +47,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  // Refresh the HTTP-only session cookie whenever Firebase rotates the ID token (hourly).
+  useEffect(() => startSessionCookieSync(), []);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>

@@ -1,0 +1,94 @@
+import type { MeResponse } from '@smarthealth/contracts';
+import { ApiRequestError } from '@/lib/api/errors';
+
+export type WebLocale = 'ar' | 'en';
+
+export function localePrefix(locale: WebLocale): string {
+  return locale === 'ar' ? '' : `/${locale}`;
+}
+
+const STAFF_ROLES = new Set<MeResponse['role']>(['doctor', 'pharmacist', 'paramedic']);
+
+/**
+ * Single source of truth for "where does this account land after sign-in".
+ * Staff whose licence is not verified land on the pending screen instead of a portal,
+ * which is what prevents the old /login -> /doctor -> /not-authorized -> /login loop.
+ */
+export function resolvePortalHome(
+  me: Pick<MeResponse, 'role' | 'status' | 'practitioner'>,
+  locale: WebLocale,
+): string {
+  const prefix = localePrefix(locale);
+  if (me.status !== 'active' && me.status !== 'pending_verification') {
+    return `${prefix}/not-authorized?reason=suspended`;
+  }
+  if (STAFF_ROLES.has(me.role) && me.practitioner?.license_status !== 'verified') {
+    return `${prefix}/pending-approval`;
+  }
+  switch (me.role) {
+    case 'patient':
+      return `${prefix}/patient`;
+    case 'doctor':
+      return `${prefix}/doctor`;
+    case 'pharmacist':
+      return `${prefix}/pharmacy`;
+    case 'paramedic':
+      return `${prefix}/er`;
+    case 'admin':
+      return `${prefix}/admin`;
+    default:
+      return `${prefix}/not-authorized`;
+  }
+}
+
+/** Only allow same-origin relative `next` targets (no open redirects). */
+export function safeNextPath(next: string | null | undefined): string | null {
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return null;
+  if (/^\/(en\/)?(login|register|pending-approval|mfa)/.test(next)) return null;
+  return next;
+}
+
+const FIREBASE_CODE_TO_KEY: Record<string, string> = {
+  'auth/invalid-credential': 'INVALID_CREDENTIALS',
+  'auth/invalid-login-credentials': 'INVALID_CREDENTIALS',
+  'auth/wrong-password': 'INVALID_CREDENTIALS',
+  'auth/user-not-found': 'INVALID_CREDENTIALS',
+  'auth/invalid-email': 'INVALID_CREDENTIALS',
+  'auth/too-many-requests': 'TOO_MANY_ATTEMPTS',
+  'auth/user-disabled': 'USER_DISABLED',
+  'auth/popup-closed-by-user': 'POPUP_CLOSED',
+  'auth/cancelled-popup-request': 'POPUP_CLOSED',
+  'auth/network-request-failed': 'OFFLINE',
+  'auth/invalid-api-key': 'FIREBASE_NOT_CONFIGURED',
+  'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'FIREBASE_NOT_CONFIGURED',
+  'auth/configuration-not-found': 'FIREBASE_NOT_CONFIGURED',
+  'auth/email-already-in-use': 'email_already_registered',
+  'auth/weak-password': 'weak_password',
+};
+
+export class AuthFlowError extends Error {
+  constructor(readonly key: string) {
+    super(key);
+    this.name = 'AuthFlowError';
+  }
+}
+
+/** Translate any error thrown in the auth flow to an `errors.*` message key. */
+export function authErrorKey(err: unknown): string {
+  if (err instanceof AuthFlowError) return err.key;
+  if (err instanceof ApiRequestError) {
+    // Prefer the specific backend detail (e.g. email_already_registered) when we have copy for it.
+    const detail = err.problem.detail;
+    if (detail && /^[a-z_]+$/.test(detail)) return detail;
+    const fieldMsg = err.problem.errors?.[0]?.message;
+    if (fieldMsg && /^[a-z_]+$/.test(fieldMsg)) return fieldMsg;
+    return err.code;
+  }
+  if (err instanceof TypeError && /fetch|network/i.test(err.message)) return 'API_UNREACHABLE';
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code: unknown }).code)
+      : '';
+  if (code && FIREBASE_CODE_TO_KEY[code]) return FIREBASE_CODE_TO_KEY[code];
+  return 'GENERIC';
+}

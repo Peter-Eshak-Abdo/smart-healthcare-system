@@ -1,29 +1,34 @@
 import createMiddleware from 'next-intl/middleware';
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { routing } from './i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
 
-const PROTECTED_SEGMENTS = ['/doctor', '/pharmacy', '/er', '/admin', '/print'];
+/** First path segment (after the optional locale) of every portal that needs a session. */
+const PROTECTED_SEGMENTS = new Set(['patient', 'doctor', 'pharmacy', 'er', 'admin', 'print']);
+
+function portalSegment(pathname: string): { locale: 'ar' | 'en'; segment: string | undefined } {
+  const parts = pathname.split('/').filter(Boolean);
+  if (parts[0] === 'ar' || parts[0] === 'en') {
+    return { locale: parts[0], segment: parts[1] };
+  }
+  return { locale: 'ar', segment: parts[0] };
+}
 
 export default function proxy(request: NextRequest) {
-  const response = intlMiddleware(request);
-
-  // Optimistic session cookie check (authoritative check runs in SSR requireRole & backend-api)
-  const pathname = request.nextUrl.pathname;
-  const isProtected = PROTECTED_SEGMENTS.some((seg) => pathname.includes(seg));
-  if (isProtected) {
+  // Optimistic cookie check only — authoritative checks run in requireRole() and in backend-api.
+  const { pathname, search } = request.nextUrl;
+  const { locale, segment } = portalSegment(pathname);
+  if (segment && PROTECTED_SEGMENTS.has(segment)) {
     const hasSessionCookie = Boolean(request.cookies.get('sh_id_token')?.value);
-
     if (!hasSessionCookie && process.env.NEXT_PUBLIC_ALLOW_DEMO_SHELL !== 'true') {
-      const locale = pathname.startsWith('/en') ? 'en' : 'ar';
-      const loginUrl = new URL(`/${locale}/login`, request.url);
-      loginUrl.searchParams.set('next', pathname);
-      return Response.redirect(loginUrl);
+      const loginUrl = new URL(locale === 'en' ? '/en/login' : '/login', request.url);
+      loginUrl.searchParams.set('next', `${pathname}${search}`);
+      return NextResponse.redirect(loginUrl);
     }
   }
 
-  return response;
+  return intlMiddleware(request);
 }
 
 export const config = {

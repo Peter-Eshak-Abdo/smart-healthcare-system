@@ -117,7 +117,11 @@ export function createStepUpService(
         type: 'spki',
       });
 
-      const valid = cryptoVerify('sha256', message, publicKey, signature);
+      // Accept DER (WebCrypto/Android Keystore) and raw r||s (Dart `cryptography`, iOS) ECDSA encodings.
+      const valid =
+        cryptoVerify('sha256', message, publicKey, signature) ||
+        (signature.length === 64 &&
+          cryptoVerify('sha256', message, { key: publicKey, dsaEncoding: 'ieee-p1363' }, signature));
       if (!valid) {
         throw new AppError('AUTH_STEP_UP_INVALID', { detail: 'invalid_signature' });
       }

@@ -1,270 +1,291 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import type { RegisterAccountRequest, RegisterAccountResponse } from '@smarthealth/contracts';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { Ambulance, Loader2, Pill, Stethoscope, UserRound, UserPlus } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { apiFetch } from '@/lib/api/client';
+import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
+import { completeSignIn } from '@/lib/auth/session-client';
+import { getFirebaseBrowserAuth, isFirebaseConfigured } from '@/lib/firebase/client';
 
-type AppRole = 'patient' | 'doctor' | 'pharmacist' | 'paramedic' | 'admin';
+type SelfRole = RegisterAccountRequest['role'];
+type BloodType = NonNullable<RegisterAccountRequest['blood_type']>;
+
+const BLOOD_TYPES: BloodType[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+const SPECIALTIES: Array<{ code: string; ar: string; en: string }> = [
+  { code: 'general_practice', ar: 'طب عام', en: 'General Practice' },
+  { code: 'internal_medicine', ar: 'باطنة', en: 'Internal Medicine' },
+  { code: 'cardiology', ar: 'قلب وأوعية دموية', en: 'Cardiology' },
+  { code: 'emergency_medicine', ar: 'طب الطوارئ', en: 'Emergency Medicine' },
+];
+
+const inputCls =
+  'w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring';
+
+function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-foreground">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
 
 export default function RegisterPage() {
+  const locale = useLocale() as 'ar' | 'en';
+  const prefix = localePrefix(locale);
+  const router = useRouter();
+  const tApp = useTranslations('app');
+  const tAuth = useTranslations('auth');
+
   const [step, setStep] = useState<1 | 2>(1);
-  const [role, setRole] = useState<AppRole>('patient');
-  const [phone, setPhone] = useState('');
+  const [role, setRole] = useState<SelfRole>('patient');
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-
-  const [fullName, setFullName] = useState('');
   const [nationalId, setNationalId] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [sex, setSex] = useState<'male' | 'female'>('male');
-  const [bloodType, setBloodType] = useState('O+');
+  const [bloodType, setBloodType] = useState<BloodType | 'unknown'>('unknown');
   const [licenseNumber, setLicenseNumber] = useState('');
   const [specialtyCode, setSpecialtyCode] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<unknown>(
+    isFirebaseConfigured() ? null : new AuthFlowError('FIREBASE_NOT_CONFIGURED'),
+  );
+  const [hint, setHint] = useState<string | null>(null);
 
-  const isMedicalStaff = role === 'doctor' || role === 'pharmacist' || role === 'paramedic';
+  const isStaff = role !== 'patient';
+  const roles: Array<{ value: SelfRole; label: string; icon: ReactNode }> = [
+    { value: 'patient', label: tAuth('rolePatient'), icon: <UserRound className="h-5 w-5" /> },
+    { value: 'doctor', label: tAuth('roleDoctor'), icon: <Stethoscope className="h-5 w-5" /> },
+    { value: 'pharmacist', label: tAuth('rolePharmacist'), icon: <Pill className="h-5 w-5" /> },
+    { value: 'paramedic', label: tAuth('roleParamedic'), icon: <Ambulance className="h-5 w-5" /> },
+  ];
 
-  function handleNext(e: FormEvent) {
+  const handleNext = (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
-    if (password.length < 8) {
-      setError('كلمة المرور يجب أن تكون 8 أحرف على الأقل');
-      return;
-    }
-    if (password !== confirmPassword) {
-      setError('كلمة المرور وتأكيد كلمة المرور غير متطابقتين');
-      return;
-    }
+    setHint(null);
+    if (password.length < 8) return setHint(tAuth('passwordTooShort'));
+    if (password !== confirmPassword) return setHint(tAuth('passwordMismatch'));
     setStep(2);
-  }
+  };
 
-  async function handleSubmit(e: FormEvent) {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setHint(null);
     setError(null);
-    if (isMedicalStaff && licenseNumber.trim().length < 3) {
-      setError('رقم الترخيص الطبي مطلوب للطاقم الطبي');
+    const nid = nationalId.trim();
+    if ((role === 'patient' || nid) && !/^\d{14}$/.test(nid)) {
+      return setHint(tAuth('nationalIdInvalid'));
+    }
+    if (isStaff && licenseNumber.trim().length < 3) return setHint(tAuth('licenseRequired'));
+    if (!acceptTerms) return setHint(tAuth('termsRequired'));
+
+    const auth = getFirebaseBrowserAuth();
+    if (!auth) {
+      setError(new AuthFlowError('FIREBASE_NOT_CONFIGURED'));
       return;
     }
-    setSuccess(true);
-  }
+
+    const payload: RegisterAccountRequest = {
+      role,
+      email: email.trim().toLowerCase(),
+      phone: phone.trim(),
+      password,
+      confirm_password: confirmPassword,
+      full_name: fullName.trim(),
+      date_of_birth: dateOfBirth,
+      sex,
+      preferred_locale: locale,
+      accept_terms: true,
+      ...(nid ? { national_id: nid } : {}),
+      ...(role === 'patient' ? { blood_type: bloodType } : {}),
+      ...(isStaff ? { license_number: licenseNumber.trim() } : {}),
+      ...(isStaff && specialtyCode ? { specialty_code: specialtyCode } : {}),
+    };
+
+    setSubmitting(true);
+    try {
+      await apiFetch<RegisterAccountResponse>('/v1/auth/register', {
+        method: 'POST',
+        body: payload,
+        locale,
+      });
+      // Account + claims already exist server-side, so the first token carries the role.
+      const cred = await signInWithEmailAndPassword(auth, payload.email, password);
+      const { destination } = await completeSignIn(cred.user, locale);
+      router.replace(destination as never);
+    } catch (err) {
+      setError(err);
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-8 shadow-lg border border-slate-100 transition-all duration-300">
-        <h1 className="text-2xl font-bold text-slate-900 text-center mb-2">
-          إنشاء حساب جديد — SmartHealth
-        </h1>
-        <p className="text-sm text-slate-500 text-center mb-6">
-          {step === 1 ? 'الخطوة 1: بيانات الدخول ونوع الحساب' : 'الخطوة 2: البيانات الشخصية'}
-        </p>
-
-        {/* Animated Stepper */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-600 text-white text-sm font-bold">
-              1
-            </span>
-            <span className="text-xs font-semibold text-slate-700">بيانات الدخول</span>
+    <main className="flex min-h-screen items-center justify-center bg-background p-4 sm:p-6">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-md sm:p-8">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+            <UserPlus className="h-6 w-6" aria-hidden="true" />
           </div>
-          <div className="flex-1 h-1 mx-3 rounded bg-slate-200 overflow-hidden">
-            <div
-              className={`h-full bg-teal-600 transition-all duration-500 ${
-                step === 2 ? 'w-full' : 'w-0'
-              }`}
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition-colors duration-300 ${
-                step === 2 ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'
-              }`}
-            >
-              2
-            </span>
-            <span className="text-xs font-semibold text-slate-700">البيانات الشخصية</span>
+          <div>
+            <p className="text-xs font-semibold text-primary">{tApp('name')}</p>
+            <h1 className="text-lg font-bold text-foreground">{tAuth('registerTitle')}</h1>
           </div>
         </div>
+        <p className="mt-2 text-sm text-muted-foreground">{tAuth('registerSubtitle')}</p>
 
-        {error && (
-          <div className="mb-4 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
-            {error}
+        <ol className="mt-6 flex items-center gap-3" aria-label="steps">
+          {[tAuth('stepCredentials'), tAuth('stepPersonal')].map((label, i) => {
+            const active = step >= i + 1;
+            return (
+              <li key={label} className="flex flex-1 items-center gap-2">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                    active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <span className="text-xs font-semibold text-foreground">{label}</span>
+              </li>
+            );
+          })}
+        </ol>
+
+        {(hint || error !== null) && (
+          <div className="mt-4 space-y-2" data-testid="register-error">
+            {hint ? (
+              <p role="alert" className="rounded-xl border border-destructive/40 bg-danger-surface p-3 text-sm font-semibold text-destructive">
+                {hint}
+              </p>
+            ) : null}
+            {error !== null ? <ProblemAlert error={error} /> : null}
           </div>
         )}
 
-        {success ? (
-          <div className="rounded-xl bg-teal-50 border border-teal-200 p-6 text-center text-teal-800">
-            تم إنشاء الحساب بنجاح! {role !== 'patient' && 'حسابك قيد المراجعة للتوثيق.'}
-          </div>
-        ) : step === 1 ? (
-          <form onSubmit={handleNext} className="space-y-4 animate-in fade-in duration-300">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">نوع الحساب</label>
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as AppRole)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-              >
-                <option value="patient">مريض (Patient)</option>
-                <option value="doctor">طبيب (Doctor)</option>
-                <option value="pharmacist">صيدلي (Pharmacist)</option>
-                <option value="paramedic">مسعف (Paramedic)</option>
-                <option value="admin">إدارة (Admin)</option>
-              </select>
+        {step === 1 ? (
+          <form onSubmit={handleNext} className="mt-5 space-y-4">
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium text-foreground">{tAuth('accountType')}</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {roles.map((r) => (
+                  <button
+                    key={r.value}
+                    type="button"
+                    aria-pressed={role === r.value}
+                    data-role={r.value}
+                    onClick={() => setRole(r.value)}
+                    className={`flex flex-col items-center gap-1 rounded-xl border px-2 py-3 text-xs font-semibold transition-colors ${
+                      role === r.value
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border text-muted-foreground hover:bg-muted'
+                    }`}
+                  >
+                    {r.icon}
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <Field id="reg-name" label={tAuth('fullName')}>
+              <input id="reg-name" name="full_name" required minLength={2} value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputCls} autoComplete="name" />
+            </Field>
+            <Field id="reg-email" label={tAuth('email')}>
+              <input id="reg-email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} dir="ltr" autoComplete="email" />
+            </Field>
+            <Field id="reg-phone" label={tAuth('phone')}>
+              <input id="reg-phone" name="phone" type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01001234567" className={inputCls} dir="ltr" autoComplete="tel" />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field id="reg-password" label={tAuth('password')}>
+                <input id="reg-password" name="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} dir="ltr" autoComplete="new-password" />
+              </Field>
+              <Field id="reg-confirm" label={tAuth('confirmPassword')}>
+                <input id="reg-confirm" name="confirm_password" type="password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputCls} dir="ltr" autoComplete="new-password" />
+              </Field>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">رقم الهاتف</label>
-              <input
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+201001234567"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">البريد الإلكتروني</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">كلمة المرور</label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">تأكيد كلمة المرور</label>
-              <input
-                type="password"
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-teal-600 py-3 text-sm font-semibold text-white hover:bg-teal-700 transition-colors"
-            >
-              التالي: البيانات الشخصية
+            <button type="submit" className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-95">
+              {tAuth('next')}
             </button>
           </form>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4 animate-in fade-in duration-300">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">الاسم الكامل</label>
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">الرقم القومي</label>
-              <input
-                type="text"
-                required
-                value={nationalId}
-                onChange={(e) => setNationalId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">تاريخ الميلاد</label>
-                <input
-                  type="date"
-                  required
-                  value={dateOfBirth}
-                  onChange={(e) => setDateOfBirth(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">النوع</label>
-                <select
-                  value={sex}
-                  onChange={(e) => setSex(e.target.value as 'male' | 'female')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-                >
-                  <option value="male">ذكر</option>
-                  <option value="female">أنثى</option>
+          <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
+            <Field id="reg-nid" label={isStaff ? tAuth('nationalIdOptional') : tAuth('nationalId')}>
+              <input id="reg-nid" name="national_id" inputMode="numeric" required={!isStaff} maxLength={14} value={nationalId} onChange={(e) => setNationalId(e.target.value.replace(/\D/g, ''))} className={`${inputCls} clinical-num`} dir="ltr" />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field id="reg-dob" label={tAuth('dateOfBirth')}>
+                <input id="reg-dob" name="date_of_birth" type="date" required value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} className={inputCls} dir="ltr" />
+              </Field>
+              <Field id="reg-sex" label={tAuth('sex')}>
+                <select id="reg-sex" name="sex" value={sex} onChange={(e) => setSex(e.target.value as 'male' | 'female')} className={inputCls}>
+                  <option value="male">{tAuth('male')}</option>
+                  <option value="female">{tAuth('female')}</option>
                 </select>
-              </div>
+              </Field>
             </div>
-
-            {role === 'patient' && (
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">فصيلة الدم</label>
-                <select
-                  value={bloodType}
-                  onChange={(e) => setBloodType(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-                >
-                  {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((b) => (
-                    <option key={b} value={b}>
+            {!isStaff ? (
+              <Field id="reg-blood" label={tAuth('bloodType')}>
+                <select id="reg-blood" name="blood_type" value={bloodType} onChange={(e) => setBloodType(e.target.value as BloodType)} className={inputCls}>
+                  <option value="unknown">{tAuth('bloodUnknown')}</option>
+                  {BLOOD_TYPES.map((b) => (
+                    <option key={b} value={b} dir="ltr">
                       {b}
                     </option>
                   ))}
                 </select>
-              </div>
-            )}
-
-            {isMedicalStaff && (
+              </Field>
+            ) : (
               <>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    رقم الترخيص الطبي
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={licenseNumber}
-                    onChange={(e) => setLicenseNumber(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">التخصص</label>
-                  <input
-                    type="text"
-                    value={specialtyCode}
-                    onChange={(e) => setSpecialtyCode(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-                  />
-                </div>
+                <Field id="reg-license" label={tAuth('licenseNumber')}>
+                  <input id="reg-license" name="license_number" required value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} className={inputCls} dir="ltr" />
+                </Field>
+                <Field id="reg-specialty" label={tAuth('specialty')}>
+                  <select id="reg-specialty" name="specialty_code" value={specialtyCode} onChange={(e) => setSpecialtyCode(e.target.value)} className={inputCls}>
+                    <option value="">{tAuth('specialtyNone')}</option>
+                    {SPECIALTIES.map((s) => (
+                      <option key={s.code} value={s.code}>
+                        {locale === 'ar' ? s.ar : s.en}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
               </>
             )}
-
-            <div className="flex gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                السابق
+            <label className="flex items-start gap-2 text-sm text-foreground">
+              <input type="checkbox" name="accept_terms" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="mt-1" />
+              <span>{tAuth('acceptTerms')}</span>
+            </label>
+            <div className="flex gap-3 pt-1">
+              <button type="button" disabled={submitting} onClick={() => setStep(1)} className="rounded-xl border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50">
+                {tAuth('back')}
               </button>
-              <button
-                type="submit"
-                className="flex-1 rounded-lg bg-teal-600 py-3 text-sm font-semibold text-white hover:bg-teal-700 transition-colors"
-              >
-                إنشاء الحساب
+              <button type="submit" disabled={submitting} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-95 disabled:opacity-50">
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                <span>{submitting ? tAuth('registering') : tAuth('submitRegister')}</span>
               </button>
             </div>
           </form>
         )}
+
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          {tAuth('haveAccount')}{' '}
+          <Link href={`${prefix}/login` as never} className="font-bold text-primary hover:underline">
+            {tAuth('signIn')}
+          </Link>
+        </p>
       </div>
     </main>
   );

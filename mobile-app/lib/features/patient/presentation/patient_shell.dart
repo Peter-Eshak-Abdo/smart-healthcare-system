@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/config/firebase_config.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/presentation/sign_out_button.dart';
 import 'ai_assistant_screen.dart';
 import 'emergency_contacts_screen.dart';
 import 'patient_history_screen.dart';
@@ -23,11 +22,7 @@ class PatientShell extends ConsumerStatefulWidget {
 class _PatientShellState extends ConsumerState<PatientShell> {
   late int _index = widget.initialTab;
 
-  Future<void> _signOut() async {
-    await ref.read(encryptedStorageProvider).wipeAllOnSignOut();
-    await FirebaseConfig.signOut();
-    if (mounted) context.go('/login');
-  }
+  Future<void> _signOut() => signOutAndReturnToLogin(context, ref);
 
   @override
   Widget build(BuildContext context) {
