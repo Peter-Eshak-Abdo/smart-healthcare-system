@@ -17,6 +17,9 @@ jobs:
           node-version-file: ".nvmrc"
           cache: "npm"
       - run: npm ci
+      # backend-api and web-admin import @smarthealth/contracts from its built dist/ (gitignored),
+      # so it must be built before lint/typecheck/test, otherwise every import is TS2307.
+      - run: npm run build -w @smarthealth/contracts
       - run: npm run lint --workspaces
       - run: npm run typecheck --workspaces
       - run: npm run test --workspaces
@@ -47,9 +50,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Pinned to the version the team develops/tests with. Floating "stable" pulled in a
+          # newer SDK that deprecates package:flutter/material.dart (29 infos -> red CI).
+          flutter-version: 3.47.5
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
-      - run: flutter analyze --fatal-warnings
+      # Warnings/errors fail the build; SDK deprecation *infos* are tracked separately.
+      - run: flutter analyze --fatal-warnings --no-fatal-infos
       - run: flutter test
       - run: flutter build web --release

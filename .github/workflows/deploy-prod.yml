@@ -17,6 +17,7 @@ jobs:
           node-version-file: ".nvmrc"
           cache: "npm"
       - run: npm ci
+      - run: npm run build -w @smarthealth/contracts
       - run: npm run lint --workspaces
       - run: npm run typecheck --workspaces
       - run: npm run test --workspaces
