@@ -1,3 +1,4 @@
+import { cryptoReadiness } from '../../security/crypto/keyring.js';
 import { randomInt } from 'node:crypto';
 import type {
   LicenseStatus,
@@ -101,6 +102,16 @@ export async function registerAccount(
   const fbAuth = deps.fbAuth;
   if (!db || !fbAuth) {
     throw new AppError('INTERNAL_ERROR', { detail: 'firebase_not_configured' });
+  }
+
+  // Patients store an encrypted national ID: refuse up-front (before creating any Firebase user)
+  // when the server has no encryption key, with a clear 503 instead of an opaque 500.
+  if (body.role === 'patient') {
+    const crypto = cryptoReadiness(deps.keyring);
+    if (!crypto.ok) {
+      deps.logger.error({ missing: crypto.missing }, 'patient sign-up blocked: encryption keys missing');
+      throw new AppError('INTERNAL_ERROR', { statusOverride: 503, detail: 'encryption_not_configured' });
+    }
   }
 
   const phone = normalizePhone(body.phone);
