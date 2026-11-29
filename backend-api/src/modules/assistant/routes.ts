@@ -21,6 +21,7 @@ import { ageBandOf } from '../emergency/routes.js';
 import { isMinorPatient } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
 import { evaluateRedFlagsFallback } from './red-flags.js';
+import { evaluateRedFlags } from '../../ai/triage/red-flags.js';
 
 const DISCLAIMER = {
   ar: 'هذه إرشادات عامة وليست تشخيصاً طبياً أو بديلاً عن استشارة الطبيب.',
@@ -137,21 +138,19 @@ export function assistantRoutes(deps: AppDeps): Router {
         if (!patSnap.exists) throw new AppError('RESOURCE_NOT_FOUND');
         const pat = patSnap.data() as PatientDoc;
 
-        await consumeAiQuota({
-          db,
-          env: deps.env,
-          userId: auth.userId,
-          bucket: 'patient_chat',
-          locale: session.locale,
-        });
-
-        await consumeAiQuota({
-          db,
-          env: deps.env,
-          userId: auth.userId,
-          bucket: 'patient_chat',
-          locale: session.locale,
-        });
+        // Charge the daily AI quota ONCE per message (it used to be charged twice), and never for an
+        // emergency red flag: those are answered locally with 0 LLM tokens and must reach the
+        // "call 123" takeover even when today's quota is used up.
+        const localFlag = evaluateRedFlags(body.text);
+        if (localFlag.highestLevel !== 'emergency') {
+          await consumeAiQuota({
+            db,
+            env: deps.env,
+            userId: auth.userId,
+            bucket: 'patient_chat',
+            locale: session.locale,
+          });
+        }
 
         const msgCol = sessionRef.collection('messages');
         const recentSnap = await msgCol.orderBy('created_at', 'asc').limit(20).get();

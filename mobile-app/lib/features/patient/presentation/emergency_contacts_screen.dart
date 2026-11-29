@@ -99,7 +99,9 @@ class _EmergencyContactsScreenState
             Expanded(
               child: TextField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(hintText: 'Name'),
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context).contactNameHint,
+                ),
               ),
             ),
             const SizedBox(width: 8),

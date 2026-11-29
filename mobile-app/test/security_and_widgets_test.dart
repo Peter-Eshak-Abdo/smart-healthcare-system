@@ -30,7 +30,7 @@ void main() {
               children: <Widget>[
                 MedicalIdCard3D(
                   fullName: 'سارة علي',
-                  mrn: 'SH-EG-000102',
+                  mrn: 'SH-EG000102',
                   bloodType: 'O+',
                   allergies: <String>['Penicillin (severe)'],
                   qrPayload: 'SHEC1.test.payload',
@@ -50,7 +50,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('SH-EG-000102'), findsOneWidget);
+    expect(find.text('SH-EG000102'), findsOneWidget);
     expect(find.text('O+'), findsOneWidget);
     expect(find.text('Penicillin (severe)'), findsOneWidget);
     expect(find.text('RX-2026-000101'), findsOneWidget);

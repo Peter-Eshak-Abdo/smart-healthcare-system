@@ -3,6 +3,9 @@
     "rules": "firebase/firestore.rules",
     "indexes": "firebase/firestore.indexes.json"
   },
+  "storage": {
+    "rules": "firebase/storage.rules"
+  },
   "hosting": {
     "public": "mobile-app/build/web",
     "ignore": [
@@ -57,7 +60,11 @@
     ],
     "rewrites": [
       {
-        "source": "!/@(downloads/**|*.apk)",
+        "source": "/downloads/**",
+        "destination": "/downloads/not-found.html"
+      },
+      {
+        "source": "**",
         "destination": "/index.html"
       }
     ]

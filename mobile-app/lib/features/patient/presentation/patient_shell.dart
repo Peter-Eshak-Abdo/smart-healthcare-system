@@ -22,8 +22,6 @@ class PatientShell extends ConsumerStatefulWidget {
 class _PatientShellState extends ConsumerState<PatientShell> {
   late int _index = widget.initialTab;
 
-  Future<void> _signOut() => signOutAndReturnToLogin(context, ref);
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -42,7 +40,7 @@ class _PatientShellState extends ConsumerState<PatientShell> {
         title: Text(l10n.appName),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Theme',
+            tooltip: l10n.navCommonTheme,
             onPressed: () {
               ref.read(themeModeProvider.notifier).state =
                   themeMode == ShThemeMode.light
@@ -64,10 +62,7 @@ class _PatientShellState extends ConsumerState<PatientShell> {
             },
             child: Text(l10n.navCommonLanguage),
           ),
-          IconButton(
-            onPressed: _signOut,
-            icon: const Icon(Icons.logout_rounded),
-          ),
+          const SignOutButton(),
         ],
       ),
       body: pages[_index],

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:smarthealth_mobile/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -93,7 +94,7 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
       await HapticService.medium();
       if (mounted) context.pop();
     } catch (e) {
-      if (mounted) setState(() => _status = e.toString());
+      if (mounted) setState(() => _status = describeAuthError(e, AppLocalizations.of(context)));
     } finally {
       if (mounted) setState(() => _capturing = false);
     }

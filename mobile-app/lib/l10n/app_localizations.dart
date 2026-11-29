@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'تسجيل الخروج'**
   String get navCommonLogout;
 
+  /// No description provided for @navCommonTheme.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر المظهر (فاتح/غامق)'**
+  String get navCommonTheme;
+
   /// No description provided for @authLoginTitle.
   ///
   /// In ar, this message translates to:
@@ -781,6 +787,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حصلت مشكلة غير متوقعة، جرّب تاني.'**
   String get errGeneric;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل بياناتك'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ وكمّل'**
+  String get onboardingSubmit;
+
+  /// No description provided for @authDobFormatHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 1999-01-31'**
+  String get authDobFormatHint;
+
+  /// No description provided for @erSelectCandidate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار'**
+  String get erSelectCandidate;
+
+  /// No description provided for @contactNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الشخص'**
+  String get contactNameHint;
+
+  /// No description provided for @rxScanHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود SH1 أو رقم الروشتة RX-...'**
+  String get rxScanHint;
+
+  /// No description provided for @rxPaperCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود المكتوب على الروشتة الورق (اختياري)'**
+  String get rxPaperCodeHint;
+
+  /// No description provided for @rxCounsellingGiven.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرحت للمريض طريقة الاستخدام'**
+  String get rxCounsellingGiven;
 }
 
 class _AppLocalizationsDelegate

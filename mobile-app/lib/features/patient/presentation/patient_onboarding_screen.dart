@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:smarthealth_mobile/features/auth/data/auth_repository.dart';
+import 'package:smarthealth_mobile/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -47,7 +49,7 @@ class _PatientOnboardingScreenState
       );
       if (mounted) context.go('/p/home');
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = describeAuthError(e, AppLocalizations.of(context)));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -55,8 +57,9 @@ class _PatientOnboardingScreenState
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('SmartHealth Onboarding')),
+      appBar: AppBar(title: Text(l10n.onboardingTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsetsDirectional.all(20),
@@ -69,26 +72,31 @@ class _PatientOnboardingScreenState
             TextField(
               controller: _nationalIdCtrl,
               textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(labelText: 'National ID (14 digits)'),
+              decoration: InputDecoration(labelText: l10n.authNationalId),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _dobCtrl,
               textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(labelText: 'Date of Birth (YYYY-MM-DD)'),
+              decoration: InputDecoration(
+                labelText: l10n.authDateOfBirth,
+                hintText: l10n.authDobFormatHint,
+              ),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _sex,
-              items: const <DropdownMenuItem<String>>[
-                DropdownMenuItem<String>(value: 'male', child: Text('Male')),
-                DropdownMenuItem<String>(value: 'female', child: Text('Female')),
+              decoration: InputDecoration(labelText: l10n.authSex),
+              items: <DropdownMenuItem<String>>[
+                DropdownMenuItem<String>(value: 'male', child: Text(l10n.authMale)),
+                DropdownMenuItem<String>(value: 'female', child: Text(l10n.authFemale)),
               ],
               onChanged: (String? v) => setState(() => _sex = v ?? 'male'),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _bloodType,
+              decoration: InputDecoration(labelText: l10n.authBloodType),
               items: const <String>[
                 'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'
               ]
@@ -104,7 +112,7 @@ class _PatientOnboardingScreenState
             const SizedBox(height: 20),
             FilledButton(
               onPressed: _submitting ? null : _submit,
-              child: const Text('Complete Profile'),
+              child: Text(l10n.onboardingSubmit),
             ),
           ],
         ),

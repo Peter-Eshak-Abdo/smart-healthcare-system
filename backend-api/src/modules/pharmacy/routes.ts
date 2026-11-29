@@ -127,6 +127,23 @@ export function pharmacyRoutes(deps: AppDeps): Router {
               throw new AppError('PICKUP_TOKEN_INVALID', { detail: 'sms_otp_invalid' });
             }
             await deps.redis.del(`rx:otp:${body.presence.otp_request_id}`);
+          } else {
+            // face_1to1: the id must reference a server-side 1:1 face match for THIS prescription's
+            // patient, stored like the SMS OTP. Previously any random UUID was accepted, so a paper
+            // code alone was enough to dispense without the patient present.
+            const faceKey = `rx:face:${body.presence.face_verification_id}`;
+            const stored = await deps.redis.get(faceKey);
+            const parsed = stored
+              ? (JSON.parse(stored) as { rxId?: string; patientId?: string; result?: string })
+              : null;
+            if (
+              !parsed ||
+              parsed.result !== 'match' ||
+              (parsed.rxId !== rxDoc.id && parsed.patientId !== rxDoc.patient_id)
+            ) {
+              throw new AppError('PICKUP_TOKEN_INVALID', { detail: 'face_verification_invalid' });
+            }
+            await deps.redis.del(faceKey);
           }
         }
 

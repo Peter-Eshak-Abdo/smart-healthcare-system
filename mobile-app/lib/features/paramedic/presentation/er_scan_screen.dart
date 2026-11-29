@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:smarthealth_mobile/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -95,7 +96,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
           );
       _handleIdentifyResponse(res);
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = describeAuthError(e, AppLocalizations.of(context)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -117,7 +118,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
           );
       _handleIdentifyResponse(res);
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = describeAuthError(e, AppLocalizations.of(context)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -140,7 +141,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
           );
       _handleIdentifyResponse(res);
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = describeAuthError(e, AppLocalizations.of(context)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -297,7 +298,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
                     trailing: FilledButton(
                       onPressed: () =>
                           _confirmCandidate(c['candidate_token']?.toString() ?? ''),
-                      child: const Text('Select'),
+                      child: Text(AppLocalizations.of(context).erSelectCandidate),
                     ),
                   ),
                 ),

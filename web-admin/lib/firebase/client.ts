@@ -10,18 +10,11 @@ import {
   type MultiFactorResolver,
 } from 'firebase/auth';
 
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY ?? '',
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? '',
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? '',
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ?? '',
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID ?? '',
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID ?? '',
-};
+import { API_BASE_URL, AUTH_EMULATOR_HOST, FIREBASE_WEB_CONFIG } from '@/lib/env';
 
-/** e.g. `127.0.0.1:9099` — local E2E / demo against the Firebase Auth emulator only. */
-const AUTH_EMULATOR_HOST = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST ?? '';
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000';
+// Sanitised (trailing commas / quotes stripped) — see lib/env.ts.
+const firebaseConfig = FIREBASE_WEB_CONFIG;
+const API_BASE = API_BASE_URL;
 
 let pendingResolver: MultiFactorResolver | null = null;
 let cachedAuth: Auth | null = null;

@@ -3,9 +3,9 @@
 import type { ProblemDetails } from '@smarthealth/contracts';
 import { getFirebaseIdToken } from '@/lib/firebase/client';
 import { ApiRequestError } from './errors';
+import { API_BASE_URL, APP_VERSION } from '@/lib/env';
 
-const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? '1.0.0';
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000';
+const API_BASE = API_BASE_URL;
 
 export interface ApiCallOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';

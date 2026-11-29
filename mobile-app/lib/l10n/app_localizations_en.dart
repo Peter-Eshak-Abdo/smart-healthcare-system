@@ -34,6 +34,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCommonLogout => 'Sign out';
 
   @override
+  String get navCommonTheme => 'Toggle light/dark theme';
+
+  @override
   String get authLoginTitle => 'Welcome to SmartHealth';
 
   @override
@@ -370,4 +373,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get onboardingTitle => 'Complete your profile';
+
+  @override
+  String get onboardingSubmit => 'Save and continue';
+
+  @override
+  String get authDobFormatHint => 'e.g. 1999-01-31';
+
+  @override
+  String get erSelectCandidate => 'Select';
+
+  @override
+  String get contactNameHint => 'Contact name';
+
+  @override
+  String get rxScanHint => 'SH1 token or RX-...';
+
+  @override
+  String get rxPaperCodeHint => 'Paper code (optional)';
+
+  @override
+  String get rxCounsellingGiven => 'Patient counselling provided';
 }

@@ -149,13 +149,15 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
             TextField(
               controller: _rxCtrl,
               textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(hintText: 'SH1. token or RX-...'),
+              decoration: InputDecoration(hintText: AppLocalizations.of(context).rxScanHint),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _codeCtrl,
               textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(hintText: 'Paper code (optional)'),
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context).rxPaperCodeHint,
+              ),
             ),
             const SizedBox(height: 12),
             FilledButton(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smarthealth_mobile/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -114,7 +115,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _messages.add(_ChatEntry(isUser: false, text: e.toString())));
+      setState(() => _messages.add(_ChatEntry(isUser: false, text: describeAuthError(e, AppLocalizations.of(context)))));
     } finally {
       if (mounted) setState(() => _sending = false);
     }

@@ -1,5 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
+import { getKnowledgeBase } from '../../ai/rag/retriever.js';
 import {
   COLLECTIONS,
   type DrugReferenceDoc,
@@ -28,6 +29,32 @@ export interface SafetyCheckResult {
   engine_version: string;
   dataset_version: string;
   alerts: SafetyAlertOutput[];
+}
+
+/**
+ * The zero-token safety engine only knows drugs from its bundled dataset, while prescriptions use
+ * Firestore `drug_reference` ids (e.g. `drug-aspirin-81`). Unmapped drugs silently produced no
+ * alerts (checks_status "partial"), so the seeded Warfarin + Aspirin interaction never fired.
+ * Resolve each Firestore id to a dataset id via the id itself, then brand name, then generic name.
+ */
+async function toEngineDrugId(db: Firestore, drugId: string, cache: Map<string, string>): Promise<string> {
+  const hit = cache.get(drugId);
+  if (hit) return hit;
+  const kb = getKnowledgeBase();
+  let resolved = kb.findDrugByQuery(drugId)?.id;
+  if (!resolved) {
+    const snap = await db.collection(COLLECTIONS.drugReference).doc(drugId).get();
+    if (snap.exists) {
+      const d = snap.data() as DrugReferenceDoc;
+      resolved =
+        kb.findDrugByQuery(d.brand_name)?.id ??
+        kb.findDrugByQuery(`${d.brand_name}`.replace(/\s*\d+\s*mg$/i, ''))?.id ??
+        kb.findDrugByQuery(d.generic_name)?.id;
+    }
+  }
+  const out = resolved ?? drugId;
+  cache.set(drugId, out);
+  return out;
 }
 
 export async function runClinicalSafetyCheck(
@@ -86,10 +113,18 @@ export async function runClinicalSafetyCheck(
     .filter((r) => r.kind === 'condition' && r.status === 'active' && Boolean(r.icd10_code))
     .map((r) => ({ icd10_code: r.icd10_code! }));
 
+  const engineIds = new Map<string, string>();
   try {
     const aiResult = await deps.aiClient.checkClinicalInteractions({
-      proposed: input.items.map((it) => ({ key: it.client_key, drug_id: it.drug_id })),
-      current: currentMeds,
+      proposed: await Promise.all(
+        input.items.map(async (it) => ({
+          key: it.client_key,
+          drug_id: await toEngineDrugId(db, it.drug_id, engineIds),
+        })),
+      ),
+      current: await Promise.all(
+        currentMeds.map(async (m) => ({ ...m, drug_id: await toEngineDrugId(db, m.drug_id, engineIds) })),
+      ),
       allergies,
       conditions,
       locale: input.locale,

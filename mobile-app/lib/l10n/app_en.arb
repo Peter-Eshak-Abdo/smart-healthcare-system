@@ -8,6 +8,7 @@
   "navCommonCancel": "Cancel",
   "navCommonSave": "Save",
   "navCommonLogout": "Sign out",
+  "navCommonTheme": "Toggle light/dark theme",
   "authLoginTitle": "Welcome to SmartHealth",
   "authPhoneOrEmail": "Email or mobile number",
   "authPassword": "Password",
@@ -113,5 +114,13 @@
   "errProfileMissing": "This account is not registered yet. Please create an account first.",
   "errSuspended": "This account is suspended. Contact the administrator.",
   "errSessionEnded": "Your session ended. Please sign in again.",
-  "errGeneric": "Something went wrong. Please try again."
+  "errGeneric": "Something went wrong. Please try again.",
+  "onboardingTitle": "Complete your profile",
+  "onboardingSubmit": "Save and continue",
+  "authDobFormatHint": "e.g. 1999-01-31",
+  "erSelectCandidate": "Select",
+  "contactNameHint": "Contact name",
+  "rxScanHint": "SH1 token or RX-...",
+  "rxPaperCodeHint": "Paper code (optional)",
+  "rxCounsellingGiven": "Patient counselling provided"
 }

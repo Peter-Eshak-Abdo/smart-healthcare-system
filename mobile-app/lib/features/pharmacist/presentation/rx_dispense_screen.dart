@@ -155,7 +155,7 @@ class _RxDispenseScreenState extends ConsumerState<RxDispenseScreen> {
                   ),
                 ),
             CheckboxListTile(
-              title: const Text('Patient counselling provided'),
+              title: Text(AppLocalizations.of(context).rxCounsellingGiven),
               value: _counselling,
               onChanged: (bool? v) => setState(() => _counselling = v ?? false),
             ),

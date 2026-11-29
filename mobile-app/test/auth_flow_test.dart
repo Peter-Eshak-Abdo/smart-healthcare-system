@@ -5,11 +5,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:smarthealth_mobile/app.dart';
+import 'package:smarthealth_mobile/core/config/firebase_config.dart';
 import 'package:smarthealth_mobile/core/network/api_exception.dart';
 import 'package:smarthealth_mobile/features/auth/data/auth_repository.dart';
 import 'package:smarthealth_mobile/l10n/app_localizations_ar.dart';
 
 void main() {
+  group('FirebaseConfig.clean (pasted Firebase console debris)', () {
+    test('strips trailing comma / semicolon / quotes / whitespace', () {
+      expect(FirebaseConfig.clean('AIzaSyExample,'), 'AIzaSyExample');
+      expect(FirebaseConfig.clean('"AIzaSyExample",'), 'AIzaSyExample');
+      expect(FirebaseConfig.clean(" 'proj.firebaseapp.com' ;"), 'proj.firebaseapp.com');
+      expect(FirebaseConfig.clean('plain'), 'plain');
+      expect(FirebaseConfig.clean(''), '');
+    });
+  });
+
   group('destinationForMe (role routing comes from /v1/me, not a UI toggle)', () {
     test('patient -> patient home', () {
       expect(destinationForMe(<String, Object?>{'role': 'patient'}), AuthDestination.patientHome);

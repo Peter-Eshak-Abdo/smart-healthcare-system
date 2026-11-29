@@ -7,23 +7,39 @@ import 'package:firebase_core/firebase_core.dart';
 class FirebaseConfig {
   FirebaseConfig._();
 
-  static const String apiKey = String.fromEnvironment('FIREBASE_API_KEY');
-  static const String appId = String.fromEnvironment('FIREBASE_APP_ID');
-  static const String messagingSenderId =
-      String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
-  static const String projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const String authDomain =
-      String.fromEnvironment('FIREBASE_AUTH_DOMAIN');
-  static const String storageBucket =
-      String.fromEnvironment('FIREBASE_STORAGE_BUCKET');
+  /// Strips copy/paste debris from `--dart-define` values. Values pasted from the Firebase
+  /// console's JS snippet end in `,` (e.g. `AIza…,`), which makes Firebase reject the key with
+  /// "API key not valid" and blocks every sign-in.
+  static String clean(String raw) {
+    String v = raw.trim().replaceAll(RegExp(r'[,;]+$'), '').trim();
+    if (v.length >= 2 &&
+        ((v.startsWith('"') && v.endsWith('"')) ||
+            (v.startsWith("'") && v.endsWith("'")))) {
+      v = v.substring(1, v.length - 1).trim();
+    }
+    return v;
+  }
+
+  static final String apiKey =
+      clean(const String.fromEnvironment('FIREBASE_API_KEY'));
+  static final String appId =
+      clean(const String.fromEnvironment('FIREBASE_APP_ID'));
+  static final String messagingSenderId =
+      clean(const String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID'));
+  static final String projectId =
+      clean(const String.fromEnvironment('FIREBASE_PROJECT_ID'));
+  static final String authDomain =
+      clean(const String.fromEnvironment('FIREBASE_AUTH_DOMAIN'));
+  static final String storageBucket =
+      clean(const String.fromEnvironment('FIREBASE_STORAGE_BUCKET'));
   static const String androidApkDownloadUrl = String.fromEnvironment(
     'ANDROID_APK_DOWNLOAD_URL',
     defaultValue: '/downloads/smarthealth.apk',
   );
 
   /// `host:port` of the Firebase Auth emulator for local demos / tests, e.g. `10.0.2.2:9099`.
-  static const String authEmulatorHost =
-      String.fromEnvironment('FIREBASE_AUTH_EMULATOR_HOST');
+  static final String authEmulatorHost =
+      clean(const String.fromEnvironment('FIREBASE_AUTH_EMULATOR_HOST'));
 
   static bool _initialized = false;
 

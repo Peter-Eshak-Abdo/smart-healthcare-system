@@ -122,3 +122,90 @@ Mobile against the emulators:
 - `smart-healthcare-systemai-service/` (old Python service) is still in the repo but unused.
 - Staff TOTP MFA is optional (enrol at `/mfa/enroll`); the backend does not require `aal2`, by design, to avoid lock-out.
 - Mobile biometric step-up is protocol-correct but not yet called from any screen.
+
+
+---
+
+## Live E2E Repair on the REAL Firebase project — 2026-11-29 (branch `worktree-e2e-auth-repair`)
+
+The previous run was verified only against emulators. This run reproduced the login blocker
+against the real project `smart-healthcare-system-cce19` and verified everything there.
+
+### Login / sign-up root causes (fixed)
+
+| # | Root cause | Evidence | Fix |
+|---|---|---|---|
+| 1 | `NEXT_PUBLIC_FIREBASE_*` values were pasted from the Firebase console JS snippet with trailing commas (`AIza…,`). | Identity Toolkit returned `API key not valid` for the value as written and 200 once the comma was removed. | `web-admin/lib/env.ts` sanitises every public env var; all reads go through it (Firebase client, API clients, CSP, Admin SDK). |
+| 2 | The deployed Flutter Web build embedded the same comma-suffixed key, so mobile-web login failed in production. | The live `main.dart.js` contains `AIzaSyAD…0,"`. | `FirebaseConfig.clean()` sanitises every `--dart-define` value (`API_BASE_URL` too). |
+| 3 | Backend CORS answered **401** to preflights from origins outside the allowlist, including the project's own Firebase Hosting origin (Flutter Web) and `localhost:3000` talking to Render. | `OPTIONS /v1/me` with `Origin: https://…web.app` → 401. | `*.web.app` / `*.firebaseapp.com` of `FIREBASE_PROJECT_ID` are always allowed; every preflight ends with 204. |
+| 4 | Hydration mismatch on every portal page: `OfflineRibbon` read `navigator.onLine` during render. | Playwright `pageerror: Hydration failed`. | `useSyncExternalStore` with a server snapshot. |
+| 5 | Patient logout on mobile was an unlabeled icon (no tooltip / accessibility name). Backend logout took ~2.3 s with no feedback. | Flutter Web E2E could not find a sign-out control. | Shared `SignOutButton`; logout round-trips run in parallel (~1.6 s); client revoke capped at 5 s. |
+
+### Bugs found by the live cross-role suite (fixed)
+- **Security:** pharmacy verify accepted *any random UUID* as `face_1to1` presence proof, so a paper code alone could dispense. It now requires a server-stored 1:1 match (#20 tracks the missing face-verify endpoint).
+- Missing Firestore composite indexes caused the patient access-log to fail and the notification outbox worker to fail every 10 s. Added `system_logs(patient_id,seq)`, `system_logs(action,seq)`, `access_grants(patient_id,granted_at)` and `outbox_events(status,created_at)`, and deployed them.
+- A missing index was reported to users as 409 "someone else updated this record". It is now a logged 500.
+- The admin audit search only filtered the newest `limit` rows, so older events were invisible. Exact action names are now filtered in Firestore.
+- The AI assistant charged the daily quota **twice** per message, and charged it **before** red-flag triage, so an exhausted quota could block the "call 123" takeover. It is now charged once per message and never for emergencies.
+- The safety engine never resolved catalogue drugs (`drug-aspirin-81`, `drug-amoxil-500`), so no DDI or allergy alerts fired for them. Firestore drug ids are now mapped to the engine dataset.
+- Seed fixes:
+  - The demo MRN `SH-EG-000102` failed `MrnSchema`, so share codes could not work for the demo patient. It is now `SH-EG000102`.
+  - The allergy code `PENICILLIN` never matched. It is now `CLS-PENICILLINS`.
+  - The allergy id is now stable, so re-seeding no longer duplicates it.
+  - The live project was re-seeded.
+- UI copy:
+  - 6 Flutter screens showed raw `ApiException(...)` text. They now show localised messages.
+  - English-only labels on the onboarding, ER, pharmacy and contacts screens are now Egyptian Arabic ARB strings.
+  - The web error boundaries now use Egyptian colloquial Arabic.
+- `firebase.json` was missing the `storage` rules target.
+
+### Live verification (real Firebase Auth + Firestore, local backend on :4000, web on :3000)
+
+| Suite | Result |
+|---|---|
+| `node e2e/live-roles.e2e.mjs` — Patient → Doctor → Pharmacist → Paramedic → Admin | ✅ **57/57** |
+| `npm run test:e2e -w web-admin` — sign-up → dashboard → **reload keeps session** → logout → guard → login, all 5 roles + per-role UI crawl (desktop + 390 px, RTL/LTR, no raw keys, no overflow, cross-role → not-authorized) | ✅ **14/14** |
+| `node e2e/flutter-web-auth.e2e.mjs` — Flutter Web login → role screen → reload → sign-out → guarded deep link | ✅ **4/4** |
+| builds (contracts, backend, web), `dist/main.js` smoke | ✅ `/v1/health` 200, no `ERR_MODULE_NOT_FOUND` |
+| lint / typecheck (all workspaces) | ✅ 0 errors |
+| unit tests | ✅ contracts 3/3 · backend 57/57 · web 14/14 · Flutter 15/15 |
+| `flutter analyze --fatal-warnings` | ✅ 0 issues |
+
+What the 57 live checks cover:
+- **Patient:** register → login → profile, consents, allergy, blood type, emergency contact → AI assistant (normal reply + red flag → `123`, 0 tokens) → signed emergency card → share code via ECDSA step-up.
+- **Doctor:** share-code redeem (single-use) → summary → encounter + diagnosis → drug-allergy and drug-drug alerts → 422 without an override reason → signed EdDSA Rx → visible to the patient immediately.
+- **Pharmacist:**
+  - pickup-token verify (Ed25519 ok), and a forged face id is rejected
+  - partial dispense → the patient sees `partially_dispensed`
+  - over-quantity → 409; complete dispense + idempotent replay
+  - duplicate dispense → 409; concurrent race → exactly one 201 and one 409
+  - cancelled Rx → 409 `RX_CANCELLED`
+- **Paramedic:** national-ID and QR identify → profile contains **only** emergency fields (asserted: no notes, internal ids or national id) → contacts → unregistered ID → `no_match` → close → 410 → break-glass shown in the patient's access-log.
+- **Admin:** user search → licence pending → verify → revoke (403 `LICENSE_NOT_VALID`) → suspend → every flow action present in `system_logs` → hash chain `ok` → AI telemetry, security flags, metrics.
+- **RBAC:** patient/pharmacist/paramedic calling other roles' APIs → 403 (never 500).
+
+### Deployment
+- `firebase deploy --only firestore:rules,firestore:indexes` ✅
+- `storage` ❌: Storage is not enabled on the project (#27)
+- Flutter Web (release, API = Render) → Firebase Hosting ✅ https://smart-healthcare-system-cce19.web.app (`/` 200, deep links 200).
+- Hosting rewrite fix: `!/@(downloads/**|*.apk)` matched nothing, so every deep link or refresh (`/login`) returned 404. It is now `/downloads/**` → 404 page and `**` → `index.html`. Real files are still served first.
+- Android release APK ❌ not built in this run: the build was stopped by Claude Code when the machine ran low on memory. Build it manually with
+  `flutter build apk --release --dart-define-from-file=<prod defines>`, copy `build/app/outputs/flutter-apk/app-release.apk` to `build/web/downloads/smarthealth.apk`, then run `firebase deploy --only hosting`.
+  The `smarthealth.apk` at the repo root predates the env-sanitising fix and should not be published.
+- **Render (backend) and Vercel (web-admin) redeploy from `main` after this branch is merged (#26).** Until then, the production backend still has the old CORS behaviour.
+
+### GitHub issues opened (non-blocking follow-ups)
+#19 facility membership · #20 face 1:1 endpoint · #21 pickup-token single-use · #22 real push/SMS delivery ·
+#23 pagination shape vs contract · #24 legacy demo allergy rows · #25 iOS/macOS runner + native config ·
+#26 redeploy Render/Vercel + env cleanup · #27 enable Firebase Storage
+
+### Run the live suites yourself
+```powershell
+npm run build:backend; node backend-api/dist/main.js                      # :4000, real Firebase from backend-api/.env
+$env:NEXT_PUBLIC_API_BASE_URL='http://localhost:4000'; npm run dev:web   # :3000
+node e2e/live-roles.e2e.mjs                                               # API key read from web-admin/.env.local
+npm run test:e2e -w web-admin
+# Flutter Web: build with --dart-define-from-file, serve build/web on :5050, then
+node e2e/flutter-web-auth.e2e.mjs
+```
+Each run creates new `e2e.*@example.test` accounts (and suspends the test doctor it creates).

@@ -18,7 +18,9 @@ final largeFontProvider = StateProvider<bool>((Ref ref) => false);
 final activeRoleModeProvider =
     StateProvider<AppPortalMode>((Ref ref) => AppPortalMode.patient);
 
-const String _envApiBase = String.fromEnvironment('API_BASE_URL');
+final String _envApiBase = FirebaseConfig.clean(
+  const String.fromEnvironment('API_BASE_URL'),
+).replaceAll(RegExp(r'/+$'), '');
 
 final encryptedStorageProvider =
     Provider<EncryptedStorage>((Ref ref) => EncryptedStorage());
