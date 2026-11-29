@@ -780,4 +780,260 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get legalPrivacyS8P =>
       'لأي سؤال أو طلب بخصوص بياناتك كلّم إدارة المنصة أو مسؤول النظام في المنشأة الطبية.';
+
+  @override
+  String get patientCriticalTitle => 'معلوماتي الطبية المهمة';
+
+  @override
+  String get patientAllergies => 'الحساسية';
+
+  @override
+  String get patientNoAllergies => 'مفيش حساسية متسجلة';
+
+  @override
+  String get patientChronic => 'أمراض مزمنة';
+
+  @override
+  String get patientNoChronic => 'مفيش أمراض مزمنة متسجلة';
+
+  @override
+  String get patientMeds => 'الأدوية الحالية';
+
+  @override
+  String get patientNoMeds => 'مفيش أدوية حالية';
+
+  @override
+  String get patientUntil => 'لحد';
+
+  @override
+  String get severityMild => 'بسيطة';
+
+  @override
+  String get severityModerate => 'متوسطة';
+
+  @override
+  String get severitySevere => 'شديدة';
+
+  @override
+  String get severityAnaphylaxis => 'خطيرة جداً (تأق)';
+
+  @override
+  String get patientShareTitle => 'شارك ملفك مع دكتور';
+
+  @override
+  String get patientShareBody =>
+      'اطلع كود من 6 أرقام واديه للدكتور. الكود بيشتغل مرة واحدة لمدة 15 دقيقة، وتقدر تلغي الإذن في أي وقت.';
+
+  @override
+  String get patientShareCodeLabel => 'الكود بتاعك';
+
+  @override
+  String get patientShareValidUntil => 'صالح لحد';
+
+  @override
+  String get patientRxTitle => 'روشتاتي';
+
+  @override
+  String get patientNoRx =>
+      'لسه مفيش روشتات. أول ما الدكتور يكتبلك روشتة هتظهر هنا على طول.';
+
+  @override
+  String get rxStatusPending => 'جديدة — لسه متصرفتش';
+
+  @override
+  String get rxStatusPartial => 'اتصرفت جزئياً';
+
+  @override
+  String get rxStatusDispensed => 'اتصرفت بالكامل';
+
+  @override
+  String get rxStatusCancelled => 'اتلغت';
+
+  @override
+  String get rxStatusExpired => 'انتهت صلاحيتها';
+
+  @override
+  String get rxBy => 'كتبها';
+
+  @override
+  String get rxItemsLeft => 'أصناف لسه متصرفتش';
+
+  @override
+  String get rxDetails => 'التفاصيل';
+
+  @override
+  String get rxExplain => 'شرح ذكي';
+
+  @override
+  String get rxDispensedQty => 'اتصرف';
+
+  @override
+  String get rxRemainingQty => 'باقي';
+
+  @override
+  String get rxPickupTitle => 'كود صرف الروشتة';
+
+  @override
+  String get rxPickupHint => 'ورّي الكود ده للصيدلي. صالح لفترة قصيرة بس.';
+
+  @override
+  String get rxDispensedAt => 'اتصرفت من';
+
+  @override
+  String get patientDoctorsTitle => 'الدكاترة اللي ليهم صلاحية على ملفك';
+
+  @override
+  String get patientNoDoctors => 'مفيش دكتور ليه صلاحية دلوقتي.';
+
+  @override
+  String get grantScopeRead => 'قراءة بس';
+
+  @override
+  String get grantScopeReadWrite => 'قراءة وكتابة';
+
+  @override
+  String get grantUntil => 'الإذن لحد';
+
+  @override
+  String get revokeConfirmTitle => 'تلغي الصلاحية؟';
+
+  @override
+  String get revokeConfirmBody =>
+      'الدكتور مش هيقدر يفتح ملفك تاني إلا بكود جديد منك.';
+
+  @override
+  String get revokeConfirmYes => 'أيوه، الغي';
+
+  @override
+  String get patientAccessLogTitle => 'مين فتح ملفي';
+
+  @override
+  String get patientNoAccessLog => 'لسه محدش فتح ملفك.';
+
+  @override
+  String get logRecordRead => 'فتح ملفك الطبي';
+
+  @override
+  String get logShareRedeemed => 'استخدم كود المشاركة بتاعك';
+
+  @override
+  String get logShareCreated => 'طلعت كود مشاركة';
+
+  @override
+  String get logEmergencyOpened => 'فتح طوارئ — الإسعاف وصل لملف الطوارئ بتاعك';
+
+  @override
+  String get logEmergencyRead => 'شاف ملف الطوارئ بتاعك';
+
+  @override
+  String get logRxIssued => 'كتبلك روشتة جديدة';
+
+  @override
+  String get logRxDispensed => 'صرفلك روشتة';
+
+  @override
+  String get logRxVerified => 'اتحقق من روشتة';
+
+  @override
+  String get logRxCancelled => 'لغى روشتة';
+
+  @override
+  String get logConsent => 'حدّثت موافقاتك';
+
+  @override
+  String get logOther => 'نشاط على حسابك';
+
+  @override
+  String get stepUpTitle => 'أكّد إنه انت';
+
+  @override
+  String get stepUpBody =>
+      'عشان نحمي ملفك، اكتب كلمة السر قبل ما نكمل الخطوة دي.';
+
+  @override
+  String get stepUpConfirm => 'تأكيد';
+
+  @override
+  String get stepUpReason => 'أكّد إنه انت عشان تكمل';
+
+  @override
+  String get commonCancel => 'إلغاء';
+
+  @override
+  String get commonClose => 'اقفل';
+
+  @override
+  String get assistantConsentTitle => 'قبل ما تبدأ مع المساعد الذكي';
+
+  @override
+  String get assistantConsentBody =>
+      'المساعد بيدّيك معلومات عامة ومش بيشخّص ولا بيكتب علاج. بنشيل أي بيانات بتعرّف شخصيتك قبل ما السؤال يروح للذكاء الاصطناعي، ولو الأعراض خطيرة هيحوّلك للطوارئ فوراً (123).';
+
+  @override
+  String get assistantConsentAccept => 'موافق، ابدأ';
+
+  @override
+  String get contactRelationship => 'صلة القرابة';
+
+  @override
+  String get relSpouse => 'الزوج / الزوجة';
+
+  @override
+  String get relParent => 'أحد الوالدين';
+
+  @override
+  String get relFather => 'الأب';
+
+  @override
+  String get relMother => 'الأم';
+
+  @override
+  String get relSibling => 'أخ / أخت';
+
+  @override
+  String get relChild => 'ابن / بنت';
+
+  @override
+  String get relRelative => 'قريب';
+
+  @override
+  String get relFriend => 'صديق';
+
+  @override
+  String get relGuardian => 'ولي أمر';
+
+  @override
+  String get relOther => 'حد تاني';
+
+  @override
+  String get contactPhoneHint => '01001234567';
+
+  @override
+  String get contactShareWithEr => 'الإسعاف يقدر يكلمه في الطوارئ';
+
+  @override
+  String get contactAdd => 'أضف جهة اتصال';
+
+  @override
+  String get contactNone =>
+      'لسه مضفتش حد. ضيف شخص قريب منك عشان الإسعاف يقدر يكلمه لو حصلك حاجة.';
+
+  @override
+  String get contactDeleteTitle => 'تمسح جهة الاتصال دي؟';
+
+  @override
+  String get contactDeleteYes => 'أيوه، امسح';
+
+  @override
+  String get contactPriority => 'الأولوية';
+
+  @override
+  String get contactAdded => 'اتضافت جهة الاتصال';
+
+  @override
+  String get historyEmpty =>
+      'لسه مفيش زيارات متسجلة. أول ما تزور دكتور على SmartHealth هتلاقيها هنا.';
+
+  @override
+  String get historyRxCount => 'عدد الروشتات';
 }

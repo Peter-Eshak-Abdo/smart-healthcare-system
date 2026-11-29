@@ -162,6 +162,46 @@ async function seed() {
       is_active: true,
     },
   ];
+  // Common Egyptian-market drugs, using the SAME ids as the zero-token safety engine dataset
+  // (src/ai/datasets/drugs-dataset.json) so every catalogue drug is also interaction/allergy checked.
+  // [id, brand, generic, strength, dosage_form, base_unit, ATC]
+  const catalogue: Array<[string, string, string, string, string, string, string]> = [
+    ['drug-amox-clav-1000', 'Augmentin 1g', 'Amoxicillin / Clavulanic acid', '875/125mg', 'tablet', 'tablet', 'J01CR02'],
+    ['drug-paracetamol-500', 'Panadol 500mg', 'Paracetamol', '500mg', 'tablet', 'tablet', 'N02BE01'],
+    ['drug-ibuprofen-400', 'Brufen 400mg', 'Ibuprofen', '400mg', 'tablet', 'tablet', 'M01AE01'],
+    ['drug-diclofenac-50', 'Cataflam 50mg', 'Diclofenac potassium', '50mg', 'tablet', 'tablet', 'M01AB05'],
+    ['drug-aspirin-100', 'Aspocid 75mg', 'Acetylsalicylic acid', '75mg', 'tablet', 'tablet', 'B01AC06'],
+    ['drug-clopidogrel-75', 'Plavix 75mg', 'Clopidogrel', '75mg', 'tablet', 'tablet', 'B01AC04'],
+    ['drug-omeprazole-20', 'Gasec 20mg', 'Omeprazole', '20mg', 'capsule', 'capsule', 'A02BC01'],
+    ['drug-pantoprazole-40', 'Controloc 40mg', 'Pantoprazole', '40mg', 'tablet', 'tablet', 'A02BC02'],
+    ['drug-metformin-1000', 'Glucophage 1000mg', 'Metformin', '1000mg', 'tablet', 'tablet', 'A10BA02'],
+    ['drug-atorvastatin-20', 'Lipitor 20mg', 'Atorvastatin', '20mg', 'tablet', 'tablet', 'C10AA05'],
+    ['drug-bisoprolol-5', 'Concor 5mg', 'Bisoprolol', '5mg', 'tablet', 'tablet', 'C07AB07'],
+    ['drug-azithromycin-500', 'Zithromax 500mg', 'Azithromycin', '500mg', 'tablet', 'tablet', 'J01FA10'],
+    ['drug-ciprofloxacin-500', 'Ciprofar 500mg', 'Ciprofloxacin', '500mg', 'tablet', 'tablet', 'J01MA02'],
+    ['drug-metronidazole-500', 'Flagyl 500mg', 'Metronidazole', '500mg', 'tablet', 'tablet', 'P01AB01'],
+    ['drug-salbutamol-inh', 'Ventolin Inhaler', 'Salbutamol', '100mcg/dose', 'inhaler', 'inhaler', 'R03AC02'],
+    ['drug-amlodipine-5', 'Norvasc 5mg', 'Amlodipine', '5mg', 'tablet', 'tablet', 'C08CA01'],
+    ['drug-captopril-25', 'Capoten 25mg', 'Captopril', '25mg', 'tablet', 'tablet', 'C09AA01'],
+    ['drug-cetirizine-10', 'Zyrtec 10mg', 'Cetirizine', '10mg', 'tablet', 'tablet', 'R06AE07'],
+    ['drug-cefuroxime-500', 'Zinnat 500mg', 'Cefuroxime axetil', '500mg', 'tablet', 'tablet', 'J01DC02'],
+    ['drug-furosemide-40', 'Lasix 40mg', 'Furosemide', '40mg', 'tablet', 'tablet', 'C03CA01'],
+    ['drug-levothyroxine-50', 'Eltroxin 50mcg', 'Levothyroxine', '50mcg', 'tablet', 'tablet', 'H03AA01'],
+  ];
+  for (const [id, brand, generic, strength, form, unit, atc] of catalogue) {
+    drugs.push({
+      id,
+      brand_name: brand,
+      generic_name: generic,
+      active_ingredient: generic,
+      strength,
+      dosage_form: form,
+      base_unit: unit,
+      atc_code: atc,
+      is_controlled: false,
+      is_active: true,
+    });
+  }
   for (const d of drugs) {
     await db.collection(COLLECTIONS.drugReference).doc(d.id).set(d, { merge: true });
   }

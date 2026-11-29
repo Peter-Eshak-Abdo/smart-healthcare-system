@@ -794,4 +794,262 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get legalPrivacyS8P =>
       'For any question or request about your data, contact the platform administration or your facility’s system administrator.';
+
+  @override
+  String get patientCriticalTitle => 'My key medical information';
+
+  @override
+  String get patientAllergies => 'Allergies';
+
+  @override
+  String get patientNoAllergies => 'No recorded allergies';
+
+  @override
+  String get patientChronic => 'Chronic conditions';
+
+  @override
+  String get patientNoChronic => 'No chronic conditions recorded';
+
+  @override
+  String get patientMeds => 'Current medications';
+
+  @override
+  String get patientNoMeds => 'No current medications';
+
+  @override
+  String get patientUntil => 'until';
+
+  @override
+  String get severityMild => 'mild';
+
+  @override
+  String get severityModerate => 'moderate';
+
+  @override
+  String get severitySevere => 'severe';
+
+  @override
+  String get severityAnaphylaxis => 'anaphylaxis';
+
+  @override
+  String get patientShareTitle => 'Share your record with a doctor';
+
+  @override
+  String get patientShareBody =>
+      'Create a 6-digit code and give it to your doctor. It works once, for 15 minutes, and you can revoke access any time.';
+
+  @override
+  String get patientShareCodeLabel => 'Your code';
+
+  @override
+  String get patientShareValidUntil => 'Valid until';
+
+  @override
+  String get patientRxTitle => 'My prescriptions';
+
+  @override
+  String get patientNoRx =>
+      'No prescriptions yet. As soon as a doctor prescribes something it appears here.';
+
+  @override
+  String get rxStatusPending => 'New — not dispensed yet';
+
+  @override
+  String get rxStatusPartial => 'Partially dispensed';
+
+  @override
+  String get rxStatusDispensed => 'Fully dispensed';
+
+  @override
+  String get rxStatusCancelled => 'Cancelled';
+
+  @override
+  String get rxStatusExpired => 'Expired';
+
+  @override
+  String get rxBy => 'Prescribed by';
+
+  @override
+  String get rxItemsLeft => 'items still to collect';
+
+  @override
+  String get rxDetails => 'Details';
+
+  @override
+  String get rxExplain => 'AI guide';
+
+  @override
+  String get rxDispensedQty => 'Dispensed';
+
+  @override
+  String get rxRemainingQty => 'Remaining';
+
+  @override
+  String get rxPickupTitle => 'Prescription pickup code';
+
+  @override
+  String get rxPickupHint =>
+      'Show this code to the pharmacist. It is valid for a short time only.';
+
+  @override
+  String get rxDispensedAt => 'Dispensed at';
+
+  @override
+  String get patientDoctorsTitle => 'Doctors with access to your record';
+
+  @override
+  String get patientNoDoctors => 'No doctor has access right now.';
+
+  @override
+  String get grantScopeRead => 'Read only';
+
+  @override
+  String get grantScopeReadWrite => 'Read & write';
+
+  @override
+  String get grantUntil => 'Access until';
+
+  @override
+  String get revokeConfirmTitle => 'Revoke access?';
+
+  @override
+  String get revokeConfirmBody =>
+      'The doctor will not be able to open your record again without a new code from you.';
+
+  @override
+  String get revokeConfirmYes => 'Yes, revoke';
+
+  @override
+  String get patientAccessLogTitle => 'Who opened my record';
+
+  @override
+  String get patientNoAccessLog => 'Nobody has opened your record yet.';
+
+  @override
+  String get logRecordRead => 'opened your medical record';
+
+  @override
+  String get logShareRedeemed => 'used your share code';
+
+  @override
+  String get logShareCreated => 'you created a share code';
+
+  @override
+  String get logEmergencyOpened =>
+      'emergency access — paramedics reached your emergency profile';
+
+  @override
+  String get logEmergencyRead => 'viewed your emergency profile';
+
+  @override
+  String get logRxIssued => 'issued you a new prescription';
+
+  @override
+  String get logRxDispensed => 'dispensed a prescription';
+
+  @override
+  String get logRxVerified => 'verified a prescription';
+
+  @override
+  String get logRxCancelled => 'cancelled a prescription';
+
+  @override
+  String get logConsent => 'you updated your consents';
+
+  @override
+  String get logOther => 'activity on your account';
+
+  @override
+  String get stepUpTitle => 'Confirm it’s you';
+
+  @override
+  String get stepUpBody =>
+      'To protect your record, enter your password before we continue.';
+
+  @override
+  String get stepUpConfirm => 'Confirm';
+
+  @override
+  String get stepUpReason => 'Confirm it’s you to continue';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get assistantConsentTitle => 'Before you start with the AI assistant';
+
+  @override
+  String get assistantConsentBody =>
+      'The assistant gives general information — it does not diagnose or prescribe. Identifying details are removed before anything reaches the AI, and dangerous symptoms send you straight to emergency help (123).';
+
+  @override
+  String get assistantConsentAccept => 'I agree, start';
+
+  @override
+  String get contactRelationship => 'Relationship';
+
+  @override
+  String get relSpouse => 'Spouse';
+
+  @override
+  String get relParent => 'Parent';
+
+  @override
+  String get relFather => 'Father';
+
+  @override
+  String get relMother => 'Mother';
+
+  @override
+  String get relSibling => 'Sibling';
+
+  @override
+  String get relChild => 'Child';
+
+  @override
+  String get relRelative => 'Relative';
+
+  @override
+  String get relFriend => 'Friend';
+
+  @override
+  String get relGuardian => 'Guardian';
+
+  @override
+  String get relOther => 'Other';
+
+  @override
+  String get contactPhoneHint => '01001234567';
+
+  @override
+  String get contactShareWithEr => 'Emergency teams may call this person';
+
+  @override
+  String get contactAdd => 'Add contact';
+
+  @override
+  String get contactNone =>
+      'No contacts yet. Add someone close so emergency teams can reach them if something happens to you.';
+
+  @override
+  String get contactDeleteTitle => 'Delete this contact?';
+
+  @override
+  String get contactDeleteYes => 'Yes, delete';
+
+  @override
+  String get contactPriority => 'Priority';
+
+  @override
+  String get contactAdded => 'Contact added';
+
+  @override
+  String get historyEmpty =>
+      'No visits yet. Your visits with SmartHealth doctors will appear here.';
+
+  @override
+  String get historyRxCount => 'Prescriptions';
 }

@@ -31,6 +31,7 @@ dependencies:
   intl: any
   wakelock_plus: ^1.2.11
   screen_brightness: ^2.1.2
+  pointycastle: ^4.0.0
 
 dev_dependencies:
   flutter_test:

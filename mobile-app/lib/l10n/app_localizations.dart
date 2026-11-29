@@ -1525,6 +1525,504 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لأي سؤال أو طلب بخصوص بياناتك كلّم إدارة المنصة أو مسؤول النظام في المنشأة الطبية.'**
   String get legalPrivacyS8P;
+
+  /// No description provided for @patientCriticalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلوماتي الطبية المهمة'**
+  String get patientCriticalTitle;
+
+  /// No description provided for @patientAllergies.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساسية'**
+  String get patientAllergies;
+
+  /// No description provided for @patientNoAllergies.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حساسية متسجلة'**
+  String get patientNoAllergies;
+
+  /// No description provided for @patientChronic.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمراض مزمنة'**
+  String get patientChronic;
+
+  /// No description provided for @patientNoChronic.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أمراض مزمنة متسجلة'**
+  String get patientNoChronic;
+
+  /// No description provided for @patientMeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوية الحالية'**
+  String get patientMeds;
+
+  /// No description provided for @patientNoMeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أدوية حالية'**
+  String get patientNoMeds;
+
+  /// No description provided for @patientUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد'**
+  String get patientUntil;
+
+  /// No description provided for @severityMild.
+  ///
+  /// In ar, this message translates to:
+  /// **'بسيطة'**
+  String get severityMild;
+
+  /// No description provided for @severityModerate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسطة'**
+  String get severityModerate;
+
+  /// No description provided for @severitySevere.
+  ///
+  /// In ar, this message translates to:
+  /// **'شديدة'**
+  String get severitySevere;
+
+  /// No description provided for @severityAnaphylaxis.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطيرة جداً (تأق)'**
+  String get severityAnaphylaxis;
+
+  /// No description provided for @patientShareTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك ملفك مع دكتور'**
+  String get patientShareTitle;
+
+  /// No description provided for @patientShareBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلع كود من 6 أرقام واديه للدكتور. الكود بيشتغل مرة واحدة لمدة 15 دقيقة، وتقدر تلغي الإذن في أي وقت.'**
+  String get patientShareBody;
+
+  /// No description provided for @patientShareCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود بتاعك'**
+  String get patientShareCodeLabel;
+
+  /// No description provided for @patientShareValidUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالح لحد'**
+  String get patientShareValidUntil;
+
+  /// No description provided for @patientRxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'روشتاتي'**
+  String get patientRxTitle;
+
+  /// No description provided for @patientNoRx.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش روشتات. أول ما الدكتور يكتبلك روشتة هتظهر هنا على طول.'**
+  String get patientNoRx;
+
+  /// No description provided for @rxStatusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديدة — لسه متصرفتش'**
+  String get rxStatusPending;
+
+  /// No description provided for @rxStatusPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرفت جزئياً'**
+  String get rxStatusPartial;
+
+  /// No description provided for @rxStatusDispensed.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرفت بالكامل'**
+  String get rxStatusDispensed;
+
+  /// No description provided for @rxStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغت'**
+  String get rxStatusCancelled;
+
+  /// No description provided for @rxStatusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحيتها'**
+  String get rxStatusExpired;
+
+  /// No description provided for @rxBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتبها'**
+  String get rxBy;
+
+  /// No description provided for @rxItemsLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف لسه متصرفتش'**
+  String get rxItemsLeft;
+
+  /// No description provided for @rxDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get rxDetails;
+
+  /// No description provided for @rxExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرح ذكي'**
+  String get rxExplain;
+
+  /// No description provided for @rxDispensedQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرف'**
+  String get rxDispensedQty;
+
+  /// No description provided for @rxRemainingQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي'**
+  String get rxRemainingQty;
+
+  /// No description provided for @rxPickupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود صرف الروشتة'**
+  String get rxPickupTitle;
+
+  /// No description provided for @rxPickupHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورّي الكود ده للصيدلي. صالح لفترة قصيرة بس.'**
+  String get rxPickupHint;
+
+  /// No description provided for @rxDispensedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصرفت من'**
+  String get rxDispensedAt;
+
+  /// No description provided for @patientDoctorsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدكاترة اللي ليهم صلاحية على ملفك'**
+  String get patientDoctorsTitle;
+
+  /// No description provided for @patientNoDoctors.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش دكتور ليه صلاحية دلوقتي.'**
+  String get patientNoDoctors;
+
+  /// No description provided for @grantScopeRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة بس'**
+  String get grantScopeRead;
+
+  /// No description provided for @grantScopeReadWrite.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة وكتابة'**
+  String get grantScopeReadWrite;
+
+  /// No description provided for @grantUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإذن لحد'**
+  String get grantUntil;
+
+  /// No description provided for @revokeConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلغي الصلاحية؟'**
+  String get revokeConfirmTitle;
+
+  /// No description provided for @revokeConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدكتور مش هيقدر يفتح ملفك تاني إلا بكود جديد منك.'**
+  String get revokeConfirmBody;
+
+  /// No description provided for @revokeConfirmYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، الغي'**
+  String get revokeConfirmYes;
+
+  /// No description provided for @patientAccessLogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين فتح ملفي'**
+  String get patientAccessLogTitle;
+
+  /// No description provided for @patientNoAccessLog.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه محدش فتح ملفك.'**
+  String get patientNoAccessLog;
+
+  /// No description provided for @logRecordRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح ملفك الطبي'**
+  String get logRecordRead;
+
+  /// No description provided for @logShareRedeemed.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم كود المشاركة بتاعك'**
+  String get logShareRedeemed;
+
+  /// No description provided for @logShareCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلعت كود مشاركة'**
+  String get logShareCreated;
+
+  /// No description provided for @logEmergencyOpened.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح طوارئ — الإسعاف وصل لملف الطوارئ بتاعك'**
+  String get logEmergencyOpened;
+
+  /// No description provided for @logEmergencyRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاف ملف الطوارئ بتاعك'**
+  String get logEmergencyRead;
+
+  /// No description provided for @logRxIssued.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتبلك روشتة جديدة'**
+  String get logRxIssued;
+
+  /// No description provided for @logRxDispensed.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفلك روشتة'**
+  String get logRxDispensed;
+
+  /// No description provided for @logRxVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحقق من روشتة'**
+  String get logRxVerified;
+
+  /// No description provided for @logRxCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغى روشتة'**
+  String get logRxCancelled;
+
+  /// No description provided for @logConsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّثت موافقاتك'**
+  String get logConsent;
+
+  /// No description provided for @logOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشاط على حسابك'**
+  String get logOther;
+
+  /// No description provided for @stepUpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد إنه انت'**
+  String get stepUpTitle;
+
+  /// No description provided for @stepUpBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان نحمي ملفك، اكتب كلمة السر قبل ما نكمل الخطوة دي.'**
+  String get stepUpBody;
+
+  /// No description provided for @stepUpConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get stepUpConfirm;
+
+  /// No description provided for @stepUpReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد إنه انت عشان تكمل'**
+  String get stepUpReason;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get commonCancel;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get commonClose;
+
+  /// No description provided for @assistantConsentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل ما تبدأ مع المساعد الذكي'**
+  String get assistantConsentTitle;
+
+  /// No description provided for @assistantConsentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعد بيدّيك معلومات عامة ومش بيشخّص ولا بيكتب علاج. بنشيل أي بيانات بتعرّف شخصيتك قبل ما السؤال يروح للذكاء الاصطناعي، ولو الأعراض خطيرة هيحوّلك للطوارئ فوراً (123).'**
+  String get assistantConsentBody;
+
+  /// No description provided for @assistantConsentAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق، ابدأ'**
+  String get assistantConsentAccept;
+
+  /// No description provided for @contactRelationship.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلة القرابة'**
+  String get contactRelationship;
+
+  /// No description provided for @relSpouse.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزوج / الزوجة'**
+  String get relSpouse;
+
+  /// No description provided for @relParent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحد الوالدين'**
+  String get relParent;
+
+  /// No description provided for @relFather.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأب'**
+  String get relFather;
+
+  /// No description provided for @relMother.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأم'**
+  String get relMother;
+
+  /// No description provided for @relSibling.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخ / أخت'**
+  String get relSibling;
+
+  /// No description provided for @relChild.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابن / بنت'**
+  String get relChild;
+
+  /// No description provided for @relRelative.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريب'**
+  String get relRelative;
+
+  /// No description provided for @relFriend.
+  ///
+  /// In ar, this message translates to:
+  /// **'صديق'**
+  String get relFriend;
+
+  /// No description provided for @relGuardian.
+  ///
+  /// In ar, this message translates to:
+  /// **'ولي أمر'**
+  String get relGuardian;
+
+  /// No description provided for @relOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد تاني'**
+  String get relOther;
+
+  /// No description provided for @contactPhoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'01001234567'**
+  String get contactPhoneHint;
+
+  /// No description provided for @contactShareWithEr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإسعاف يقدر يكلمه في الطوارئ'**
+  String get contactShareWithEr;
+
+  /// No description provided for @contactAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف جهة اتصال'**
+  String get contactAdd;
+
+  /// No description provided for @contactNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مضفتش حد. ضيف شخص قريب منك عشان الإسعاف يقدر يكلمه لو حصلك حاجة.'**
+  String get contactNone;
+
+  /// No description provided for @contactDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمسح جهة الاتصال دي؟'**
+  String get contactDeleteTitle;
+
+  /// No description provided for @contactDeleteYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، امسح'**
+  String get contactDeleteYes;
+
+  /// No description provided for @contactPriority.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأولوية'**
+  String get contactPriority;
+
+  /// No description provided for @contactAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضافت جهة الاتصال'**
+  String get contactAdded;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش زيارات متسجلة. أول ما تزور دكتور على SmartHealth هتلاقيها هنا.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyRxCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الروشتات'**
+  String get historyRxCount;
 }
 
 class _AppLocalizationsDelegate

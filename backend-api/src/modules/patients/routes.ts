@@ -37,6 +37,7 @@ import { issuePickupToken, type CanonicalRxItem } from '../prescriptions/signing
 import { loadPrescriptionDetail } from '../prescriptions/detail.js';
 import { generateMrn } from '../auth/register.js';
 import { loadCriticalInfo } from './shared.js';
+import { allergenName } from '../../ai/clinical/allergen-names.js';
 
 export function patientRoutes(deps: AppDeps): Router {
   const router = Router();
@@ -253,7 +254,7 @@ export function patientRoutes(deps: AppDeps): Router {
           id,
           allergen_type: body.allergen_type,
           allergen: body.allergen_code
-            ? { code: body.allergen_code, name: { en: body.allergen_code, ar: body.allergen_code } }
+            ? { code: body.allergen_code, name: allergenName(body.allergen_code) }
             : null,
           free_text: body.free_text,
           severity: body.severity,

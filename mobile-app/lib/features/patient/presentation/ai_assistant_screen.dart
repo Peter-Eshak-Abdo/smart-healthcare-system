@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
-import 'package:smarthealth_mobile/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/security/confirm_identity.dart';
 import '../../../core/services/haptic_service.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/ai_orb.dart';
@@ -51,6 +54,52 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     super.dispose();
   }
 
+  static String _uuidV4() {
+    final Random r = Random.secure();
+    final List<int> b = List<int>.generate(16, (_) => r.nextInt(256));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    final String h = b.map((int x) => x.toRadixString(16).padLeft(2, '0')).join();
+    return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
+  }
+
+  /// The assistant needs the patient's explicit consent once. Explain it, record it, continue.
+  Future<bool> _askConsent() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool? ok = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (BuildContext ctx) => SafeArea(
+        child: Padding(
+          key: const Key('assistant-consent'),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Icon(Icons.smart_toy_outlined, size: 40, color: ctx.shColors.primary),
+              const SizedBox(height: 10),
+              Text(l10n.assistantConsentTitle, textAlign: TextAlign.center, style: Theme.of(ctx).textTheme.titleLarge),
+              const SizedBox(height: 10),
+              Text(l10n.assistantConsentBody, style: const TextStyle(height: 1.6)),
+              const SizedBox(height: 16),
+              FilledButton(
+                key: const Key('assistant-consent-accept'),
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text(l10n.assistantConsentAccept),
+              ),
+              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.commonCancel)),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (ok != true) return false;
+    await _repo.grantConsent('ai_assistant');
+    return true;
+  }
+
   Future<void> _send() async {
     final String text = _inputCtrl.text.trim();
     if (text.isEmpty || _sending) return;
@@ -60,7 +109,11 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       _messages.add(_ChatEntry(isUser: true, text: text));
       _sending = true;
     });
+    await _deliver(text);
+  }
 
+  Future<void> _deliver(String text, {bool afterConsent = false}) async {
+    if (!_sending) setState(() => _sending = true);
     try {
       final String locale = ref.read(localeProvider).languageCode;
       _sessionId ??=
@@ -70,8 +123,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       final Map<String, Object?> res = await _repo.sendAssistantMessage(
         sessionId: _sessionId!,
         text: text,
-        clientMessageId:
-            '00000000-0000-4000-8000-${DateTime.now().microsecondsSinceEpoch.toString().padLeft(12, '0').substring(0, 12)}',
+        clientMessageId: _uuidV4(),
       );
 
       final Object? triageRaw = res['triage'];
@@ -115,7 +167,20 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _messages.add(_ChatEntry(isUser: false, text: describeAuthError(e, AppLocalizations.of(context)))));
+      final bool needsConsent = e is ApiException && e.message == 'consent_required';
+      if (needsConsent && !afterConsent) {
+        setState(() => _sending = false);
+        try {
+          if (await _askConsent()) {
+            await _deliver(text, afterConsent: true);
+            return;
+          }
+        } catch (err) {
+          if (mounted) await showProblemSheet(context, err);
+        }
+        return;
+      }
+      await showProblemSheet(context, e, onRetry: () => _deliver(text));
     } finally {
       if (mounted) setState(() => _sending = false);
     }

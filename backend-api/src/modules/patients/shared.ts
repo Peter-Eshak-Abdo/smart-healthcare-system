@@ -6,6 +6,7 @@ import {
   type MedicalRecordDoc,
   type PatientDoc,
 } from '../../firebase/firestore-types.js';
+import { allergenName } from '../../ai/clinical/allergen-names.js';
 import { aad, type FieldAad } from '../../security/crypto/field-cipher.js';
 
 export interface CriticalInfoDto {
@@ -115,7 +116,7 @@ export async function loadCriticalInfo(
       return {
         id: r.id,
         allergen_type: r.allergen_type ?? 'other',
-        allergen: code ? { code, name: { en: code, ar: code } } : null,
+        allergen: code ? { code, name: allergenName(code) } : null,
         free_text: freeText,
         severity: r.severity ?? 'moderate',
         reaction,
