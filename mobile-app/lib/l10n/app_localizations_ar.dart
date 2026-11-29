@@ -390,4 +390,394 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rxCounsellingGiven => 'شرحت للمريض طريقة الاستخدام';
+
+  @override
+  String get errWhatNow => 'تعمل إيه دلوقتي؟';
+
+  @override
+  String get errSupportDetails => 'تفاصيل للدعم الفني';
+
+  @override
+  String get errReference => 'رقم المرجع:';
+
+  @override
+  String get errCopy => 'انسخ';
+
+  @override
+  String get errCopied => 'اتنسخ';
+
+  @override
+  String get errActionRetry => 'جرّب تاني';
+
+  @override
+  String get errActionLogin => 'سجّل دخول';
+
+  @override
+  String get errActionRegister => 'اعمل حساب جديد';
+
+  @override
+  String get errActionHome => 'الصفحة الرئيسية';
+
+  @override
+  String get errActionWait => 'استنى دقيقة';
+
+  @override
+  String get errFieldRequired => 'مطلوب';
+
+  @override
+  String get errFieldTooShort => 'قصير أوي';
+
+  @override
+  String get errFieldTooLong => 'طويل أوي';
+
+  @override
+  String get errFieldInvalidFormat => 'مكتوب بشكل مش صحيح';
+
+  @override
+  String get errFieldMustAccept => 'لازم توافق عليه';
+
+  @override
+  String get errFieldInvalid => 'مش صحيح، راجعه';
+
+  @override
+  String get errEncryptionNotConfigured => 'إنشاء الحسابات متوقف مؤقتاً عندنا';
+
+  @override
+  String get errOfflineTitle => 'انت مش متصل بالإنترنت دلوقتي';
+
+  @override
+  String get errDobMismatch => 'تاريخ الميلاد مش مطابق للرقم القومي.';
+
+  @override
+  String get errServerTitle => 'حصلت مشكلة في السيرفر، جرّب تاني بعد شوية.';
+
+  @override
+  String get errUnreachableTitle =>
+      'مش قادرين نوصل للسيرفر. اتأكد إن الـ backend شغال.';
+
+  @override
+  String get errForbiddenTitle => 'مش مسموح لك بالعملية دي.';
+
+  @override
+  String get errNotFoundTitle => 'البيانات المطلوبة مش موجودة.';
+
+  @override
+  String get errConflictTitle => 'البيانات دي متسجلة قبل كده.';
+
+  @override
+  String get errLicenseTitle => 'ترخيصك لسه متوثقش أو موقوف.';
+
+  @override
+  String get helpNetwork =>
+      'اتأكد إن النت شغال (واي فاي أو باقة)، وبعدين دوس «جرّب تاني». البيانات اللي كتبتها لسه موجودة.';
+
+  @override
+  String get helpAuth => 'سجّل دخول تاني بنفس الإيميل وكلمة السر عشان تكمل.';
+
+  @override
+  String get helpForbidden =>
+      'لو شايف إن ده غلط، كلّم مسؤول النظام في المنشأة بتاعتك.';
+
+  @override
+  String get helpValidation => 'صلّح الخانات اللي تحت وبعدين ابعت تاني.';
+
+  @override
+  String get helpConflict =>
+      'البيانات دي اتسجلت قبل كده أو حد عدّلها. حدّث الصفحة وجرّب تاني.';
+
+  @override
+  String get helpNotFound =>
+      'يمكن اللينك قديم أو البيانات اتشالت. ارجع للصفحة الرئيسية.';
+
+  @override
+  String get helpRateLimit =>
+      'استنى دقيقة كده وبعدين جرّب تاني — ده لحماية حسابك.';
+
+  @override
+  String get helpMaintenance =>
+      'إحنا عارفين بالمشكلة وبنصلحها. جرّب كمان شوية، وبياناتك في أمان.';
+
+  @override
+  String get helpServer =>
+      'دي مشكلة عندنا مش عندك. جرّب تاني بعد شوية، ولو فضلت ابعت رقم المرجع للدعم الفني.';
+
+  @override
+  String get helpGeneric =>
+      'جرّب تاني بعد شوية. لو المشكلة فضلت، ابعت رقم المرجع للدعم الفني.';
+
+  @override
+  String get helpOffline =>
+      'أول ما النت يرجع تقدر تكمل من مكانك — البيانات اللي كتبتها لسه موجودة.';
+
+  @override
+  String get helpApiUnreachable =>
+      'مش قادرين نوصل للسيرفر دلوقتي. اتأكد من النت وجرّب تاني — لو السيرفر كان نايم ممكن ياخد دقيقة لحد ما يصحى.';
+
+  @override
+  String get helpInvalidCredentials =>
+      'راجع الإيميل، واتأكد إن الكيبورد إنجليزي وإن Caps Lock مقفول وانت بتكتب كلمة السر. لو لسه معملتش حساب، اعمل واحد جديد.';
+
+  @override
+  String get helpTooManyAttempts => 'استنى دقيقتين وبعدين جرّب تاني بهدوء.';
+
+  @override
+  String get helpEmailTaken =>
+      'عندك حساب بالإيميل ده فعلاً — سجّل دخول بيه بدل ما تعمل حساب جديد.';
+
+  @override
+  String get helpPhoneTaken =>
+      'رقم الموبايل ده مربوط بحساب تاني. سجّل دخول بالحساب ده أو استخدم رقم تاني.';
+
+  @override
+  String get helpNationalIdTaken =>
+      'الرقم القومي ده مربوط بحساب موجود. سجّل دخول بالحساب ده، ولو مش انت كلّم الدعم الفني.';
+
+  @override
+  String get helpDobMismatch =>
+      'الرقم القومي فيه تاريخ ميلادك. اتأكد إن تاريخ الميلاد اللي اخترته هو نفس اللي في البطاقة.';
+
+  @override
+  String get helpNationalIdInvalid =>
+      'اكتب الـ 14 رقم زي ما هما في البطاقة، من غير مسافات أو شرط.';
+
+  @override
+  String get helpInvalidPhone => 'اكتب رقم موبايل مصري زي 01001234567.';
+
+  @override
+  String get helpWeakPassword =>
+      'استخدم 8 حروف أو أكتر، والأحسن تخلط حروف وأرقام ورموز.';
+
+  @override
+  String get helpEncryption =>
+      'ده إعداد ناقص عندنا في السيرفر ومالوش علاقة ببياناتك. مفيش حاجة اتسجلت، فتقدر تجرب تاني بعد شوية بنفس البيانات.';
+
+  @override
+  String get helpProfileMissing =>
+      'الإيميل ده مش مربوط بحساب في SmartHealth. اعمل حساب جديد في أقل من دقيقة.';
+
+  @override
+  String get helpFirebaseNotConfigured =>
+      'التطبيق ناقصه إعدادات تسجيل الدخول. بلّغ الدعم الفني.';
+
+  @override
+  String get helpSuspended => 'كلّم إدارة النظام عشان يراجعوا حالة حسابك.';
+
+  @override
+  String get helpLicense =>
+      'الإدارة لازم توثّق ترخيصك الأول — هتقدر تدخل أول ما يتوثّق.';
+
+  @override
+  String get helpSessionEnded =>
+      'الجلسة خلصت عشان أمان بياناتك. سجّل دخول تاني وكمّل.';
+
+  @override
+  String get statusHelp => 'محتاج مساعدة؟ كلّم مسؤول النظام في المنشأة بتاعتك.';
+
+  @override
+  String get statusEmergency => 'في حالة طوارئ اتصل بالإسعاف على 123 فوراً.';
+
+  @override
+  String get statusTipsTitle => 'جرّب حاجة من دول:';
+
+  @override
+  String get notFoundTitle => 'الصفحة دي مش موجودة';
+
+  @override
+  String get notFoundBody =>
+      'يمكن اللينك اتكتب غلط، أو الصفحة اتنقلت لمكان تاني.';
+
+  @override
+  String get notFoundHome => 'الصفحة الرئيسية';
+
+  @override
+  String get notFoundLogin => 'تسجيل الدخول';
+
+  @override
+  String get offlineTitle => 'انت مش متصل بالإنترنت';
+
+  @override
+  String get offlineBody =>
+      'مش قادرين نوصل لـ SmartHealth دلوقتي. أول ما الاتصال يرجع هنكمل من مكان ما وقفت.';
+
+  @override
+  String get offlineRetry => 'جرّب تاني';
+
+  @override
+  String get offlineChecking => 'بنحاول نتصل…';
+
+  @override
+  String get offlineBackOnline => 'النت رجع! بنكمّل…';
+
+  @override
+  String get errorPageTitle => 'حصلت مشكلة مش متوقعة';
+
+  @override
+  String get errorPageBody => 'دي غلطة عندنا مش عندك، وبياناتك في أمان.';
+
+  @override
+  String get legalBack => 'رجوع لإنشاء الحساب';
+
+  @override
+  String get legalUpdated => 'آخر تحديث: 29 نوفمبر 2026';
+
+  @override
+  String get legalDraftNote =>
+      'نسخة مبدئية ضمن مشروع تخرج. لازم تتراجع مع مستشار قانوني قبل أي إطلاق تجاري.';
+
+  @override
+  String get legalReadTerms => 'شروط الاستخدام';
+
+  @override
+  String get legalReadPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get legalAcceptPrefix => 'قريت ووافقت على';
+
+  @override
+  String get legalAnd => 'و';
+
+  @override
+  String get legalTermsTitle => 'شروط الاستخدام';
+
+  @override
+  String get legalTermsIntro =>
+      'الشروط دي بتنظم استخدامك لمنصة SmartHealth (التطبيق والموقع). باستخدامك للمنصة انت موافق عليها.';
+
+  @override
+  String get legalPrivacyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get legalPrivacyIntro =>
+      'خصوصية بياناتك الطبية أهم حاجة عندنا. هنا بنشرح ببساطة إحنا بنجمع إيه، وليه، ومين يقدر يشوفه.';
+
+  @override
+  String get notFoundTip1 => 'راجع اللينك في شريط العنوان';
+
+  @override
+  String get notFoundTip2 => 'ارجع للصفحة الرئيسية وابدأ من هناك';
+
+  @override
+  String get notFoundTip3 =>
+      'لو وصلت هنا من زرار جوه التطبيق، بلّغنا عشان نصلحه';
+
+  @override
+  String get offlineTip1 => 'اتأكد إن الواي فاي أو باقة الموبايل شغالة';
+
+  @override
+  String get offlineTip2 => 'اقفل وضع الطيران لو كان مفتوح';
+
+  @override
+  String get offlineTip3 => 'قرّب من الراوتر أو جرّب شبكة تانية';
+
+  @override
+  String get legalTermsS1H => '1. المنصة دي إيه؟';
+
+  @override
+  String get legalTermsS1P =>
+      'SmartHealth منصة بتجمع ملفك الطبي في مكان واحد وتسهّل الروشتات الإلكترونية والوصول لبياناتك في الطوارئ. هي أداة مساعدة ومش بديل عن الطبيب.';
+
+  @override
+  String get legalTermsS2H => '2. مش للطوارئ';
+
+  @override
+  String get legalTermsS2P =>
+      'لو عندك حالة طارئة اتصل بالإسعاف على 123 فوراً. متستناش رد من التطبيق أو من المساعد الذكي.';
+
+  @override
+  String get legalTermsS3H => '3. المساعد الذكي';
+
+  @override
+  String get legalTermsS3P =>
+      'المساعد بيدّيك معلومات عامة وتوجيه، ومش تشخيص ولا علاج. أي قرار طبي لازم يكون مع طبيب.';
+
+  @override
+  String get legalTermsS4H => '4. حسابك';
+
+  @override
+  String get legalTermsS4P =>
+      'انت مسؤول عن صحة بياناتك وعن سرية كلمة السر. لو حد استخدم حسابك من غير إذنك بلّغ الإدارة فوراً.';
+
+  @override
+  String get legalTermsS5H => '5. الطاقم الطبي';
+
+  @override
+  String get legalTermsS5P =>
+      'حسابات الأطباء والصيادلة والمسعفين بتتفعل بعد توثيق ترخيص مزاولة المهنة، وبيستخدموا المنصة في حدود عملهم المهني بس، وكل وصول لبياناتك بيتسجل.';
+
+  @override
+  String get legalTermsS6H => '6. الروشتات';
+
+  @override
+  String get legalTermsS6P =>
+      'الروشتة الإلكترونية موقّعة رقمياً ومينفعش تتعدل. الصيدلي بيتحقق منها قبل الصرف، والروشتة الملغية أو المنتهية مينفعش تتصرف.';
+
+  @override
+  String get legalTermsS7H => '7. الاستخدام المسموح';
+
+  @override
+  String get legalTermsS7P =>
+      'ممنوع تحاول تخترق المنصة، أو تستخدم بيانات حد تاني، أو تدخل بيانات غلط عن قصد.';
+
+  @override
+  String get legalTermsS8H => '8. التعديلات';
+
+  @override
+  String get legalTermsS8P =>
+      'ممكن نحدّث الشروط دي، وهنبلّغك بأي تغيير مهم قبل ما يطبق.';
+
+  @override
+  String get legalPrivacyS1H => '1. بنجمع إيه؟';
+
+  @override
+  String get legalPrivacyS1P =>
+      'بيانات الحساب (الاسم والإيميل والموبايل)، والرقم القومي وتاريخ الميلاد، والبيانات الطبية اللي انت أو طبيبك بتسجلوها: فصيلة الدم والحساسيات والأمراض المزمنة والزيارات والروشتات، وجهات الاتصال في الطوارئ.';
+
+  @override
+  String get legalPrivacyS2H => '2. ليه؟';
+
+  @override
+  String get legalPrivacyS2P =>
+      'عشان نعرض ملفك الطبي ليك، ونسمح للطبيب يكتب روشتة آمنة (بنكشف التداخلات الدوائية والحساسية)، ونسهّل الصرف في الصيدلية، ونساعد الإسعاف ينقذك في الطوارئ.';
+
+  @override
+  String get legalPrivacyS3H => '3. مين يقدر يشوف بياناتك؟';
+
+  @override
+  String get legalPrivacyS3P =>
+      'انت بس. الطبيب بيشوف ملفك لما تدّيله كود مشاركة وانت اللي بتحدد المدة. الصيدلي بيشوف الروشتة اللي بيصرفها بس. المسعف في الطوارئ بيشوف «ملف الطوارئ» بس (فصيلة الدم والحساسيات والأمراض المزمنة وجهات الاتصال) وكل وصول بيتسجل وبيتبعتلك إشعار.';
+
+  @override
+  String get legalPrivacyS4H => '4. إزاي بنحميها؟';
+
+  @override
+  String get legalPrivacyS4P =>
+      'البيانات الحساسة متشفرة، والدخول بصلاحيات حسب الدور، وكل عملية بتتسجل في سجل مراجعة ميتعدلش. مبنبيعش بياناتك ومبنشاركهاش لأغراض تسويقية.';
+
+  @override
+  String get legalPrivacyS5H => '5. المساعد الذكي';
+
+  @override
+  String get legalPrivacyS5P =>
+      'بنشيل البيانات اللي بتعرّف شخصيتك قبل ما أي سؤال يروح لخدمة الذكاء الاصطناعي، والأعراض الخطيرة بتتعامل محلياً وبتحولك للطوارئ فوراً.';
+
+  @override
+  String get legalPrivacyS6H => '6. حقوقك';
+
+  @override
+  String get legalPrivacyS6P =>
+      'من حقك تشوف بياناتك وتصححها، وتلغي إذن أي طبيب في أي وقت، وتشوف سجل مين دخل على ملفك. طلبات المسح بتتنفذ في حدود القوانين اللي بتلزم بالاحتفاظ بالسجلات الطبية.';
+
+  @override
+  String get legalPrivacyS7H => '7. القانون';
+
+  @override
+  String get legalPrivacyS7P =>
+      'بنلتزم بقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020.';
+
+  @override
+  String get legalPrivacyS8H => '8. التواصل';
+
+  @override
+  String get legalPrivacyS8P =>
+      'لأي سؤال أو طلب بخصوص بياناتك كلّم إدارة المنصة أو مسؤول النظام في المنشأة الطبية.';
 }

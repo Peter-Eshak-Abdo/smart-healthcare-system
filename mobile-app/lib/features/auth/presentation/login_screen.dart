@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:smarthealth_mobile/core/widgets/problem_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,7 +22,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final TextEditingController _emailCtrl = TextEditingController();
   final TextEditingController _passCtrl = TextEditingController();
   bool _loading = false;
-  String? _error;
+  /// Last failure, rendered as a friendly actionable card.
+  Object? _error;
 
   @override
   void dispose() {
@@ -31,7 +33,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _signIn() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     setState(() {
       _loading = true;
       _error = null;
@@ -49,7 +50,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       context.go(dest.route);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = describeAuthError(e, l10n));
+      setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -92,18 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: 20),
             const SizedBox(height: 20),
             if (_error != null)
-              Container(
-                margin: const EdgeInsetsDirectional.only(bottom: 14),
-                padding: const EdgeInsetsDirectional.all(12),
-                decoration: BoxDecoration(
-                  color: colors.danger.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  _error!,
-                  style: TextStyle(color: colors.danger, fontSize: 13),
-                ),
-              ),
+              ShProblemCard(key: const Key('login-error'), error: _error!, onRetry: _loading ? null : _signIn),
             TextField(
               key: const Key('login-email'),
               controller: _emailCtrl,

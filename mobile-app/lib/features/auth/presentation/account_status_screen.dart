@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smarthealth_mobile/core/widgets/problem_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,7 +24,8 @@ class AccountStatusScreen extends ConsumerStatefulWidget {
 
 class _AccountStatusScreenState extends ConsumerState<AccountStatusScreen> {
   bool _checking = false;
-  String? _error;
+  /// Last failure, rendered as a friendly actionable card.
+  Object? _error;
 
   Future<void> _checkAgain() async {
     setState(() {
@@ -38,7 +40,7 @@ class _AccountStatusScreenState extends ConsumerState<AccountStatusScreen> {
         context.go(dest.route);
       }
     } catch (e) {
-      if (mounted) setState(() => _error = describeAuthError(e, AppLocalizations.of(context)));
+      if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _checking = false);
     }
@@ -80,7 +82,7 @@ class _AccountStatusScreenState extends ConsumerState<AccountStatusScreen> {
                   ),
                   if (_error != null) ...<Widget>[
                     const SizedBox(height: 12),
-                    Text(_error!, style: TextStyle(color: colors.danger)),
+                    ShProblemCard(error: _error!),
                   ],
                   if (pending) ...<Widget>[
                     const SizedBox(height: 20),

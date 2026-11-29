@@ -835,6 +835,696 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شرحت للمريض طريقة الاستخدام'**
   String get rxCounsellingGiven;
+
+  /// No description provided for @errWhatNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعمل إيه دلوقتي؟'**
+  String get errWhatNow;
+
+  /// No description provided for @errSupportDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل للدعم الفني'**
+  String get errSupportDetails;
+
+  /// No description provided for @errReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المرجع:'**
+  String get errReference;
+
+  /// No description provided for @errCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ'**
+  String get errCopy;
+
+  /// No description provided for @errCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسخ'**
+  String get errCopied;
+
+  /// No description provided for @errActionRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get errActionRetry;
+
+  /// No description provided for @errActionLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخول'**
+  String get errActionLogin;
+
+  /// No description provided for @errActionRegister.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل حساب جديد'**
+  String get errActionRegister;
+
+  /// No description provided for @errActionHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة الرئيسية'**
+  String get errActionHome;
+
+  /// No description provided for @errActionWait.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى دقيقة'**
+  String get errActionWait;
+
+  /// No description provided for @errFieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get errFieldRequired;
+
+  /// No description provided for @errFieldTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصير أوي'**
+  String get errFieldTooShort;
+
+  /// No description provided for @errFieldTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'طويل أوي'**
+  String get errFieldTooLong;
+
+  /// No description provided for @errFieldInvalidFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتوب بشكل مش صحيح'**
+  String get errFieldInvalidFormat;
+
+  /// No description provided for @errFieldMustAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم توافق عليه'**
+  String get errFieldMustAccept;
+
+  /// No description provided for @errFieldInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش صحيح، راجعه'**
+  String get errFieldInvalid;
+
+  /// No description provided for @errEncryptionNotConfigured.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الحسابات متوقف مؤقتاً عندنا'**
+  String get errEncryptionNotConfigured;
+
+  /// No description provided for @errOfflineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انت مش متصل بالإنترنت دلوقتي'**
+  String get errOfflineTitle;
+
+  /// No description provided for @errDobMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد مش مطابق للرقم القومي.'**
+  String get errDobMismatch;
+
+  /// No description provided for @errServerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة في السيرفر، جرّب تاني بعد شوية.'**
+  String get errServerTitle;
+
+  /// No description provided for @errUnreachableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نوصل للسيرفر. اتأكد إن الـ backend شغال.'**
+  String get errUnreachableTitle;
+
+  /// No description provided for @errForbiddenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مسموح لك بالعملية دي.'**
+  String get errForbiddenTitle;
+
+  /// No description provided for @errNotFoundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات المطلوبة مش موجودة.'**
+  String get errNotFoundTitle;
+
+  /// No description provided for @errConflictTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات دي متسجلة قبل كده.'**
+  String get errConflictTitle;
+
+  /// No description provided for @errLicenseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترخيصك لسه متوثقش أو موقوف.'**
+  String get errLicenseTitle;
+
+  /// No description provided for @helpNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد إن النت شغال (واي فاي أو باقة)، وبعدين دوس «جرّب تاني». البيانات اللي كتبتها لسه موجودة.'**
+  String get helpNetwork;
+
+  /// No description provided for @helpAuth.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخول تاني بنفس الإيميل وكلمة السر عشان تكمل.'**
+  String get helpAuth;
+
+  /// No description provided for @helpForbidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو شايف إن ده غلط، كلّم مسؤول النظام في المنشأة بتاعتك.'**
+  String get helpForbidden;
+
+  /// No description provided for @helpValidation.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلّح الخانات اللي تحت وبعدين ابعت تاني.'**
+  String get helpValidation;
+
+  /// No description provided for @helpConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات دي اتسجلت قبل كده أو حد عدّلها. حدّث الصفحة وجرّب تاني.'**
+  String get helpConflict;
+
+  /// No description provided for @helpNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن اللينك قديم أو البيانات اتشالت. ارجع للصفحة الرئيسية.'**
+  String get helpNotFound;
+
+  /// No description provided for @helpRateLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى دقيقة كده وبعدين جرّب تاني — ده لحماية حسابك.'**
+  String get helpRateLimit;
+
+  /// No description provided for @helpMaintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحنا عارفين بالمشكلة وبنصلحها. جرّب كمان شوية، وبياناتك في أمان.'**
+  String get helpMaintenance;
+
+  /// No description provided for @helpServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'دي مشكلة عندنا مش عندك. جرّب تاني بعد شوية، ولو فضلت ابعت رقم المرجع للدعم الفني.'**
+  String get helpServer;
+
+  /// No description provided for @helpGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني بعد شوية. لو المشكلة فضلت، ابعت رقم المرجع للدعم الفني.'**
+  String get helpGeneric;
+
+  /// No description provided for @helpOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول ما النت يرجع تقدر تكمل من مكانك — البيانات اللي كتبتها لسه موجودة.'**
+  String get helpOffline;
+
+  /// No description provided for @helpApiUnreachable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نوصل للسيرفر دلوقتي. اتأكد من النت وجرّب تاني — لو السيرفر كان نايم ممكن ياخد دقيقة لحد ما يصحى.'**
+  String get helpApiUnreachable;
+
+  /// No description provided for @helpInvalidCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع الإيميل، واتأكد إن الكيبورد إنجليزي وإن Caps Lock مقفول وانت بتكتب كلمة السر. لو لسه معملتش حساب، اعمل واحد جديد.'**
+  String get helpInvalidCredentials;
+
+  /// No description provided for @helpTooManyAttempts.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى دقيقتين وبعدين جرّب تاني بهدوء.'**
+  String get helpTooManyAttempts;
+
+  /// No description provided for @helpEmailTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك حساب بالإيميل ده فعلاً — سجّل دخول بيه بدل ما تعمل حساب جديد.'**
+  String get helpEmailTaken;
+
+  /// No description provided for @helpPhoneTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الموبايل ده مربوط بحساب تاني. سجّل دخول بالحساب ده أو استخدم رقم تاني.'**
+  String get helpPhoneTaken;
+
+  /// No description provided for @helpNationalIdTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي ده مربوط بحساب موجود. سجّل دخول بالحساب ده، ولو مش انت كلّم الدعم الفني.'**
+  String get helpNationalIdTaken;
+
+  /// No description provided for @helpDobMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي فيه تاريخ ميلادك. اتأكد إن تاريخ الميلاد اللي اخترته هو نفس اللي في البطاقة.'**
+  String get helpDobMismatch;
+
+  /// No description provided for @helpNationalIdInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الـ 14 رقم زي ما هما في البطاقة، من غير مسافات أو شرط.'**
+  String get helpNationalIdInvalid;
+
+  /// No description provided for @helpInvalidPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم موبايل مصري زي 01001234567.'**
+  String get helpInvalidPhone;
+
+  /// No description provided for @helpWeakPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم 8 حروف أو أكتر، والأحسن تخلط حروف وأرقام ورموز.'**
+  String get helpWeakPassword;
+
+  /// No description provided for @helpEncryption.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده إعداد ناقص عندنا في السيرفر ومالوش علاقة ببياناتك. مفيش حاجة اتسجلت، فتقدر تجرب تاني بعد شوية بنفس البيانات.'**
+  String get helpEncryption;
+
+  /// No description provided for @helpProfileMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيميل ده مش مربوط بحساب في SmartHealth. اعمل حساب جديد في أقل من دقيقة.'**
+  String get helpProfileMissing;
+
+  /// No description provided for @helpFirebaseNotConfigured.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق ناقصه إعدادات تسجيل الدخول. بلّغ الدعم الفني.'**
+  String get helpFirebaseNotConfigured;
+
+  /// No description provided for @helpSuspended.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلّم إدارة النظام عشان يراجعوا حالة حسابك.'**
+  String get helpSuspended;
+
+  /// No description provided for @helpLicense.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإدارة لازم توثّق ترخيصك الأول — هتقدر تدخل أول ما يتوثّق.'**
+  String get helpLicense;
+
+  /// No description provided for @helpSessionEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجلسة خلصت عشان أمان بياناتك. سجّل دخول تاني وكمّل.'**
+  String get helpSessionEnded;
+
+  /// No description provided for @statusHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج مساعدة؟ كلّم مسؤول النظام في المنشأة بتاعتك.'**
+  String get statusHelp;
+
+  /// No description provided for @statusEmergency.
+  ///
+  /// In ar, this message translates to:
+  /// **'في حالة طوارئ اتصل بالإسعاف على 123 فوراً.'**
+  String get statusEmergency;
+
+  /// No description provided for @statusTipsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب حاجة من دول:'**
+  String get statusTipsTitle;
+
+  /// No description provided for @notFoundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة دي مش موجودة'**
+  String get notFoundTitle;
+
+  /// No description provided for @notFoundBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن اللينك اتكتب غلط، أو الصفحة اتنقلت لمكان تاني.'**
+  String get notFoundBody;
+
+  /// No description provided for @notFoundHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة الرئيسية'**
+  String get notFoundHome;
+
+  /// No description provided for @notFoundLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get notFoundLogin;
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انت مش متصل بالإنترنت'**
+  String get offlineTitle;
+
+  /// No description provided for @offlineBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادرين نوصل لـ SmartHealth دلوقتي. أول ما الاتصال يرجع هنكمل من مكان ما وقفت.'**
+  String get offlineBody;
+
+  /// No description provided for @offlineRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get offlineRetry;
+
+  /// No description provided for @offlineChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنحاول نتصل…'**
+  String get offlineChecking;
+
+  /// No description provided for @offlineBackOnline.
+  ///
+  /// In ar, this message translates to:
+  /// **'النت رجع! بنكمّل…'**
+  String get offlineBackOnline;
+
+  /// No description provided for @errorPageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة مش متوقعة'**
+  String get errorPageTitle;
+
+  /// No description provided for @errorPageBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'دي غلطة عندنا مش عندك، وبياناتك في أمان.'**
+  String get errorPageBody;
+
+  /// No description provided for @legalBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع لإنشاء الحساب'**
+  String get legalBack;
+
+  /// No description provided for @legalUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تحديث: 29 نوفمبر 2026'**
+  String get legalUpdated;
+
+  /// No description provided for @legalDraftNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة مبدئية ضمن مشروع تخرج. لازم تتراجع مع مستشار قانوني قبل أي إطلاق تجاري.'**
+  String get legalDraftNote;
+
+  /// No description provided for @legalReadTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام'**
+  String get legalReadTerms;
+
+  /// No description provided for @legalReadPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get legalReadPrivacy;
+
+  /// No description provided for @legalAcceptPrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريت ووافقت على'**
+  String get legalAcceptPrefix;
+
+  /// No description provided for @legalAnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'و'**
+  String get legalAnd;
+
+  /// No description provided for @legalTermsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام'**
+  String get legalTermsTitle;
+
+  /// No description provided for @legalTermsIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط دي بتنظم استخدامك لمنصة SmartHealth (التطبيق والموقع). باستخدامك للمنصة انت موافق عليها.'**
+  String get legalTermsIntro;
+
+  /// No description provided for @legalPrivacyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get legalPrivacyTitle;
+
+  /// No description provided for @legalPrivacyIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصوصية بياناتك الطبية أهم حاجة عندنا. هنا بنشرح ببساطة إحنا بنجمع إيه، وليه، ومين يقدر يشوفه.'**
+  String get legalPrivacyIntro;
+
+  /// No description provided for @notFoundTip1.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع اللينك في شريط العنوان'**
+  String get notFoundTip1;
+
+  /// No description provided for @notFoundTip2.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع للصفحة الرئيسية وابدأ من هناك'**
+  String get notFoundTip2;
+
+  /// No description provided for @notFoundTip3.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو وصلت هنا من زرار جوه التطبيق، بلّغنا عشان نصلحه'**
+  String get notFoundTip3;
+
+  /// No description provided for @offlineTip1.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد إن الواي فاي أو باقة الموبايل شغالة'**
+  String get offlineTip1;
+
+  /// No description provided for @offlineTip2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل وضع الطيران لو كان مفتوح'**
+  String get offlineTip2;
+
+  /// No description provided for @offlineTip3.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرّب من الراوتر أو جرّب شبكة تانية'**
+  String get offlineTip3;
+
+  /// No description provided for @legalTermsS1H.
+  ///
+  /// In ar, this message translates to:
+  /// **'1. المنصة دي إيه؟'**
+  String get legalTermsS1H;
+
+  /// No description provided for @legalTermsS1P.
+  ///
+  /// In ar, this message translates to:
+  /// **'SmartHealth منصة بتجمع ملفك الطبي في مكان واحد وتسهّل الروشتات الإلكترونية والوصول لبياناتك في الطوارئ. هي أداة مساعدة ومش بديل عن الطبيب.'**
+  String get legalTermsS1P;
+
+  /// No description provided for @legalTermsS2H.
+  ///
+  /// In ar, this message translates to:
+  /// **'2. مش للطوارئ'**
+  String get legalTermsS2H;
+
+  /// No description provided for @legalTermsS2P.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو عندك حالة طارئة اتصل بالإسعاف على 123 فوراً. متستناش رد من التطبيق أو من المساعد الذكي.'**
+  String get legalTermsS2P;
+
+  /// No description provided for @legalTermsS3H.
+  ///
+  /// In ar, this message translates to:
+  /// **'3. المساعد الذكي'**
+  String get legalTermsS3H;
+
+  /// No description provided for @legalTermsS3P.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعد بيدّيك معلومات عامة وتوجيه، ومش تشخيص ولا علاج. أي قرار طبي لازم يكون مع طبيب.'**
+  String get legalTermsS3P;
+
+  /// No description provided for @legalTermsS4H.
+  ///
+  /// In ar, this message translates to:
+  /// **'4. حسابك'**
+  String get legalTermsS4H;
+
+  /// No description provided for @legalTermsS4P.
+  ///
+  /// In ar, this message translates to:
+  /// **'انت مسؤول عن صحة بياناتك وعن سرية كلمة السر. لو حد استخدم حسابك من غير إذنك بلّغ الإدارة فوراً.'**
+  String get legalTermsS4P;
+
+  /// No description provided for @legalTermsS5H.
+  ///
+  /// In ar, this message translates to:
+  /// **'5. الطاقم الطبي'**
+  String get legalTermsS5H;
+
+  /// No description provided for @legalTermsS5P.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات الأطباء والصيادلة والمسعفين بتتفعل بعد توثيق ترخيص مزاولة المهنة، وبيستخدموا المنصة في حدود عملهم المهني بس، وكل وصول لبياناتك بيتسجل.'**
+  String get legalTermsS5P;
+
+  /// No description provided for @legalTermsS6H.
+  ///
+  /// In ar, this message translates to:
+  /// **'6. الروشتات'**
+  String get legalTermsS6H;
+
+  /// No description provided for @legalTermsS6P.
+  ///
+  /// In ar, this message translates to:
+  /// **'الروشتة الإلكترونية موقّعة رقمياً ومينفعش تتعدل. الصيدلي بيتحقق منها قبل الصرف، والروشتة الملغية أو المنتهية مينفعش تتصرف.'**
+  String get legalTermsS6P;
+
+  /// No description provided for @legalTermsS7H.
+  ///
+  /// In ar, this message translates to:
+  /// **'7. الاستخدام المسموح'**
+  String get legalTermsS7H;
+
+  /// No description provided for @legalTermsS7P.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممنوع تحاول تخترق المنصة، أو تستخدم بيانات حد تاني، أو تدخل بيانات غلط عن قصد.'**
+  String get legalTermsS7P;
+
+  /// No description provided for @legalTermsS8H.
+  ///
+  /// In ar, this message translates to:
+  /// **'8. التعديلات'**
+  String get legalTermsS8H;
+
+  /// No description provided for @legalTermsS8P.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممكن نحدّث الشروط دي، وهنبلّغك بأي تغيير مهم قبل ما يطبق.'**
+  String get legalTermsS8P;
+
+  /// No description provided for @legalPrivacyS1H.
+  ///
+  /// In ar, this message translates to:
+  /// **'1. بنجمع إيه؟'**
+  String get legalPrivacyS1H;
+
+  /// No description provided for @legalPrivacyS1P.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الحساب (الاسم والإيميل والموبايل)، والرقم القومي وتاريخ الميلاد، والبيانات الطبية اللي انت أو طبيبك بتسجلوها: فصيلة الدم والحساسيات والأمراض المزمنة والزيارات والروشتات، وجهات الاتصال في الطوارئ.'**
+  String get legalPrivacyS1P;
+
+  /// No description provided for @legalPrivacyS2H.
+  ///
+  /// In ar, this message translates to:
+  /// **'2. ليه؟'**
+  String get legalPrivacyS2H;
+
+  /// No description provided for @legalPrivacyS2P.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان نعرض ملفك الطبي ليك، ونسمح للطبيب يكتب روشتة آمنة (بنكشف التداخلات الدوائية والحساسية)، ونسهّل الصرف في الصيدلية، ونساعد الإسعاف ينقذك في الطوارئ.'**
+  String get legalPrivacyS2P;
+
+  /// No description provided for @legalPrivacyS3H.
+  ///
+  /// In ar, this message translates to:
+  /// **'3. مين يقدر يشوف بياناتك؟'**
+  String get legalPrivacyS3H;
+
+  /// No description provided for @legalPrivacyS3P.
+  ///
+  /// In ar, this message translates to:
+  /// **'انت بس. الطبيب بيشوف ملفك لما تدّيله كود مشاركة وانت اللي بتحدد المدة. الصيدلي بيشوف الروشتة اللي بيصرفها بس. المسعف في الطوارئ بيشوف «ملف الطوارئ» بس (فصيلة الدم والحساسيات والأمراض المزمنة وجهات الاتصال) وكل وصول بيتسجل وبيتبعتلك إشعار.'**
+  String get legalPrivacyS3P;
+
+  /// No description provided for @legalPrivacyS4H.
+  ///
+  /// In ar, this message translates to:
+  /// **'4. إزاي بنحميها؟'**
+  String get legalPrivacyS4H;
+
+  /// No description provided for @legalPrivacyS4P.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات الحساسة متشفرة، والدخول بصلاحيات حسب الدور، وكل عملية بتتسجل في سجل مراجعة ميتعدلش. مبنبيعش بياناتك ومبنشاركهاش لأغراض تسويقية.'**
+  String get legalPrivacyS4P;
+
+  /// No description provided for @legalPrivacyS5H.
+  ///
+  /// In ar, this message translates to:
+  /// **'5. المساعد الذكي'**
+  String get legalPrivacyS5H;
+
+  /// No description provided for @legalPrivacyS5P.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنشيل البيانات اللي بتعرّف شخصيتك قبل ما أي سؤال يروح لخدمة الذكاء الاصطناعي، والأعراض الخطيرة بتتعامل محلياً وبتحولك للطوارئ فوراً.'**
+  String get legalPrivacyS5P;
+
+  /// No description provided for @legalPrivacyS6H.
+  ///
+  /// In ar, this message translates to:
+  /// **'6. حقوقك'**
+  String get legalPrivacyS6H;
+
+  /// No description provided for @legalPrivacyS6P.
+  ///
+  /// In ar, this message translates to:
+  /// **'من حقك تشوف بياناتك وتصححها، وتلغي إذن أي طبيب في أي وقت، وتشوف سجل مين دخل على ملفك. طلبات المسح بتتنفذ في حدود القوانين اللي بتلزم بالاحتفاظ بالسجلات الطبية.'**
+  String get legalPrivacyS6P;
+
+  /// No description provided for @legalPrivacyS7H.
+  ///
+  /// In ar, this message translates to:
+  /// **'7. القانون'**
+  String get legalPrivacyS7H;
+
+  /// No description provided for @legalPrivacyS7P.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنلتزم بقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020.'**
+  String get legalPrivacyS7P;
+
+  /// No description provided for @legalPrivacyS8H.
+  ///
+  /// In ar, this message translates to:
+  /// **'8. التواصل'**
+  String get legalPrivacyS8H;
+
+  /// No description provided for @legalPrivacyS8P.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأي سؤال أو طلب بخصوص بياناتك كلّم إدارة المنصة أو مسؤول النظام في المنشأة الطبية.'**
+  String get legalPrivacyS8P;
 }
 
 class _AppLocalizationsDelegate

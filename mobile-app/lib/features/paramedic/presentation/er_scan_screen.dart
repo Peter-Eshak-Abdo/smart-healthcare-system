@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:smarthealth_mobile/features/auth/data/auth_repository.dart';
+import 'package:smarthealth_mobile/core/widgets/problem_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -31,7 +31,8 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
   List<Map<String, Object?>> _candidates = const <Map<String, Object?>>[];
   bool _unregisteredFallback = false;
   bool _busy = false;
-  String? _error;
+  /// Last failure, rendered as a friendly actionable card.
+  Object? _error;
 
   @override
   void initState() {
@@ -96,7 +97,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
           );
       _handleIdentifyResponse(res);
     } catch (e) {
-      if (mounted) setState(() => _error = describeAuthError(e, AppLocalizations.of(context)));
+      if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -118,7 +119,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
           );
       _handleIdentifyResponse(res);
     } catch (e) {
-      if (mounted) setState(() => _error = describeAuthError(e, AppLocalizations.of(context)));
+      if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -141,7 +142,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
           );
       _handleIdentifyResponse(res);
     } catch (e) {
-      if (mounted) setState(() => _error = describeAuthError(e, AppLocalizations.of(context)));
+      if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -234,11 +235,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
                   setState(() => _reason = v ?? 'unconscious'),
             ),
             const SizedBox(height: 16),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(bottom: 12),
-                child: Text(_error!, style: TextStyle(color: colors.danger)),
-              ),
+            if (_error != null) ShProblemCard(error: _error!),
             if (_mode == 'face') ...<Widget>[
               Center(
                 child: FaceMeshScanner(
