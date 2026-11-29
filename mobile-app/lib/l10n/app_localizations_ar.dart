@@ -34,6 +34,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navCommonLogout => 'تسجيل الخروج';
 
   @override
+  String get navCommonTheme => 'غيّر المظهر (فاتح/غامق)';
+
+  @override
   String get authLoginTitle => 'أهلاً بيك في سمارت هيلث';
 
   @override

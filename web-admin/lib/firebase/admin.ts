@@ -1,5 +1,6 @@
 import { cert, getApps, initializeApp, type App, type ServiceAccount } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
+import { cleanEnv } from '@/lib/env';
 
 function normalizePrivateKey(raw: string): string {
   const trimmed = raw.trim();
@@ -28,8 +29,8 @@ function getServiceAccount(): ServiceAccount | null {
     }
   }
   const projectId =
-    process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+    cleanEnv(process.env.FIREBASE_PROJECT_ID) || cleanEnv(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
+  const clientEmail = cleanEnv(process.env.FIREBASE_CLIENT_EMAIL);
   const privateKey = process.env.FIREBASE_PRIVATE_KEY;
   if (projectId && clientEmail && privateKey) {
     return {
@@ -45,7 +46,7 @@ export function getFirebaseServerApp(): App | null {
   if (getApps().length > 0) return getApps()[0] ?? null;
   const sa = getServiceAccount();
   const projectId =
-    process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    cleanEnv(process.env.FIREBASE_PROJECT_ID) || cleanEnv(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
   if (!sa && !process.env.FIREBASE_AUTH_EMULATOR_HOST) {
     return null;
   }

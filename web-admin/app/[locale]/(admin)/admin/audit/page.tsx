@@ -13,11 +13,12 @@ import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
 import { getFirebaseIdToken } from '@/lib/firebase/client';
 import { formatCairoDateTime } from '@/lib/format/date';
+import { API_BASE_URL } from '@/lib/env';
 
 type AuditPage = z.infer<typeof AdminAuditEventsResponseSchema>;
 type AuditIntegrity = z.infer<typeof AdminAuditIntegrityResponseSchema>;
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000';
+const API_BASE = API_BASE_URL;
 
 export default function AdminAuditPage() {
   const locale = useLocale() as 'ar' | 'en';

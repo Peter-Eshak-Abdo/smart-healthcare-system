@@ -8,6 +8,7 @@
   "navCommonCancel": "Cancel",
   "navCommonSave": "Save",
   "navCommonLogout": "Sign out",
+  "navCommonTheme": "Toggle light/dark theme",
   "authLoginTitle": "Welcome to SmartHealth",
   "authPhoneOrEmail": "Email or mobile number",
   "authPassword": "Password",

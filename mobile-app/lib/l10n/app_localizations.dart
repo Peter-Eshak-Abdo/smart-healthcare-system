@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'تسجيل الخروج'**
   String get navCommonLogout;
 
+  /// No description provided for @navCommonTheme.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر المظهر (فاتح/غامق)'**
+  String get navCommonTheme;
+
   /// No description provided for @authLoginTitle.
   ///
   /// In ar, this message translates to:

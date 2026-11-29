@@ -34,6 +34,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCommonLogout => 'Sign out';
 
   @override
+  String get navCommonTheme => 'Toggle light/dark theme';
+
+  @override
   String get authLoginTitle => 'Welcome to SmartHealth';
 
   @override

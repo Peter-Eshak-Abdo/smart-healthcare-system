@@ -70,6 +70,11 @@ test('patient: sign-up -> patient portal -> logout -> guarded -> login again', a
   await expect(page.getByTestId('patient-mrn')).toHaveText(/^SH-[0-9A-HJKMNP-TV-Z]{8}$/);
   await expectNoRawKeys(page);
 
+  // Session survives a full reload (server-side cookie, not just client state).
+  await page.reload();
+  await page.waitForURL(/\/patient$/);
+  await expect(page.getByTestId('patient-name')).toHaveText('مريضة اختبار المتصفح');
+
   await logout(page);
   const cookies = await page.context().cookies();
   expect(cookies.find((c) => c.name === 'sh_id_token')).toBeUndefined();
@@ -127,6 +132,9 @@ for (const [email, path] of [
   test(`seeded ${email} -> ${path} -> logout`, async ({ page }) => {
     const problems = watchPage(page);
     await login(page, email, DEMO_PASSWORD);
+    await page.waitForURL(new RegExp(`${path}$`));
+    await expectNoRawKeys(page);
+    await page.reload();
     await page.waitForURL(new RegExp(`${path}$`));
     await expectNoRawKeys(page);
     await logout(page);

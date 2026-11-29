@@ -37,7 +37,12 @@ export function corsMiddleware(env: AppEnv): RequestHandler {
     .filter(Boolean);
   const isLocal = env.APP_ENV === 'local' || env.APP_ENV === 'test';
   const allowedOrigins = new Set(configured);
-  return cors({
+  // The project's own Firebase Hosting origins (Flutter Web build) are always first-party.
+  if (env.FIREBASE_PROJECT_ID) {
+    allowedOrigins.add(`https://${env.FIREBASE_PROJECT_ID}.web.app`);
+    allowedOrigins.add(`https://${env.FIREBASE_PROJECT_ID}.firebaseapp.com`);
+  }
+  const corsHandler = cors({
     origin(origin, cb) {
       // Non-browser clients (mobile, curl, server components) send no Origin header.
       if (!origin) return cb(null, true);
@@ -69,5 +74,19 @@ export function corsMiddleware(env: AppEnv): RequestHandler {
       'RateLimit-Reset',
       'Retry-After',
     ],
+    preflightContinue: false,
+    optionsSuccessStatus: 204,
   });
+  return (req, res, next) => {
+    corsHandler(req, res, (err?: unknown) => {
+      if (err) return next(err);
+      // A preflight from a non-allowlisted origin must never reach auth (it used to answer 401,
+      // which browsers report as an opaque CORS failure). End it without CORS headers.
+      if (req.method === 'OPTIONS') {
+        res.status(204).end();
+        return;
+      }
+      next();
+    });
+  };
 }

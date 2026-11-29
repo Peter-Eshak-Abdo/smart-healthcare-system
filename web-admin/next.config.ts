@@ -1,20 +1,18 @@
 import createNextIntlPlugin from 'next-intl/plugin';
 import type { NextConfig } from 'next';
+import { API_BASE_URL, AUTH_EMULATOR_HOST } from './lib/env';
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 const apiOrigin = (() => {
-  const raw = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000';
   try {
-    return new URL(raw).origin;
+    return new URL(API_BASE_URL).origin;
   } catch {
-    return raw;
+    return API_BASE_URL;
   }
 })();
 // Local demo / E2E only: allow the browser to reach the Firebase Auth emulator.
-const authEmulatorOrigin = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST
-  ? `http://${process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST}`
-  : '';
+const authEmulatorOrigin = AUTH_EMULATOR_HOST ? `http://${AUTH_EMULATOR_HOST}` : '';
 
 const cspDirectives = [
   "default-src 'self'",

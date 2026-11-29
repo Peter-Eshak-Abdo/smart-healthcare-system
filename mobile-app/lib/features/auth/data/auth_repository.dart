@@ -138,7 +138,10 @@ class AuthRepository {
   Future<void> signOut() async {
     try {
       if (FirebaseConfig.isSignedIn) {
-        await _api.postJson('/v1/auth/logout');
+        // Never let a slow or dead network keep the user stuck on a signed-in screen.
+        await _api
+            .postJson('/v1/auth/logout')
+            .timeout(const Duration(seconds: 5));
       }
     } catch (_) {
       // Offline or already revoked: still sign out locally.

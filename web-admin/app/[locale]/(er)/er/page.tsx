@@ -20,9 +20,9 @@ import { apiFetch } from '@/lib/api/client';
 import { ApiRequestError } from '@/lib/api/errors';
 import { getFirebaseIdToken } from '@/lib/firebase/client';
 import { formatCairoDateTime } from '@/lib/format/date';
+import { API_BASE_URL, APP_VERSION } from '@/lib/env';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000';
-const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? '1.0.0';
+const API_BASE = API_BASE_URL;
 
 type IdentifyRes = z.infer<typeof EmergencyIdentifyResponseSchema>;
 type EmergencyProfile = z.infer<typeof EmergencyProfileResponseSchema>;
