@@ -9,6 +9,7 @@
  */
 import { spawn } from 'node:child_process';
 import process from 'node:process';
+import { URL } from 'node:url';
 
 const projectId = process.env.EMULATOR_PROJECT_ID ?? 'demo-smarthealth';
 const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099';

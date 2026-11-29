@@ -6,6 +6,7 @@
  *   npx firebase-tools emulators:start --only auth,firestore --project demo-smarthealth
  *   npm run dev:emulator -w backend-api            # API on :4000
  *   npm run dev:emulator -w backend-api -- --seed  # seed demo accounts first, then serve
+ *   npm run dev:emulator -w backend-api -- --dist  # serve the compiled dist/ build instead of src/
  */
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
 
@@ -45,4 +46,5 @@ if (process.argv.includes('--seed')) {
 }
 
 console.log(`backend-api -> Firebase emulators (project ${PROJECT_ID})`);
-await import('../src/main.js');
+// --dist boots the compiled ESM build (proves `node dist/main.js` has no ERR_MODULE_NOT_FOUND).
+await import(process.argv.includes('--dist') ? '../dist/main.js' : '../src/main.js');

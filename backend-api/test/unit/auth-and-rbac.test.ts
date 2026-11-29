@@ -46,7 +46,9 @@ describe('authentication and RBAC guards', () => {
     expect(res.body.code).toBe('AUTH_TOKEN_MISSING');
   });
 
-  it('rejects staff login without aal2 MFA claim (403 AUTH_MFA_REQUIRED)', async () => {
+  it('does not deadlock staff without enrolled MFA: aal1 doctor passes authentication', async () => {
+    // TOTP MFA is optional (enrolled from /mfa/enroll). Requiring aal2 before enrolment exists
+    // would lock every clinician out, so authentication must not reject aal1 tokens.
     const env = createTestEnv();
     const uid = randomUUID();
     const deps = createAppDeps(env, {
@@ -74,9 +76,49 @@ describe('authentication and RBAC guards', () => {
     });
     const app = buildApp(env, { deps });
 
-    const res = await request(app).get('/v1/me').set('Authorization', 'Bearer test-jwt');
-    expect(res.status).toBe(403);
-    expect(res.body.code).toBe('AUTH_MFA_REQUIRED');
+    const res = await request(app).get('/v1/doctor/patients').set('Authorization', 'Bearer test-jwt');
+    expect(['AUTH_MFA_REQUIRED', 'AUTH_TOKEN_INVALID', 'AUTH_SESSION_REVOKED', 'LICENSE_NOT_VALID', 'RBAC_FORBIDDEN']).not.toContain(res.body.code);
+  });
+
+  it('lets clinicians with a pending licence reach GET /me and logout, but nothing clinical', async () => {
+    const env = createTestEnv();
+    const uid = randomUUID();
+    const deps = createAppDeps(env, {
+      verifyJwt: async () => ({
+        sub: uid,
+        exp: Math.floor(Date.now() / 1000) + 600,
+        iat: Math.floor(Date.now() / 1000),
+        aal: 'aal1',
+        app_role: 'pharmacist',
+        account_status: 'active',
+        session_epoch: 0,
+      }),
+      authContext: {
+        async load() {
+          return makeAuthCtx({
+            userId: uid,
+            role: 'pharmacist',
+            sessionEpoch: 0,
+            practitionerType: 'pharmacist',
+            licenseStatus: 'pending',
+            licenceValid: false,
+          });
+        },
+        async invalidate() {},
+      },
+    });
+    const app = buildApp(env, { deps });
+
+    const me = await request(app).get('/v1/me').set('Authorization', 'Bearer test-jwt');
+    expect(me.body.code).not.toBe('LICENSE_NOT_VALID');
+    const logout = await request(app).post('/v1/auth/logout').set('Authorization', 'Bearer test-jwt');
+    expect(logout.body?.code).not.toBe('LICENSE_NOT_VALID');
+    const clinical = await request(app)
+      .post('/v1/pharmacy/prescriptions/verify')
+      .set('Authorization', 'Bearer test-jwt')
+      .send({});
+    expect(clinical.status).toBe(403);
+    expect(clinical.body.code).toBe('LICENSE_NOT_VALID');
   });
 
   it('rejects revoked session epoch and role mismatch with 401 AUTH_SESSION_REVOKED', async () => {
