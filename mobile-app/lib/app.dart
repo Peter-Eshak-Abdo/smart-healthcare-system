@@ -10,6 +10,8 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/account_status_screen.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/register_screen.dart';
+import 'features/common/legal_screen.dart';
+import 'features/common/status_screens.dart';
 import 'features/emergency_card/presentation/offline_emergency_card_screen.dart';
 import 'features/paramedic/presentation/er_profile_screen.dart';
 import 'features/paramedic/presentation/er_scan_screen.dart';
@@ -23,13 +25,26 @@ import 'l10n/app_localizations.dart';
 final routerProvider = Provider<GoRouter>((Ref ref) {
   return GoRouter(
     initialLocation: '/login',
-    // Signed-out users can only reach login, sign-up and the offline emergency card.
+    // Signed-out users can reach login, sign-up, the offline emergency card, the legal pages and
+    // the offline screen. Unknown paths are NOT sent to login any more: they get a real 404.
     redirect: (BuildContext context, GoRouterState state) {
       final String path = state.uri.path;
-      const Set<String> publicPaths = <String>{'/login', '/register', '/card'};
+      if (path == '/' || path.isEmpty) return '/login';
+      const Set<String> publicPaths = <String>{
+        '/login',
+        '/register',
+        '/card',
+        '/terms',
+        '/privacy',
+        '/offline',
+      };
       if (publicPaths.contains(path)) return null;
+      const List<String> protectedPrefixes = <String>['/pending', '/web-only', '/p/', '/er/', '/rx/'];
+      final bool protected = protectedPrefixes.any((String pre) => path == pre || path.startsWith(pre));
+      if (!protected) return null; // -> errorBuilder (404)
       return FirebaseConfig.isSignedIn ? null : '/login';
     },
+    errorBuilder: (BuildContext context, GoRouterState state) => const NotFoundScreen(),
     routes: <RouteBase>[
       GoRoute(
         path: '/login',
@@ -50,6 +65,18 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
         path: '/web-only',
         builder: (BuildContext context, GoRouterState state) =>
             const AccountStatusScreen(kind: AccountStatusKind.webPortalOnly),
+      ),
+      GoRoute(
+        path: '/terms',
+        builder: (BuildContext context, GoRouterState state) => const LegalScreen(doc: LegalDoc.terms),
+      ),
+      GoRoute(
+        path: '/privacy',
+        builder: (BuildContext context, GoRouterState state) => const LegalScreen(doc: LegalDoc.privacy),
+      ),
+      GoRoute(
+        path: '/offline',
+        builder: (BuildContext context, GoRouterState state) => const OfflineScreen(),
       ),
       GoRoute(
         path: '/card',
@@ -174,12 +201,13 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
             );
           },
         );
+        final Widget withBanner = OfflineBanner(router: router, child: content);
         if (!_privacyBlur) {
-          return content;
+          return withBanner;
         }
         return Stack(
           children: <Widget>[
-            content,
+            withBanner,
             Positioned.fill(
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),

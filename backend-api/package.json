@@ -13,7 +13,8 @@
     "keys:dev": "tsx scripts/keys-dev.ts",
     "seed:firebase": "tsx scripts/seed-firebase.ts",
     "ai:index": "tsx src/ai/rag/build-index.ts",
-    "dev:emulator": "tsx scripts/emulator.ts"
+    "dev:emulator": "tsx scripts/emulator.ts",
+    "demo:journey": "node scripts/demo-journey.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

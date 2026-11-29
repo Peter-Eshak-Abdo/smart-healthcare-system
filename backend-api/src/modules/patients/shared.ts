@@ -6,7 +6,8 @@ import {
   type MedicalRecordDoc,
   type PatientDoc,
 } from '../../firebase/firestore-types.js';
-import { aad } from '../../security/crypto/field-cipher.js';
+import { allergenName } from '../../ai/clinical/allergen-names.js';
+import { aad, type FieldAad } from '../../security/crypto/field-cipher.js';
 
 export interface CriticalInfoDto {
   blood_type: {
@@ -47,9 +48,33 @@ const SEVERITY_RANK: Record<string, number> = {
   mild: 3,
 };
 
+/**
+ * Decrypt an OPTIONAL free-text field without letting one unreadable record take down the whole
+ * critical-info / emergency-card response (both returned 500 when a record had been encrypted with a
+ * different KEK, e.g. seeded from a machine whose KEK_K1 differs from the server's). Blood type,
+ * allergen codes and severities are not encrypted and are still returned.
+ */
+function safeDecrypt(
+  deps: Pick<AppDeps, 'fieldCipher'> & Partial<Pick<AppDeps, 'logger'>>,
+  ciphertext: string,
+  aadValue: FieldAad,
+  recordId: string,
+  field: string,
+): string | null {
+  try {
+    return deps.fieldCipher.decrypt(ciphertext, aadValue);
+  } catch (err) {
+    deps.logger?.error(
+      { record_id: recordId, field, err: err instanceof Error ? err.message : 'decrypt_failed' },
+      'field_decrypt_failed (KEK mismatch or corrupted ciphertext)',
+    );
+    return null;
+  }
+}
+
 export async function loadCriticalInfo(
   db: Firestore,
-  deps: Pick<AppDeps, 'fieldCipher'>,
+  deps: Pick<AppDeps, 'fieldCipher'> & Partial<Pick<AppDeps, 'logger'>>,
   patientId: string,
 ): Promise<CriticalInfoDto> {
   const patSnap = await db.collection(COLLECTIONS.patients).doc(patientId).get();
@@ -70,19 +95,28 @@ export async function loadCriticalInfo(
     )
     .map((r) => {
       const freeText = r.allergen_free_text_enc
-        ? deps.fieldCipher.decrypt(
+        ? safeDecrypt(
+            deps,
             r.allergen_free_text_enc,
             aad('medical_records', 'allergen_free_text_enc', r.id),
+            r.id,
+            'allergen_free_text_enc',
           )
         : null;
       const reaction = r.reaction_enc
-        ? deps.fieldCipher.decrypt(r.reaction_enc, aad('medical_records', 'reaction_enc', r.id))
+        ? safeDecrypt(
+            deps,
+            r.reaction_enc,
+            aad('medical_records', 'reaction_enc', r.id),
+            r.id,
+            'reaction_enc',
+          )
         : null;
       const code = r.allergen_code ?? null;
       return {
         id: r.id,
         allergen_type: r.allergen_type ?? 'other',
-        allergen: code ? { code, name: { en: code, ar: code } } : null,
+        allergen: code ? { code, name: allergenName(code) } : null,
         free_text: freeText,
         severity: r.severity ?? 'moderate',
         reaction,
@@ -119,7 +153,13 @@ export async function loadCriticalInfo(
     .map((r) => ({
       drug: { id: r.drug_id!, display: r.drug_display ?? 'Medication' },
       dose_text: r.dose_text_enc
-        ? deps.fieldCipher.decrypt(r.dose_text_enc, aad('medical_records', 'dose_text_enc', r.id))
+        ? (safeDecrypt(
+            deps,
+            r.dose_text_enc,
+            aad('medical_records', 'dose_text_enc', r.id),
+            r.id,
+            'dose_text_enc',
+          ) ?? '')
         : '',
       since: r.since ?? null,
       until: r.until ?? null,

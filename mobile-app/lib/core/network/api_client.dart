@@ -12,17 +12,16 @@ class ApiClient {
     required this._localeProvider,
     this.appVersion = '1.0.0',
     Dio? dio,
-  }) : _dio = dio ??
-            Dio(
-              BaseOptions(
-                baseUrl: baseUrl,
-                connectTimeout: const Duration(seconds: 10),
-                receiveTimeout: const Duration(seconds: 15),
-                headers: <String, Object>{
-                  'Accept': 'application/json',
-                },
-              ),
-            ) {
+  }) : _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: baseUrl,
+               connectTimeout: const Duration(seconds: 10),
+               receiveTimeout: const Duration(seconds: 15),
+               headers: <String, Object>{'Accept': 'application/json'},
+             ),
+           ) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (RequestOptions options, RequestInterceptorHandler handler) async {
@@ -149,12 +148,26 @@ class ApiClient {
       String detail = 'Unexpected error.';
       String? requestId;
       String? title;
+      List<ApiFieldError> fieldErrors = const <ApiFieldError>[];
       if (body is Map<Object?, Object?>) {
         code = body['code']?.toString() ?? code;
         title = body['title']?.toString();
-        detail = body['detail']?.toString() ??
-            body['title']?.toString() ??
-            detail;
+        final Object? errs = body['errors'];
+        if (errs is List<Object?>) {
+          fieldErrors = errs
+              .whereType<Map<Object?, Object?>>()
+              .map(
+                (Map<Object?, Object?> e) => ApiFieldError(
+                  path: e['path']?.toString() ?? '',
+                  code: e['code']?.toString() ?? '',
+                  message: e['message']?.toString() ?? '',
+                ),
+              )
+              .where((ApiFieldError e) => e.path.isNotEmpty)
+              .toList();
+        }
+        detail =
+            body['detail']?.toString() ?? body['title']?.toString() ?? detail;
         requestId = body['request_id']?.toString();
       }
       throw ApiException(
@@ -163,6 +176,7 @@ class ApiClient {
         message: detail,
         requestId: requestId,
         title: title,
+        fieldErrors: fieldErrors,
       );
     }
   }

@@ -1,9 +1,12 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/errors/describe_problem.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/sh_colors.dart';
+import '../../../core/widgets/problem_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 
@@ -30,6 +33,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _submitting = false;
   String? _error;
 
+  /// Server/Firebase failure shown as a rich, actionable card.
+  Object? _problem;
+
+  // Pushed on top of this screen, so the half-filled form is still here when the user comes back.
+  late final TapGestureRecognizer _termsTap = TapGestureRecognizer()..onTap = () => context.push('/terms');
+  late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()..onTap = () => context.push('/privacy');
+
   final TextEditingController _name = TextEditingController();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _phone = TextEditingController();
@@ -52,6 +62,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   void dispose() {
+    _termsTap.dispose();
+    _privacyTap.dispose();
     for (final TextEditingController c in <TextEditingController>[
       _name, _email, _phone, _password, _confirm, _nationalId, _license,
     ]) {
@@ -79,6 +91,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       setState(() {
         _step = 1;
         _error = null;
+        _problem = null;
       });
     }
   }
@@ -97,6 +110,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() {
       _submitting = true;
       _error = null;
+      _problem = null;
     });
 
     final String email = _email.text.trim().toLowerCase();
@@ -125,7 +139,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           await repo.signInAndResolve(email: email, password: _password.text);
       if (mounted) context.go(dest.route);
     } catch (e) {
-      if (mounted) setState(() => _error = describeAuthError(e, l10n));
+      if (!mounted) return;
+      // Errors about step-1 fields (email, phone, password, name) take the user back there.
+      const Set<String> step1Fields = <String>{'email', 'phone', 'password', 'confirm_password', 'full_name'};
+      final String key = problemKey(e);
+      final bool step1 = DescribedProblem.fieldPathsOf(e).any(step1Fields.contains) ||
+          <String>{'email_already_registered', 'phone_already_registered', 'invalid_phone', 'weak_password'}
+              .contains(key);
+      setState(() {
+        _problem = e;
+        if (step1) _step = 0;
+      });
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -158,7 +182,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
-            if (_error != null)
+            if (_problem != null)
+              ShProblemCard(
+                key: const Key('register-error'),
+                error: _problem!,
+                onRetry: _submitting || _step != 1 ? null : _submit,
+              )
+            else if (_error != null)
               Container(
                 key: const Key('register-error'),
                 margin: const EdgeInsetsDirectional.only(bottom: 14),
@@ -349,7 +379,25 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       controlAffinity: ListTileControlAffinity.leading,
                       value: _acceptTerms,
                       onChanged: (bool? v) => setState(() => _acceptTerms = v ?? false),
-                      title: Text(l10n.authAcceptTerms),
+                      title: Text.rich(
+                        key: const Key('reg-terms-links'),
+                        TextSpan(
+                          children: <InlineSpan>[
+                            TextSpan(text: '${l10n.legalAcceptPrefix} '),
+                            TextSpan(
+                              text: l10n.legalReadTerms,
+                              style: TextStyle(color: colors.primary, fontWeight: FontWeight.w700),
+                              recognizer: _termsTap,
+                            ),
+                            TextSpan(text: ' ${l10n.legalAnd} '),
+                            TextSpan(
+                              text: l10n.legalReadPrivacy,
+                              style: TextStyle(color: colors.primary, fontWeight: FontWeight.w700),
+                              recognizer: _privacyTap,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(

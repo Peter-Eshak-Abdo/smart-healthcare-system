@@ -1,29 +1,36 @@
-import { getLocale } from 'next-intl/server';
+import { Compass, Home, LogIn } from 'lucide-react';
 import Link from 'next/link';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { StatusScreen, statusPrimaryBtn, statusSecondaryBtn } from '@/components/common/StatusScreen';
 
 export default async function NotFoundPage() {
   const locale = await getLocale();
-  const isAr = locale === 'ar';
+  const prefix = locale === 'en' ? '/en' : '';
+  const t = await getTranslations('statusPages');
 
   return (
-    <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-        <p className="mb-1 text-3xl font-bold text-teal-600">404</p>
-        <h2 className="mb-2 text-lg font-semibold text-slate-900">
-          {isAr ? 'الصفحة غير موجودة' : 'Page not found'}
-        </h2>
-        <p className="mb-6 text-sm text-slate-600">
-          {isAr
-            ? 'الصفحة التي تبحث عنها غير متوفرة أو تم نقلها.'
-            : 'The page you are looking for does not exist or has been moved.'}
-        </p>
-        <Link
-          href={`/${locale}`}
-          className="inline-block rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
-        >
-          {isAr ? 'العودة للرئيسية' : 'Back to home'}
-        </Link>
-      </div>
-    </div>
+    <StatusScreen
+      testId="not-found-page"
+      icon={Compass}
+      tone="info"
+      code="404"
+      title={t('notFound.title')}
+      body={t('notFound.body')}
+      tipsTitle={t('tipsTitle')}
+      tips={t.raw('notFound.tips') as string[]}
+      actions={
+        <>
+          <Link href={(prefix || '/') as never} className={statusPrimaryBtn}>
+            <Home className="h-4 w-4" aria-hidden="true" />
+            {t('notFound.home')}
+          </Link>
+          <Link href={`${prefix}/login` as never} className={statusSecondaryBtn}>
+            <LogIn className="h-4 w-4" aria-hidden="true" />
+            {t('notFound.login')}
+          </Link>
+        </>
+      }
+      footer={t('help')}
+    />
   );
 }

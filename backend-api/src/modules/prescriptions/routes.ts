@@ -13,6 +13,7 @@ import {
   COLLECTIONS,
   type DrugReferenceDoc,
   type EncounterDoc,
+  type MedicalRecordDoc,
   type PatientDoc,
   type PrescriptionDoc,
   type PrescriptionItemDoc,
@@ -326,6 +327,32 @@ export function prescriptionRoutes(deps: AppDeps): Router {
         batch.update(db.collection(COLLECTIONS.encounters).doc(enc.id), {
           prescription_ids: [...(enc.prescription_ids ?? []), rxId],
         });
+        // Each prescribed item becomes a CURRENT MEDICATION for the course of treatment. Without this
+        // the patient's "current medications", the emergency profile and the interaction check
+        // against what the patient already takes were always empty.
+        const recordedAt = issuedAt.toISOString();
+        for (const itemDoc of itemDocs) {
+          const until = new Date(issuedAt.getTime() + itemDoc.duration_days * 86_400_000);
+          const medRecord: MedicalRecordDoc = {
+            id: itemDoc.id,
+            patient_id: body.patient_id,
+            kind: 'medication',
+            status: 'active',
+            source: 'clinician_confirmed',
+            drug_id: itemDoc.drug_id,
+            drug_display: `${itemDoc.drug_brand_name} (${itemDoc.drug_generic_name} ${itemDoc.drug_strength})`.trim(),
+            dose_text_enc: deps.fieldCipher.encrypt(
+              `${itemDoc.dose} · ${itemDoc.frequency}`,
+              aad('medical_records', 'dose_text_enc', itemDoc.id),
+            ),
+            since: recordedAt.slice(0, 10),
+            until: until.toISOString().slice(0, 10),
+            visibility: enc.visibility ?? 'normal',
+            recorded_at: recordedAt,
+            updated_at: recordedAt,
+          };
+          batch.set(db.collection(COLLECTIONS.medicalRecords).doc(itemDoc.id), medRecord);
+        }
         await batch.commit();
 
         await writeAuditLog(db, auth, {
@@ -384,6 +411,12 @@ export function prescriptionRoutes(deps: AppDeps): Router {
             const item = doc.data() as PrescriptionItemDoc;
             if ((!targetSet || targetSet.has(item.id)) && item.status !== 'dispensed') {
               tx.update(doc.ref, { status: 'cancelled' });
+              // A cancelled item is no longer a current medication.
+              tx.set(
+                db.collection(COLLECTIONS.medicalRecords).doc(item.id),
+                { status: 'inactive', until: new Date().toISOString().slice(0, 10), updated_at: new Date().toISOString() },
+                { merge: true },
+              );
             } else if (item.status !== 'dispensed' && item.status !== 'cancelled') {
               remainingActive += 1;
             }

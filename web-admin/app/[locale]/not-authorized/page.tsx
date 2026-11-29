@@ -1,6 +1,7 @@
+import { ArrowRight, LogIn, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { ShieldAlert } from 'lucide-react';
+import { StatusScreen, statusPrimaryBtn, statusSecondaryBtn } from '@/components/common/StatusScreen';
 
 export default async function NotAuthorizedPage({
   params,
@@ -15,35 +16,37 @@ export default async function NotAuthorizedPage({
   const tAuth = await getTranslations('auth');
   const tCommon = await getTranslations('nav.common');
   const tErr = await getTranslations('errors');
+  const tHelp = await getTranslations('errorHelp');
+  const tStatus = await getTranslations('statusPages');
+
+  const body =
+    reason === 'suspended'
+      ? `${tErr('ACCOUNT_SUSPENDED')} ${tHelp('ACCOUNT_SUSPENDED')}`
+      : reason === 'license'
+        ? `${tAuth('notAuthorizedLicense')} ${tHelp('LICENSE_NOT_VALID')}`
+        : tHelp('category.forbidden');
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-6">
-      <div className="w-full max-w-md rounded-2xl border border-destructive/30 bg-card p-6 text-center shadow-sm">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/15 text-destructive">
-          <ShieldAlert className="h-6 w-6" />
-        </div>
-        <h1 className="mt-4 text-xl font-bold text-foreground">{tAuth('notAuthorizedTitle')}</h1>
-        {reason === 'suspended' && (
-          <p className="mt-2 text-sm text-muted-foreground">{tErr('ACCOUNT_SUSPENDED')}</p>
-        )}
-        {reason === 'license' && (
-          <p className="mt-2 text-sm text-muted-foreground">{tAuth('notAuthorizedLicense')}</p>
-        )}
-        <div className="mt-6 flex justify-center gap-3">
-          <Link
-            href={`${prefix}/login` as never}
-            className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
-          >
+    <StatusScreen
+      testId="not-authorized-page"
+      icon={ShieldAlert}
+      tone="danger"
+      code="403"
+      title={tAuth('notAuthorizedTitle')}
+      body={body}
+      actions={
+        <>
+          <Link href={`${prefix}/login` as never} className={statusPrimaryBtn}>
+            <LogIn className="h-4 w-4" aria-hidden="true" />
             {tAuth('signIn')}
           </Link>
-          <Link
-            href={`${prefix || '/'}` as never}
-            className="rounded-xl border border-border px-4 py-2 text-sm font-medium text-foreground"
-          >
+          <Link href={(prefix || '/') as never} className={statusSecondaryBtn}>
+            <ArrowRight className="h-4 w-4 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
             {tCommon('back')}
           </Link>
-        </div>
-      </div>
-    </main>
+        </>
+      }
+      footer={tStatus('help')}
+    />
   );
 }

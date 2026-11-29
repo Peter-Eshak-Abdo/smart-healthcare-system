@@ -397,4 +397,659 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rxCounsellingGiven => 'Patient counselling provided';
+
+  @override
+  String get errWhatNow => 'What can you do?';
+
+  @override
+  String get errSupportDetails => 'Details for support';
+
+  @override
+  String get errReference => 'Reference:';
+
+  @override
+  String get errCopy => 'Copy';
+
+  @override
+  String get errCopied => 'Copied';
+
+  @override
+  String get errActionRetry => 'Try again';
+
+  @override
+  String get errActionLogin => 'Sign in';
+
+  @override
+  String get errActionRegister => 'Create account';
+
+  @override
+  String get errActionHome => 'Home page';
+
+  @override
+  String get errActionWait => 'Wait a minute';
+
+  @override
+  String get errFieldRequired => 'required';
+
+  @override
+  String get errFieldTooShort => 'too short';
+
+  @override
+  String get errFieldTooLong => 'too long';
+
+  @override
+  String get errFieldInvalidFormat => 'not in the right format';
+
+  @override
+  String get errFieldMustAccept => 'must be accepted';
+
+  @override
+  String get errFieldInvalid => 'not valid, please check it';
+
+  @override
+  String get errEncryptionNotConfigured => 'Sign-up is temporarily unavailable';
+
+  @override
+  String get errOfflineTitle => 'You are offline right now';
+
+  @override
+  String get errDobMismatch => 'Date of birth does not match the National ID.';
+
+  @override
+  String get errServerTitle => 'Server error. Please try again shortly.';
+
+  @override
+  String get errUnreachableTitle =>
+      'Cannot reach the server. Make sure the backend is running.';
+
+  @override
+  String get errForbiddenTitle => 'You are not allowed to do this.';
+
+  @override
+  String get errNotFoundTitle => 'The requested data was not found.';
+
+  @override
+  String get errConflictTitle => 'This data is already registered.';
+
+  @override
+  String get errLicenseTitle =>
+      'Your licence is not verified yet or is suspended.';
+
+  @override
+  String get helpNetwork =>
+      'Check your internet connection (Wi-Fi or mobile data), then press “Try again”. What you typed is still here.';
+
+  @override
+  String get helpAuth =>
+      'Sign in again with the same email and password to continue.';
+
+  @override
+  String get helpForbidden =>
+      'If you think this is a mistake, contact your facility’s system administrator.';
+
+  @override
+  String get helpValidation =>
+      'Fix the fields listed below, then submit again.';
+
+  @override
+  String get helpConflict =>
+      'This was already saved or changed by someone else. Refresh and try again.';
+
+  @override
+  String get helpNotFound =>
+      'The link may be outdated or the data was removed. Go back to the home page.';
+
+  @override
+  String get helpRateLimit =>
+      'Wait a minute, then try again — this protects your account.';
+
+  @override
+  String get helpMaintenance =>
+      'We know about it and are fixing it. Try again shortly; your data is safe.';
+
+  @override
+  String get helpServer =>
+      'This is on our side, not yours. Try again shortly; if it keeps happening, send the reference to support.';
+
+  @override
+  String get helpGeneric =>
+      'Try again shortly. If it keeps happening, send the reference number to support.';
+
+  @override
+  String get helpOffline =>
+      'As soon as you are back online you can continue — what you typed is still here.';
+
+  @override
+  String get helpApiUnreachable =>
+      'We can’t reach the server right now. Check your connection and retry — a sleeping server can take a minute to wake up.';
+
+  @override
+  String get helpInvalidCredentials =>
+      'Check the email, and make sure your keyboard is in English and Caps Lock is off for the password. No account yet? Create one.';
+
+  @override
+  String get helpTooManyAttempts => 'Wait a couple of minutes, then try again.';
+
+  @override
+  String get helpEmailTaken =>
+      'You already have an account with this email — sign in instead of creating a new one.';
+
+  @override
+  String get helpPhoneTaken =>
+      'This mobile number belongs to another account. Sign in with it or use a different number.';
+
+  @override
+  String get helpNationalIdTaken =>
+      'This National ID is linked to an existing account. Sign in with it; if it isn’t yours, contact support.';
+
+  @override
+  String get helpDobMismatch =>
+      'Your National ID encodes your birth date. Make sure the date you picked matches your ID card.';
+
+  @override
+  String get helpNationalIdInvalid =>
+      'Enter all 14 digits exactly as on your ID card, without spaces or dashes.';
+
+  @override
+  String get helpInvalidPhone =>
+      'Enter an Egyptian mobile number like 01001234567.';
+
+  @override
+  String get helpWeakPassword =>
+      'Use 8+ characters; mixing letters, numbers and symbols is best.';
+
+  @override
+  String get helpEncryption =>
+      'A server setting is missing on our side — it has nothing to do with your data. Nothing was saved, so you can retry shortly with the same details.';
+
+  @override
+  String get helpProfileMissing =>
+      'This email isn’t linked to a SmartHealth account. Create one in under a minute.';
+
+  @override
+  String get helpFirebaseNotConfigured =>
+      'The app is missing its sign-in settings. Please tell support.';
+
+  @override
+  String get helpSuspended =>
+      'Contact the system administrators to review your account.';
+
+  @override
+  String get helpLicense =>
+      'An administrator must verify your licence first — you can sign in as soon as it is verified.';
+
+  @override
+  String get helpSessionEnded =>
+      'Your session ended to keep your data safe. Sign in again to continue.';
+
+  @override
+  String get statusHelp =>
+      'Need help? Contact your facility’s system administrator.';
+
+  @override
+  String get statusEmergency =>
+      'In an emergency, call an ambulance on 123 now.';
+
+  @override
+  String get statusTipsTitle => 'Try one of these:';
+
+  @override
+  String get notFoundTitle => 'This page doesn’t exist';
+
+  @override
+  String get notFoundBody => 'The link may be mistyped, or the page has moved.';
+
+  @override
+  String get notFoundHome => 'Home page';
+
+  @override
+  String get notFoundLogin => 'Sign in';
+
+  @override
+  String get offlineTitle => 'You’re offline';
+
+  @override
+  String get offlineBody =>
+      'We can’t reach SmartHealth right now. As soon as you’re back online we’ll continue where you left off.';
+
+  @override
+  String get offlineRetry => 'Try again';
+
+  @override
+  String get offlineChecking => 'Trying to connect…';
+
+  @override
+  String get offlineBackOnline => 'You’re back online! Continuing…';
+
+  @override
+  String get errorPageTitle => 'Something went wrong';
+
+  @override
+  String get errorPageBody =>
+      'This is on our side, not yours — your data is safe.';
+
+  @override
+  String get legalBack => 'Back to sign-up';
+
+  @override
+  String get legalUpdated => 'Last updated: 29 November 2026';
+
+  @override
+  String get legalDraftNote =>
+      'Draft prepared for a graduation project. Have it reviewed by a legal adviser before any commercial launch.';
+
+  @override
+  String get legalReadTerms => 'Terms of Use';
+
+  @override
+  String get legalReadPrivacy => 'Privacy Policy';
+
+  @override
+  String get legalAcceptPrefix => 'I have read and accept the';
+
+  @override
+  String get legalAnd => 'and';
+
+  @override
+  String get legalTermsTitle => 'Terms of Use';
+
+  @override
+  String get legalTermsIntro =>
+      'These terms govern your use of the SmartHealth platform (app and website). By using it you agree to them.';
+
+  @override
+  String get legalPrivacyTitle => 'Privacy Policy';
+
+  @override
+  String get legalPrivacyIntro =>
+      'The privacy of your medical data matters most to us. Here is, in plain words, what we collect, why, and who can see it.';
+
+  @override
+  String get notFoundTip1 => 'Check the link in the address bar';
+
+  @override
+  String get notFoundTip2 => 'Go to the home page and start from there';
+
+  @override
+  String get notFoundTip3 =>
+      'If a button in the app brought you here, tell us so we can fix it';
+
+  @override
+  String get offlineTip1 => 'Make sure Wi-Fi or mobile data is on';
+
+  @override
+  String get offlineTip2 => 'Turn off airplane mode';
+
+  @override
+  String get offlineTip3 => 'Move closer to the router or try another network';
+
+  @override
+  String get legalTermsS1H => '1. What is SmartHealth?';
+
+  @override
+  String get legalTermsS1P =>
+      'SmartHealth keeps your medical record in one place, enables e-prescriptions and gives emergency teams the essentials. It supports care; it does not replace a doctor.';
+
+  @override
+  String get legalTermsS2H => '2. Not for emergencies';
+
+  @override
+  String get legalTermsS2P =>
+      'In an emergency call an ambulance on 123 immediately. Do not wait for a reply from the app or the AI assistant.';
+
+  @override
+  String get legalTermsS3H => '3. AI assistant';
+
+  @override
+  String get legalTermsS3P =>
+      'The assistant gives general information and guidance, not a diagnosis or treatment. Medical decisions must be made with a doctor.';
+
+  @override
+  String get legalTermsS4H => '4. Your account';
+
+  @override
+  String get legalTermsS4P =>
+      'You are responsible for accurate details and for keeping your password secret. Report any unauthorised use immediately.';
+
+  @override
+  String get legalTermsS5H => '5. Clinical staff';
+
+  @override
+  String get legalTermsS5P =>
+      'Doctor, pharmacist and paramedic accounts are activated only after licence verification, may be used only for professional duties, and every access to your data is logged.';
+
+  @override
+  String get legalTermsS6H => '6. Prescriptions';
+
+  @override
+  String get legalTermsS6P =>
+      'E-prescriptions are digitally signed and cannot be altered. Pharmacists verify them before dispensing; cancelled or expired prescriptions cannot be dispensed.';
+
+  @override
+  String get legalTermsS7H => '7. Acceptable use';
+
+  @override
+  String get legalTermsS7P =>
+      'Do not attempt to breach the platform, use someone else’s data, or knowingly enter false information.';
+
+  @override
+  String get legalTermsS8H => '8. Changes';
+
+  @override
+  String get legalTermsS8P =>
+      'We may update these terms and will notify you of important changes before they apply.';
+
+  @override
+  String get legalPrivacyS1H => '1. What we collect';
+
+  @override
+  String get legalPrivacyS1P =>
+      'Account details (name, email, mobile), National ID and date of birth, and medical data entered by you or your doctor: blood type, allergies, chronic conditions, visits, prescriptions and emergency contacts.';
+
+  @override
+  String get legalPrivacyS2H => '2. Why';
+
+  @override
+  String get legalPrivacyS2P =>
+      'To show you your record, let doctors prescribe safely (we check drug interactions and allergies), make pharmacy dispensing easy, and help paramedics save you in an emergency.';
+
+  @override
+  String get legalPrivacyS3H => '3. Who can see it';
+
+  @override
+  String get legalPrivacyS3P =>
+      'Only you. A doctor sees your record when you give them a share code, for the period you choose. A pharmacist sees only the prescription being dispensed. A paramedic sees only your emergency profile (blood type, allergies, chronic conditions, emergency contacts); every such access is logged and you are notified.';
+
+  @override
+  String get legalPrivacyS4H => '4. How we protect it';
+
+  @override
+  String get legalPrivacyS4P =>
+      'Sensitive fields are encrypted, access is role-based, and every action is written to a tamper-evident audit log. We never sell your data or share it for marketing.';
+
+  @override
+  String get legalPrivacyS5H => '5. AI assistant';
+
+  @override
+  String get legalPrivacyS5P =>
+      'Identifying details are removed before any question reaches an AI service, and dangerous symptoms are handled locally and routed to emergency help immediately.';
+
+  @override
+  String get legalPrivacyS6H => '6. Your rights';
+
+  @override
+  String get legalPrivacyS6P =>
+      'You can view and correct your data, revoke any doctor’s access at any time, and see who accessed your record. Deletion requests are honoured within the limits of laws requiring medical-record retention.';
+
+  @override
+  String get legalPrivacyS7H => '7. Law';
+
+  @override
+  String get legalPrivacyS7P =>
+      'We follow Egypt’s Personal Data Protection Law No. 151 of 2020.';
+
+  @override
+  String get legalPrivacyS8H => '8. Contact';
+
+  @override
+  String get legalPrivacyS8P =>
+      'For any question or request about your data, contact the platform administration or your facility’s system administrator.';
+
+  @override
+  String get patientCriticalTitle => 'My key medical information';
+
+  @override
+  String get patientAllergies => 'Allergies';
+
+  @override
+  String get patientNoAllergies => 'No recorded allergies';
+
+  @override
+  String get patientChronic => 'Chronic conditions';
+
+  @override
+  String get patientNoChronic => 'No chronic conditions recorded';
+
+  @override
+  String get patientMeds => 'Current medications';
+
+  @override
+  String get patientNoMeds => 'No current medications';
+
+  @override
+  String get patientUntil => 'until';
+
+  @override
+  String get severityMild => 'mild';
+
+  @override
+  String get severityModerate => 'moderate';
+
+  @override
+  String get severitySevere => 'severe';
+
+  @override
+  String get severityAnaphylaxis => 'anaphylaxis';
+
+  @override
+  String get patientShareTitle => 'Share your record with a doctor';
+
+  @override
+  String get patientShareBody =>
+      'Create a 6-digit code and give it to your doctor. It works once, for 15 minutes, and you can revoke access any time.';
+
+  @override
+  String get patientShareCodeLabel => 'Your code';
+
+  @override
+  String get patientShareValidUntil => 'Valid until';
+
+  @override
+  String get patientRxTitle => 'My prescriptions';
+
+  @override
+  String get patientNoRx =>
+      'No prescriptions yet. As soon as a doctor prescribes something it appears here.';
+
+  @override
+  String get rxStatusPending => 'New — not dispensed yet';
+
+  @override
+  String get rxStatusPartial => 'Partially dispensed';
+
+  @override
+  String get rxStatusDispensed => 'Fully dispensed';
+
+  @override
+  String get rxStatusCancelled => 'Cancelled';
+
+  @override
+  String get rxStatusExpired => 'Expired';
+
+  @override
+  String get rxBy => 'Prescribed by';
+
+  @override
+  String get rxItemsLeft => 'items still to collect';
+
+  @override
+  String get rxDetails => 'Details';
+
+  @override
+  String get rxExplain => 'AI guide';
+
+  @override
+  String get rxDispensedQty => 'Dispensed';
+
+  @override
+  String get rxRemainingQty => 'Remaining';
+
+  @override
+  String get rxPickupTitle => 'Prescription pickup code';
+
+  @override
+  String get rxPickupHint =>
+      'Show this code to the pharmacist. It is valid for a short time only.';
+
+  @override
+  String get rxDispensedAt => 'Dispensed at';
+
+  @override
+  String get patientDoctorsTitle => 'Doctors with access to your record';
+
+  @override
+  String get patientNoDoctors => 'No doctor has access right now.';
+
+  @override
+  String get grantScopeRead => 'Read only';
+
+  @override
+  String get grantScopeReadWrite => 'Read & write';
+
+  @override
+  String get grantUntil => 'Access until';
+
+  @override
+  String get revokeConfirmTitle => 'Revoke access?';
+
+  @override
+  String get revokeConfirmBody =>
+      'The doctor will not be able to open your record again without a new code from you.';
+
+  @override
+  String get revokeConfirmYes => 'Yes, revoke';
+
+  @override
+  String get patientAccessLogTitle => 'Who opened my record';
+
+  @override
+  String get patientNoAccessLog => 'Nobody has opened your record yet.';
+
+  @override
+  String get logRecordRead => 'opened your medical record';
+
+  @override
+  String get logShareRedeemed => 'used your share code';
+
+  @override
+  String get logShareCreated => 'you created a share code';
+
+  @override
+  String get logEmergencyOpened =>
+      'emergency access — paramedics reached your emergency profile';
+
+  @override
+  String get logEmergencyRead => 'viewed your emergency profile';
+
+  @override
+  String get logRxIssued => 'issued you a new prescription';
+
+  @override
+  String get logRxDispensed => 'dispensed a prescription';
+
+  @override
+  String get logRxVerified => 'verified a prescription';
+
+  @override
+  String get logRxCancelled => 'cancelled a prescription';
+
+  @override
+  String get logConsent => 'you updated your consents';
+
+  @override
+  String get logOther => 'activity on your account';
+
+  @override
+  String get stepUpTitle => 'Confirm it’s you';
+
+  @override
+  String get stepUpBody =>
+      'To protect your record, enter your password before we continue.';
+
+  @override
+  String get stepUpConfirm => 'Confirm';
+
+  @override
+  String get stepUpReason => 'Confirm it’s you to continue';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get assistantConsentTitle => 'Before you start with the AI assistant';
+
+  @override
+  String get assistantConsentBody =>
+      'The assistant gives general information — it does not diagnose or prescribe. Identifying details are removed before anything reaches the AI, and dangerous symptoms send you straight to emergency help (123).';
+
+  @override
+  String get assistantConsentAccept => 'I agree, start';
+
+  @override
+  String get contactRelationship => 'Relationship';
+
+  @override
+  String get relSpouse => 'Spouse';
+
+  @override
+  String get relParent => 'Parent';
+
+  @override
+  String get relFather => 'Father';
+
+  @override
+  String get relMother => 'Mother';
+
+  @override
+  String get relSibling => 'Sibling';
+
+  @override
+  String get relChild => 'Child';
+
+  @override
+  String get relRelative => 'Relative';
+
+  @override
+  String get relFriend => 'Friend';
+
+  @override
+  String get relGuardian => 'Guardian';
+
+  @override
+  String get relOther => 'Other';
+
+  @override
+  String get contactPhoneHint => '01001234567';
+
+  @override
+  String get contactShareWithEr => 'Emergency teams may call this person';
+
+  @override
+  String get contactAdd => 'Add contact';
+
+  @override
+  String get contactNone =>
+      'No contacts yet. Add someone close so emergency teams can reach them if something happens to you.';
+
+  @override
+  String get contactDeleteTitle => 'Delete this contact?';
+
+  @override
+  String get contactDeleteYes => 'Yes, delete';
+
+  @override
+  String get contactPriority => 'Priority';
+
+  @override
+  String get contactAdded => 'Contact added';
+
+  @override
+  String get historyEmpty =>
+      'No visits yet. Your visits with SmartHealth doctors will appear here.';
+
+  @override
+  String get historyRxCount => 'Prescriptions';
 }

@@ -1,12 +1,21 @@
 import { buildApp } from './app.js';
 import { createAppDeps } from './app-deps.js';
 import { loadEnv } from './config/env.js';
+import { cryptoReadiness } from './security/crypto/keyring.js';
 import { createNotifier } from './integrations/notifier.js';
 import { startOutboxWorker } from './workers/outbox.js';
 
 const env = loadEnv();
 const deps = createAppDeps(env);
 const app = buildApp(env, { deps });
+
+const crypto = cryptoReadiness(deps.keyring);
+if (!crypto.ok) {
+  deps.logger.error(
+    { missing: crypto.missing },
+    'ENCRYPTION KEYS MISSING: patient sign-up and every PHI read/write will fail until these env vars are set',
+  );
+}
 
 const outboxHandle = deps.db
   ? startOutboxWorker(deps.db, createNotifier(deps.logger), deps.logger)

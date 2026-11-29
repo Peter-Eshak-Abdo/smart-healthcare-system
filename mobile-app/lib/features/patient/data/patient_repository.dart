@@ -55,7 +55,9 @@ class PatientRepository {
     return card;
   }
 
+  /// Needs a step-up token (purpose `pickup_token`) — see StepUpService.obtain.
   Future<Map<String, Object?>> generateShareCode({
+    required String stepUpToken,
     int durationDays = 30,
     String scope = 'read_write',
   }) {
@@ -65,6 +67,7 @@ class PatientRepository {
         'grant_duration_days': durationDays,
         'scope': scope,
       },
+      headers: <String, String>{'X-Step-Up-Token': stepUpToken},
     );
   }
 
@@ -90,9 +93,23 @@ class PatientRepository {
   Future<Map<String, Object?>> listPrescriptions() =>
       _api.getJson('/v1/patients/me/prescriptions');
 
-  Future<Map<String, Object?>> generatePickupToken(String prescriptionId) {
+  /// Needs a step-up token (purpose `pickup_token`) — see StepUpService.obtain.
+  Future<Map<String, Object?>> generatePickupToken(String prescriptionId, {required String stepUpToken}) {
     return _api.postJson(
       '/v1/patients/me/prescriptions/$prescriptionId/pickup-tokens',
+      headers: <String, String>{'X-Step-Up-Token': stepUpToken},
+    );
+  }
+
+  Future<Map<String, Object?>> getPrescription(String prescriptionId) =>
+      _api.getJson('/v1/patients/me/prescriptions/$prescriptionId');
+
+  Future<Map<String, Object?>> listAccessLog() => _api.getJson('/v1/patients/me/access-log');
+
+  Future<Map<String, Object?>> grantConsent(String type, {bool granted = true}) {
+    return _api.postJson(
+      '/v1/patients/me/consents',
+      body: <String, Object?>{'type': type, 'version': '1.0', 'granted': granted},
     );
   }
 

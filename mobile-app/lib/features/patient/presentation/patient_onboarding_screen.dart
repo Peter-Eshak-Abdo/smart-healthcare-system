@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smarthealth_mobile/features/auth/data/auth_repository.dart';
+import 'package:smarthealth_mobile/core/widgets/problem_card.dart';
 import 'package:smarthealth_mobile/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,7 +22,8 @@ class _PatientOnboardingScreenState
   String _sex = 'male';
   String _bloodType = 'O+';
   bool _submitting = false;
-  String? _error;
+  /// Last failure, rendered as a friendly actionable card.
+  Object? _error;
 
   @override
   void dispose() {
@@ -49,7 +50,7 @@ class _PatientOnboardingScreenState
       );
       if (mounted) context.go('/p/home');
     } catch (e) {
-      if (mounted) setState(() => _error = describeAuthError(e, AppLocalizations.of(context)));
+      if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -64,11 +65,7 @@ class _PatientOnboardingScreenState
         child: ListView(
           padding: const EdgeInsetsDirectional.all(20),
           children: <Widget>[
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(bottom: 12),
-                child: Text(_error!),
-              ),
+            if (_error != null) ShProblemCard(error: _error!, onRetry: _submitting ? null : _submit),
             TextField(
               controller: _nationalIdCtrl,
               textDirection: TextDirection.ltr,

@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { StepUpProvider } from '@/components/patient/StepUpProvider';
 import { AppShell } from '@/components/shell/AppShell';
 import { requireRole } from '@/lib/auth/require-role';
 
@@ -17,7 +18,7 @@ export default async function PatientLayout({
 
   return (
     <AppShell portal="patient" userLabel={me.full_name} subtitle={t('title')}>
-      {children}
+      <StepUpProvider>{children}</StepUpProvider>
     </AppShell>
   );
 }

@@ -17,6 +17,29 @@ export interface Keyring {
   emergencyCardPublicKeys: Ed25519KeyPair[];
 }
 
+/**
+ * Which field-encryption keys are usable right now. Names only — never values. A deployment that
+ * forgot KEK_K<n> / BLIND_INDEX_KEY boots fine but every PHI write (e.g. patient sign-up) failed
+ * with an opaque 500; this lets /v1/ready, startup logs and the sign-up route say so clearly.
+ */
+export function cryptoReadiness(keyring: Pick<Keyring, 'currentKekId' | 'getKek' | 'blindIndexKey'>): {
+  ok: boolean;
+  missing: string[];
+} {
+  const missing: string[] = [];
+  try {
+    keyring.getKek(keyring.currentKekId);
+  } catch {
+    missing.push(`KEK_${keyring.currentKekId.toUpperCase()}`);
+  }
+  try {
+    void keyring.blindIndexKey;
+  } catch {
+    missing.push('BLIND_INDEX_KEY');
+  }
+  return { ok: missing.length === 0, missing };
+}
+
 function decodeKey32(b64: string, name: string): Buffer {
   const buf = Buffer.from(b64, 'base64');
   if (buf.length !== 32) {
