@@ -14,6 +14,8 @@ export interface ApiCallOptions {
   idempotencyKey?: string;
   ifMatch?: string;
   signal?: AbortSignal;
+  /** Extra request headers, e.g. `X-Step-Up-Token`. */
+  headers?: Record<string, string>;
 }
 
 export async function apiFetch<T>(path: string, opts: ApiCallOptions = {}): Promise<T> {
@@ -35,6 +37,7 @@ export async function apiFetch<T>(path: string, opts: ApiCallOptions = {}): Prom
   if (opts.ifMatch) {
     headers.set('If-Match', opts.ifMatch);
   }
+  for (const [k, v] of Object.entries(opts.headers ?? {})) headers.set(k, v);
   if (opts.body !== undefined) {
     headers.set('Content-Type', 'application/json');
   }

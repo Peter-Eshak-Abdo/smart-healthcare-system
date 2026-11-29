@@ -7,7 +7,12 @@ import { expect, test, type Page } from '@playwright/test';
 const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD ?? 'SmartHealth@2026!';
 
 const ROLES = [
-  { email: 'mona.patient@smarthealth.eg', home: '/patient', pages: ['/patient'], forbidden: '/admin' },
+  {
+    email: 'mona.patient@smarthealth.eg',
+    home: '/patient',
+    pages: ['/patient', '/patient/prescriptions', '/patient/history', '/patient/access', '/patient/contacts', '/patient/assistant'],
+    forbidden: '/admin',
+  },
   {
     email: 'karim.doctor@smarthealth.eg',
     home: '/doctor',

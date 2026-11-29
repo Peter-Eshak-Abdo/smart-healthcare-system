@@ -51,7 +51,7 @@ export function AppShell({
   const tNavPh = useTranslations('nav.pharmacy');
   const tNavEr = useTranslations('nav.er');
   const tNavAdm = useTranslations('nav.admin');
-  const tPatient = useTranslations('patient');
+  const tPortal = useTranslations('patientPortal.nav');
   const tErr = useTranslations('errors');
 
   const timeoutMs = portal === 'admin' ? 10 * 60_000 : 15 * 60_000;
@@ -101,7 +101,14 @@ export function AppShell({
   const prefix = locale === 'ar' ? '' : '/en';
   const navItems: Array<{ href: string; label: string; icon: ReactNode }> =
     portal === 'patient'
-      ? [{ href: `${prefix}/patient`, label: tPatient('title'), icon: <Activity className="h-4 w-4" /> }]
+      ? [
+          { href: `${prefix}/patient`, label: tPortal('overview'), icon: <Activity className="h-4 w-4" /> },
+          { href: `${prefix}/patient/prescriptions`, label: tPortal('prescriptions'), icon: <FileText className="h-4 w-4" /> },
+          { href: `${prefix}/patient/history`, label: tPortal('history'), icon: <ClipboardCheck className="h-4 w-4" /> },
+          { href: `${prefix}/patient/access`, label: tPortal('access'), icon: <ShieldCheck className="h-4 w-4" /> },
+          { href: `${prefix}/patient/contacts`, label: tPortal('contacts'), icon: <Users className="h-4 w-4" /> },
+          { href: `${prefix}/patient/assistant`, label: tPortal('assistant'), icon: <ShieldAlert className="h-4 w-4" /> },
+        ]
       : portal === 'doctor'
       ? [
           { href: `${prefix}/doctor`, label: tNavDoc('dashboard'), icon: <Activity className="h-4 w-4" /> },

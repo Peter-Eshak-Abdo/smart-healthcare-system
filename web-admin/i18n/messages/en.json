@@ -467,5 +467,165 @@
         }
       ]
     }
+  },
+  "patientPortal": {
+    "nav": {
+      "overview": "Overview",
+      "prescriptions": "Prescriptions",
+      "history": "Visits",
+      "access": "Doctors & access",
+      "contacts": "Emergency contacts",
+      "assistant": "AI assistant"
+    },
+    "overview": {
+      "critical": "My key medical information",
+      "bloodType": "Blood type",
+      "allergies": "Allergies",
+      "noAllergies": "No recorded allergies",
+      "chronic": "Chronic conditions",
+      "noChronic": "No chronic conditions recorded",
+      "meds": "Current medications",
+      "noMeds": "No current medications",
+      "until": "until",
+      "quick": "Shortcuts",
+      "activeRx": "Prescriptions with items to collect",
+      "doctors": "Doctors with access",
+      "lastAccess": "Last time someone opened your record",
+      "unknownBlood": "Unknown"
+    },
+    "severity": {
+      "mild": "mild",
+      "moderate": "moderate",
+      "severe": "severe",
+      "anaphylaxis": "anaphylaxis"
+    },
+    "share": {
+      "title": "Share your record with a doctor",
+      "body": "Create a 6-digit code and give it to your doctor. It works once, for 15 minutes, and you can revoke access any time.",
+      "generate": "Create share code",
+      "yourCode": "Your code",
+      "expiresIn": "Expires in",
+      "expired": "The code expired — create a new one.",
+      "copy": "Copy code",
+      "copied": "Copied",
+      "duration": "Access duration",
+      "days": "days",
+      "scope": "Access type",
+      "scopeRead": "Read only",
+      "scopeReadWrite": "Read & write (can prescribe)"
+    },
+    "stepUp": {
+      "title": "Confirm it’s you",
+      "body": "To protect your record, enter your password before we continue.",
+      "password": "Password",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "rx": {
+      "title": "My prescriptions",
+      "empty": "No prescriptions yet. As soon as a doctor prescribes something it appears here.",
+      "by": "Prescribed by",
+      "at": "at",
+      "itemsLeft": "items still to collect",
+      "details": "Details",
+      "hide": "Hide details",
+      "pickup": "Pickup code",
+      "pickupTitle": "Prescription pickup code",
+      "pickupHint": "Show this code to the pharmacist. It is valid for a short time and only works for you.",
+      "dispensed": "Dispensed",
+      "remaining": "Remaining",
+      "dispensedAt": "Dispensed at",
+      "days": "days",
+      "instructions": "Instructions",
+      "status": {
+        "pending": "New — not dispensed yet",
+        "partially_dispensed": "Partially dispensed",
+        "dispensed": "Fully dispensed",
+        "cancelled": "Cancelled",
+        "expired": "Expired"
+      },
+      "close": "Close"
+    },
+    "frequency": {
+      "once_daily": "once daily",
+      "twice_daily": "twice daily",
+      "three_times_daily": "3 times daily",
+      "four_times_daily": "4 times daily",
+      "every_x_hours": "every few hours",
+      "at_bedtime": "at bedtime",
+      "as_needed": "as needed",
+      "once": "once",
+      "weekly": "weekly"
+    },
+    "history": {
+      "title": "My visits",
+      "empty": "No visits yet. Your visits with SmartHealth doctors will appear here.",
+      "restricted": "Hide this visit (only the treating doctor can see it)",
+      "rxCount": "prescriptions"
+    },
+    "access": {
+      "doctors": "Doctors with access to your record",
+      "noDoctors": "No doctor has access right now. Create a share code on the overview page.",
+      "until": "Access until",
+      "revoke": "Revoke access",
+      "revokeConfirm": "Are you sure? The doctor will need a new code from you to open your record again.",
+      "log": "Who opened my record",
+      "noLog": "Nobody has opened your record yet.",
+      "emergency": "Emergency access",
+      "actions": {
+        "PATIENT_RECORD_READ": "opened your medical record",
+        "SHARE_CODE_REDEEMED": "used your share code",
+        "SHARE_CODE_CREATED": "you created a share code",
+        "EMERGENCY_SESSION_OPENED": "emergency access — paramedics reached your emergency profile",
+        "EMERGENCY_PROFILE_READ": "viewed your emergency profile",
+        "RX_ISSUED": "issued you a prescription",
+        "RX_DISPENSED": "dispensed a prescription",
+        "RX_VERIFIED": "verified a prescription",
+        "RX_CANCELLED": "cancelled a prescription",
+        "CONSENT_UPDATED": "you updated your consents",
+        "ACCESS_GRANT_REVOKED": "you revoked a doctor’s access",
+        "OTHER": "activity on your account"
+      }
+    },
+    "contacts": {
+      "title": "Emergency contacts",
+      "hint": "Paramedics can call these people if something happens to you (if you allow it).",
+      "name": "Name",
+      "phone": "Mobile number",
+      "relationship": "Relationship",
+      "share": "Emergency teams may call this person",
+      "add": "Add contact",
+      "empty": "No contacts yet. Add someone close to you.",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this contact?",
+      "invalidPhone": "Enter a valid mobile number like 01001234567",
+      "rel": {
+        "spouse": "Spouse",
+        "mother": "Mother",
+        "father": "Father",
+        "parent": "Parent",
+        "sibling": "Sibling",
+        "child": "Child",
+        "relative": "Relative",
+        "friend": "Friend",
+        "guardian": "Guardian",
+        "other": "Other"
+      }
+    },
+    "assistant": {
+      "title": "AI health assistant",
+      "intro": "Ask about your symptoms or medicines. The assistant gives general information — it does not diagnose.",
+      "placeholder": "Type your question… e.g. I have had a headache since yesterday",
+      "send": "Send",
+      "thinking": "Thinking…",
+      "consentTitle": "Before you start with the AI assistant",
+      "consentBody": "The assistant gives general information — it does not diagnose or prescribe. Identifying details are removed before anything reaches the AI, and dangerous symptoms send you straight to emergency help (123).",
+      "consentAccept": "I agree, start",
+      "emergencyTitle": "This may be an emergency",
+      "emergencyCall": "Call an ambulance on 123 now",
+      "specialty": "Suggested specialty",
+      "followUps": "Questions that may help",
+      "disclaimer": "This information is for awareness only and is not a substitute for seeing a doctor."
+    }
   }
 }
