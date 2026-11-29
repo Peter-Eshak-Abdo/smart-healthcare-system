@@ -9,9 +9,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
+import { ApiRequestError } from '@/lib/api/errors';
 import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
 import { completeSignIn } from '@/lib/auth/session-client';
 import { getFirebaseBrowserAuth, isFirebaseConfigured } from '@/lib/firebase/client';
+
+const STEP1_FIELDS = new Set(['email', 'phone', 'password', 'confirm_password', 'full_name']);
 
 type SelfRole = RegisterAccountRequest['role'];
 type BloodType = NonNullable<RegisterAccountRequest['blood_type']>;
@@ -44,6 +47,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const tApp = useTranslations('app');
   const tAuth = useTranslations('auth');
+  const tLegal = useTranslations('legal');
 
   const [step, setStep] = useState<1 | 2>(1);
   const [role, setRole] = useState<SelfRole>('patient');
@@ -129,6 +133,19 @@ export default function RegisterPage() {
     } catch (err) {
       setError(err);
       setSubmitting(false);
+      // If the server points at a field from step 1 (email, phone, password, name), go back there
+      // so the user sees the field next to the explanation instead of a dead end on step 2.
+      const fields = err instanceof ApiRequestError ? (err.problem.errors ?? []).map((e) => e.path) : [];
+      const detail = err instanceof ApiRequestError ? err.problem.detail : undefined;
+      if (
+        fields.some((f) => STEP1_FIELDS.has(f)) ||
+        detail === 'email_already_registered' ||
+        detail === 'phone_already_registered' ||
+        detail === 'invalid_phone' ||
+        detail === 'weak_password'
+      ) {
+        setStep(1);
+      }
     }
   };
 
@@ -171,7 +188,16 @@ export default function RegisterPage() {
                 {hint}
               </p>
             ) : null}
-            {error !== null ? <ProblemAlert error={error} /> : null}
+            {error !== null ? (
+              <ProblemAlert
+                error={error}
+                onRetry={
+                  step === 2 && !submitting
+                    ? () => void handleSubmit({ preventDefault: () => undefined } as FormEvent)
+                    : undefined
+                }
+              />
+            ) : null}
           </div>
         )}
 
@@ -266,7 +292,16 @@ export default function RegisterPage() {
             )}
             <label className="flex items-start gap-2 text-sm text-foreground">
               <input type="checkbox" name="accept_terms" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="mt-1" />
-              <span>{tAuth('acceptTerms')}</span>
+              <span data-testid="terms-consent">
+                {tLegal('acceptPrefix')}{' '}
+                <a href={`${prefix}/terms`} target="_blank" rel="noopener" className="font-semibold text-primary underline-offset-2 hover:underline">
+                  {tLegal('readTerms')}
+                </a>{' '}
+                {tLegal('and')}{' '}
+                <a href={`${prefix}/privacy`} target="_blank" rel="noopener" className="font-semibold text-primary underline-offset-2 hover:underline">
+                  {tLegal('readPrivacy')}
+                </a>
+              </span>
             </label>
             <div className="flex gap-3 pt-1">
               <button type="button" disabled={submitting} onClick={() => setStep(1)} className="rounded-xl border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50">

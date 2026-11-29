@@ -231,7 +231,7 @@
   },
   "errors": {
     "GENERIC": "Something went wrong. Please try again.",
-    "OFFLINE": "No internet connection detected.",
+    "OFFLINE": "You are offline right now",
     "AUTH_TOKEN_MISSING": "Authentication required.",
     "AUTH_MFA_REQUIRED": "Two-factor TOTP authentication is required.",
     "AUTH_STEP_UP_REQUIRED": "Fresh MFA verification required to complete this action.",
@@ -266,7 +266,8 @@
     "invalid_national_id_century": "Invalid National ID.",
     "invalid_national_id_governorate": "Invalid governorate code in National ID.",
     "unknown_facility": "Unknown medical facility.",
-    "PROFILE_NOT_FOUND": "This account is not registered yet. Please create an account first."
+    "PROFILE_NOT_FOUND": "This account is not registered yet. Please create an account first.",
+    "encryption_not_configured": "Sign-up is temporarily unavailable"
   },
   "patient": {
     "title": "Patient portal",
@@ -278,5 +279,193 @@
     "phone": "Mobile",
     "status": "Account status",
     "active": "Active"
+  },
+  "errorHelp": {
+    "category": {
+      "network": "Check your internet connection (Wi-Fi or mobile data), then press “Try again”. What you typed is still here.",
+      "auth": "Sign in again with the same email and password to continue.",
+      "forbidden": "If you think this is a mistake, contact your facility’s system administrator.",
+      "validation": "Fix the fields listed below, then submit again.",
+      "conflict": "This was already saved or changed by someone else. Refresh and try again.",
+      "notFound": "The link may be outdated or the data was removed. Go back to the home page.",
+      "rateLimit": "Wait a minute, then try again — this protects your account.",
+      "maintenance": "We know about it and are fixing it. Try again shortly; your data is safe.",
+      "server": "This is on our side, not yours. Try again shortly; if it keeps happening, send the reference to support."
+    },
+    "GENERIC": "Try again shortly. If it keeps happening, send the reference number to support.",
+    "OFFLINE": "As soon as you are back online you can continue — what you typed is still here.",
+    "API_UNREACHABLE": "We can’t reach the server right now. Check your connection and retry — a sleeping server can take a minute to wake up.",
+    "INVALID_CREDENTIALS": "Check the email, and make sure your keyboard is in English and Caps Lock is off for the password. No account yet? Create one.",
+    "TOO_MANY_ATTEMPTS": "Wait a couple of minutes, then try again.",
+    "RATE_LIMITED": "Wait a minute or two, then try again.",
+    "email_already_registered": "You already have an account with this email — sign in instead of creating a new one.",
+    "phone_already_registered": "This mobile number belongs to another account. Sign in with it or use a different number.",
+    "duplicate_national_id": "This National ID is linked to an existing account. Sign in with it; if it isn’t yours, contact support.",
+    "dob_mismatch_with_national_id": "Your National ID encodes your birth date. Make sure the date you picked matches your ID card.",
+    "invalid_national_id": "Enter all 14 digits exactly as on your ID card, without spaces or dashes.",
+    "invalid_national_id_century": "Enter all 14 digits exactly as on your ID card.",
+    "invalid_national_id_governorate": "Check the two digits after the birth date (governorate code).",
+    "invalid_phone": "Enter an Egyptian mobile number like 01001234567.",
+    "weak_password": "Use 8+ characters; mixing letters, numbers and symbols is best.",
+    "encryption_not_configured": "A server setting is missing on our side — it has nothing to do with your data. Nothing was saved, so you can retry shortly with the same details.",
+    "PROFILE_NOT_FOUND": "This email isn’t linked to a SmartHealth account. Create one in under a minute.",
+    "FIREBASE_NOT_CONFIGURED": "The app is missing its sign-in settings. Please tell support.",
+    "ACCOUNT_SUSPENDED": "Contact the system administrators to review your account.",
+    "USER_DISABLED": "Contact the system administrators to review your account.",
+    "LICENSE_NOT_VALID": "An administrator must verify your licence first — you can sign in as soon as it is verified.",
+    "AUTH_SESSION_REVOKED": "This is normal after a while or after signing out on another device. Sign in again.",
+    "AUTH_TOKEN_EXPIRED": "Your session ended to keep your data safe. Sign in again to continue.",
+    "ACCESS_GRANT_REQUIRED": "Ask the patient for a share code from their app and enter it under “Redeem share code”.",
+    "RX_SIGNATURE_INVALID": "Do not dispense this prescription. Ask the patient to contact the prescriber.",
+    "RX_ALERT_OVERRIDE_REQUIRED": "Choose a clinical reason and add a short justification for every critical alert before issuing.",
+    "RX_QUANTITY_EXCEEDED": "Lower the quantity to what remains on the prescription.",
+    "VALIDATION_FAILED": "Fix the fields listed below, then submit again."
+  },
+  "errorUi": {
+    "whatNow": "What can you do?",
+    "supportDetails": "Details for support",
+    "reference": "Reference:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "action": {
+      "retry": "Try again",
+      "login": "Sign in",
+      "register": "Create account",
+      "home": "Home page",
+      "wait": "Wait a minute"
+    },
+    "fieldIssue": {
+      "required": "required",
+      "tooShort": "too short",
+      "tooLong": "too long",
+      "invalidFormat": "not in the right format",
+      "mustAccept": "must be accepted",
+      "invalid": "not valid, please check it"
+    }
+  },
+  "statusPages": {
+    "help": "Need help? Contact your facility’s system administrator.",
+    "emergency": "In an emergency, call an ambulance on 123 now.",
+    "tipsTitle": "Try one of these:",
+    "notFound": {
+      "title": "This page doesn’t exist",
+      "body": "The link may be mistyped, or the page has moved.",
+      "tips": [
+        "Check the link in the address bar",
+        "Go to the home page and start from there",
+        "If a button in the app brought you here, tell us so we can fix it"
+      ],
+      "home": "Home page",
+      "login": "Sign in"
+    },
+    "offline": {
+      "title": "You’re offline",
+      "body": "We can’t reach SmartHealth right now. As soon as you’re back online we’ll continue where you left off.",
+      "tips": [
+        "Make sure Wi-Fi or mobile data is on",
+        "Turn off airplane mode",
+        "Move closer to the router or try another network"
+      ],
+      "retry": "Try again",
+      "checking": "Trying to connect…",
+      "backOnline": "You’re back online! Continuing…"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "body": "This is on our side, not yours — your data is safe.",
+      "tips": [
+        "Press “Try again”",
+        "If it keeps happening, go to the home page",
+        "Send the reference number to support"
+      ],
+      "retry": "Try again",
+      "home": "Home page",
+      "reference": "Reference"
+    }
+  },
+  "legal": {
+    "backToRegister": "Back to sign-up",
+    "updated": "Last updated: 29 November 2026",
+    "draftNote": "Draft prepared for a graduation project. Have it reviewed by a legal adviser before any commercial launch.",
+    "readTerms": "Terms of Use",
+    "readPrivacy": "Privacy Policy",
+    "acceptPrefix": "I have read and accept the",
+    "and": "and",
+    "terms": {
+      "title": "Terms of Use",
+      "intro": "These terms govern your use of the SmartHealth platform (app and website). By using it you agree to them.",
+      "sections": [
+        {
+          "h": "1. What is SmartHealth?",
+          "p": "SmartHealth keeps your medical record in one place, enables e-prescriptions and gives emergency teams the essentials. It supports care; it does not replace a doctor."
+        },
+        {
+          "h": "2. Not for emergencies",
+          "p": "In an emergency call an ambulance on 123 immediately. Do not wait for a reply from the app or the AI assistant."
+        },
+        {
+          "h": "3. AI assistant",
+          "p": "The assistant gives general information and guidance, not a diagnosis or treatment. Medical decisions must be made with a doctor."
+        },
+        {
+          "h": "4. Your account",
+          "p": "You are responsible for accurate details and for keeping your password secret. Report any unauthorised use immediately."
+        },
+        {
+          "h": "5. Clinical staff",
+          "p": "Doctor, pharmacist and paramedic accounts are activated only after licence verification, may be used only for professional duties, and every access to your data is logged."
+        },
+        {
+          "h": "6. Prescriptions",
+          "p": "E-prescriptions are digitally signed and cannot be altered. Pharmacists verify them before dispensing; cancelled or expired prescriptions cannot be dispensed."
+        },
+        {
+          "h": "7. Acceptable use",
+          "p": "Do not attempt to breach the platform, use someone else’s data, or knowingly enter false information."
+        },
+        {
+          "h": "8. Changes",
+          "p": "We may update these terms and will notify you of important changes before they apply."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "The privacy of your medical data matters most to us. Here is, in plain words, what we collect, why, and who can see it.",
+      "sections": [
+        {
+          "h": "1. What we collect",
+          "p": "Account details (name, email, mobile), National ID and date of birth, and medical data entered by you or your doctor: blood type, allergies, chronic conditions, visits, prescriptions and emergency contacts."
+        },
+        {
+          "h": "2. Why",
+          "p": "To show you your record, let doctors prescribe safely (we check drug interactions and allergies), make pharmacy dispensing easy, and help paramedics save you in an emergency."
+        },
+        {
+          "h": "3. Who can see it",
+          "p": "Only you. A doctor sees your record when you give them a share code, for the period you choose. A pharmacist sees only the prescription being dispensed. A paramedic sees only your emergency profile (blood type, allergies, chronic conditions, emergency contacts); every such access is logged and you are notified."
+        },
+        {
+          "h": "4. How we protect it",
+          "p": "Sensitive fields are encrypted, access is role-based, and every action is written to a tamper-evident audit log. We never sell your data or share it for marketing."
+        },
+        {
+          "h": "5. AI assistant",
+          "p": "Identifying details are removed before any question reaches an AI service, and dangerous symptoms are handled locally and routed to emergency help immediately."
+        },
+        {
+          "h": "6. Your rights",
+          "p": "You can view and correct your data, revoke any doctor’s access at any time, and see who accessed your record. Deletion requests are honoured within the limits of laws requiring medical-record retention."
+        },
+        {
+          "h": "7. Law",
+          "p": "We follow Egypt’s Personal Data Protection Law No. 151 of 2020."
+        },
+        {
+          "h": "8. Contact",
+          "p": "For any question or request about your data, contact the platform administration or your facility’s system administrator."
+        }
+      ]
+    }
   }
 }

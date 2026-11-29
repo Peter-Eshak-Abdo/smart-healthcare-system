@@ -33,6 +33,7 @@ export default function LoginPage() {
   const router = useRouter();
   const tApp = useTranslations('app');
   const tAuth = useTranslations('auth');
+  const tLegal = useTranslations('legal');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -209,6 +210,15 @@ export default function LoginPage() {
             className="font-bold text-primary hover:underline"
           >
             {tAuth('createAccount')}
+          </Link>
+        </p>
+        <p className="mt-3 text-center text-xs text-muted-foreground">
+          <Link href={`${prefix}/terms` as never} className="hover:text-foreground hover:underline">
+            {tLegal('readTerms')}
+          </Link>
+          <span aria-hidden="true"> · </span>
+          <Link href={`${prefix}/privacy` as never} className="hover:text-foreground hover:underline">
+            {tLegal('readPrivacy')}
           </Link>
         </p>
       </div>

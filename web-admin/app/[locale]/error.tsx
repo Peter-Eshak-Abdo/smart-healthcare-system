@@ -1,42 +1,72 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useLocale } from 'next-intl';
+import { Bug, Home, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useSyncExternalStore } from 'react';
+import { OfflineScreen } from '@/components/common/OfflineScreen';
+import { StatusScreen, statusPrimaryBtn, statusSecondaryBtn } from '@/components/common/StatusScreen';
+
+function subscribe(onChange: () => void): () => void {
+  window.addEventListener('online', onChange);
+  window.addEventListener('offline', onChange);
+  return () => {
+    window.removeEventListener('online', onChange);
+    window.removeEventListener('offline', onChange);
+  };
+}
 
 export default function LocaleError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   const locale = useLocale();
-  const isAr = locale === 'ar';
+  const prefix = locale === 'en' ? '/en' : '';
+  const t = useTranslations('statusPages');
+  const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
 
   useEffect(() => {
     // Log only non-PHI error metadata
     console.error('[LocaleError]', { name: error.name, digest: error.digest });
   }, [error]);
 
+  // Most "unexpected" failures while offline are just the network: show the offline page instead,
+  // and re-render the failed segment by itself once the connection is back.
+  if (!online) return <OfflineScreen onBackOnline={retry} />;
+
   return (
-    <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-        <h2 className="mb-2 text-lg font-semibold text-slate-900">
-          {isAr ? 'حصلت مشكلة مش متوقعة' : 'Something went wrong'}
-        </h2>
-        <p className="mb-6 text-sm text-slate-600">
-          {isAr
-            ? 'مقدرناش نحمّل الصفحة دي. جرّب تاني بعد شوية.'
-            : 'Unable to load this page. Please try again.'}
-        </p>
-        <button
-          type="button"
-          onClick={() => reset()}
-          className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
-        >
-          {isAr ? 'جرّب تاني' : 'Try again'}
-        </button>
-      </div>
-    </div>
+    <StatusScreen
+      testId="error-page"
+      icon={Bug}
+      tone="danger"
+      title={t('error.title')}
+      body={t('error.body')}
+      tipsTitle={t('tipsTitle')}
+      tips={t.raw('error.tips') as string[]}
+      actions={
+        <>
+          <button type="button" onClick={() => retry()} className={statusPrimaryBtn}>
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            {t('error.retry')}
+          </button>
+          <Link href={(prefix || '/') as never} className={statusSecondaryBtn}>
+            <Home className="h-4 w-4" aria-hidden="true" />
+            {t('error.home')}
+          </Link>
+        </>
+      }
+      footer={
+        error.digest ? (
+          <span>
+            {t('error.reference')}: <bdi dir="ltr" className="font-mono">{error.digest}</bdi>
+          </span>
+        ) : (
+          t('help')
+        )
+      }
+    />
   );
 }
