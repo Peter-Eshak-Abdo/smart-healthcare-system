@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+/* global console, fetch, Buffer */
+/* eslint-disable no-console -- CLI script: progress output is its purpose */
 /**
  * Builds a realistic, fully connected medical history for the demo patient through the REAL API
  * (same calls the apps make), so prescriptions are signed, fields encrypted and every step audited.
