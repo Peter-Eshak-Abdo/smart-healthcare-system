@@ -1,5 +1,4 @@
 /* eslint-disable no-console */
-import { randomUUID } from 'node:crypto';
 import { summarizePatientHistory } from '../src/ai/clinical/summarizer.js';
 import { explainPrescription } from '../src/ai/clinical/prescription-explainer.js';
 import { loadEnv } from '../src/config/env.js';
@@ -269,7 +268,9 @@ async function seed() {
     await db.collection(COLLECTIONS.patients).doc(patientUid).set(
       {
         id: patientUid,
-        mrn: 'SH-EG-000102',
+        // Canonical MRN format (docs/00-INDEX §10): `SH-` + 8 Crockford base32. The old
+        // `SH-EG-000102` failed MrnSchema, so doctors could never redeem a share code for the demo patient.
+        mrn: 'SH-EG000102',
         mrn_last4: '0102',
         id_document_type: 'national_id',
         id_document_blind_index: bidx,
@@ -287,13 +288,15 @@ async function seed() {
       { merge: true },
     );
 
-    const allergyId = randomUUID();
+    // Stable id: re-running the seed must not add a duplicate allergy every time.
+    const allergyId = '0b7c1e8a-5f0e-4d6a-9a51-6d7e2a0c0102';
     await db.collection(COLLECTIONS.medicalRecords).doc(allergyId).set({
       id: allergyId,
       patient_id: patientUid,
       kind: 'allergy',
-      allergen_type: 'ingredient',
-      allergen_code: 'PENICILLIN',
+      // Codes must match the safety engine dataset (CLS-*/ING-*), otherwise no allergy alert fires.
+      allergen_type: 'drug_class',
+      allergen_code: 'CLS-PENICILLINS',
       allergen_free_text_enc: null,
       severity: 'severe',
       reaction_enc: cipher.encrypt('Urticaria and bronchospasm', aad('medical_records', 'reaction_enc', allergyId)),

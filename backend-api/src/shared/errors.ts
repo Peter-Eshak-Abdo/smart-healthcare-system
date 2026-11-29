@@ -15,6 +15,13 @@ function mapFirestoreError(err: unknown): AppError | null {
   if (code === 6) {
     return new AppError('CONFLICT_VERSION', { statusOverride: 409, detail: 'already_exists' });
   }
+  // FAILED_PRECONDITION is also how Firestore reports a MISSING COMPOSITE INDEX ("The query requires
+  // an index…"). That is a server misconfiguration, not an edit conflict: let it surface as a 500
+  // (and in the logs) instead of telling the user "someone else updated this record".
+  const message = String((err as { message?: unknown }).message ?? '');
+  if (code === 9 && /requires an index|index/i.test(message)) {
+    return null;
+  }
   if (code === 9 || code === 10) {
     return new AppError('CONFLICT_VERSION', { detail: 'firestore_transaction_conflict' });
   }

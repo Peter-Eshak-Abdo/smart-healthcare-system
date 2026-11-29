@@ -148,8 +148,10 @@ class ApiClient {
       String code = 'INTERNAL_ERROR';
       String detail = 'Unexpected error.';
       String? requestId;
+      String? title;
       if (body is Map<Object?, Object?>) {
         code = body['code']?.toString() ?? code;
+        title = body['title']?.toString();
         detail = body['detail']?.toString() ??
             body['title']?.toString() ??
             detail;
@@ -160,6 +162,7 @@ class ApiClient {
         code: code,
         message: detail,
         requestId: requestId,
+        title: title,
       );
     }
   }

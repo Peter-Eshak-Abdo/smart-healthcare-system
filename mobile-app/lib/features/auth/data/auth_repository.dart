@@ -94,6 +94,8 @@ String describeAuthError(Object err, AppLocalizations l10n) {
     'suspended' => l10n.errSuspended,
     'session_ended' => l10n.errSessionEnded,
     _ when err is ApiException && err.code == 'VALIDATION_FAILED' => l10n.errValidation,
+    // Unmapped server errors: show the server's localised title, never a raw exception string.
+    _ when err is ApiException && (err.title ?? '').trim().isNotEmpty => err.title!.trim(),
     _ => l10n.errGeneric,
   };
 }

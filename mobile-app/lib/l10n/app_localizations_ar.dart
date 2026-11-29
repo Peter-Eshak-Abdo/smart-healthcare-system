@@ -366,4 +366,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errGeneric => 'حصلت مشكلة غير متوقعة، جرّب تاني.';
+
+  @override
+  String get onboardingTitle => 'كمّل بياناتك';
+
+  @override
+  String get onboardingSubmit => 'احفظ وكمّل';
+
+  @override
+  String get authDobFormatHint => 'مثال: 1999-01-31';
+
+  @override
+  String get erSelectCandidate => 'اختار';
+
+  @override
+  String get contactNameHint => 'اسم الشخص';
+
+  @override
+  String get rxScanHint => 'كود SH1 أو رقم الروشتة RX-...';
+
+  @override
+  String get rxPaperCodeHint => 'الكود المكتوب على الروشتة الورق (اختياري)';
+
+  @override
+  String get rxCounsellingGiven => 'شرحت للمريض طريقة الاستخدام';
 }

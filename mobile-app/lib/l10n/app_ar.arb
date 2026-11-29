@@ -114,5 +114,13 @@
   "errProfileMissing": "الحساب ده مش متسجل عندنا. اعمل حساب جديد الأول.",
   "errSuspended": "الحساب ده موقوف. كلّم الإدارة.",
   "errSessionEnded": "الجلسة خلصت، سجّل دخول تاني.",
-  "errGeneric": "حصلت مشكلة غير متوقعة، جرّب تاني."
+  "errGeneric": "حصلت مشكلة غير متوقعة، جرّب تاني.",
+  "onboardingTitle": "كمّل بياناتك",
+  "onboardingSubmit": "احفظ وكمّل",
+  "authDobFormatHint": "مثال: 1999-01-31",
+  "erSelectCandidate": "اختار",
+  "contactNameHint": "اسم الشخص",
+  "rxScanHint": "كود SH1 أو رقم الروشتة RX-...",
+  "rxPaperCodeHint": "الكود المكتوب على الروشتة الورق (اختياري)",
+  "rxCounsellingGiven": "شرحت للمريض طريقة الاستخدام"
 }

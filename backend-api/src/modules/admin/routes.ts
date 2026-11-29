@@ -433,15 +433,24 @@ export function adminRoutes(deps: AppDeps): Router {
           limit: number;
         };
         const db = requireDb(deps);
-        const snap = await db
-          .collection(COLLECTIONS.systemLogs)
-          .orderBy('seq', 'desc')
-          .limit(query.limit)
-          .get();
+        // An exact action name (e.g. RX_DISPENSED) is filtered in Firestore (index: action+seq);
+        // previously only the newest `limit` rows were fetched and then filtered, so older events
+        // were invisible to the search. Partial text still falls back to a wider in-memory scan.
+        const exactAction = query.action && /^[A-Z][A-Z0-9_]+$/.test(query.action) ? query.action : null;
+        let q = db.collection(COLLECTIONS.systemLogs).orderBy('seq', 'desc');
+        if (exactAction) {
+          q = db
+            .collection(COLLECTIONS.systemLogs)
+            .where('action', '==', exactAction)
+            .orderBy('seq', 'desc');
+        }
+        const scan = exactAction || !query.action ? query.limit : Math.max(query.limit, 500);
+        const snap = await q.limit(query.outcome ? Math.max(scan, 500) : scan).get();
 
         let rows = snap.docs.map((d) => d.data() as SystemLogDoc);
-        if (query.action) rows = rows.filter((r) => r.action.includes(query.action!));
+        if (query.action && !exactAction) rows = rows.filter((r) => r.action.includes(query.action!));
         if (query.outcome) rows = rows.filter((r) => r.outcome === query.outcome);
+        rows = rows.slice(0, query.limit);
 
         res.status(200).json({
           data: rows.map((r) => ({
