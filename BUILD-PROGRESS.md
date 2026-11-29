@@ -187,7 +187,11 @@ What the 57 live checks cover:
 ### Deployment
 - `firebase deploy --only firestore:rules,firestore:indexes` ✅
 - `storage` ❌: Storage is not enabled on the project (#27)
-- Flutter Web (release, API = Render) + Android APK → Firebase Hosting.
+- Flutter Web (release, API = Render) → Firebase Hosting ✅ https://smart-healthcare-system-cce19.web.app (`/` 200, deep links 200).
+- Hosting rewrite fix: `!/@(downloads/**|*.apk)` matched nothing, so every deep link or refresh (`/login`) returned 404. It is now `/downloads/**` → 404 page and `**` → `index.html`. Real files are still served first.
+- Android release APK ❌ not built in this run: the build was stopped by Claude Code when the machine ran low on memory. Build it manually with
+  `flutter build apk --release --dart-define-from-file=<prod defines>`, copy `build/app/outputs/flutter-apk/app-release.apk` to `build/web/downloads/smarthealth.apk`, then run `firebase deploy --only hosting`.
+  The `smarthealth.apk` at the repo root predates the env-sanitising fix and should not be published.
 - **Render (backend) and Vercel (web-admin) redeploy from `main` after this branch is merged (#26).** Until then, the production backend still has the old CORS behaviour.
 
 ### GitHub issues opened (non-blocking follow-ups)

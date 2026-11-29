@@ -60,7 +60,11 @@
     ],
     "rewrites": [
       {
-        "source": "!/@(downloads/**|*.apk)",
+        "source": "/downloads/**",
+        "destination": "/downloads/not-found.html"
+      },
+      {
+        "source": "**",
         "destination": "/index.html"
       }
     ]
