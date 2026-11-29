@@ -209,3 +209,45 @@ npm run test:e2e -w web-admin
 node e2e/flutter-web-auth.e2e.mjs
 ```
 Each run creates new `e2e.*@example.test` accounts (and suspends the test doctor it creates).
+
+---
+
+## Error UX, 404/offline pages, Terms & Privacy — 2026-11-29
+
+### Production sign-up 500 (root cause)
+Every **patient** sign-up on Render returned 500, while doctor sign-up worked. Patient sign-up is the only one that encrypts a field (the national ID), and `fieldCipher.encrypt` throws `KEK not found` when `KEK_K<current>` is not set. `render.yaml` declares `KEK_K1` with `sync: false`, so it must be entered by hand, and it was never set.
+
+The same missing key caused the demo patient's critical-info and emergency card to return 500.
+
+Fixes:
+- `cryptoReadiness()` reports which keys are missing, by name only.
+- Patient sign-up now checks for the key **before** creating the Firebase user and returns 503 `encryption_not_configured`, which the apps explain to the user.
+- `/v1/ready` reports `crypto` status.
+- Startup logs an explicit error when keys are missing.
+- One unreadable optional field no longer turns the emergency card into a 500.
+
+**Action:** set `KEK_K1` and `BLIND_INDEX_KEY` on Render to the same values as the machine that seeds the data (#31).
+
+### What changed
+- **Web:**
+  - `ProblemAlert` (used on every portal) gives each error a category icon, a clear title, a "تعمل إيه دلوقتي؟" next step, buttons (try again / sign in / create account / home / wait), the 422 fields to fix, and a copyable reference.
+  - Shared `StatusScreen` for the localised 404 (real 404 status for unknown URLs), `/offline` (recovers by itself), the error boundary (shows the offline view when the network is down), global-error and not-authorized.
+- **Flutter:**
+  - `describeProblem` + `ShProblemCard` on login, sign-up, onboarding, ER scan and account status.
+  - 404 screen through the router `errorBuilder`; unknown paths are no longer bounced to login.
+  - `/offline` screen plus a global offline banner.
+  - Sign-up returns to step 1 when the error is about a step-1 field.
+- **Terms of Use and Privacy Policy** (ar/en, Egyptian Arabic, mentions Law 151/2020):
+  - Web pages `/terms` and `/privacy`; Flutter routes with the same names.
+  - Linked from the sign-up consent checkbox. They open without losing the form.
+  - Marked as a draft for legal review.
+- The same copy is used on web and Flutter: 115 ARB keys are generated from the web messages.
+
+### Verification
+| Check | Result |
+|---|---|
+| lint / typecheck (all workspaces), web production build | ✅ |
+| unit tests | ✅ contracts 3 · backend 60 · web 14 · Flutter 23 |
+| `flutter analyze --fatal-warnings --no-fatal-infos` | ✅ 0 issues |
+| web Playwright on the real Firebase project (auth + role crawl + `status-pages.spec.ts`) | ✅ 19/19 |
+| `node e2e/live-roles.e2e.mjs` | ✅ 57/57 |
