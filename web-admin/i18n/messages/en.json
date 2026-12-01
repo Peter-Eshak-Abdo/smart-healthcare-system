@@ -481,7 +481,8 @@
       "history": "Visits",
       "access": "Doctors & access",
       "contacts": "Emergency contacts",
-      "assistant": "AI assistant"
+      "assistant": "AI assistant",
+      "scanner": "Smart scanner"
     },
     "overview": {
       "critical": "My key medical information",

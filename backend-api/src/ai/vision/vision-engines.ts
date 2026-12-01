@@ -20,6 +20,86 @@ function assertImageWithinLimit(buf: Buffer): string {
   return createHash('sha256').update(buf).digest('hex');
 }
 
+const ALLOWED_VISION_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+/** Detects the real image type from the file's magic bytes (never trusts the client's header). */
+export function sniffImageMime(buf: Buffer): 'image/jpeg' | 'image/png' | 'image/webp' | null {
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  if (buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+    return 'image/png';
+  }
+  if (buf.length >= 12 && buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') {
+    return 'image/webp';
+  }
+  return null;
+}
+
+/**
+ * Only compressed photos are accepted (clients send JPEG/WebP at max 1024 px). The bytes must be a
+ * real JPEG/PNG/WebP, and a declared Content-Type (when present and specific) must not contradict
+ * the allow-list. Returns the verified MIME type to send to the model.
+ */
+export function assertVisionImage(declared: string | undefined, buf: Buffer): string {
+  const real = sniffImageMime(buf);
+  const d = (declared ?? '').toLowerCase();
+  const declaredOk = d === '' || d === 'application/octet-stream' || ALLOWED_VISION_MIME.has(d);
+  if (!real || !declaredOk) {
+    throw new AppError('VALIDATION_FAILED', { detail: 'unsupported_image_type' });
+  }
+  return real;
+}
+
+interface CrossCheckDrug {
+  id: string;
+  active_ingredients: string[];
+  drug_classes: string[];
+}
+
+/**
+ * 0-token local safety cross-check of an identified medicine against what the patient already has on
+ * record. Allergies match on ingredient OR class; active medications match on the same product or a
+ * shared active ingredient (duplicate therapy).
+ */
+export function crossCheckMedicine(
+  drug: CrossCheckDrug | null,
+  patient: {
+    allergies?: ReadonlyArray<{ allergen_code?: string | null }>;
+    medications?: ReadonlyArray<{ drug_id?: string | null; drug_display?: string | null }>;
+  },
+  isAr: boolean,
+  lookup: (query: string) => CrossCheckDrug | null,
+): { allergy_warnings: string[]; medication_warnings: string[] } {
+  const allergy_warnings: string[] = [];
+  const medication_warnings: string[] = [];
+  if (!drug) return { allergy_warnings, medication_warnings };
+
+  for (const al of patient.allergies ?? []) {
+    if (!al.allergen_code) continue;
+    if (drug.active_ingredients.includes(al.allergen_code) || drug.drug_classes.includes(al.allergen_code)) {
+      allergy_warnings.push(
+        isAr
+          ? `تحذير حساسية: هذا الدواء يحتوي على (${al.allergen_code}) المسجل في حساسيتك!`
+          : `Allergy Alert: Matches your recorded allergy (${al.allergen_code})!`,
+      );
+    }
+  }
+
+  for (const med of patient.medications ?? []) {
+    const other =
+      (med.drug_id ? lookup(med.drug_id) : null) ?? (med.drug_display ? lookup(med.drug_display) : null);
+    if (!other) continue;
+    const shared = other.id === drug.id || other.active_ingredients.some((i) => drug.active_ingredients.includes(i));
+    if (shared) {
+      medication_warnings.push(
+        isAr
+          ? `تنبيه تكرار: عندك دواء بنفس المادة الفعالة (${med.drug_display ?? other.id}). اسأل الدكتور أو الصيدلي قبل ما تاخد الاتنين.`
+          : `Duplicate therapy: you already take a medicine with the same active ingredient (${med.drug_display ?? other.id}). Ask your doctor or pharmacist before taking both.`,
+      );
+    }
+  }
+  return { allergy_warnings, medication_warnings };
+}
+
 // 1. Lab Report Analyzer (Vision)
 export const LabReportAnalysisSchema = z.object({
   summary: z.string(),
@@ -270,6 +350,7 @@ export interface MedicineBoxScanOutput {
   usage_summary: string;
   timing: string;
   allergy_warnings: string[];
+  medication_warnings: string[];
   provider: 'gemini' | 'groq' | 'deterministic_fallback' | 'cache';
   image_hash: string;
 }
@@ -292,6 +373,7 @@ export async function scanMedicineBoxImage(
     mimeType: string;
     locale: 'ar' | 'en';
     patientAllergies?: Array<{ allergen_code?: string | null }>;
+    activeMedications?: Array<{ drug_id?: string | null; drug_display?: string | null }>;
     db?: Firestore | null;
     role?: string;
   },
@@ -366,22 +448,12 @@ export async function scanMedicineBoxImage(
     kb.findDrugByQuery(baseVision.detected_brand) ??
     kb.findDrugByQuery(baseVision.detected_generic);
 
-  const allergyWarnings: string[] = [];
-  if (kbDrug && input.patientAllergies?.length) {
-    for (const al of input.patientAllergies) {
-      if (!al.allergen_code) continue;
-      if (
-        kbDrug.active_ingredients.includes(al.allergen_code) ||
-        kbDrug.drug_classes.includes(al.allergen_code)
-      ) {
-        allergyWarnings.push(
-          isAr
-            ? `تحذير حساسية: هذا الدواء يحتوي على (${al.allergen_code}) المسجل في حساسيتك!`
-            : `Allergy Alert: Matches your recorded allergy (${al.allergen_code})!`,
-        );
-      }
-    }
-  }
+  const { allergy_warnings: allergyWarnings, medication_warnings: medicationWarnings } = crossCheckMedicine(
+    kbDrug ?? null,
+    { allergies: input.patientAllergies ?? [], medications: input.activeMedications ?? [] },
+    isAr,
+    (q) => kb.findDrugByQuery(q) ?? null,
+  );
 
   return {
     detected_brand: baseVision.detected_brand,
@@ -398,6 +470,7 @@ export async function scanMedicineBoxImage(
         : kbDrug.timing_instructions_en
       : baseVision.timing,
     allergy_warnings: allergyWarnings,
+    medication_warnings: medicationWarnings,
     provider: baseVision.provider,
     image_hash: imageHash,
   };

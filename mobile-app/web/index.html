@@ -43,6 +43,19 @@
     #sh-splash small{font-weight:500;font-size:13px;color:#9CA3AF}
   </style>
   <script>
+    // Returning visitors may still run an older Flutter service worker that serves a cached app shell.
+    // Unregister every worker and drop its caches once, then reload so the fresh build is used.
+    (function () {
+      if (!('serviceWorker' in navigator) || sessionStorage.getItem('sh-sw-cleaned')) return;
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        if (!regs.length) return;
+        sessionStorage.setItem('sh-sw-cleaned', '1');
+        return Promise.all(regs.map(function (r) { return r.unregister(); }))
+          .then(function () { return window.caches ? caches.keys() : []; })
+          .then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); })
+          .then(function () { location.reload(); });
+      }).catch(function () { /* never block startup */ });
+    })();
     // Normalise stray path prefixes (e.g. https://host/asdc#/login) to the app root so the URL is
     // always <origin>/#/route, which is the only form the hash router and Firebase Hosting serve.
     (function () {

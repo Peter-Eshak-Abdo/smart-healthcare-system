@@ -118,3 +118,69 @@ export const AdminAiMetricsResponseSchema = z
     providers: z.record(z.number().int().nonnegative()),
   })
   .strict();
+
+// ---- Smart Vision Scanner (multipart: `image` <= 1.5 MB JPEG/PNG/WebP, `locale` ar|en) ----
+export const VisionProviderSchema = z.enum(['gemini', 'groq', 'deterministic_fallback', 'cache']);
+
+export const VisionUploadRequestSchema = z
+  .object({
+    image: z.string().describe('Compressed photo (JPEG/PNG/WebP, max 1024 px, <= 1.5 MB)').openapi({ format: 'binary' }),
+    locale: z.enum(['ar', 'en']).default('ar'),
+  })
+  .strict();
+
+export const VisionLabReportResponseSchema = z
+  .object({
+    summary: z.string(),
+    abnormal_values: z.array(
+      z
+        .object({
+          test_name: z.string(),
+          value: z.string(),
+          status: z.enum(['high', 'low', 'critical', 'normal']),
+          meaning: z.string(),
+        })
+        .strict(),
+    ),
+    recommended_specialty_code: z.string(),
+    next_steps: z.array(z.string()),
+    provider: VisionProviderSchema,
+    image_hash: z.string(),
+  })
+  .passthrough();
+
+export const VisionPrescriptionOcrResponseSchema = z
+  .object({
+    medications: z.array(
+      z
+        .object({
+          raw_name: z.string(),
+          matched_drug_id: z.string().nullable().optional(),
+          matched_generic_name: z.string().nullable().optional(),
+          dose: z.string().nullable().optional(),
+          frequency: z.string().nullable().optional(),
+          duration_days: z.number().nullable().optional(),
+        })
+        .passthrough(),
+    ),
+    notes: z.string(),
+    provider: VisionProviderSchema,
+    image_hash: z.string(),
+  })
+  .passthrough();
+
+export const VisionMedicineBoxResponseSchema = z
+  .object({
+    detected_brand: z.string(),
+    detected_generic: z.string(),
+    matched_drug_id: z.string().nullable(),
+    usage_summary: z.string(),
+    timing: z.string(),
+    /** Local 0-token cross-check against the patient's recorded allergies. */
+    allergy_warnings: z.array(z.string()),
+    /** Local 0-token cross-check against the patient's active medications (duplicate therapy). */
+    medication_warnings: z.array(z.string()),
+    provider: VisionProviderSchema,
+    image_hash: z.string(),
+  })
+  .strict();

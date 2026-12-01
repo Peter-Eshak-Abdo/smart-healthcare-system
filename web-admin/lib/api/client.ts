@@ -10,6 +10,8 @@ const API_BASE = API_BASE_URL;
 export interface ApiCallOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  /** Multipart upload; the browser sets the Content-Type boundary. Mutually exclusive with `body`. */
+  formData?: FormData;
   locale?: 'ar' | 'en';
   idempotencyKey?: string;
   ifMatch?: string;
@@ -45,7 +47,7 @@ export async function apiFetch<T>(path: string, opts: ApiCallOptions = {}): Prom
   const res = await fetch(`${API_BASE}${path}`, {
     method: opts.method ?? 'GET',
     headers,
-    ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
+    ...(opts.formData ? { body: opts.formData } : opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
     ...(opts.signal ? { signal: opts.signal } : {}),
   });
 

@@ -198,6 +198,25 @@ class PatientRepository {
     );
   }
 
+  Future<Map<String, Object?>> digitizePaperRx({
+    required List<int> imageBytes,
+    String locale = 'ar',
+  }) async {
+    final FormData formData = FormData();
+    formData.fields.add(MapEntry<String, String>('locale', locale));
+    formData.files.add(
+      MapEntry<String, MultipartFile>(
+        'image',
+        MultipartFile.fromBytes(imageBytes, filename: 'paper_rx.jpg'),
+      ),
+    );
+    return _api.postMultipart(
+      '/v1/ai/vision/prescription-ocr',
+      formData: formData,
+      idempotencyKey: 'rxocr-${DateTime.now().microsecondsSinceEpoch}',
+    );
+  }
+
   Future<Map<String, Object?>> scanMedicineBox({
     required List<int> imageBytes,
     String locale = 'ar',
