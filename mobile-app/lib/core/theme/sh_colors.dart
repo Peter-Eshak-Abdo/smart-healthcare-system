@@ -140,7 +140,7 @@ class ShColors extends ThemeExtension<ShColors> {
     sunk: Color(0xFF000000),
     primarySubtle: Color(0xFF1C1C1E),
     onPrimarySubtle: Color(0xFFFFFFFF),
-    dangerSurface: Color(0xFF3B0000),
+    dangerSurface: Color(0xFF7F1D1D),
     warningSurface: Color(0xFF332B00),
     successSurface: Color(0xFF032B0E),
     infoSurface: Color(0xFF1C1C1E),

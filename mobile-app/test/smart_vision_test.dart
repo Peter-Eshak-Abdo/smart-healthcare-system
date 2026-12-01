@@ -129,11 +129,11 @@ void main() {
       locale: const Locale('ar'),
       supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: Scaffold(
+      home: const Scaffold(
         body: VisionResultView(
           mode: VisionMode.paperRx,
           arabic: true,
-          data: const <String, Object?>{
+          data: <String, Object?>{
             'medications': <Object?>[],
             'notes': 'تعذر قراءة الروشتة تلقائياً',
             'provider': 'deterministic_fallback',

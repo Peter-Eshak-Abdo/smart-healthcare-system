@@ -52,6 +52,23 @@ class EncryptedStorage {
     );
   }
 
+  /// Human-readable snapshot shown on the offline card (blood type, allergies, conditions, medications,
+  /// shared contacts). Stored in the same encrypted box as the signed card; `saved_at` drives the
+  /// "last updated" ribbon.
+  Future<void> saveEmergencyDisplay(Map<String, Object?> display) async {
+    final Box<String> box = await openEncryptedEmergencyBox();
+    await box.put('card_display', jsonEncode(<String, Object?>{...display, 'saved_at': DateTime.now().toUtc().toIso8601String()}));
+  }
+
+  Future<Map<String, Object?>?> readEmergencyDisplay() async {
+    final Box<String> box = await openEncryptedEmergencyBox();
+    final String? raw = box.get('card_display');
+    if (raw == null || raw.isEmpty) return null;
+    final Object? decoded = jsonDecode(raw);
+    if (decoded is! Map<Object?, Object?>) return null;
+    return decoded.map((Object? k, Object? v) => MapEntry<String, Object?>(k.toString(), v));
+  }
+
   Future<Map<String, String>?> readEmergencyCard() async {
     final Box<String> box = await openEncryptedEmergencyBox();
     final String? raw = box.get('card_payload');
