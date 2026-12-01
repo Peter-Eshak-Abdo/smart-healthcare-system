@@ -309,3 +309,46 @@ Design source: Google Stitch "SmartHealth Platform System" (`stitch.config.json`
 
 ### Verification
 `build` (ui-tokens, contracts, backend-api, web-admin) ✅ · `lint`/`typecheck --workspaces` ✅ · `test --workspaces` ✅ (contracts 3 · ui-tokens 6 · backend 97 · web 14) · `test:scripts` 5 ✅ · `contracts:check` ✅ · compiled backend imports cleanly · Flutter `analyze --fatal-warnings` 0 issues, `test` 31 ✅, `build web --release` ✅.
+
+## Flagship UI pass — 2026-12-01 (branch `feat/ui-flagship-rebuild`)
+
+Source of truth for the four themes is now the UI-08 prototype palette (UI-01 §3): Dark (default `#0B1220`/`#60A5FA`), Light, Emergency (`#000`/`#FF3B30`/`#FFD60A`/`#30D158`), Sunlight (`#FFF`/`#000`/`#0040C1`/`#B00020`). Fonts, radii, spacing, motion and brand colours still come from the Stitch design system. All tokens remain generated (`npm run stitch:sync`).
+
+### Flutter (live site)
+- **Fonts:** Cairo / IBM Plex Sans Arabic / Inter / JetBrains Mono through `google_fonts` (CanvasKit ignores CSS fonts), Arabic fallback chain, off in unit tests.
+- **Theme:** `ShColors` now carries 27 prototype tokens; full component themes (buttons, inputs, cards, nav, sheets, chips); transparent scaffold over a radial **canvas glow** (`ShCanvas`); font scale 1.0/1.15/1.3x and Reduce Motion providers; one settings menu (`ShDisplaySettingsButton`) for the 4 themes + scale + motion.
+- **Auth:** `/login` and `/register` rebuilt on `AuthLayout`: split layout at >= 900 px (form + brand showcase with the live 3D Medical ID card and trust badges), centred glass card below. Logic, keys and handlers unchanged.
+- **`MedicalIdCard3D`:** perspective tilt on hover/drag, tap-to-flip with QR back, guilloché + pointer-tracking foil/sheen, giant blood-type badge, flat under Reduce Motion / Emergency.
+- **Web shell:** branded splash until first frame; stray URL prefixes (`/asdc#/login`) are normalised to `/#/login` by a script in `index.html`; global 960 px cap removed (screens size themselves).
+- Verified in Chrome at 1440x900 and 390x844: no console errors, no overflow. One contrast flaw found and fixed (role chips).
+
+### Not done in this pass (honest)
+- **Stitch was not regenerated or re-exported**: the existing 29-screen export is unchanged. Rebuilding all Stitch screens (and the remaining role screens in Flutter/web one by one) is still open; the existing Patient/Doctor/Pharmacist/ER/Admin screens pick up the new tokens, fonts, canvas and theme menu but were not individually redesigned.
+- Not built: `FaceMeshScanner` rewrite, 7-state `AiOrb`, `RxAuthenticitySeal`, countdown ring, Smart Vision Scanner, Hero transitions. Login role tabs / Face-ID quick login were skipped because role is derived from the account and no face-login flow exists.
+- Unknown hash routes still show the in-app 404 (by design, covered by tests); only stray path prefixes are normalised.
+
+## Role-crafted redesign pass — 2026-12-01 (branch `feat/ui-flagship-rebuild`, PR #35)
+
+### Stitch
+- Prompted the same Stitch project to redesign from the ground up (Login/Sign-Up first, then every role); exported all 30 frames in three zips (Stitch caps an export at 16) into `docs/UI&UX/stitch-export/`; new frame `03a` (Sign-Up Web) added to `screenMap`; `npm run stitch:sync -- --accept` gives `Up to date — 0 pending changes`.
+- The Flutter/web code follows the same brief and design system; it is **not** a pixel-for-pixel port of the exported markup.
+
+### Widgets (Flutter + web, with Reduce Motion / Emergency fallbacks)
+`AiOrb` 7 states · `FaceMeshScanner3D` 8 phases + 2-step liveness bar (web: `FaceMeshOverlay` canvas) · `RxAuthenticitySeal` (rotating Ed25519 ring, spring stamp, cracked forged state; web `RxSeal` wraps it) · `CountdownRing` · `SmartVisionScanner` (+ Flutter screen/route `/p/vision`) · `MedicalIdCard3D` (tilt, flip, guilloché, sheen) · page transitions, stagger, press physics, morphing badge, spring sheets (Flutter) · `LivingShield`, `AnimatedNumber`, `RadialGauge`, `AuditChainBadge` (web admin).
+
+### Screens redesigned (Flutter)
+Login + Register (lattice, living shield, soft borderless fields, emergency-card dock, APK pill) · Patient home (greeting, bento, dose tracker, 3D ID card, pickup QR with 10-min ring and expired blur) · History (timeline, locked-visit pills) · AI assistant (reactive orb, quick chips, 123 takeover) · Face enrolment · Pharmacist scan (cracked seal on forgery) and dispensing counter (seal, 15-min ring, steppers, partial chips) · ER scan and profile (64 px targets, giant blood-type/allergy banner) · floating glass tab bar.
+Web: login, assistant, dispensing, ER scanner overlay, admin command center (animated KPIs, hash-chain badge, cache gauge), soft-field inputs everywhere.
+
+### Bugs found by looking at it
+- Web-admin was loading **no brand fonts at all**: the CSP blocked the Google Fonts stylesheet. Now self-hosted with `next/font` (Cairo, IBM Plex Sans Arabic, Inter, JetBrains Mono).
+- Register role chips were unreadable (dark on dark) and the APK pill clipped its label; both fixed.
+
+### Not done (be honest)
+- Doctor workspace, patient prescriptions/contacts pages, ER Sunlight console and the Admin users/audit/mobile layouts on **web** were not individually redesigned beyond tokens, fonts, soft fields and glass; Flutter `emergency_contacts_screen`, `offline_emergency_card_screen`, onboarding and legal screens likewise only inherit the new theme.
+- Smart Vision capture is a disabled "coming soon" (no backend endpoint exists); login role tabs / Face-ID quick login skipped (role comes from the account; no face-login flow).
+- Emergency-contact reordering, the Sunlight toggle on the card, the AI-down specialty sheet and the "calm crisis" screen were not built.
+- Visual QA covered the unauthenticated screens (login/register, both widths) only; authenticated screens were verified by analyzer, unit/widget tests and code review, not in a browser (no credentials).
+
+### Verification
+build ui-tokens, contracts, backend-api, web-admin ✅ · `contracts:check` ✅ · compiled backend boots (no ERR_MODULE_NOT_FOUND) ✅ · lint/typecheck ✅ · tests: contracts 3, ui-tokens 6, backend 97, web 19, scripts 5 ✅ · `stitch:sync` 0 pending ✅ · Flutter analyze 0 issues, test 39 ✅, `build web --release` ✅.

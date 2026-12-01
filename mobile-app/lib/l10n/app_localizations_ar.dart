@@ -55,6 +55,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authSecureBadge => 'دخول آمن';
 
   @override
+  String get authShowcaseKicker => 'بطاقة الهوية الطبية الموحدة';
+
+  @override
+  String get authShowcaseTitle => 'دخول واحد لكل خدماتك الصحية';
+
+  @override
+  String get authShowcaseBody =>
+      'روشتات موثّقة رقمياً، تنبيهات فورية لتعارض الأدوية، ووصول طوارئ آمن في ثواني.';
+
+  @override
+  String get authTrustEncrypted => 'تشفير طبي كامل';
+
+  @override
+  String get authTrustSigned => 'روشتات موقّعة رقمياً';
+
+  @override
+  String get authTrustAudit => 'سجل مراجعة لا يتعدّل';
+
+  @override
   String get modePatient => 'المريض';
 
   @override

@@ -3,6 +3,7 @@
 import { Bot, Loader2, PhoneCall, Send, ShieldCheck, Stethoscope, UserRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { AiOrb3D } from '@/components/three/AiOrb3D';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
 import { ApiRequestError } from '@/lib/api/errors';
@@ -103,9 +104,20 @@ export default function PatientAssistantPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-            <Bot className="h-6 w-6" aria-hidden="true" />
-          </span>
+          <AiOrb3D
+            size={56}
+            state={
+              emergency
+                ? 'emergency'
+                : busy
+                  ? 'thinking'
+                  : text.trim()
+                    ? 'listening'
+                    : messages.length > 0 && messages[messages.length - 1]?.specialty
+                      ? 'guidance'
+                      : 'idle'
+            }
+          />
           <div>
             <h1 className="text-lg font-bold text-foreground">{t('title')}</h1>
             <p className="text-sm text-muted-foreground">{t('intro')}</p>
@@ -115,6 +127,7 @@ export default function PatientAssistantPage() {
 
       {emergency ? (
         <div role="alert" data-testid="assistant-emergency" className="sh-pop-in rounded-3xl border-2 border-destructive bg-danger-surface p-5 text-center">
+          <div className="mb-2 flex justify-center"><AiOrb3D size={84} state="emergency" /></div>
           <p className="text-lg font-bold text-destructive">{t('emergencyTitle')}</p>
           <a
             href={`tel:${emergency}`}

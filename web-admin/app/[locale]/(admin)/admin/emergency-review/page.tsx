@@ -74,7 +74,7 @@ export default function AdminEmergencyReviewPage() {
                   value={notes[s.id] ?? ''}
                   onChange={(e) => setNotes((prev) => ({ ...prev, [s.id]: e.target.value }))}
                   placeholder={isEn ? 'Review justification...' : 'ملاحظات المراجعة...'}
-                  className="flex-1 rounded-xl border border-border bg-background px-3 py-1.5 text-xs"
+                  className="flex-1 rounded-xl sh-field sh-field-focus px-3 py-1.5 text-xs"
                 />
                 <button
                   type="button"

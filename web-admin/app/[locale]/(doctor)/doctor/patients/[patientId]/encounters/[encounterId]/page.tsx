@@ -307,7 +307,7 @@ export default function DoctorEncounterWorkspacePage() {
               value={icdQuery}
               onChange={(e) => setIcdQuery(e.target.value)}
               placeholder={isEn ? 'Search ICD-10...' : 'ابحث بالكود أو اسم المرض...'}
-              className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+              className="mt-3 w-full rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
             />
             {(icdSearch.data?.data ?? []).length > 0 && (
               <div className="mt-2 max-h-40 overflow-y-auto rounded-xl border border-border bg-background">
@@ -328,7 +328,7 @@ export default function DoctorEncounterWorkspacePage() {
               value={selectedIcd}
               onChange={(e) => setSelectedIcd(e.target.value)}
               placeholder="ICD-10 (e.g. J06.9)"
-              className="clinical-num mt-2 w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm"
+              className="clinical-num mt-2 w-full rounded-xl sh-field sh-field-focus px-3 py-2 font-mono text-sm"
               dir="ltr"
             />
             <div className="mt-3 flex flex-wrap gap-4 text-xs">

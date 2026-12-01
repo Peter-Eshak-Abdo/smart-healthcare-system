@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>بطاقة الطوارئ الحرجة (ER) — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>17. بطاقة الطوارئ الحرجة (ER)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,55 +135,68 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-emergency-canvas text-emergency-text font-body antialiased">
-  <div class="min-h-[884px] flex flex-col justify-between px-page-mobile pt-2xl pb-xl max-w-md mx-auto gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-emergency-canvas text-emergency-text font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <!-- Offline Ribbon & Scoped Header -->
-    <header class="flex items-center justify-between pt-md">
-      <div>
-        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-emergency-text">أحمد محمود حسن</h1>
-        <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm text-bio-cyan">32 YRS • ID: 2940815</span>
-      </div>
-      <span data-component-id="badge-emergency" data-component-type="badge" data-component-variant="status" role="status" class="px-md py-xs rounded-full bg-dark-surface-container border border-emergency-text/40 text-emergency-text inline-flex items-center gap-xs">
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">offline_pin</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">أوفلاين — نسخة محفوظة</span>
-      </span>
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile py-xl flex flex-col justify-between gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Tactical Scoped Header -->
+    <header class="flex items-center justify-between gap-md">
+      <a href="../emergency-face-scan/EmergencyFaceScan.html" class="w-12 h-12 rounded-xl bg-dark-surface-container flex items-center justify-center text-emergency-text">
+        <span class="material-symbols-outlined text-[24px]">arrow_forward</span>
+      </a>
+      <span class="px-md py-xs rounded-full bg-critical-container text-on-critical-container text-label-md font-bold">بيانات طوارئ مقيدة</span>
+      <span class="px-md py-xs rounded-full bg-emergency-accent text-on-emergency-accent font-mono text-headline-sm font-bold" dir="ltr">O+</span>
     </header>
 
-    <!-- Giant Blood Type & Critical Allergies (ONLY Life-Saving Data) -->
-    <main class="flex flex-col gap-lg">
-      <div class="rounded-xl bg-dark-error text-dark-on-error p-xl flex items-center justify-between">
-        <div>
-          <span data-design-text-token="label-md" class="font-body text-label-md block">فصيلة الدم</span>
-          <span data-design-text-token="title-lg" class="font-headline text-title-lg">تأكد قبل نقل الدم</span>
-        </div>
-        <span dir="ltr" class="font-mono text-display-lg tabular-nums font-bold">O+</span>
-      </div>
-
-      <section class="rounded-xl bg-critical-container border-2 border-critical-red p-lg flex flex-col gap-sm">
-        <div class="flex items-center gap-sm text-on-critical-container">
-          <span class="material-symbols-outlined text-critical-red text-[24px]" aria-hidden="true">warning</span>
-          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">حساسية خطيرة</h2>
-        </div>
-        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-critical-container">بنسلين (<span dir="ltr" class="font-mono">Penicillin / Augmentin</span>) — ممنوع تماماً</p>
+    <!-- Patient Critical Identity -->
+    <main class="space-y-lg">
+      <section class="rounded-xl bg-dark-surface-container-low p-xl space-y-sm">
+        <p class="text-label-md text-amber-moderate font-bold">تم التعرف بالبصمة الحيوية (99.4%)</p>
+        <h1 class="font-display text-headline-md font-bold text-emergency-text">أحمد محمود الشريف</h1>
+        <p class="font-mono text-body-md text-dark-on-surface-variant" dir="ltr">SH-EG-2025-8841 • Age 30 • Male</p>
       </section>
 
-      <section class="rounded-xl bg-dark-surface-container-low border border-emergency-text/30 p-lg flex flex-col gap-sm">
-        <h2 data-design-text-token="title-md" class="font-title text-title-md text-bio-cyan">الأمراض المزمنة والأدوية الحالية</h2>
-        <p data-design-text-token="body-md" class="font-body text-body-md text-emergency-text">سكري من النوع الثاني — بياخد <span dir="ltr" class="font-mono">Glucophage 1000mg</span></p>
+      <!-- Critical Allergy Banner -->
+      <section class="rounded-xl bg-critical-container p-xl space-y-xs text-on-critical-container">
+        <div class="flex items-center gap-sm font-headline text-title-lg font-bold">
+          <span class="material-symbols-outlined text-emergency-accent text-[28px]">dangerous</span>
+          <span>حساسية دوائية قاتلة</span>
+        </div>
+        <p class="font-mono text-headline-sm font-bold" dir="ltr">PENICILLIN / AMOXICILLIN</p>
+        <p class="text-body-md">ممنوع إعطاء أي مشتقات بنسلين نهائياً.</p>
+      </section>
+
+      <!-- Chronic Conditions & Active Meds -->
+      <section class="rounded-xl bg-dark-surface-container-low p-xl space-y-md">
+        <h2 class="font-headline text-title-md font-bold text-amber-moderate">الأمراض المزمنة والأدوية</h2>
+        <div class="space-y-sm text-body-md">
+          <div class="rounded-lg bg-dark-surface-container p-md flex items-center justify-between">
+            <span>السكري (النوع الثاني)</span>
+            <span class="font-mono text-bio-cyan" dir="ltr">Glucophage 500mg</span>
+          </div>
+          <div class="rounded-lg bg-dark-surface-container p-md flex items-center justify-between">
+            <span>ضغط الدم</span>
+            <span class="font-mono text-bio-cyan" dir="ltr">Concor 5mg</span>
+          </div>
+        </div>
       </section>
     </main>
 
-    <!-- One-Tap Call Emergency Contacts -->
-    <footer class="flex flex-col gap-md">
-      <button data-component-id="button-emergency" data-component-type="button" data-component-variant="destructive" type="button" class="w-full min-h-[60px] px-xl rounded bg-dark-error text-dark-on-error font-headline text-title-lg inline-flex items-center justify-center gap-md">
-        <span class="material-symbols-outlined text-[26px]" aria-hidden="true">call</span>
-        <span data-design-text-token="title-lg">اتصل بسارة (الأخت) فوراً</span>
-      </button>
+    <!-- 64px Tactical Action Buttons -->
+    <footer class="space-y-md">
+      <a href="tel:+201005542219" class="w-full min-h-[64px] px-xl rounded-xl bg-emergency-accent text-on-emergency-accent font-headline text-title-lg font-bold flex items-center justify-center gap-sm">
+        <span class="material-symbols-outlined text-[26px]">call</span>
+        <span>اتصال فوري بأقرب قريب (الوالد)</span>
+      </a>
+      <a href="../emergency-er-console/ErDesktopConsole.html" class="w-full min-h-[64px] px-xl rounded-xl bg-amber-moderate text-on-amber-moderate font-headline text-title-md font-bold flex items-center justify-center gap-sm">
+        <span class="material-symbols-outlined text-[24px]">local_hospital</span>
+        <span>إرسال الملف لغرفة الطوارئ</span>
+      </a>
     </footer>
 
   </div>

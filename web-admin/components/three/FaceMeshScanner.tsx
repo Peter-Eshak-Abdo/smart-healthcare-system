@@ -2,13 +2,18 @@
 
 import { Camera, CameraOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { FaceMeshOverlay, type ScanPhase } from '@/components/three/FaceMeshOverlay';
 
 export function FaceMeshScanner({
   hint,
   onCaptureFrame,
+  phase = 'searching',
+  emergency = false,
 }: {
   hint: string;
   onCaptureFrame?: (blob: Blob) => void;
+  phase?: ScanPhase;
+  emergency?: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [cameraError, setCameraError] = useState(false);
@@ -78,6 +83,7 @@ export function FaceMeshScanner({
             className="h-full w-full object-cover"
           />
         )}
+        <FaceMeshOverlay phase={cameraError ? 'failed' : phase} size={224} emergency={emergency} />
       </div>
       <p className="text-xs font-medium text-foreground">{hint}</p>
       {!cameraError && onCaptureFrame ? (

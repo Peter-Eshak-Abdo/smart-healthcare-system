@@ -1,8 +1,18 @@
 'use client';
 
-import { motion } from 'motion/react';
-import { ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react';
+import { RxAuthenticitySeal, type RxSealState } from '@/components/three/RxAuthenticitySeal';
 
+const MAP: Record<'verifying' | 'valid' | 'invalid' | 'expired', RxSealState> = {
+  verifying: 'verifying',
+  valid: 'authentic',
+  invalid: 'failed',
+  expired: 'grey',
+};
+
+/**
+ * Pharmacist-facing signature badge. Same props as before; now renders the animated Ed25519
+ * authenticity seal next to the verification details.
+ */
 export function RxSeal({
   status,
   kid,
@@ -16,11 +26,8 @@ export function RxSeal({
   const isInvalid = status === 'invalid';
 
   return (
-    <motion.div
-      initial={{ scale: 0.92, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ duration: 0.28 }}
-      className={`inline-flex items-center gap-3 rounded-2xl border px-4 py-3 ${
+    <div
+      className={`inline-flex items-center gap-4 rounded-2xl border px-4 py-3 ${
         isValid
           ? 'border-success/50 bg-success-surface text-foreground'
           : isInvalid
@@ -28,17 +35,9 @@ export function RxSeal({
             : 'border-border bg-muted text-foreground'
       }`}
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-full border border-current/25">
-        {isValid ? (
-          <ShieldCheck className="h-5 w-5 text-success" aria-hidden="true" />
-        ) : isInvalid ? (
-          <ShieldAlert className="h-5 w-5 text-destructive" aria-hidden="true" />
-        ) : (
-          <ShieldQuestion className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-        )}
-      </div>
+      <RxAuthenticitySeal state={MAP[status]} size={84} arabic />
       <div className="text-start">
-        <p className="text-xs font-bold">
+        <p className="text-sm font-bold">
           {isValid
             ? 'Ed25519 Signature Verified'
             : isInvalid
@@ -52,6 +51,6 @@ export function RxSeal({
           {kid ? `kid=${kid}` : 'EdDSA'}
         </p>
       </div>
-    </motion.div>
+    </div>
   );
 }

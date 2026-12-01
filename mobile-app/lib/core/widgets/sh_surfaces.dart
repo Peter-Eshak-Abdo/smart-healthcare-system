@@ -130,3 +130,51 @@ class ShAdaptiveBody extends StatelessWidget {
     );
   }
 }
+
+/// Soft radial "canvas glow" behind the whole app (UI-08 `.canvasglow`). High-contrast themes
+/// (Emergency / Sunlight) stay flat. Placed under the Navigator by the MaterialApp builder.
+class ShCanvas extends StatelessWidget {
+  const ShCanvas({super.key, required this.mode, required this.child});
+
+  final ShThemeMode mode;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ShColors p = AppTheme.paletteOf(mode);
+    if (AppTheme.isHighContrast(mode)) {
+      return ColoredBox(color: p.background, child: child);
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        ColoredBox(color: p.background),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const AlignmentDirectional(0.85, -1.05),
+              radius: 0.9,
+              colors: <Color>[
+                p.primary.withValues(alpha: 0.12),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const AlignmentDirectional(-0.9, 1.1),
+              radius: 0.8,
+              colors: <Color>[
+                p.accentForeground.withValues(alpha: 0.10),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}

@@ -16,6 +16,7 @@ import '../../../core/widgets/face_mesh_scanner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../../core/widgets/sh_surfaces.dart';
+import '../../../core/theme/app_theme.dart';
 
 class ErScanScreen extends ConsumerStatefulWidget {
   const ErScanScreen({super.key});
@@ -263,15 +264,21 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
               if (_error != null) ShProblemCard(error: _error!),
               if (_mode == 'face') ...<Widget>[
                 Center(
-                  child: FaceMeshScanner(
+                  child: FaceMeshScanner3D(
                     hint: PlatformServices.supportsCamera
                         ? l10n.erModeFace
                         : l10n.platformCameraUnavailable,
+                    phase: _busy ? ScanPhase.capturing : ScanPhase.searching,
                     emergency: true,
                   ),
                 ),
                 const SizedBox(height: 14),
+                // Glove-friendly: 64 px minimum touch target.
                 FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(64),
+                    textStyle: ShFonts.displayStyle(size: 20, weight: FontWeight.w800),
+                  ),
                   onPressed: _busy || _camera == null ? null : _identifyFace,
                   child: Text(l10n.erScanButton),
                 ),

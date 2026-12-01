@@ -28,7 +28,7 @@ const SPECIALTIES: Array<{ code: string; ar: string; en: string }> = [
 ];
 
 const inputCls =
-  'w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring';
+  'w-full rounded-xl sh-field sh-field-focus px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring';
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (

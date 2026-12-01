@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { RxSeal } from '@/components/three/RxSeal';
+import { CountdownRing } from '@/components/three/CountdownRing';
 import { apiFetch } from '@/lib/api/client';
 import { isApiErrorCode } from '@/lib/api/errors';
 import { formatCairoDateTime } from '@/lib/format/date';
@@ -177,7 +178,7 @@ export default function PharmacyDispenseDetailPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 sh-glass rounded-2xl p-5">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <RxSeal
             status={
               initialResult === 'valid'
@@ -187,6 +188,9 @@ export default function PharmacyDispenseDetailPage() {
                   : 'invalid'
             }
           />
+          {initialResult === 'valid' ? (
+            <CountdownRing totalSeconds={15 * 60} size={72} label={isEn ? 'left' : 'متبقي'} />
+          ) : null}
           <div>
             <h1 className="text-xl font-bold text-foreground">
               {data ? <bdi>{data.prescription.rx_number}</bdi> : '…'}
@@ -200,7 +204,7 @@ export default function PharmacyDispenseDetailPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold">
+        <div className="flex items-center gap-2 rounded-xl sh-field sh-field-focus px-3 py-2 text-xs font-bold">
           <Clock className="h-4 w-4 text-primary" />
           <span className="clinical-num">
             {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}

@@ -206,7 +206,7 @@ export default function AdminUsersPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="staff@clinic.eg"
-            className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+            className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
             dir="ltr"
           />
           <input
@@ -214,12 +214,12 @@ export default function AdminUsersPage() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder={isEn ? 'Full name' : 'الاسم الكامل'}
-            className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+            className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
           />
           <select
             value={inviteRole}
             onChange={(e) => setInviteRole(e.target.value as typeof inviteRole)}
-            className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+            className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
           >
             <option value="doctor">doctor</option>
             <option value="pharmacist">pharmacist</option>
@@ -234,7 +234,7 @@ export default function AdminUsersPage() {
                 value={licenseNumber}
                 onChange={(e) => setLicenseNumber(e.target.value)}
                 placeholder="EG-MED-12345"
-                className="clinical-num rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm"
+                className="clinical-num rounded-xl sh-field sh-field-focus px-3 py-2 font-mono text-sm"
                 dir="ltr"
               />
               <input
@@ -242,13 +242,13 @@ export default function AdminUsersPage() {
                 required
                 value={licenseExpiresAt}
                 onChange={(e) => setLicenseExpiresAt(e.target.value)}
-                className="clinical-num rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                className="clinical-num rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
                 dir="ltr"
               />
               <select
                 value={facilityId || facilitiesQuery.data?.data[0]?.id || ''}
                 onChange={(e) => setFacilityId(e.target.value)}
-                className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
               >
                 {(facilitiesQuery.data?.data ?? []).map((f) => (
                   <option key={f.id} value={f.id}>
@@ -274,7 +274,7 @@ export default function AdminUsersPage() {
           value={approvalIdInput}
           onChange={(e) => setApprovalIdInput(e.target.value)}
           placeholder="Pending approval UUID..."
-          className="clinical-num flex-1 rounded-xl border border-border bg-background px-3 py-2 font-mono text-xs"
+          className="clinical-num flex-1 rounded-xl sh-field sh-field-focus px-3 py-2 font-mono text-xs"
           dir="ltr"
         />
         <button

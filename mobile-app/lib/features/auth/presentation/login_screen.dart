@@ -7,11 +7,12 @@ import 'package:go_router/go_router.dart';
 import '../../../core/config/firebase_config.dart';
 import '../../../core/platform/platform_services.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/sh_colors.dart';
-import '../../../core/widgets/sh_logo.dart';
-import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
+import '../../../core/widgets/sh_display_settings.dart';
+import 'auth_layout.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -68,118 +69,139 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final ShColors colors = context.shColors;
     final Locale locale = ref.watch(localeProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appName),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () {
-              ref
-                  .read(localeProvider.notifier)
-                  .state = locale.languageCode == 'ar'
-                  ? const Locale('en')
-                  : const Locale('ar');
-            },
-            child: Text(l10n.navCommonLanguage),
+    return AuthLayout(
+      dock: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          // Emergency card dock: reachable without signing in, so it gets its own prominent tile.
+          Material(
+            color: colors.dangerSurface,
+            borderRadius: BorderRadius.circular(ShRadii.md),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(ShRadii.md),
+              onTap: () => context.push('/card'),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.medical_information_outlined, color: colors.danger),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l10n.authOfflineCardBtn,
+                        style: ShFonts.bodyStyle(
+                          color: colors.foreground,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.chevron_left, color: colors.mutedForeground),
+                  ],
+                ),
+              ),
+            ),
           ),
+          if (kIsWeb) ...<Widget>[
+            const SizedBox(height: 10),
+            Align(
+              child: ActionChip(
+                labelPadding: const EdgeInsetsDirectional.symmetric(vertical: 6, horizontal: 4),
+                avatar: const Icon(Icons.android_rounded, size: 18),
+                label: Text(l10n.authDownloadAndroidApk),
+                onPressed: () => PlatformServices.openExternalUri(
+                  FirebaseConfig.androidApkDownloadUrl,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
-      body: SafeArea(
-        child: ShAdaptiveBody(
-          child: ListView(
-            padding: const EdgeInsetsDirectional.all(20),
+      title: l10n.authLoginTitle,
+      subtitle: l10n.appTagline,
+      actions: <Widget>[
+        const ShDisplaySettingsButton(),
+        TextButton(
+          onPressed: () {
+            ref
+                .read(localeProvider.notifier)
+                .state = locale.languageCode == 'ar'
+                ? const Locale('en')
+                : const Locale('ar');
+          },
+          child: Text(l10n.navCommonLanguage),
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (_error != null) ...<Widget>[
+            ShProblemCard(
+              key: const Key('login-error'),
+              error: _error!,
+              onRetry: _loading ? null : _signIn,
+            ),
+            const SizedBox(height: 12),
+          ],
+          TextField(
+            key: const Key('login-email'),
+            controller: _emailCtrl,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const <String>[AutofillHints.email],
+            textDirection: TextDirection.ltr,
+            style: ShFonts.monoStyle(color: colors.foreground, size: 15),
+            decoration: InputDecoration(
+              labelText: l10n.authEmail,
+              prefixIcon: const Icon(Icons.alternate_email, size: 20),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            key: const Key('login-password'),
+            controller: _passCtrl,
+            obscureText: true,
+            autofillHints: const <String>[AutofillHints.password],
+            onSubmitted: (_) => _loading ? null : _signIn(),
+            textDirection: TextDirection.ltr,
+            style: ShFonts.monoStyle(color: colors.foreground, size: 15),
+            decoration: InputDecoration(
+              labelText: l10n.authPassword,
+              prefixIcon: const Icon(Icons.lock_outline, size: 20),
+            ),
+          ),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: _loading ? null : _signIn,
+            icon: _loading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.login, size: 20),
+            label: Text(_loading ? '…' : l10n.authSignInBtn),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 12,
-                children: <Widget>[
-                  ShLogo(name: l10n.appName, size: 42),
-                  ShStatusPill(
-                    label: l10n.authSecureBadge,
-                    icon: Icons.verified_user_outlined,
-                    tone: ShPillTone.success,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 28),
               Text(
-                l10n.authLoginTitle,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.appTagline,
+                l10n.authNoAccount,
                 style: TextStyle(color: colors.mutedForeground),
               ),
-              const SizedBox(height: 20),
-              if (_error != null)
-                ShProblemCard(
-                  key: const Key('login-error'),
-                  error: _error!,
-                  onRetry: _loading ? null : _signIn,
-                ),
-              TextField(
-                key: const Key('login-email'),
-                controller: _emailCtrl,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const <String>[AutofillHints.email],
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: l10n.authEmail),
+              TextButton(
+                key: const Key('go-register'),
+                onPressed: _loading ? null : () => context.push('/register'),
+                child: Text(l10n.authCreateAccount),
               ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('login-password'),
-                controller: _passCtrl,
-                obscureText: true,
-                autofillHints: const <String>[AutofillHints.password],
-                onSubmitted: (_) => _loading ? null : _signIn(),
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: l10n.authPassword),
-              ),
-              const SizedBox(height: 18),
-              FilledButton(
-                onPressed: _loading ? null : _signIn,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(vertical: 14),
-                  child: Text(_loading ? '…' : l10n.authSignInBtn),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: <Widget>[
-                  Text(l10n.authNoAccount),
-                  TextButton(
-                    key: const Key('go-register'),
-                    onPressed: _loading
-                        ? null
-                        : () => context.push('/register'),
-                    child: Text(l10n.authCreateAccount),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: () => context.push('/card'),
-                icon: const Icon(Icons.medical_information_outlined),
-                label: Text(l10n.authOfflineCardBtn),
-              ),
-              if (kIsWeb) ...<Widget>[
-                const SizedBox(height: 10),
-                TextButton.icon(
-                  onPressed: () => PlatformServices.openExternalUri(
-                    FirebaseConfig.androidApkDownloadUrl,
-                  ),
-                  icon: const Icon(Icons.android_rounded),
-                  label: Text(l10n.authDownloadAndroidApk),
-                ),
-              ],
             ],
           ),
-        ),
+        ],
       ),
     );
   }

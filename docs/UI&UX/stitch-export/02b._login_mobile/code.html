@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تسجيل الدخول — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>02. تسجيل الدخول — سمارت هيلث (موبايل)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,71 +135,162 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @keyframes pulseRing {
+      0% { transform: scale(0.88); opacity: 0.6; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    @keyframes holoSheen {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .pulse-ring { animation: pulseRing 2.5s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    .holo-sheen {
+      background: linear-gradient(115deg, transparent 20%, rgba(6, 182, 212, 0.16) 45%, rgba(37, 99, 235, 0.18) 58%, transparent 82%);
+      background-size: 220% 220%;
+      animation: holoSheen 6s ease infinite;
+    }
+  </style>
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[884px] flex flex-col justify-between px-page-mobile pt-2xl pb-xl max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <header class="flex items-center justify-between pt-md">
-      <div class="flex items-center gap-md">
-        <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <defs><linearGradient id="sh-login-m" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2563EB"></stop><stop offset="100%" stop-color="#06B6D4"></stop></linearGradient></defs>
-          <path d="M24 4L40 10V22C40 32.5 33 41 24 44C15 41 8 32.5 8 22V10L24 4Z" fill="url(#sh-login-m)"></path>
-          <path d="M15 23H20L22.5 17.5L25.5 28.5L28 23H33" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
-        </svg>
-        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface">سمارت هيلث</span>
-      </div>
-      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="px-md py-xs rounded-full bg-primary-container text-on-primary-container inline-flex items-center gap-xs">
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">مشفّر</span>
-      </span>
+  <!-- Nile-Night Atmospheric Glows & Subtle Egyptian Lattice -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-20 -right-16 w-72 h-72 rounded-full bg-electric-blue/20 blur-[90px]"></div>
+    <div class="absolute bottom-12 -left-16 w-72 h-72 rounded-full bg-bio-cyan/15 blur-[90px]"></div>
+    <svg class="absolute inset-0 w-full h-full opacity-[0.035]" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="egyptian-lattice-mobile" width="72" height="72" patternUnits="userSpaceOnUse">
+          <path d="M36 6 L43 29 L66 36 L43 43 L36 66 L29 43 L6 36 L29 29 Z" fill="none" stroke="#06B6D4" stroke-width="0.8"></path>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#egyptian-lattice-mobile)"></rect>
+    </svg>
+  </div>
+
+  <!-- 390px Mobile Container -->
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile py-xl flex flex-col justify-between gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header: Living 3D Pulse Shield + Brand -->
+    <header class="flex items-center justify-between gap-md">
+      <a href="../landing-role-entry/LandingRoleEntry.html" class="flex items-center gap-md">
+        <div class="relative w-12 h-12 flex items-center justify-center">
+          <span class="pulse-ring absolute inset-0 rounded-full bg-bio-cyan/30"></span>
+          <div class="relative w-11 h-11 rounded-md bg-gradient-to-br from-electric-blue to-bio-cyan flex items-center justify-center shadow-lg shadow-electric-blue/30">
+            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M18 3L6 8.5V17.5C6 25.1 11.1 31.9 18 34C24.9 31.9 30 25.1 30 17.5V8.5L18 3Z" fill="#0B1120" fill-opacity="0.28" stroke="#FFFFFF" stroke-width="1.8"></path>
+              <path d="M10 18.5H14L16.2 13.5L19.5 23L21.8 18.5H26" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <span class="font-headline text-headline-sm font-bold text-dark-on-surface block leading-tight">سمارت هيلث</span>
+          <span class="text-body-sm text-bio-cyan font-mono" dir="ltr">SmartHealth EG</span>
+        </div>
+      </a>
+
+      <!-- APK Pill -->
+      <a href="#apk" class="inline-flex items-center gap-xs min-h-10 px-md rounded-full bg-dark-surface-container/80 backdrop-blur-md text-label-md text-dark-on-surface">
+        <span class="material-symbols-outlined text-bio-cyan text-[18px]">android</span>
+        <span class="font-mono" dir="ltr">APK</span>
+      </a>
     </header>
 
-    <main class="flex flex-col gap-xl my-xl">
-      <div class="flex flex-col gap-xs">
-        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-dark-on-surface">أهلاً بيك من تاني</h1>
-        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">سجّل دخولك عشان تتابع ملفك الطبي وروشتاتك.</p>
-      </div>
-
-      <div role="tablist" aria-label="اختيار الدور" class="grid grid-cols-4 gap-xs bg-dark-surface-container p-xs rounded-md border border-dark-outline">
-        <button type="button" role="tab" aria-selected="true" class="min-h-[40px] rounded bg-electric-blue text-on-electric-blue font-body text-label-sm">مريض</button>
-        <button type="button" role="tab" aria-selected="false" class="min-h-[40px] rounded text-dark-on-surface-variant font-body text-label-sm">دكتور</button>
-        <button type="button" role="tab" aria-selected="false" class="min-h-[40px] rounded text-dark-on-surface-variant font-body text-label-sm">صيدلي</button>
-        <button type="button" role="tab" aria-selected="false" class="min-h-[40px] rounded text-dark-on-surface-variant font-body text-label-sm">مسعف</button>
-      </div>
-
-      <form class="flex flex-col gap-lg">
-        <div class="flex flex-col gap-xs">
-          <label for="email-mob" data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface">الإيميل أو رقم الموبايل</label>
-          <input id="email-mob" type="email" dir="ltr" placeholder="ahmed@smarthealth.eg" class="w-full min-h-[48px] px-lg rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface placeholder:text-dark-on-surface-variant font-mono text-mono-md focus:border-bio-cyan focus:ring-0">
-        </div>
-
-        <div class="flex flex-col gap-xs">
-          <div class="flex items-center justify-between">
-            <label for="pass-mob" data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface">كلمة السر</label>
-            <a href="#" data-design-text-token="label-sm" class="font-body text-label-sm text-bio-cyan">نسيت كلمة السر؟</a>
+    <!-- Mini Holographic Medical ID Preview -->
+    <div class="relative rounded-xl bg-gradient-to-l from-primary-container/70 via-dark-surface-container/85 to-dark-surface-container-low/90 p-lg shadow-xl overflow-hidden">
+      <div class="holo-sheen pointer-events-none absolute inset-0"></div>
+      <div class="relative z-10 flex items-center justify-between gap-md">
+        <div class="space-y-xs">
+          <div class="inline-flex items-center gap-xs text-label-sm text-bio-cyan">
+            <span class="material-symbols-outlined text-[15px]">verified_user</span>
+            <span>هويتك الطبية الموحدة</span>
           </div>
-          <input id="pass-mob" type="password" dir="ltr" placeholder="••••••••" class="w-full min-h-[48px] px-lg rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface placeholder:text-dark-on-surface-variant font-mono text-mono-md focus:border-bio-cyan focus:ring-0">
+          <p class="font-headline text-title-md font-bold text-dark-on-surface">ملفك الطبي جاهز في جيبك</p>
+        </div>
+        <div class="px-md py-xs rounded-full bg-critical-container/90 text-on-critical-container font-mono text-label-lg font-bold" dir="ltr">
+          O+
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Login Surface (Borderless Soft-Filled) -->
+    <main class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-2xl p-xl shadow-2xl space-y-lg">
+      <div class="space-y-xs">
+        <h1 class="font-display text-display-lg-mobile font-bold text-dark-on-surface text-balance">
+          أهلاً بيك من جديد
+        </h1>
+        <p class="text-body-md text-dark-on-surface-variant text-pretty">
+          سجّل دخولك عشان تتابع روشتاتك وتحاليلك بأمان.
+        </p>
+      </div>
+
+      <!-- Biometric CTA -->
+      <button type="button" onclick="window.location.href=&#39;../auth-biometric-mfa/BiometricMfaSetup.html&#39;" class="w-full min-h-[52px] px-lg rounded-md bg-gradient-to-l from-primary-container via-electric-blue to-electric-blue text-on-electric-blue font-headline text-title-md font-bold flex items-center justify-center gap-sm shadow-lg shadow-electric-blue/25">
+        <span class="material-symbols-outlined text-[22px]">face</span>
+        <span>دخول ببصمة الوجه</span>
+      </button>
+
+      <div class="flex items-center gap-md">
+        <div class="h-px flex-1 bg-dark-surface-container-high"></div>
+        <span class="text-label-sm text-dark-on-surface-variant">أو بالبيانات</span>
+        <div class="h-px flex-1 bg-dark-surface-container-high"></div>
+      </div>
+
+      <form class="space-y-md" onsubmit="event.preventDefault(); window.location.href=&#39;../patient-home-dashboard/PatientHomeDashboard.html&#39;;">
+        <div class="space-y-xs">
+          <label for="m-email" class="block text-label-md text-dark-on-surface">الإيميل أو رقم الموبايل</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute right-md text-dark-on-surface-variant text-[20px] pointer-events-none">alternate_email</span>
+            <input id="m-email" type="text" dir="ltr" placeholder="01012345678" class="w-full min-h-[48px] pr-11 pl-md rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 font-mono text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50 text-right">
+          </div>
         </div>
 
-        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full min-h-[52px] px-xl rounded bg-electric-blue text-on-electric-blue font-body text-label-lg inline-flex items-center justify-center gap-sm">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">login</span>
-          <span data-design-text-token="label-lg">تسجيل الدخول</span>
-        </button>
+        <div class="space-y-xs">
+          <div class="flex items-center justify-between">
+            <label for="m-pass" class="block text-label-md text-dark-on-surface">كلمة السر</label>
+            <a href="#forgot" class="text-label-sm text-bio-cyan">نسيت كلمة السر؟</a>
+          </div>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute right-md text-dark-on-surface-variant text-[20px] pointer-events-none">lock</span>
+            <input id="m-pass" type="password" dir="ltr" placeholder="••••••••" class="w-full min-h-[48px] pr-11 pl-11 rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 font-mono text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50 text-right">
+            <button type="button" aria-label="عرض كلمة السر" class="absolute left-sm w-9 h-9 rounded-sm flex items-center justify-center text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-[18px]">visibility</span>
+            </button>
+          </div>
+        </div>
 
-        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[52px] px-xl rounded bg-dark-surface-container border border-bio-cyan/60 text-dark-on-surface font-body text-label-lg inline-flex items-center justify-center gap-sm">
-          <span class="material-symbols-outlined text-bio-cyan text-[22px]" aria-hidden="true">face</span>
-          <span data-design-text-token="label-lg">دخول ببصمة الوجه</span>
+        <button type="submit" class="w-full min-h-[52px] rounded-md bg-electric-blue text-on-electric-blue font-headline text-title-md font-bold flex items-center justify-center gap-sm shadow-lg shadow-electric-blue/20 mt-sm">
+          <span>دخول لحسابي</span>
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
         </button>
       </form>
+
+      <div class="pt-xs text-center">
+        <a href="../auth-signup-wizard/SignUpWizard.html" class="inline-flex items-center gap-xs text-label-lg text-bio-cyan font-semibold">
+          <span>معندكش حساب؟ اعمل حساب جديد</span>
+          <span class="material-symbols-outlined text-[18px]">person_add</span>
+        </a>
+      </div>
     </main>
 
-    <footer class="text-center">
-      <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
-        معندكش حساب؟ <a href="#" class="text-bio-cyan font-semibold">اعمل حساب جديد</a>
-      </p>
+    <!-- Bottom Emergency Card Dock -->
+    <footer class="space-y-sm">
+      <a href="../emergency-face-scan/EmergencyFaceScan.html" class="w-full min-h-[52px] px-lg rounded-xl bg-critical-container/85 text-on-critical-container flex items-center justify-between shadow-lg shadow-critical-container/25">
+        <div class="flex items-center gap-md">
+          <span class="material-symbols-outlined text-critical-red text-[24px]">emergency</span>
+          <div>
+            <p class="font-headline text-label-lg font-bold">كارت الطوارئ السريع</p>
+            <p class="text-body-sm text-on-critical-container/80">دخول فوري بدون تسجيل</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      </a>
     </footer>
 
   </div>

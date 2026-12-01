@@ -133,7 +133,17 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
                               child: CameraPreview(_camera!),
                             ),
                           ),
-                        FaceMeshScanner(hint: l10n.patientFaceHint),
+                        FaceMeshScanner3D(
+                          hint: _status ?? l10n.patientFaceHint,
+                          phase: _capturing
+                              ? ScanPhase.capturing
+                              : _status != null
+                              ? ScanPhase.failed
+                              : (_camera != null && _camera!.value.isInitialized)
+                              ? ScanPhase.aligned
+                              : ScanPhase.searching,
+                          livenessStep: _capturing ? 1 : 0,
+                        ),
                       ],
                     ),
                   ),
