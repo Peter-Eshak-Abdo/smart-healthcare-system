@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'core/config/firebase_config.dart';
 import 'core/providers/app_providers.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/sh_surfaces.dart';
 import 'features/auth/presentation/account_status_screen.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/register_screen.dart';
@@ -39,12 +40,21 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
         '/offline',
       };
       if (publicPaths.contains(path)) return null;
-      const List<String> protectedPrefixes = <String>['/pending', '/web-only', '/p/', '/er/', '/rx/'];
-      final bool protected = protectedPrefixes.any((String pre) => path == pre || path.startsWith(pre));
+      const List<String> protectedPrefixes = <String>[
+        '/pending',
+        '/web-only',
+        '/p/',
+        '/er/',
+        '/rx/',
+      ];
+      final bool protected = protectedPrefixes.any(
+        (String pre) => path == pre || path.startsWith(pre),
+      );
       if (!protected) return null; // -> errorBuilder (404)
       return FirebaseConfig.isSignedIn ? null : '/login';
     },
-    errorBuilder: (BuildContext context, GoRouterState state) => const NotFoundScreen(),
+    errorBuilder: (BuildContext context, GoRouterState state) =>
+        const NotFoundScreen(),
     routes: <RouteBase>[
       GoRoute(
         path: '/login',
@@ -68,15 +78,18 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: '/terms',
-        builder: (BuildContext context, GoRouterState state) => const LegalScreen(doc: LegalDoc.terms),
+        builder: (BuildContext context, GoRouterState state) =>
+            const LegalScreen(doc: LegalDoc.terms),
       ),
       GoRoute(
         path: '/privacy',
-        builder: (BuildContext context, GoRouterState state) => const LegalScreen(doc: LegalDoc.privacy),
+        builder: (BuildContext context, GoRouterState state) =>
+            const LegalScreen(doc: LegalDoc.privacy),
       ),
       GoRoute(
         path: '/offline',
-        builder: (BuildContext context, GoRouterState state) => const OfflineScreen(),
+        builder: (BuildContext context, GoRouterState state) =>
+            const OfflineScreen(),
       ),
       GoRoute(
         path: '/card',
@@ -120,9 +133,8 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: '/er/profile/:sessionId',
-        builder: (BuildContext context, GoRouterState state) => ErProfileScreen(
-          sessionId: state.pathParameters['sessionId'] ?? '',
-        ),
+        builder: (BuildContext context, GoRouterState state) =>
+            ErProfileScreen(sessionId: state.pathParameters['sessionId'] ?? ''),
       ),
       GoRoute(
         path: '/rx/scan',
@@ -133,9 +145,9 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
         path: '/rx/dispense/:id',
         builder: (BuildContext context, GoRouterState state) =>
             RxDispenseScreen(
-          prescriptionId: state.pathParameters['id'] ?? '',
-          verificationId: state.uri.queryParameters['vid'] ?? '',
-        ),
+              prescriptionId: state.pathParameters['id'] ?? '',
+              verificationId: state.uri.queryParameters['vid'] ?? '',
+            ),
       ),
     ],
   );
@@ -167,7 +179,8 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final bool blurred =
-        state == AppLifecycleState.inactive || state == AppLifecycleState.paused;
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused;
     if (blurred != _privacyBlur) {
       setState(() => _privacyBlur = blurred);
     }
@@ -178,6 +191,7 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     final Locale locale = ref.watch(localeProvider);
     final ShThemeMode themeMode = ref.watch(themeModeProvider);
     final bool largeFont = ref.watch(largeFontProvider);
+    final double fontScale = ref.watch(fontScaleProvider);
     final GoRouter router = ref.watch(routerProvider);
 
     return MaterialApp.router(
@@ -193,18 +207,20 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
       theme: AppTheme.build(themeMode, largeFont: largeFont),
       routerConfig: router,
       builder: (BuildContext ctx, Widget? child) {
-        final Widget content = LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            if (constraints.maxWidth <= 960 || child == null) {
-              return child ?? const SizedBox.shrink();
-            }
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: child,
-              ),
-            );
-          },
+        // Canvas glow sits under the Navigator; screens size themselves (ShAdaptiveBody / split layouts).
+        final bool reduceMotion =
+            ref.watch(reducedMotionProvider) ||
+            themeMode == ShThemeMode.emergency;
+        final MediaQueryData media = MediaQuery.of(ctx);
+        final Widget content = MediaQuery(
+          data: media.copyWith(
+            textScaler: TextScaler.linear(fontScale),
+            disableAnimations: reduceMotion || media.disableAnimations,
+          ),
+          child: ShCanvas(
+            mode: themeMode,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
         final Widget withBanner = OfflineBanner(router: router, child: content);
         if (!_privacyBlur) {
@@ -216,9 +232,7 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
             Positioned.fill(
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: ColoredBox(
-                  color: Colors.black.withValues(alpha: 0.45),
-                ),
+                child: ColoredBox(color: Colors.black.withValues(alpha: 0.45)),
               ),
             ),
           ],

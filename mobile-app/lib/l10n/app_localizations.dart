@@ -188,6 +188,42 @@ abstract class AppLocalizations {
   /// **'دخول آمن'**
   String get authSecureBadge;
 
+  /// No description provided for @authShowcaseKicker.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة الهوية الطبية الموحدة'**
+  String get authShowcaseKicker;
+
+  /// No description provided for @authShowcaseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول واحد لكل خدماتك الصحية'**
+  String get authShowcaseTitle;
+
+  /// No description provided for @authShowcaseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'روشتات موثّقة رقمياً، تنبيهات فورية لتعارض الأدوية، ووصول طوارئ آمن في ثواني.'**
+  String get authShowcaseBody;
+
+  /// No description provided for @authTrustEncrypted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشفير طبي كامل'**
+  String get authTrustEncrypted;
+
+  /// No description provided for @authTrustSigned.
+  ///
+  /// In ar, this message translates to:
+  /// **'روشتات موقّعة رقمياً'**
+  String get authTrustSigned;
+
+  /// No description provided for @authTrustAudit.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل مراجعة لا يتعدّل'**
+  String get authTrustAudit;
+
   /// No description provided for @modePatient.
   ///
   /// In ar, this message translates to:

@@ -9,7 +9,10 @@ class MotionTokens {
   static const Curve springCurve = Curves.easeOutCubic;
 
   /// Reduced motion when OS accessibility disables animations or in Emergency Mode.
-  static bool shouldReduceMotion(BuildContext context, {bool emergency = false}) {
+  static bool shouldReduceMotion(
+    BuildContext context, {
+    bool emergency = false,
+  }) {
     if (emergency) return true;
     final MediaQueryData? mq = MediaQuery.maybeOf(context);
     return mq?.disableAnimations ?? false;

@@ -4,7 +4,7 @@
   "exportDir": "docs/UI&UX/stitch-export",
   "snapshotDir": "docs/UI&UX/stitch-snapshot",
   "defaultMode": "dark",
-  "tokensFile":"packages/ui-tokens/tokens.json",
+  "tokensFile": "packages/ui-tokens/tokens.json",
   "outputs": {
     "webCss": "web-admin/app/tokens.css",
     "flutterColors": "mobile-app/lib/core/theme/sh_colors.dart"
@@ -13,115 +13,477 @@
   "designSystemHash": "cde63506f4381880fbbc7a6279322f07dec3a1bacd372efe6c3a6686dcbecfd2",
   "presentationLayer": {
     "$comment": "Files /sync-stitch MAY edit. Everything else (api calls, firebase, stores, RBAC, validation, tests) is logic and must not be touched by a UI sync.",
-    "web": ["web-admin/app/**/page.tsx", "web-admin/app/globals.css", "web-admin/components/**", "web-admin/public/brand/**"],
-    "mobile": ["mobile-app/lib/features/**/presentation/**", "mobile-app/lib/core/theme/**", "mobile-app/lib/core/widgets/**", "mobile-app/assets/brand/**"]
+    "web": [
+      "web-admin/app/**/page.tsx",
+      "web-admin/app/globals.css",
+      "web-admin/components/**",
+      "web-admin/public/brand/**"
+    ],
+    "mobile": [
+      "mobile-app/lib/features/**/presentation/**",
+      "mobile-app/lib/core/theme/**",
+      "mobile-app/lib/core/widgets/**",
+      "mobile-app/assets/brand/**"
+    ]
   },
   "logicLayer": {
-    "web": ["web-admin/lib/**", "web-admin/stores/**", "web-admin/proxy.ts", "web-admin/components/patient/patient-api.ts", "web-admin/tests/**", "web-admin/e2e/**"],
-    "mobile": ["mobile-app/lib/features/**/data/**", "mobile-app/test/**"],
-    "backend": ["backend-api/**", "packages/contracts/**", "firebase/**"]
+    "web": [
+      "web-admin/lib/**",
+      "web-admin/stores/**",
+      "web-admin/proxy.ts",
+      "web-admin/components/patient/patient-api.ts",
+      "web-admin/tests/**",
+      "web-admin/e2e/**"
+    ],
+    "mobile": [
+      "mobile-app/lib/features/**/data/**",
+      "mobile-app/test/**"
+    ],
+    "backend": [
+      "backend-api/**",
+      "packages/contracts/**",
+      "firebase/**"
+    ]
   },
   "tokenMap": {
-    "$comment": "semantic CSS var -> source in smarthealth_design_system.md 'colors' block (path) or 'carry:#HEX' for values Stitch does not define.",
+    "$comment": "UI-08 prototype palette (UI-01 §3) is the source of truth for the 4 themes; carry:#HEX values. Fonts, radii, spacing, motion and brand colours still come from the Stitch design system.",
     "light": {
-      "background": "light.surface", "foreground": "light.on-surface",
-      "card": "light.surface-container-low", "card-foreground": "light.on-surface",
-      "popover": "light.surface-container-low", "popover-foreground": "light.on-surface",
-      "muted": "light.surface-container", "muted-foreground": "light.on-surface-variant",
-      "border": "light.outline", "input": "light.on-surface-variant", "ring": "light.primary",
-      "primary": "light.primary", "primary-foreground": "light.on-primary",
-      "secondary": "light.surface-container-high", "secondary-foreground": "light.on-surface",
-      "accent": "light.surface-container", "accent-foreground": "light.secondary",
-      "destructive": "light.error", "destructive-foreground": "light.on-error",
-      "warning": "carry:#B45309", "warning-surface": "carry:#FEF3C7",
-      "success": "light.tertiary", "success-surface": "carry:#D1FAE5",
-      "danger-surface": "carry:#FEE2E2",
-      "info": "light.secondary", "ai": "carry:#6D28D9", "caution": "carry:#A16207"
+      "background": "carry:#F3F4F6",
+      "foreground": "carry:#111827",
+      "card": "carry:#FFFFFF",
+      "card-foreground": "carry:#111827",
+      "popover": "carry:#FFFFFF",
+      "popover-foreground": "carry:#111827",
+      "muted": "carry:#F3F4F6",
+      "muted-foreground": "carry:#4B5563",
+      "border": "carry:#E5E7EB",
+      "input": "carry:#7B8494",
+      "ring": "carry:#2563EB",
+      "primary": "carry:#2563EB",
+      "primary-foreground": "carry:#FFFFFF",
+      "secondary": "carry:#E5E7EB",
+      "secondary-foreground": "carry:#111827",
+      "accent": "carry:#F0FDFA",
+      "accent-foreground": "carry:#0F766E",
+      "destructive": "carry:#DC2626",
+      "destructive-foreground": "carry:#FFFFFF",
+      "warning": "carry:#B45309",
+      "warning-surface": "carry:#FFFBEB",
+      "success": "carry:#15803D",
+      "success-surface": "carry:#F0FDF4",
+      "danger-surface": "carry:#FEF2F2",
+      "info": "carry:#0369A1",
+      "ai": "carry:#6D28D9",
+      "caution": "carry:#A16207",
+      "raised": "carry:#FFFFFF",
+      "sunk": "carry:#F9FAFB",
+      "primary-subtle": "carry:#EFF6FF",
+      "on-primary-subtle": "carry:#1D4ED8",
+      "info-surface": "carry:#F0F9FF",
+      "ai-surface": "carry:#F5F3FF"
     },
     "dark": {
-      "background": "dark.surface", "foreground": "dark.on-surface",
-      "card": "dark.surface-container-low", "card-foreground": "dark.on-surface",
-      "popover": "dark.surface-container", "popover-foreground": "dark.on-surface",
-      "muted": "dark.surface-container", "muted-foreground": "dark.on-surface-variant",
-      "border": "dark.outline", "input": "dark.on-surface-variant", "ring": "bio-cyan",
-      "primary": "dark.primary", "primary-foreground": "dark.on-primary",
-      "secondary": "dark.surface-container-high", "secondary-foreground": "dark.on-surface",
-      "accent": "secondary-container", "accent-foreground": "bio-cyan",
-      "destructive": "critical-red", "destructive-foreground": "on-critical-red",
-      "warning": "amber-moderate", "warning-surface": "warning-container",
-      "success": "emerald-verified", "success-surface": "verified-container",
-      "danger-surface": "critical-container",
-      "info": "bio-cyan", "ai": "carry:#A78BFA", "caution": "amber-moderate"
+      "background": "carry:#0B1220",
+      "foreground": "carry:#F9FAFB",
+      "card": "carry:#111827",
+      "card-foreground": "carry:#F9FAFB",
+      "popover": "carry:#1A2333",
+      "popover-foreground": "carry:#F9FAFB",
+      "muted": "carry:#1F2937",
+      "muted-foreground": "carry:#9CA3AF",
+      "border": "carry:#243044",
+      "input": "carry:#6B7280",
+      "ring": "carry:#93C5FD",
+      "primary": "carry:#60A5FA",
+      "primary-foreground": "carry:#0B1220",
+      "secondary": "carry:#1F2937",
+      "secondary-foreground": "carry:#F9FAFB",
+      "accent": "carry:#042F2E",
+      "accent-foreground": "carry:#2DD4BF",
+      "destructive": "carry:#F87171",
+      "destructive-foreground": "carry:#0B1220",
+      "warning": "carry:#FBBF24",
+      "warning-surface": "carry:#451A03",
+      "success": "carry:#4ADE80",
+      "success-surface": "carry:#052E16",
+      "danger-surface": "carry:#450A0A",
+      "info": "carry:#38BDF8",
+      "ai": "carry:#A78BFA",
+      "caution": "carry:#FACC15",
+      "raised": "carry:#1A2333",
+      "sunk": "carry:#0F172A",
+      "primary-subtle": "carry:#172554",
+      "on-primary-subtle": "carry:#BFDBFE",
+      "info-surface": "carry:#082F49",
+      "ai-surface": "carry:#2E1065"
     },
     "emergency": {
-      "background": "emergency-canvas", "foreground": "emergency-text",
-      "card": "carry:#1C1C1E", "card-foreground": "emergency-text",
-      "popover": "carry:#1C1C1E", "popover-foreground": "emergency-text",
-      "muted": "carry:#1C1C1E", "muted-foreground": "emergency-text",
-      "border": "carry:#3A3A3C", "input": "emergency-text", "ring": "carry:#FFD60A",
-      "primary": "emergency-text", "primary-foreground": "emergency-canvas",
-      "secondary": "carry:#2C2C2E", "secondary-foreground": "emergency-text",
-      "accent": "carry:#1C1C1E", "accent-foreground": "carry:#FFD60A",
-      "destructive": "emergency-accent", "destructive-foreground": "on-emergency-accent",
-      "warning": "carry:#FFD60A", "warning-surface": "carry:#332B00",
-      "success": "carry:#30D158", "success-surface": "carry:#032B0E",
+      "background": "carry:#000000",
+      "foreground": "carry:#FFFFFF",
+      "card": "carry:#1C1C1E",
+      "card-foreground": "carry:#FFFFFF",
+      "popover": "carry:#1C1C1E",
+      "popover-foreground": "carry:#FFFFFF",
+      "muted": "carry:#1C1C1E",
+      "muted-foreground": "carry:#FFFFFF",
+      "border": "carry:#3A3A3C",
+      "input": "carry:#FFFFFF",
+      "ring": "carry:#FFD60A",
+      "primary": "carry:#FFFFFF",
+      "primary-foreground": "carry:#000000",
+      "secondary": "carry:#2C2C2E",
+      "secondary-foreground": "carry:#FFFFFF",
+      "accent": "carry:#1C1C1E",
+      "accent-foreground": "carry:#FFD60A",
+      "destructive": "carry:#FF3B30",
+      "destructive-foreground": "carry:#000000",
+      "warning": "carry:#FFD60A",
+      "warning-surface": "carry:#332B00",
+      "success": "carry:#30D158",
+      "success-surface": "carry:#032B0E",
       "danger-surface": "carry:#3B0000",
-      "info": "carry:#0A84FF", "ai": "emergency-text", "caution": "carry:#FFD60A"
+      "info": "carry:#0A84FF",
+      "ai": "carry:#FFFFFF",
+      "caution": "carry:#FFD60A",
+      "raised": "carry:#1C1C1E",
+      "sunk": "carry:#000000",
+      "primary-subtle": "carry:#1C1C1E",
+      "on-primary-subtle": "carry:#FFFFFF",
+      "info-surface": "carry:#1C1C1E",
+      "ai-surface": "carry:#1C1C1E"
     },
     "sunlight": {
-      "$comment": "Not part of Stitch. Carried over verbatim from the previous token set.",
-      "background": "carry:#FFFFFF", "foreground": "carry:#000000",
-      "card": "carry:#FFFFFF", "card-foreground": "carry:#000000",
-      "popover": "carry:#FFFFFF", "popover-foreground": "carry:#000000",
-      "muted": "carry:#F3F4F6", "muted-foreground": "carry:#1F2937",
-      "border": "carry:#000000", "input": "carry:#000000", "ring": "carry:#0040C1",
-      "primary": "carry:#0040C1", "primary-foreground": "carry:#FFFFFF",
-      "secondary": "carry:#E5E7EB", "secondary-foreground": "carry:#000000",
-      "accent": "carry:#FFFFFF", "accent-foreground": "carry:#000000",
-      "destructive": "carry:#B00020", "destructive-foreground": "carry:#FFFFFF",
-      "warning": "carry:#8A4500", "warning-surface": "carry:#FEF3C7",
-      "success": "carry:#005A2B", "success-surface": "carry:#DCFCE7",
+      "background": "carry:#FFFFFF",
+      "foreground": "carry:#000000",
+      "card": "carry:#FFFFFF",
+      "card-foreground": "carry:#000000",
+      "popover": "carry:#FFFFFF",
+      "popover-foreground": "carry:#000000",
+      "muted": "carry:#F3F4F6",
+      "muted-foreground": "carry:#1F2937",
+      "border": "carry:#000000",
+      "input": "carry:#000000",
+      "ring": "carry:#0040C1",
+      "primary": "carry:#0040C1",
+      "primary-foreground": "carry:#FFFFFF",
+      "secondary": "carry:#E5E7EB",
+      "secondary-foreground": "carry:#000000",
+      "accent": "carry:#FFFFFF",
+      "accent-foreground": "carry:#000000",
+      "destructive": "carry:#B00020",
+      "destructive-foreground": "carry:#FFFFFF",
+      "warning": "carry:#8A4500",
+      "warning-surface": "carry:#FEF3C7",
+      "success": "carry:#005A2B",
+      "success-surface": "carry:#DCFCE7",
       "danger-surface": "carry:#FEE2E2",
-      "info": "carry:#0040C1", "ai": "carry:#5B21B6", "caution": "carry:#000000"
+      "info": "carry:#0040C1",
+      "ai": "carry:#5B21B6",
+      "caution": "carry:#000000",
+      "raised": "carry:#FFFFFF",
+      "sunk": "carry:#F3F4F6",
+      "primary-subtle": "carry:#E6EEFF",
+      "on-primary-subtle": "carry:#0040C1",
+      "info-surface": "carry:#FFFFFF",
+      "ai-surface": "carry:#FFFFFF"
     }
   },
   "flutterFieldMap": {
-    "background": "background", "foreground": "foreground", "card": "card",
-    "primary": "primary", "primaryForeground": "primary-foreground",
-    "danger": "destructive", "warning": "warning", "caution": "caution",
-    "success": "success", "info": "info", "ai": "ai",
-    "border": "border", "mutedForeground": "muted-foreground"
+    "background": "background",
+    "foreground": "foreground",
+    "card": "card",
+    "primary": "primary",
+    "primaryForeground": "primary-foreground",
+    "danger": "destructive",
+    "warning": "warning",
+    "caution": "caution",
+    "success": "success",
+    "info": "info",
+    "ai": "ai",
+    "border": "border",
+    "mutedForeground": "muted-foreground",
+    "raised": "raised",
+    "sunk": "sunk",
+    "primarySubtle": "primary-subtle",
+    "onPrimarySubtle": "on-primary-subtle",
+    "dangerSurface": "danger-surface",
+    "warningSurface": "warning-surface",
+    "successSurface": "success-surface",
+    "infoSurface": "info-surface",
+    "aiSurface": "ai-surface",
+    "accent": "accent",
+    "accentForeground": "accent-foreground",
+    "input": "input",
+    "ring": "ring",
+    "muted": "muted"
   },
   "screenMap": {
-    "00": { "name": "Brand Logo & Component Kit", "src": "00._smarthealth_brand_logo_component_kit",
-      "web": ["web-admin/components/brand/Logo.tsx", "web-admin/public/brand/"], "mobile": ["mobile-app/lib/core/widgets/sh_logo.dart", "mobile-app/assets/brand/"] },
-    "01": { "name": "Landing", "src": "01", "web": ["web-admin/app/[locale]/page.tsx"], "mobile": ["mobile-app/lib/features/auth/presentation/login_screen.dart"] },
-    "02a": { "name": "Login (Web)", "src": "02a._login_web", "web": ["web-admin/app/[locale]/(auth)/login/page.tsx"], "mobile": [] },
-    "02b": { "name": "Login (Mobile)", "src": "02b._login_mobile", "web": [], "mobile": ["mobile-app/lib/features/auth/presentation/login_screen.dart"] },
-    "03": { "name": "Sign-Up Wizard", "src": "03._sign_up_wizard", "web": ["web-admin/app/[locale]/register/page.tsx"], "mobile": ["mobile-app/lib/features/auth/presentation/register_screen.dart"] },
-    "04": { "name": "Biometric & 2FA Setup", "src": "04._biometric_2fa", "web": ["web-admin/app/[locale]/(auth)/mfa/enroll/page.tsx"], "mobile": ["mobile-app/lib/features/patient/presentation/face_enrollment_screen.dart"] },
-    "05": { "name": "Patient Home + 3D Medical ID", "src": "05", "web": ["web-admin/app/[locale]/(patient)/patient/page.tsx", "web-admin/components/three/MedicalIdCard3D.tsx"], "mobile": ["mobile-app/lib/features/patient/presentation/patient_home_screen.dart"] },
-    "06": { "name": "Medical History Timeline", "src": "06._medical_history", "web": ["web-admin/app/[locale]/(patient)/patient/history/page.tsx"], "mobile": ["mobile-app/lib/features/patient/presentation/patient_history_screen.dart"] },
-    "07": { "name": "E-Prescriptions + AI Explainer", "src": "07", "web": ["web-admin/app/[locale]/(patient)/patient/prescriptions/page.tsx"], "mobile": [] },
-    "08a": { "name": "AI Medical Assistant", "src": "08a._ai_chat", "web": ["web-admin/app/[locale]/(patient)/patient/assistant/page.tsx"], "mobile": ["mobile-app/lib/features/patient/presentation/ai_assistant_screen.dart"] },
-    "08b": { "name": "Red-Flag 123 Takeover", "src": "08b._red_flag", "web": ["web-admin/app/[locale]/(patient)/patient/assistant/page.tsx"], "mobile": ["mobile-app/lib/features/patient/presentation/ai_assistant_screen.dart"] },
-    "09": { "name": "Smart Vision Scanner", "src": "09._smart_vision_scanner", "web": [], "mobile": [], "status": "no-existing-screen" },
-    "10": { "name": "Emergency Contacts & Privacy", "src": "10", "web": ["web-admin/app/[locale]/(patient)/patient/contacts/page.tsx"], "mobile": ["mobile-app/lib/features/patient/presentation/emergency_contacts_screen.dart"] },
-    "11": { "name": "Doctor Dashboard", "src": "11", "web": ["web-admin/app/[locale]/(doctor)/doctor/page.tsx"], "mobile": [] },
-    "12": { "name": "Patient Chart + AI Summary", "src": "12._ai", "web": ["web-admin/app/[locale]/(doctor)/doctor/patients/[patientId]/page.tsx"], "mobile": [] },
-    "13": { "name": "E-Prescription Builder", "src": "13", "web": ["web-admin/app/[locale]/(doctor)/doctor/patients/[patientId]/prescribe/page.tsx", "web-admin/components/prescription/"], "mobile": [] },
-    "14a": { "name": "Verification Scanner (Web)", "src": "14a._web", "web": ["web-admin/app/[locale]/(pharmacist)/pharmacy/page.tsx"], "mobile": [] },
-    "14b": { "name": "Verification Scanner (Mobile)", "src": "14b._mobile", "web": [], "mobile": ["mobile-app/lib/features/pharmacist/presentation/rx_scan_screen.dart"] },
-    "15": { "name": "Dispensing Workspace", "src": "15._dispensing_workspace", "web": ["web-admin/app/[locale]/(pharmacist)/pharmacy/prescriptions/[id]/page.tsx"], "mobile": ["mobile-app/lib/features/pharmacist/presentation/rx_dispense_screen.dart"] },
-    "16": { "name": "ER Emergency Scan", "src": "16._er", "web": ["web-admin/app/[locale]/(er)/er/page.tsx"], "mobile": ["mobile-app/lib/features/paramedic/presentation/er_scan_screen.dart"] },
-    "17": { "name": "Scoped Emergency Profile", "src": "17._er", "web": ["web-admin/app/[locale]/(er)/er/page.tsx"], "mobile": ["mobile-app/lib/features/paramedic/presentation/er_profile_screen.dart", "mobile-app/lib/features/emergency_card/presentation/offline_emergency_card_screen.dart"] },
-    "18": { "name": "Unregistered ER Intake", "src": "18._er", "web": ["web-admin/app/[locale]/(er)/er/page.tsx"], "mobile": ["mobile-app/lib/features/paramedic/presentation/er_scan_screen.dart"] },
-    "19a": { "name": "Admin Command Center (Desktop)", "src": "19a._admin_web", "web": ["web-admin/app/[locale]/(admin)/admin/page.tsx"], "mobile": [] },
-    "19b": { "name": "Admin Command Center (Mobile)", "src": "19b._admin_mobile", "web": ["web-admin/app/[locale]/(admin)/admin/page.tsx"], "mobile": [] },
-    "20a": { "name": "Users, RBAC & Licenses (Desktop)", "src": "20a._web", "web": ["web-admin/app/[locale]/(admin)/admin/users/page.tsx"], "mobile": [] },
-    "20b": { "name": "Users, RBAC & Licenses (Mobile)", "src": "20b._mobile", "web": ["web-admin/app/[locale]/(admin)/admin/users/page.tsx"], "mobile": [] },
-    "21a": { "name": "Audit & Security Flags (Desktop)", "src": "21a._web", "web": ["web-admin/app/[locale]/(admin)/admin/audit/page.tsx", "web-admin/app/[locale]/(admin)/admin/security-flags/page.tsx"], "mobile": [] },
-    "21b": { "name": "Audit & Security Flags (Mobile)", "src": "21b._mobile", "web": ["web-admin/app/[locale]/(admin)/admin/audit/page.tsx"], "mobile": [] },
-    "22": { "name": "Edge-Case States Kit", "src": "22._edge_cases_kit", "web": ["web-admin/components/common/", "web-admin/app/[locale]/not-authorized/page.tsx", "web-admin/app/[locale]/offline/page.tsx"], "mobile": ["mobile-app/lib/features/common/status_screens.dart"] }
+    "00": {
+      "name": "Brand Logo & Component Kit",
+      "src": "00._smarthealth_brand_logo_component_kit",
+      "web": [
+        "web-admin/components/brand/Logo.tsx",
+        "web-admin/public/brand/"
+      ],
+      "mobile": [
+        "mobile-app/lib/core/widgets/sh_logo.dart",
+        "mobile-app/assets/brand/"
+      ]
+    },
+    "01": {
+      "name": "Landing",
+      "src": "01",
+      "web": [
+        "web-admin/app/[locale]/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/auth/presentation/login_screen.dart"
+      ]
+    },
+    "02a": {
+      "name": "Login (Web)",
+      "src": "02a._login_web",
+      "web": [
+        "web-admin/app/[locale]/(auth)/login/page.tsx"
+      ],
+      "mobile": []
+    },
+    "02b": {
+      "name": "Login (Mobile)",
+      "src": "02b._login_mobile",
+      "web": [],
+      "mobile": [
+        "mobile-app/lib/features/auth/presentation/login_screen.dart"
+      ]
+    },
+    "03": {
+      "name": "Sign-Up Wizard",
+      "src": "03._sign_up_wizard",
+      "web": [
+        "web-admin/app/[locale]/register/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/auth/presentation/register_screen.dart"
+      ]
+    },
+    "04": {
+      "name": "Biometric & 2FA Setup",
+      "src": "04._biometric_2fa",
+      "web": [
+        "web-admin/app/[locale]/(auth)/mfa/enroll/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/patient/presentation/face_enrollment_screen.dart"
+      ]
+    },
+    "05": {
+      "name": "Patient Home + 3D Medical ID",
+      "src": "05",
+      "web": [
+        "web-admin/app/[locale]/(patient)/patient/page.tsx",
+        "web-admin/components/three/MedicalIdCard3D.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/patient/presentation/patient_home_screen.dart"
+      ]
+    },
+    "06": {
+      "name": "Medical History Timeline",
+      "src": "06._medical_history",
+      "web": [
+        "web-admin/app/[locale]/(patient)/patient/history/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/patient/presentation/patient_history_screen.dart"
+      ]
+    },
+    "07": {
+      "name": "E-Prescriptions + AI Explainer",
+      "src": "07",
+      "web": [
+        "web-admin/app/[locale]/(patient)/patient/prescriptions/page.tsx"
+      ],
+      "mobile": []
+    },
+    "08a": {
+      "name": "AI Medical Assistant",
+      "src": "08a._ai_chat",
+      "web": [
+        "web-admin/app/[locale]/(patient)/patient/assistant/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/patient/presentation/ai_assistant_screen.dart"
+      ]
+    },
+    "08b": {
+      "name": "Red-Flag 123 Takeover",
+      "src": "08b._red_flag",
+      "web": [
+        "web-admin/app/[locale]/(patient)/patient/assistant/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/patient/presentation/ai_assistant_screen.dart"
+      ]
+    },
+    "09": {
+      "name": "Smart Vision Scanner",
+      "src": "09._smart_vision_scanner",
+      "web": [],
+      "mobile": [],
+      "status": "no-existing-screen"
+    },
+    "10": {
+      "name": "Emergency Contacts & Privacy",
+      "src": "10",
+      "web": [
+        "web-admin/app/[locale]/(patient)/patient/contacts/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/patient/presentation/emergency_contacts_screen.dart"
+      ]
+    },
+    "11": {
+      "name": "Doctor Dashboard",
+      "src": "11",
+      "web": [
+        "web-admin/app/[locale]/(doctor)/doctor/page.tsx"
+      ],
+      "mobile": []
+    },
+    "12": {
+      "name": "Patient Chart + AI Summary",
+      "src": "12._ai",
+      "web": [
+        "web-admin/app/[locale]/(doctor)/doctor/patients/[patientId]/page.tsx"
+      ],
+      "mobile": []
+    },
+    "13": {
+      "name": "E-Prescription Builder",
+      "src": "13",
+      "web": [
+        "web-admin/app/[locale]/(doctor)/doctor/patients/[patientId]/prescribe/page.tsx",
+        "web-admin/components/prescription/"
+      ],
+      "mobile": []
+    },
+    "14a": {
+      "name": "Verification Scanner (Web)",
+      "src": "14a._web",
+      "web": [
+        "web-admin/app/[locale]/(pharmacist)/pharmacy/page.tsx"
+      ],
+      "mobile": []
+    },
+    "14b": {
+      "name": "Verification Scanner (Mobile)",
+      "src": "14b._mobile",
+      "web": [],
+      "mobile": [
+        "mobile-app/lib/features/pharmacist/presentation/rx_scan_screen.dart"
+      ]
+    },
+    "15": {
+      "name": "Dispensing Workspace",
+      "src": "15._dispensing_workspace",
+      "web": [
+        "web-admin/app/[locale]/(pharmacist)/pharmacy/prescriptions/[id]/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/pharmacist/presentation/rx_dispense_screen.dart"
+      ]
+    },
+    "16": {
+      "name": "ER Emergency Scan",
+      "src": "16._er",
+      "web": [
+        "web-admin/app/[locale]/(er)/er/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/paramedic/presentation/er_scan_screen.dart"
+      ]
+    },
+    "17": {
+      "name": "Scoped Emergency Profile",
+      "src": "17._er",
+      "web": [
+        "web-admin/app/[locale]/(er)/er/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/paramedic/presentation/er_profile_screen.dart",
+        "mobile-app/lib/features/emergency_card/presentation/offline_emergency_card_screen.dart"
+      ]
+    },
+    "18": {
+      "name": "Unregistered ER Intake",
+      "src": "18._er",
+      "web": [
+        "web-admin/app/[locale]/(er)/er/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/paramedic/presentation/er_scan_screen.dart"
+      ]
+    },
+    "19a": {
+      "name": "Admin Command Center (Desktop)",
+      "src": "19a._admin_web",
+      "web": [
+        "web-admin/app/[locale]/(admin)/admin/page.tsx"
+      ],
+      "mobile": []
+    },
+    "19b": {
+      "name": "Admin Command Center (Mobile)",
+      "src": "19b._admin_mobile",
+      "web": [
+        "web-admin/app/[locale]/(admin)/admin/page.tsx"
+      ],
+      "mobile": []
+    },
+    "20a": {
+      "name": "Users, RBAC & Licenses (Desktop)",
+      "src": "20a._web",
+      "web": [
+        "web-admin/app/[locale]/(admin)/admin/users/page.tsx"
+      ],
+      "mobile": []
+    },
+    "20b": {
+      "name": "Users, RBAC & Licenses (Mobile)",
+      "src": "20b._mobile",
+      "web": [
+        "web-admin/app/[locale]/(admin)/admin/users/page.tsx"
+      ],
+      "mobile": []
+    },
+    "21a": {
+      "name": "Audit & Security Flags (Desktop)",
+      "src": "21a._web",
+      "web": [
+        "web-admin/app/[locale]/(admin)/admin/audit/page.tsx",
+        "web-admin/app/[locale]/(admin)/admin/security-flags/page.tsx"
+      ],
+      "mobile": []
+    },
+    "21b": {
+      "name": "Audit & Security Flags (Mobile)",
+      "src": "21b._mobile",
+      "web": [
+        "web-admin/app/[locale]/(admin)/admin/audit/page.tsx"
+      ],
+      "mobile": []
+    },
+    "22": {
+      "name": "Edge-Case States Kit",
+      "src": "22._edge_cases_kit",
+      "web": [
+        "web-admin/components/common/",
+        "web-admin/app/[locale]/not-authorized/page.tsx",
+        "web-admin/app/[locale]/offline/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/common/status_screens.dart"
+      ]
+    }
   }
 }

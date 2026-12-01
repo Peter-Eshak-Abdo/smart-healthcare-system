@@ -13,11 +13,12 @@ test('tokens.json is valid', () => {
   assert.deepEqual(validateTokens(tokens), []);
 });
 
-test('Dark is a full theme and the Stitch brand colours are present', () => {
-  assert.equal(tokens.modes.dark.background, '#0B1120');
-  assert.equal(tokens.modes.dark.primary, '#2563EB');
+test('Dark is a full theme and the UI-08 prototype palette is in place', () => {
+  assert.equal(tokens.modes.dark.background, '#0B1220');
+  assert.equal(tokens.modes.dark.primary, '#60A5FA');
   assert.equal(tokens.modes.emergency.background, '#000000');
-  assert.equal(tokens.modes.emergency.destructive, '#FF1E42');
+  assert.equal(tokens.modes.emergency.destructive, '#FF3B30');
+  assert.equal(tokens.modes.sunlight.primary, '#0040C1');
   assert.deepEqual(tokens.fonts, { display: 'Cairo', body: 'IBM Plex Sans Arabic', mono: 'Inter' });
 });
 

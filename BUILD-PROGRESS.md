@@ -309,3 +309,20 @@ Design source: Google Stitch "SmartHealth Platform System" (`stitch.config.json`
 
 ### Verification
 `build` (ui-tokens, contracts, backend-api, web-admin) ✅ · `lint`/`typecheck --workspaces` ✅ · `test --workspaces` ✅ (contracts 3 · ui-tokens 6 · backend 97 · web 14) · `test:scripts` 5 ✅ · `contracts:check` ✅ · compiled backend imports cleanly · Flutter `analyze --fatal-warnings` 0 issues, `test` 31 ✅, `build web --release` ✅.
+
+## Flagship UI pass — 2026-12-01 (branch `feat/ui-flagship-rebuild`)
+
+Source of truth for the four themes is now the UI-08 prototype palette (UI-01 §3): Dark (default `#0B1220`/`#60A5FA`), Light, Emergency (`#000`/`#FF3B30`/`#FFD60A`/`#30D158`), Sunlight (`#FFF`/`#000`/`#0040C1`/`#B00020`). Fonts, radii, spacing, motion and brand colours still come from the Stitch design system. All tokens remain generated (`npm run stitch:sync`).
+
+### Flutter (live site)
+- **Fonts:** Cairo / IBM Plex Sans Arabic / Inter / JetBrains Mono through `google_fonts` (CanvasKit ignores CSS fonts), Arabic fallback chain, off in unit tests.
+- **Theme:** `ShColors` now carries 27 prototype tokens; full component themes (buttons, inputs, cards, nav, sheets, chips); transparent scaffold over a radial **canvas glow** (`ShCanvas`); font scale 1.0/1.15/1.3x and Reduce Motion providers; one settings menu (`ShDisplaySettingsButton`) for the 4 themes + scale + motion.
+- **Auth:** `/login` and `/register` rebuilt on `AuthLayout`: split layout at >= 900 px (form + brand showcase with the live 3D Medical ID card and trust badges), centred glass card below. Logic, keys and handlers unchanged.
+- **`MedicalIdCard3D`:** perspective tilt on hover/drag, tap-to-flip with QR back, guilloché + pointer-tracking foil/sheen, giant blood-type badge, flat under Reduce Motion / Emergency.
+- **Web shell:** branded splash until first frame; stray URL prefixes (`/asdc#/login`) are normalised to `/#/login` by a script in `index.html`; global 960 px cap removed (screens size themselves).
+- Verified in Chrome at 1440x900 and 390x844: no console errors, no overflow. One contrast flaw found and fixed (role chips).
+
+### Not done in this pass (honest)
+- **Stitch was not regenerated or re-exported**: the existing 29-screen export is unchanged. Rebuilding all Stitch screens (and the remaining role screens in Flutter/web one by one) is still open; the existing Patient/Doctor/Pharmacist/ER/Admin screens pick up the new tokens, fonts, canvas and theme menu but were not individually redesigned.
+- Not built: `FaceMeshScanner` rewrite, 7-state `AiOrb`, `RxAuthenticitySeal`, countdown ring, Smart Vision Scanner, Hero transitions. Login role tabs / Face-ID quick login were skipped because role is derived from the account and no face-login flow exists.
+- Unknown hash routes still show the in-app 404 (by design, covered by tests); only stray path prefixes are normalised.
