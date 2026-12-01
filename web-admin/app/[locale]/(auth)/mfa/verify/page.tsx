@@ -53,7 +53,7 @@ export default function MfaVerifyPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-6">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-md">
+      <div className="w-full max-w-md sh-glass rounded-2xl p-6 shadow-md">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <ShieldCheck className="h-5 w-5" />

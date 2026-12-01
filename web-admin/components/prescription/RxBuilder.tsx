@@ -227,7 +227,7 @@ export function RxBuilder({
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
       <div className="space-y-4 xl:col-span-2">
-        <div className="rounded-2xl border border-border bg-card p-4">
+        <div className="sh-glass rounded-2xl p-4">
           <h2 className="text-base font-bold text-foreground">{tRx('builderTitle')}</h2>
 
           <div className="relative mt-3">
@@ -407,7 +407,7 @@ export function RxBuilder({
         })}
 
         {draft.items.length > 0 ? (
-          <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="sh-glass rounded-2xl p-4">
             <label className="block text-xs font-semibold text-muted-foreground">
               {tRx('notesToPharmacist')}
             </label>
@@ -422,7 +422,7 @@ export function RxBuilder({
 
         {issueMutation.error ? <ProblemAlert error={issueMutation.error} /> : null}
 
-        <div className="sticky bottom-4 flex items-center justify-between rounded-2xl border border-border bg-card/95 p-4 shadow-lg backdrop-blur">
+        <div className="sticky bottom-4 flex items-center justify-between sh-glass rounded-2xl/95 p-4 shadow-lg backdrop-blur">
           <span className="clinical-num text-sm text-muted-foreground">
             {draft.items.length} item(s) · {blockingMissingCount} blocking alert(s)
           </span>
@@ -439,7 +439,7 @@ export function RxBuilder({
       </div>
 
       <aside className="space-y-3">
-        <div className="sticky top-24 rounded-2xl border border-border bg-card p-4">
+        <div className="sticky top-24 sh-glass rounded-2xl p-4">
           <h3 className="text-sm font-bold text-foreground">{tRx('safetyPanelTitle')}</h3>
 
           {safetyQuery.isFetching ? (
@@ -497,7 +497,7 @@ export function RxBuilder({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-xl">
+          <div className="w-full max-w-sm sh-glass rounded-2xl p-6 shadow-xl">
             <h2 className="text-base font-bold text-foreground">{tAuth('reauthTitle')}</h2>
             <p className="mt-1 text-xs text-muted-foreground">{tAuth('reauthBody')}</p>
             <input

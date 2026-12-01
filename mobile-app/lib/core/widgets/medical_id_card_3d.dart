@@ -34,26 +34,31 @@ class _MedicalIdCard3DState extends State<MedicalIdCard3D> {
   @override
   Widget build(BuildContext context) {
     final ShColors colors = context.shColors;
-    final bool reduced =
-        MotionTokens.shouldReduceMotion(context, emergency: widget.emergencyMode);
+    final bool reduced = MotionTokens.shouldReduceMotion(
+      context,
+      emergency: widget.emergencyMode,
+    );
 
     final Widget card = Container(
       padding: const EdgeInsetsDirectional.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: widget.emergencyMode ? colors.danger : colors.primary,
+          color: widget.emergencyMode
+              ? colors.danger
+              : colors.info.withValues(alpha: 0.4),
           width: widget.emergencyMode ? 2 : 1,
         ),
         gradient: LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: <Color>[
-            widget.emergencyMode ? colors.card : colors.primary,
-            widget.emergencyMode
-                ? colors.background
-                : colors.primary.withValues(alpha: 0.85),
-          ],
+          colors: widget.emergencyMode
+              ? <Color>[colors.card, colors.background]
+              : <Color>[
+                  colors.primary.withValues(alpha: 0.28),
+                  colors.card,
+                  colors.info.withValues(alpha: 0.22),
+                ],
         ),
       ),
       child: Column(
@@ -66,13 +71,27 @@ class _MedicalIdCard3DState extends State<MedicalIdCard3D> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          Icons.verified_user,
+                          size: 14,
+                          color: colors.success,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'SmartHealth Medical ID',
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(fontSize: 11, color: colors.info),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
                     Text(
                       widget.fullName,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: widget.emergencyMode
-                                ? colors.foreground
-                                : colors.primaryForeground,
-                          ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(color: colors.foreground),
                     ),
                     const SizedBox(height: 4),
                     ShBdi(
@@ -80,10 +99,7 @@ class _MedicalIdCard3DState extends State<MedicalIdCard3D> {
                       style: TextStyle(
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.w700,
-                        color: (widget.emergencyMode
-                                ? colors.foreground
-                                : colors.primaryForeground)
-                            .withValues(alpha: 0.85),
+                        color: (colors.foreground).withValues(alpha: 0.85),
                       ),
                     ),
                   ],
@@ -123,36 +139,32 @@ class _MedicalIdCard3DState extends State<MedicalIdCard3D> {
                             'No known allergies',
                             style: TextStyle(
                               fontSize: 12,
-                              color: widget.emergencyMode
-                                  ? colors.mutedForeground
-                                  : colors.primaryForeground,
+                              color: colors.mutedForeground,
                             ),
                           ),
                         ]
                       : widget.allergies
-                          .map(
-                            (String a) => Container(
-                              padding: const EdgeInsetsDirectional.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colors.danger.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                a,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: widget.emergencyMode
-                                      ? colors.foreground
-                                      : Colors.white,
+                            .map(
+                              (String a) => Container(
+                                padding: const EdgeInsetsDirectional.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colors.danger.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  a,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.foreground,
+                                  ),
                                 ),
                               ),
-                            ),
-                          )
-                          .toList(),
+                            )
+                            .toList(),
                 ),
               ),
               if (widget.qrPayload != null && widget.qrPayload!.isNotEmpty)

@@ -67,7 +67,7 @@ export default function AdminFacilitiesPage() {
           e.preventDefault();
           createMutation.mutate();
         }}
-        className="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-4"
+        className="grid gap-3 sh-glass rounded-2xl p-5 sm:grid-cols-4"
       >
         <input
           required
@@ -106,7 +106,7 @@ export default function AdminFacilitiesPage() {
         {(query.data?.data ?? []).map((f) => (
           <div
             key={f.id}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4"
+            className="flex items-center justify-between gap-3 sh-glass rounded-2xl p-4"
           >
             <div className="flex items-center gap-3">
               <Building2 className="h-5 w-5 text-primary" />
@@ -122,7 +122,7 @@ export default function AdminFacilitiesPage() {
               onClick={() => toggleMutation.mutate(f)}
               className={`rounded-xl px-3 py-1 text-xs font-bold ${
                 f.is_active
-                  ? 'bg-emerald-500/10 text-emerald-700'
+                  ? 'bg-success/10 text-success'
                   : 'bg-muted text-muted-foreground'
               }`}
             >

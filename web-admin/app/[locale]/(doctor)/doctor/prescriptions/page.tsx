@@ -76,7 +76,7 @@ export default function DoctorPrescriptionsPage() {
           {(listQuery.data?.data ?? []).map((rx) => (
             <div
               key={rx.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4"
+              className="flex flex-wrap items-center justify-between gap-4 sh-glass rounded-2xl p-4"
             >
               <div>
                 <div className="flex items-center gap-2">

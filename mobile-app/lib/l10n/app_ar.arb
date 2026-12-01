@@ -14,6 +14,7 @@
   "authPassword": "كلمة السر",
   "authSignInBtn": "دخول",
   "authOfflineCardBtn": "افتح كارت الطوارئ بدون نت",
+  "authSecureBadge": "دخول آمن",
   "modePatient": "المريض",
   "modeParamedic": "الإسعاف والطوارئ",
   "modePharmacist": "الصيدلي",

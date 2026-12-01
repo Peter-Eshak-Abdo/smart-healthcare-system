@@ -52,6 +52,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authOfflineCardBtn => 'افتح كارت الطوارئ بدون نت';
 
   @override
+  String get authSecureBadge => 'دخول آمن';
+
+  @override
   String get modePatient => 'المريض';
 
   @override

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Semantic colors matching design/tokens/tokens.json across Light, Dark,
-/// Emergency (Tier E WCAG AAA), and Sunlight (Outdoor High-Contrast) modes.
+/// Semantic colors generated from packages/ui-tokens/tokens.json (Stitch design system) by
+/// scripts/stitch-sync.mjs. Edit stitch.config.json tokenMap, not the values below.
 @immutable
 class ShColors extends ThemeExtension<ShColors> {
   const ShColors({
@@ -35,35 +35,35 @@ class ShColors extends ThemeExtension<ShColors> {
   final Color mutedForeground;
 
   static const light = ShColors(
-    background: Color(0xFFF3F4F6),
-    foreground: Color(0xFF111827),
+    background: Color(0xFFF8FAFC),
+    foreground: Color(0xFF0F172A),
     card: Color(0xFFFFFFFF),
     primary: Color(0xFF2563EB),
     primaryForeground: Color(0xFFFFFFFF),
-    danger: Color(0xFFDC2626),
+    danger: Color(0xFFB91A24),
     warning: Color(0xFFB45309),
     caution: Color(0xFFA16207),
-    success: Color(0xFF15803D),
-    info: Color(0xFF0369A1),
+    success: Color(0xFF006C49),
+    info: Color(0xFF00687A),
     ai: Color(0xFF6D28D9),
-    border: Color(0xFFE5E7EB),
-    mutedForeground: Color(0xFF4B5563),
+    border: Color(0xFFCBD5E1),
+    mutedForeground: Color(0xFF475569),
   );
 
   static const dark = ShColors(
-    background: Color(0xFF0B1220),
-    foreground: Color(0xFFF9FAFB),
+    background: Color(0xFF0B1120),
+    foreground: Color(0xFFF8FAFC),
     card: Color(0xFF111827),
-    primary: Color(0xFF60A5FA),
-    primaryForeground: Color(0xFF0B1220),
-    danger: Color(0xFFF87171),
-    warning: Color(0xFFFBBF24),
-    caution: Color(0xFFFACC15),
-    success: Color(0xFF4ADE80),
-    info: Color(0xFF38BDF8),
+    primary: Color(0xFF2563EB),
+    primaryForeground: Color(0xFFFFFFFF),
+    danger: Color(0xFFEF4444),
+    warning: Color(0xFFF59E0B),
+    caution: Color(0xFFF59E0B),
+    success: Color(0xFF10B981),
+    info: Color(0xFF06B6D4),
     ai: Color(0xFFA78BFA),
-    border: Color(0xFF1F2937),
-    mutedForeground: Color(0xFF9CA3AF),
+    border: Color(0xFF334155),
+    mutedForeground: Color(0xFF94A3B8),
   );
 
   static const emergency = ShColors(
@@ -72,14 +72,14 @@ class ShColors extends ThemeExtension<ShColors> {
     card: Color(0xFF1C1C1E),
     primary: Color(0xFFFFFFFF),
     primaryForeground: Color(0xFF000000),
-    danger: Color(0xFFFF3B30),
+    danger: Color(0xFFFF1E42),
     warning: Color(0xFFFFD60A),
     caution: Color(0xFFFFD60A),
     success: Color(0xFF30D158),
     info: Color(0xFF0A84FF),
     ai: Color(0xFFFFFFFF),
-    border: Color(0xFFFFFFFF),
-    mutedForeground: Color(0xFFD1D5DB),
+    border: Color(0xFF3A3A3C),
+    mutedForeground: Color(0xFFFFFFFF),
   );
 
   static const sunlight = ShColors(
@@ -89,9 +89,9 @@ class ShColors extends ThemeExtension<ShColors> {
     primary: Color(0xFF0040C1),
     primaryForeground: Color(0xFFFFFFFF),
     danger: Color(0xFFB00020),
-    warning: Color(0xFF000000),
+    warning: Color(0xFF8A4500),
     caution: Color(0xFF000000),
-    success: Color(0xFF006B2D),
+    success: Color(0xFF005A2B),
     info: Color(0xFF0040C1),
     ai: Color(0xFF5B21B6),
     border: Color(0xFF000000),
@@ -139,8 +139,11 @@ class ShColors extends ThemeExtension<ShColors> {
       foreground: Color.lerp(foreground, other.foreground, t)!,
       card: Color.lerp(card, other.card, t)!,
       primary: Color.lerp(primary, other.primary, t)!,
-      primaryForeground:
-          Color.lerp(primaryForeground, other.primaryForeground, t)!,
+      primaryForeground: Color.lerp(
+        primaryForeground,
+        other.primaryForeground,
+        t,
+      )!,
       danger: Color.lerp(danger, other.danger, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       caution: Color.lerp(caution, other.caution, t)!,

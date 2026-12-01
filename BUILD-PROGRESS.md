@@ -251,3 +251,36 @@ Fixes:
 | `flutter analyze --fatal-warnings --no-fatal-infos` | ✅ 0 issues |
 | web Playwright on the real Firebase project (auth + role crawl + `status-pages.spec.ts`) | ✅ 19/19 |
 | `node e2e/live-roles.e2e.mjs` | ✅ 57/57 |
+
+## Stitch design sync — 2026-12-01 (branch `worktree-stitch-ui-sync`)
+
+Design source: Google Stitch "SmartHealth Platform System" (`stitch.config.json` → `stitchUrl`). All 29 screens (00–22, with a/b variants) were generated and exported to `docs/UI&UX/stitch-export/` (two zips, Stitch caps an export at 16 screens).
+
+### Sync system (new)
+- `stitch.config.json`: URL, `screenMap` (screen → web + Flutter target files), `tokenMap`, presentation/logic layer lists, `lastSyncedAt`, `designSystemHash`.
+- `scripts/stitch-sync.mjs` (`npm run stitch:sync`, `-- --accept`, `-- --check`, `-- --tokens-only`): SHA-256 per screen vs `docs/UI&UX/stitch-snapshot/manifest.json`, regenerates `packages/ui-tokens/tokens.json` → `web-admin/app/tokens.css` + `mobile-app/lib/core/theme/sh_colors.dart`, WCAG contrast gate, Change Diff Report (`last-diff.md`).
+- `.claude/commands/sync-stitch.md` (`/sync-stitch`): Chrome export → diff → surgical presentation-only update → verify → accept. `AGENTS.md` + new `CLAUDE.md` document the UI-presentation vs logic split.
+- Fixed dangling root scripts: `tokens:build` / `tokens:contrast` pointed at files that did not exist.
+
+### Implemented
+- **Tokens:** Stitch palette mapped into the existing semantic variables for Dark (now the default), Light, Emergency; Sunlight carried over unchanged (not in Stitch). Stitch radii/spacing/motion/fonts (Cairo, IBM Plex Sans Arabic, Inter) as `--sh-*` variables. `tokens-contrast.mjs` now reads the generated tokens.
+- **Brand:** official logo (dark / light / emergency / app icon) in `web-admin/public/brand`, `app/icon.svg` favicon, `components/brand/Logo.tsx`; Flutter `ShLogo` painter. Logo in app shell, landing, login.
+- **Web:** login rebuilt in the Stitch split layout (auth logic untouched); glass cards across all portals (`sh-glass`, `sh-holo`); holographic Medical ID card; mobile bottom tab bar in the shell (admin 19B/20B/21B at 390px); generic Tailwind colours replaced by semantic tokens; print forced white/black.
+- **Flutter:** Stitch theme (radii, fonts, buttons, inputs, Dark default), `ShGlassCard`/`ShStatusPill`/`ShAdaptiveBody`, login header, holographic Medical ID card, patient shell uses a NavigationRail on wide screens, width-capped bodies on register/ER/pharmacist/onboarding/legal for tablet/desktop/web.
+
+### Not done (be honest)
+- Existing screens kept their current structure; most pages inherit the Stitch look through tokens + shared classes rather than a per-screen pixel rebuild.
+- Stitch 09 (Smart Vision Scanner) has no existing web or Flutter feature/endpoint, so it was not built (needs feature work).
+- Font files are not bundled in Flutter (family names are set; platform fallback is used until assets are added). App launcher icons were not regenerated.
+- No browser/device visual QA or Playwright run in this pass.
+
+### Verification
+| Check | Result |
+|---|---|
+| `npm run lint` / `typecheck` (contracts, backend-api, web-admin) | ✅ 0 errors |
+| build contracts → backend-api → web-admin | ✅ |
+| `npm run test --workspaces` | ✅ contracts 3 · backend 60 · web 14 |
+| `npm run stitch:sync` | ✅ `Up to date — 0 pending changes` |
+| Flutter `pub get`, `gen-l10n`, `analyze --fatal-warnings` | ✅ 0 issues |
+| Flutter `test` | ✅ 29/29 |
+| `flutter build web --release` | ✅ |

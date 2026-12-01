@@ -157,12 +157,12 @@ export default function PharmacyVerifyPage() {
       </div>
 
       {!online && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/15 p-3 text-sm font-semibold text-amber-900 dark:text-amber-200">
+        <div className="rounded-xl border border-warning/40 bg-warning/15 p-3 text-sm font-semibold text-warning dark:text-warning">
           {tPh('offlineBanner')}
         </div>
       )}
 
-      <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="sh-glass rounded-2xl p-4">
         <label
           htmlFor="pharmacy-facility-select"
           className="flex items-center gap-2 text-xs font-bold text-muted-foreground"
@@ -200,21 +200,21 @@ export default function PharmacyVerifyPage() {
       )}
 
       {localCheckResult === 'valid' && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm font-bold text-emerald-700 dark:text-emerald-300">
+        <div className="flex items-center gap-2 rounded-2xl border border-success/40 bg-success/10 p-4 text-sm font-bold text-success dark:text-success">
           <ShieldCheck className="h-5 w-5" />
           <span>{tPh('validBanner')}</span>
         </div>
       )}
 
       {localCheckResult === 'expired' && (
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm font-bold text-amber-800 dark:text-amber-300">
+        <div className="rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm font-bold text-warning dark:text-warning">
           {tPh('expired')}
         </div>
       )}
 
       {error !== null && !tamperBlocked && <ProblemAlert error={error} />}
 
-      <div className="rounded-2xl border border-border bg-card p-6">
+      <div className="sh-glass rounded-2xl p-6">
         <div className="mb-5 flex gap-2 border-b border-border pb-3">
           <button
             type="button"

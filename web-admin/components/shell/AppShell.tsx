@@ -19,6 +19,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useThemeMode } from '@/components/providers/AppProviders';
+import { LogoMark } from '@/components/brand/Logo';
 import { OfflineRibbon } from '@/components/common/OfflineRibbon';
 import { signOutFirebaseBrowser } from '@/lib/firebase/client';
 import { useRxBuilderStore } from '@/stores/rx-builder.store';
@@ -136,13 +137,11 @@ export function AppShell({
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <OfflineRibbon message={tErr('OFFLINE')} />
       <div className="flex flex-1">
-        <aside className="no-print hidden md:flex w-64 shrink-0 flex-col border-e border-border bg-card p-4">
+        <aside className="no-print hidden md:flex w-64 shrink-0 flex-col border-e border-border sh-glass p-4">
           <div className="mb-6 flex items-center gap-2 px-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold">
-              SH
-            </div>
+            <LogoMark variant={portal === 'er' || theme === 'emergency' ? 'emergency' : theme === 'light' ? 'light' : 'dark'} size={36} className="shrink-0" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-foreground">{tApp('name')}</p>
+              <p className="truncate font-display text-sm font-bold text-foreground">{tApp('name')}</p>
               <p className="truncate text-xs text-muted-foreground">{subtitle ?? portal.toUpperCase()}</p>
             </div>
           </div>
@@ -182,7 +181,7 @@ export function AppShell({
         </aside>
 
         <div className="flex flex-1 flex-col min-w-0">
-          <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-card/90 px-4 backdrop-blur md:px-6">
+          <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border sh-glass px-4 md:px-6">
             <div className="flex items-center gap-3">
               <span className="text-sm font-semibold text-foreground md:hidden">{tApp('name')}</span>
               <span className="hidden text-sm text-muted-foreground md:inline">
@@ -239,7 +238,29 @@ export function AppShell({
             </div>
           </header>
 
-          <main className="flex-1 p-4 md:p-6">{children}</main>
+          <main className="flex-1 p-4 pb-28 md:p-6 md:pb-6">{children}</main>
+
+          <nav
+            aria-label={portal}
+            className="no-print sh-glass fixed inset-x-3 bottom-3 z-40 flex items-stretch justify-around rounded-2xl p-1 shadow-xl md:hidden"
+          >
+            {navItems.slice(0, 5).map((item) => {
+              const active = pathname === item.href || pathname === `${item.href}/`;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href as never}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex min-h-12 min-w-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-semibold ${
+                    active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
+                  }`}
+                >
+                  {item.icon}
+                  <span className="max-w-full truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
         </div>
       </div>
 
@@ -249,7 +270,7 @@ export function AppShell({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4"
         >
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
+          <div className="w-full max-w-md sh-glass rounded-2xl p-6 shadow-xl">
             <h2 className="text-lg font-bold text-foreground">{tAuth('sessionExpiringTitle')}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {tAuth('sessionExpiringBody', { seconds: warnSeconds })}

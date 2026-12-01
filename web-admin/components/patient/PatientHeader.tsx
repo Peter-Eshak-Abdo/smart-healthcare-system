@@ -14,7 +14,7 @@ export function PatientHeader({ summary }: { summary: PatientSummary }) {
   const { patient, critical, restricted_record_count, grant } = summary;
 
   return (
-    <section className="sticky top-16 z-10 rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <section className="sticky top-16 z-10 sh-glass rounded-2xl p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-base font-bold text-primary">

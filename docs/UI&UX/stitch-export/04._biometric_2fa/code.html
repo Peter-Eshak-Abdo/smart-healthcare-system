@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفعيل البصمة والحماية — سمارت هيلث</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'bio-cyan': '#06B6D4',
+        'on-bio-cyan': '#001F26',
+        'emerald-verified': '#10B981',
+        'on-emerald-verified': '#002113',
+        'amber-moderate': '#F59E0B',
+        'on-amber-moderate': '#2A1700',
+        'critical-red': '#EF4444',
+        'on-critical-red': '#000000',
+        'emergency-canvas': '#000000',
+        'emergency-accent': '#FF1E42',
+        'on-emergency-accent': '#000000',
+        'emergency-text': '#FFFFFF',
+        'primary-container': '#002A78',
+        'on-primary-container': '#DBE1FF',
+        'secondary-container': '#003640',
+        'on-secondary-container': '#ACEDFF',
+        'verified-container': '#003824',
+        'on-verified-container': '#6FFBBE',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'critical-container': '#68000A',
+        'on-critical-container': '#FFDAD7',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#00687A',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#006C49',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91A24',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#2563EB',
+        'dark-on-primary': '#FFFFFF',
+        'dark-secondary': '#06B6D4',
+        'dark-on-secondary': '#001F26',
+        'dark-tertiary': '#10B981',
+        'dark-on-tertiary': '#002113',
+        'dark-error': '#B91A24',
+        'dark-on-error': '#FFFFFF',
+        'dark-surface': '#0B1120',
+        'dark-surface-container-low': '#111827',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#2C303D',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '48px',
+        'page-mobile': '16px',
+        'page-desktop': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'mono': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between px-page-mobile pt-2xl pb-xl max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="flex items-center justify-between pt-md">
+      <button type="button" aria-label="رجوع" class="w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline flex items-center justify-center">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+      </button>
+      <span data-design-text-token="label-md" class="font-body text-label-md text-bio-cyan">خطوة ٢ من ٢</span>
+    </header>
+
+    <main class="flex flex-col items-center gap-xl my-lg text-center">
+      <div class="flex flex-col gap-xs">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">تفعيل البصمة والحماية</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">بص للكاميرا ثانية عشان نأمن حسابك ونربط بصمة وشك بملف الطوارئ.</p>
+      </div>
+
+      <!-- 3D Biometric Face Mesh Registration Ring -->
+      <div class="w-[220px] h-[220px] rounded-full border-4 border-bio-cyan bg-dark-surface-container-low flex items-center justify-center shadow-2xl">
+        <div class="w-[180px] h-[180px] rounded-full border-2 border-dashed border-electric-blue flex flex-col items-center justify-center gap-sm p-md">
+          <span class="material-symbols-outlined text-bio-cyan text-[56px]" aria-hidden="true">face</span>
+          <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface">بص للكاميرا ثانية</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-emerald-verified">جودة الإضاءة ممتازة</span>
+        </div>
+      </div>
+
+      <!-- Fingerprint & TOTP 2FA Options -->
+      <div class="w-full flex flex-col gap-md text-right">
+        <div class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <span class="w-11 h-11 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">fingerprint</span>
+            </span>
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">بصمة الإصبع السريعة</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">دخول فوري وتأكيد الروشتات</p>
+            </div>
+          </div>
+          <input type="checkbox" checked class="w-6 h-6 rounded border-dark-outline bg-dark-surface-container text-electric-blue">
+        </div>
+
+        <div class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <span class="w-11 h-11 rounded-md bg-verified-container text-on-verified-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">phonelink_lock</span>
+            </span>
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">التحقق بخطوتين (TOTP 2FA)</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">كود أمان متغير كل ٣٠ ثانية</p>
+            </div>
+          </div>
+          <input type="checkbox" checked class="w-6 h-6 rounded border-dark-outline bg-dark-surface-container text-emerald-verified">
+        </div>
+      </div>
+    </main>
+
+    <footer class="flex flex-col gap-sm">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[52px] px-xl rounded bg-electric-blue text-on-electric-blue font-body text-label-lg inline-flex items-center justify-center gap-sm">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+        <span data-design-text-token="label-lg">تفعيل الحماية وإتمام التسجيل</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

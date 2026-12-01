@@ -182,6 +182,12 @@ abstract class AppLocalizations {
   /// **'افتح كارت الطوارئ بدون نت'**
   String get authOfflineCardBtn;
 
+  /// No description provided for @authSecureBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول آمن'**
+  String get authSecureBadge;
+
   /// No description provided for @modePatient.
   ///
   /// In ar, this message translates to:

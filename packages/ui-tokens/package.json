@@ -1,0 +1,7 @@
+{
+  "name": "@smarthealth/ui-tokens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Design tokens generated from the Stitch design system (see stitch.config.json). Do not edit tokens.json by hand; run npm run stitch:sync.",
+  "files": ["tokens.json"]
+}

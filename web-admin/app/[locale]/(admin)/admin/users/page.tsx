@@ -198,7 +198,7 @@ export default function AdminUsersPage() {
             e.preventDefault();
             inviteMutation.mutate();
           }}
-          className="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2"
+          className="grid gap-3 sh-glass rounded-2xl p-5 sm:grid-cols-2"
         >
           <input
             required
@@ -269,7 +269,7 @@ export default function AdminUsersPage() {
         </form>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center gap-2 sh-glass rounded-2xl p-4">
         <input
           value={approvalIdInput}
           onChange={(e) => setApprovalIdInput(e.target.value)}
@@ -292,7 +292,7 @@ export default function AdminUsersPage() {
         {(usersQuery.data?.data ?? []).map((u) => (
           <div
             key={u.id}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4"
+            className="flex flex-wrap items-center justify-between gap-4 sh-glass rounded-2xl p-4"
           >
             <div>
               <p className="font-bold text-foreground">
@@ -319,7 +319,7 @@ export default function AdminUsersPage() {
                     onClick={() =>
                       licenseMutation.mutate({ id: u.id, license_status: 'verified' })
                     }
-                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+                    className="inline-flex items-center gap-1 rounded-lg bg-success/10 px-2.5 py-1 text-xs font-semibold text-success"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>{tAdm('verifyLicense')}</span>

@@ -49,7 +49,7 @@ export async function LegalPage({ doc, locale }: { doc: Doc; locale: string }) {
           {tStatus('emergency')}
         </div>
 
-        <nav aria-label={t(`${doc}.title`)} className="mt-8 rounded-2xl border border-border bg-card p-4">
+        <nav aria-label={t(`${doc}.title`)} className="mt-8 sh-glass rounded-2xl p-4">
           <ol className="grid gap-1.5 text-sm sm:grid-cols-2">
             {sections.map((s, i) => (
               <li key={s.h}>
@@ -66,7 +66,7 @@ export async function LegalPage({ doc, locale }: { doc: Doc; locale: string }) {
             <section
               key={s.h}
               id={`s${i + 1}`}
-              className="scroll-mt-6 rounded-2xl border border-border bg-card p-5 shadow-sm"
+              className="scroll-mt-6 sh-glass rounded-2xl p-5 shadow-sm"
             >
               <h2 className="text-lg font-semibold text-foreground">{s.h}</h2>
               <p className="mt-2 leading-8 text-muted-foreground">{s.p}</p>

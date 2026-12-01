@@ -195,14 +195,14 @@ export default function DoctorEncounterWorkspacePage() {
 
       {error !== null && <ProblemAlert error={error} />}
       {savedNotice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+        <div className="flex items-center gap-2 rounded-xl border border-success/40 bg-success/10 p-3 text-sm font-semibold text-success dark:text-success">
           <CheckCircle2 className="h-4 w-4" />
           <span>{savedNotice}</span>
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-span-7">
+        <div className="space-y-4 sh-glass rounded-2xl p-5 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
             <div className="flex items-center gap-2">
               <Stethoscope className="h-4 w-4 text-primary" />
@@ -297,7 +297,7 @@ export default function DoctorEncounterWorkspacePage() {
               e.preventDefault();
               if (selectedIcd.trim()) diagnosisMutation.mutate();
             }}
-            className="rounded-2xl border border-border bg-card p-5"
+            className="sh-glass rounded-2xl p-5"
           >
             <h3 className="text-sm font-bold text-foreground">
               {isEn ? 'Add ICD-10 Diagnosis' : 'إضافة تشخيص (ICD-10)'}
@@ -364,7 +364,7 @@ export default function DoctorEncounterWorkspacePage() {
               e.preventDefault();
               if (addendumText.trim()) addendumMutation.mutate();
             }}
-            className="rounded-2xl border border-border bg-card p-5"
+            className="sh-glass rounded-2xl p-5"
           >
             <h3 className="text-sm font-bold text-foreground">
               {isEn ? 'Post-Completion Addendum (24h window)' : 'إضافة ملحق توضيحي بعد الإنهاء'}

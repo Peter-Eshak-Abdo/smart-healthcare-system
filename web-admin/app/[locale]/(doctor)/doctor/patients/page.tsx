@@ -68,7 +68,7 @@ export default function DoctorPatientsPage() {
             <Link
               key={p.patient_id}
               href={`${prefix}/doctor/patients/${p.patient_id}` as never}
-              className="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-sm"
+              className="sh-glass rounded-2xl p-5 transition hover:border-primary/40 hover:shadow-sm"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>

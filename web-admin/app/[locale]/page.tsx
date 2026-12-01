@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { Activity, Building2, ClipboardList, ShieldCheck, Stethoscope, Pill } from 'lucide-react';
+import { Activity, Building2, ClipboardList, Stethoscope, Pill } from 'lucide-react';
+import { LogoMark } from '@/components/brand/Logo';
 import { MedicalIdCard3D } from '@/components/three/MedicalIdCard3D';
 
 export default async function HomePage({
@@ -61,11 +62,9 @@ export default async function HomePage({
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col justify-between gap-10 px-6 py-12">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
+          <LogoMark variant="dark" size={44} />
           <div>
-            <h1 className="text-2xl font-bold text-foreground">{tApp('name')}</h1>
+            <h1 className="font-display text-2xl font-bold text-foreground">{tApp('name')}</h1>
             <p className="text-sm text-muted-foreground">{tApp('tagline')}</p>
           </div>
         </div>
@@ -87,7 +86,7 @@ export default async function HomePage({
 
       <section className="grid items-center gap-8 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-7">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-primary">
+          <span className="sh-glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold text-brand-cyan">
             <ClipboardList className="h-3.5 w-3.5" />
             {isEn ? 'Zero-Trust Clinical Platform · AAL2 Enforced' : 'منصة طبية مؤمّنة · تحقق ثنائي إلزامي'}
           </span>
@@ -119,7 +118,7 @@ export default async function HomePage({
             <Link
               key={portal.href}
               href={portal.href as never}
-              className="group rounded-2xl border border-border bg-card p-6 transition hover:border-primary/40 hover:shadow-md"
+              className="group sh-glass rounded-2xl p-6 transition hover:border-brand-cyan/60 hover:shadow-lg"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">

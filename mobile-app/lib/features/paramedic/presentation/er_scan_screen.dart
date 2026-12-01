@@ -15,6 +15,7 @@ import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/face_mesh_scanner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
+import '../../../core/widgets/sh_surfaces.dart';
 
 class ErScanScreen extends ConsumerStatefulWidget {
   const ErScanScreen({super.key});
@@ -31,6 +32,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
   List<Map<String, Object?>> _candidates = const <Map<String, Object?>>[];
   bool _unregisteredFallback = false;
   bool _busy = false;
+
   /// Last failure, rendered as a friendly actionable card.
   Object? _error;
 
@@ -79,8 +81,10 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
     try {
       final XFile shot = await cam.takePicture();
       final Uint8List raw = await shot.readAsBytes();
-      final Uint8List jpg =
-          await PlatformServices.compressJpegSafely(raw, quality: 82);
+      final Uint8List jpg = await PlatformServices.compressJpegSafely(
+        raw,
+        quality: 82,
+      );
       final FormData fd = FormData()
         ..fields.add(MapEntry<String, String>('reason_code', _reason))
         ..files.add(
@@ -90,7 +94,9 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
           ),
         );
 
-      final Map<String, Object?> res = await ref.read(apiClientProvider).postMultipart(
+      final Map<String, Object?> res = await ref
+          .read(apiClientProvider)
+          .postMultipart(
             '/v1/emergency/identify',
             formData: fd,
             idempotencyKey: 'er-${DateTime.now().microsecondsSinceEpoch}',
@@ -110,7 +116,9 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
       _error = null;
     });
     try {
-      final Map<String, Object?> res = await ref.read(apiClientProvider).postJson(
+      final Map<String, Object?> res = await ref
+          .read(apiClientProvider)
+          .postJson(
             '/v1/emergency/identify/card',
             body: <String, Object?>{
               'card_qr_payload': qrPayload,
@@ -132,7 +140,9 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
       _error = null;
     });
     try {
-      final Map<String, Object?> res = await ref.read(apiClientProvider).postJson(
+      final Map<String, Object?> res = await ref
+          .read(apiClientProvider)
+          .postJson(
             '/v1/emergency/identify/manual',
             body: <String, Object?>{
               'id_document_type': 'national_id',
@@ -166,14 +176,14 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
       setState(() {
         _candidates = raw is List
             ? raw
-                .whereType<Map<Object?, Object?>>()
-                .map(
-                  (Map<Object?, Object?> m) => m.map(
-                    (Object? k, Object? v) =>
-                        MapEntry<String, Object?>(k.toString(), v),
-                  ),
-                )
-                .toList()
+                  .whereType<Map<Object?, Object?>>()
+                  .map(
+                    (Map<Object?, Object?> m) => m.map(
+                      (Object? k, Object? v) =>
+                          MapEntry<String, Object?>(k.toString(), v),
+                    ),
+                  )
+                  .toList()
             : const <Map<String, Object?>>[];
       });
       return;
@@ -182,7 +192,9 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
   }
 
   Future<void> _confirmCandidate(String token) async {
-    final Map<String, Object?> res = await ref.read(apiClientProvider).postJson(
+    final Map<String, Object?> res = await ref
+        .read(apiClientProvider)
+        .postJson(
           '/v1/emergency/identify/confirm',
           body: <String, Object?>{
             'candidate_token': token,
@@ -202,126 +214,144 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
         title: Text(l10n.modeParamedic),
         actions: const <Widget>[SignOutButton()],
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsetsDirectional.all(16),
-          children: <Widget>[
-            SegmentedButton<String>(
-              segments: <ButtonSegment<String>>[
-                ButtonSegment<String>(value: 'face', label: Text(l10n.erModeFace)),
-                ButtonSegment<String>(value: 'qr', label: Text(l10n.erModeQr)),
-                ButtonSegment<String>(value: 'id', label: Text(l10n.erModeId)),
-              ],
-              selected: <String>{_mode},
-              onSelectionChanged: (Set<String> s) =>
-                  setState(() => _mode = s.first),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _reason,
-              items: const <String>[
-                'unconscious',
-                'unable_to_communicate',
-                'altered_mental_status',
-                'language_barrier',
-                'other',
-              ]
-                  .map(
-                    (String r) =>
-                        DropdownMenuItem<String>(value: r, child: Text(r)),
-                  )
-                  .toList(),
-              onChanged: (String? v) =>
-                  setState(() => _reason = v ?? 'unconscious'),
-            ),
-            const SizedBox(height: 16),
-            if (_error != null) ShProblemCard(error: _error!),
-            if (_mode == 'face') ...<Widget>[
-              Center(
-                child: FaceMeshScanner(
-                  hint: PlatformServices.supportsCamera
-                      ? l10n.erModeFace
-                      : l10n.platformCameraUnavailable,
-                  emergency: true,
-                ),
-              ),
-              const SizedBox(height: 14),
-              FilledButton(
-                onPressed: _busy || _camera == null ? null : _identifyFace,
-                child: Text(l10n.erScanButton),
-              ),
-            ] else if (_mode == 'qr')
-              if (PlatformServices.supportsQrScanner)
-                SizedBox(
-                  height: 280,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: MobileScanner(
-                      onDetect: (BarcodeCapture capture) {
-                        final String? val = capture.barcodes.firstOrNull?.rawValue;
-                        if (val != null) _identifyCardQr(val);
-                      },
-                    ),
+      body: ShAdaptiveBody(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsetsDirectional.all(16),
+            children: <Widget>[
+              SegmentedButton<String>(
+                segments: <ButtonSegment<String>>[
+                  ButtonSegment<String>(
+                    value: 'face',
+                    label: Text(l10n.erModeFace),
                   ),
-                )
-              else
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.all(16),
-                    child: Text(
-                      l10n.platformScannerUnavailable,
-                      style: TextStyle(color: colors.mutedForeground),
-                    ),
+                  ButtonSegment<String>(
+                    value: 'qr',
+                    label: Text(l10n.erModeQr),
                   ),
-                )
-            else ...<Widget>[
-              TextField(
-                controller: _nidCtrl,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: l10n.erModeId),
+                  ButtonSegment<String>(
+                    value: 'id',
+                    label: Text(l10n.erModeId),
+                  ),
+                ],
+                selected: <String>{_mode},
+                onSelectionChanged: (Set<String> s) =>
+                    setState(() => _mode = s.first),
               ),
               const SizedBox(height: 12),
-              FilledButton(
-                onPressed: _busy ? null : _identifyNationalId,
-                child: Text(l10n.erScanButton),
+              DropdownButtonFormField<String>(
+                initialValue: _reason,
+                items:
+                    const <String>[
+                          'unconscious',
+                          'unable_to_communicate',
+                          'altered_mental_status',
+                          'language_barrier',
+                          'other',
+                        ]
+                        .map(
+                          (String r) => DropdownMenuItem<String>(
+                            value: r,
+                            child: Text(r),
+                          ),
+                        )
+                        .toList(),
+                onChanged: (String? v) =>
+                    setState(() => _reason = v ?? 'unconscious'),
               ),
-            ],
-            if (_candidates.isNotEmpty) ...<Widget>[
               const SizedBox(height: 16),
-              for (final Map<String, Object?> c in _candidates)
+              if (_error != null) ShProblemCard(error: _error!),
+              if (_mode == 'face') ...<Widget>[
+                Center(
+                  child: FaceMeshScanner(
+                    hint: PlatformServices.supportsCamera
+                        ? l10n.erModeFace
+                        : l10n.platformCameraUnavailable,
+                    emergency: true,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: _busy || _camera == null ? null : _identifyFace,
+                  child: Text(l10n.erScanButton),
+                ),
+              ] else if (_mode == 'qr')
+                if (PlatformServices.supportsQrScanner)
+                  SizedBox(
+                    height: 280,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: MobileScanner(
+                        onDetect: (BarcodeCapture capture) {
+                          final String? val =
+                              capture.barcodes.firstOrNull?.rawValue;
+                          if (val != null) _identifyCardQr(val);
+                        },
+                      ),
+                    ),
+                  )
+                else
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.all(16),
+                      child: Text(
+                        l10n.platformScannerUnavailable,
+                        style: TextStyle(color: colors.mutedForeground),
+                      ),
+                    ),
+                  )
+              else ...<Widget>[
+                TextField(
+                  controller: _nidCtrl,
+                  textDirection: TextDirection.ltr,
+                  decoration: InputDecoration(labelText: l10n.erModeId),
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: _busy ? null : _identifyNationalId,
+                  child: Text(l10n.erScanButton),
+                ),
+              ],
+              if (_candidates.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 16),
+                for (final Map<String, Object?> c in _candidates)
+                  Card(
+                    child: ListTile(
+                      title: Text('${c['sex']} · ${c['age_band']}'),
+                      trailing: FilledButton(
+                        onPressed: () => _confirmCandidate(
+                          c['candidate_token']?.toString() ?? '',
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context).erSelectCandidate,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+              if (_unregisteredFallback)
                 Card(
-                  child: ListTile(
-                    title: Text('${c['sex']} · ${c['age_band']}'),
-                    trailing: FilledButton(
-                      onPressed: () =>
-                          _confirmCandidate(c['candidate_token']?.toString() ?? ''),
-                      child: Text(AppLocalizations.of(context).erSelectCandidate),
+                  color: colors.warning.withValues(alpha: 0.16),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.erUnregisteredTitle,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: colors.warning,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(l10n.erUnregisteredBody),
+                      ],
                     ),
                   ),
                 ),
             ],
-            if (_unregisteredFallback)
-              Card(
-                color: colors.warning.withValues(alpha: 0.16),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l10n.erUnregisteredTitle,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: colors.warning,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(l10n.erUnregisteredBody),
-                    ],
-                  ),
-                ),
-              ),
-          ],
+          ),
         ),
       ),
     );

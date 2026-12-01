@@ -31,10 +31,10 @@ export default function AdminSecurityFlagsPage() {
         (query.data?.data ?? []).map((f) => (
           <div
             key={f.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-card p-4"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/40 bg-card p-4"
           >
             <div className="flex items-center gap-3">
-              <ShieldAlert className="h-5 w-5 text-amber-600" />
+              <ShieldAlert className="h-5 w-5 text-warning" />
               <div>
                 <p className="font-bold text-foreground">{f.flag_type}</p>
                 <p className="clinical-num font-mono text-xs text-muted-foreground">

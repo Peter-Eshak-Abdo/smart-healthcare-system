@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول — سمارت هيلث</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'bio-cyan': '#06B6D4',
+        'on-bio-cyan': '#001F26',
+        'emerald-verified': '#10B981',
+        'on-emerald-verified': '#002113',
+        'amber-moderate': '#F59E0B',
+        'on-amber-moderate': '#2A1700',
+        'critical-red': '#EF4444',
+        'on-critical-red': '#000000',
+        'emergency-canvas': '#000000',
+        'emergency-accent': '#FF1E42',
+        'on-emergency-accent': '#000000',
+        'emergency-text': '#FFFFFF',
+        'primary-container': '#002A78',
+        'on-primary-container': '#DBE1FF',
+        'secondary-container': '#003640',
+        'on-secondary-container': '#ACEDFF',
+        'verified-container': '#003824',
+        'on-verified-container': '#6FFBBE',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'critical-container': '#68000A',
+        'on-critical-container': '#FFDAD7',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#00687A',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#006C49',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91A24',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#2563EB',
+        'dark-on-primary': '#FFFFFF',
+        'dark-secondary': '#06B6D4',
+        'dark-on-secondary': '#001F26',
+        'dark-tertiary': '#10B981',
+        'dark-on-tertiary': '#002113',
+        'dark-error': '#B91A24',
+        'dark-on-error': '#FFFFFF',
+        'dark-surface': '#0B1120',
+        'dark-surface-container-low': '#111827',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#2C303D',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '48px',
+        'page-mobile': '16px',
+        'page-desktop': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'mono': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Right Column (RTL Primary): Auth Form -->
+    <main class="flex flex-col justify-center px-2xl py-section max-w-lg mx-auto w-full gap-xl">
+      <header class="flex items-center justify-between">
+        <div class="flex items-center gap-md">
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <defs><linearGradient id="sh-login-d" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2563EB"></stop><stop offset="100%" stop-color="#06B6D4"></stop></linearGradient></defs>
+            <path d="M24 4L40 10V22C40 32.5 33 41 24 44C15 41 8 32.5 8 22V10L24 4Z" fill="url(#sh-login-d)"></path>
+            <path d="M15 23H20L22.5 17.5L25.5 28.5L28 23H33" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <div>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface block">سمارت هيلث</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-bio-cyan block">بوابة الدخول الموحدة</span>
+          </div>
+        </div>
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="px-md py-xs rounded-full bg-primary-container text-on-primary-container inline-flex items-center gap-xs">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified_user</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm">دخول آمن</span>
+        </span>
+      </header>
+
+      <div class="flex flex-col gap-sm">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">تسجيل الدخول لحسابك</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">ادخل بالإيميل أو استخدم بصمة الوجه للوصول الفوري لملفك.</p>
+      </div>
+
+      <!-- Role Indicator Pills -->
+      <div role="tablist" aria-label="اختيار الدور" class="grid grid-cols-4 gap-xs bg-dark-surface-container p-xs rounded-md border border-dark-outline">
+        <button type="button" role="tab" aria-selected="true" class="min-h-[40px] rounded bg-electric-blue text-on-electric-blue font-body text-label-md">مريض</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-[40px] rounded text-dark-on-surface-variant font-body text-label-md">دكتور</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-[40px] rounded text-dark-on-surface-variant font-body text-label-md">صيدلي</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-[40px] rounded text-dark-on-surface-variant font-body text-label-md">مسعف</button>
+      </div>
+
+      <form class="flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <label for="email-desktop" data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface">الإيميل أو رقم الموبايل</label>
+          <input id="email-desktop" type="email" dir="ltr" placeholder="ahmed.hassan@smarthealth.eg" class="w-full min-h-[48px] px-lg rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface placeholder:text-dark-on-surface-variant font-mono text-mono-md focus:border-bio-cyan focus:ring-0">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between">
+            <label for="pass-desktop" data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface">كلمة السر</label>
+            <a href="#" data-design-text-token="label-sm" class="font-body text-label-sm text-bio-cyan">نسيت كلمة السر؟</a>
+          </div>
+          <input id="pass-desktop" type="password" dir="ltr" placeholder="••••••••••••" class="w-full min-h-[48px] px-lg rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface placeholder:text-dark-on-surface-variant font-mono text-mono-md focus:border-bio-cyan focus:ring-0">
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full min-h-[52px] px-xl rounded bg-electric-blue text-on-electric-blue font-body text-label-lg inline-flex items-center justify-center gap-sm hover:opacity-90">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">login</span>
+          <span data-design-text-token="label-lg">تسجيل الدخول</span>
+        </button>
+
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[52px] px-xl rounded bg-dark-surface-container border border-bio-cyan/60 text-dark-on-surface font-body text-label-lg inline-flex items-center justify-center gap-sm hover:bg-dark-surface-container-high">
+          <span class="material-symbols-outlined text-bio-cyan text-[22px]" aria-hidden="true">face</span>
+          <span data-design-text-token="label-lg">دخول ببصمة الوجه (Face ID)</span>
+        </button>
+      </form>
+
+      <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-center">
+        معندكش حساب؟ <a href="#" class="text-bio-cyan font-semibold">اعمل حساب جديد</a>
+      </p>
+    </main>
+
+    <!-- Left Column: Holographic Showcase Panel -->
+    <aside class="hidden lg:flex flex-col justify-center items-center bg-dark-surface-container-low border-r border-dark-outline p-2xl gap-xl">
+      <div class="max-w-md w-full rounded-xl bg-gradient-to-br from-primary-container via-dark-surface-container to-secondary-container border border-bio-cyan/40 p-2xl shadow-2xl flex flex-col gap-lg">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-body text-label-md text-bio-cyan">بطاقة الهوية الطبية الموحدة</span>
+          <span class="px-md py-xs rounded-md bg-critical-container text-on-critical-container font-mono text-mono-md tabular-nums" dir="ltr">O+</span>
+        </div>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">دخول واحد لكل خدماتك الصحية</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+          روشتات موثّقة رقمياً، تنبيهات فورية لتعارض الأدوية، ووصول طوارئ آمن في ثواني.
+        </p>
+        <div class="flex items-center gap-md pt-md border-t border-dark-outline/60 text-emerald-verified">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield_lock</span>
+          <span data-design-text-token="label-md" class="font-body text-label-md">تشفير طبي كامل وحماية ضد التزوير</span>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+
+</body></html>

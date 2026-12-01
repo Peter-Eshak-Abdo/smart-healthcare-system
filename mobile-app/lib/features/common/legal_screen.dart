@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/sh_colors.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/widgets/sh_surfaces.dart';
 
 enum LegalDoc { terms, privacy }
 
@@ -45,157 +46,159 @@ class LegalScreen extends StatelessWidget {
     return Scaffold(
       key: Key(terms ? 'terms-screen' : 'privacy-screen'),
       appBar: AppBar(title: Text(title)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 32),
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(
-                    terms
-                        ? Icons.description_outlined
-                        : Icons.verified_user_outlined,
-                    color: colors.primary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        title,
-                        style: text.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        l.legalUpdated,
-                        style: text.bodySmall?.copyWith(
-                          color: colors.mutedForeground,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              terms ? l.legalTermsIntro : l.legalPrivacyIntro,
-              style: text.bodyLarge?.copyWith(height: 1.7),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colors.danger.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: colors.danger.withValues(alpha: 0.30),
-                ),
-              ),
-              child: Row(
+      body: ShAdaptiveBody(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 32),
+            children: <Widget>[
+              Row(
                 children: <Widget>[
-                  Icon(
-                    Icons.phone_in_talk_rounded,
-                    color: colors.danger,
-                    size: 18,
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Icon(
+                      terms
+                          ? Icons.description_outlined
+                          : Icons.verified_user_outlined,
+                      color: colors.primary,
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      l.statusEmergency,
-                      style: TextStyle(
-                        color: colors.danger,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          title,
+                          style: text.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          l.legalUpdated,
+                          style: text.bodySmall?.copyWith(
+                            color: colors.mutedForeground,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 16),
-            for (final (String h, String p) in _sections(l))
+              const SizedBox(height: 16),
+              Text(
+                terms ? l.legalTermsIntro : l.legalPrivacyIntro,
+                style: text.bodyLarge?.copyWith(height: 1.7),
+              ),
+              const SizedBox(height: 14),
               Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: colors.card,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: colors.border),
+                  color: colors.danger.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: colors.danger.withValues(alpha: 0.30),
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: <Widget>[
-                    Text(
-                      h,
-                      style: text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    Icon(
+                      Icons.phone_in_talk_rounded,
+                      color: colors.danger,
+                      size: 18,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      p,
-                      style: text.bodyMedium?.copyWith(
-                        color: colors.mutedForeground,
-                        height: 1.7,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l.statusEmergency,
+                        style: TextStyle(
+                          color: colors.danger,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Icon(
-                  Icons.info_outline_rounded,
-                  size: 16,
-                  color: colors.mutedForeground,
+              const SizedBox(height: 16),
+              for (final (String h, String p) in _sections(l))
+                Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colors.card,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        h,
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        p,
+                        style: text.bodyMedium?.copyWith(
+                          color: colors.mutedForeground,
+                          height: 1.7,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    l.legalDraftNote,
-                    style: text.bodySmall?.copyWith(
-                      color: colors.mutedForeground,
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 16,
+                    color: colors.mutedForeground,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l.legalDraftNote,
+                      style: text.bodySmall?.copyWith(
+                        color: colors.mutedForeground,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: <Widget>[
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      context.pushReplacement(terms ? '/privacy' : '/terms'),
-                  icon: Icon(
-                    terms
-                        ? Icons.verified_user_outlined
-                        : Icons.description_outlined,
+                ],
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: <Widget>[
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        context.pushReplacement(terms ? '/privacy' : '/terms'),
+                    icon: Icon(
+                      terms
+                          ? Icons.verified_user_outlined
+                          : Icons.description_outlined,
+                    ),
+                    label: Text(terms ? l.legalReadPrivacy : l.legalReadTerms),
                   ),
-                  label: Text(terms ? l.legalReadPrivacy : l.legalReadTerms),
-                ),
-                FilledButton(
-                  onPressed: () => context.canPop()
-                      ? context.pop()
-                      : context.go('/register'),
-                  child: Text(l.legalBack),
-                ),
-              ],
-            ),
-          ],
+                  FilledButton(
+                    onPressed: () => context.canPop()
+                        ? context.pop()
+                        : context.go('/register'),
+                    child: Text(l.legalBack),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -52,6 +52,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authOfflineCardBtn => 'Open Offline Emergency Card';
 
   @override
+  String get authSecureBadge => 'Secure sign-in';
+
+  @override
   String get modePatient => 'Patient';
 
   @override

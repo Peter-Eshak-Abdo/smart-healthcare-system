@@ -154,7 +154,7 @@ export default function DoctorPatientSummaryPage() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="sh-glass rounded-2xl p-5">
           <div className="flex items-center gap-2 text-sm font-bold text-foreground">
             <ShieldAlert className="h-4 w-4 text-destructive" />
             <h2>{tCrit('allergies')}</h2>
@@ -207,7 +207,7 @@ export default function DoctorPatientSummaryPage() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="sh-glass rounded-2xl p-5">
           <h2 className="text-sm font-bold text-foreground">{tCrit('conditions')}</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {summary.critical.chronic_conditions.length === 0 ? (
@@ -230,7 +230,7 @@ export default function DoctorPatientSummaryPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="sh-glass rounded-2xl p-5">
           <div className="flex items-center gap-2 text-sm font-bold text-foreground">
             <Pill className="h-4 w-4 text-primary" />
             <h2>{tCrit('medications')}</h2>
@@ -252,7 +252,7 @@ export default function DoctorPatientSummaryPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="sh-glass rounded-2xl p-5">
           <h2 className="text-sm font-bold text-foreground">
             {isEn ? 'Recent Encounters' : 'أحدث الزيارات الطبية'}
           </h2>
@@ -284,7 +284,7 @@ export default function DoctorPatientSummaryPage() {
             e.preventDefault();
             startEncounterMutation.mutate();
           }}
-          className="rounded-2xl border border-border bg-card p-5 shadow-sm"
+          className="sh-glass rounded-2xl p-5 shadow-sm"
         >
           <div className="flex items-center gap-2 text-base font-bold text-foreground">
             <FilePlus2 className="h-5 w-5 text-primary" />
@@ -322,7 +322,7 @@ export default function DoctorPatientSummaryPage() {
           </div>
         </form>
 
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="sh-glass rounded-2xl p-5">
           <div className="flex items-center gap-2 text-sm font-bold text-foreground">
             <Droplets className="h-4 w-4 text-primary" />
             <h2>{tCrit('bloodType')}</h2>

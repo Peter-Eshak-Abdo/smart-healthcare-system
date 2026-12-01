@@ -64,7 +64,7 @@ export default function AdminAuditPage() {
         <div
           className={`flex items-center justify-between rounded-2xl border p-4 text-sm font-bold ${
             integrityQuery.data.status === 'ok'
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              ? 'border-success/40 bg-success/10 text-success dark:text-success'
               : 'border-destructive bg-destructive/15 text-destructive'
           }`}
         >
@@ -122,7 +122,7 @@ export default function AdminAuditPage() {
         <ProblemAlert error={eventsQuery.error} />
       )}
 
-      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+      <div className="overflow-x-auto sh-glass rounded-2xl">
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-border text-start text-muted-foreground">

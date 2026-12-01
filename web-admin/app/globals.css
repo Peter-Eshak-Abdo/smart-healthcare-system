@@ -30,12 +30,26 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
-  --radius-3xl: 28px;
+  --color-info: var(--info);
+  --color-ai: var(--ai);
+  --color-caution: var(--caution);
+  --color-brand-blue: var(--sh-brand-electric-blue);
+  --color-brand-cyan: var(--sh-brand-bio-cyan);
+  --color-brand-emerald: var(--sh-brand-emerald-verified);
+  --color-brand-amber: var(--sh-brand-amber-moderate);
+  --color-brand-red: var(--sh-brand-critical-red);
+  --color-brand-neon: var(--sh-brand-emergency-accent);
+  /* Stitch radii: sm 8 / DEFAULT 12 / md 16 / lg 20 / xl 24 (generated into tokens.css). */
+  /* Controls (rounded-md/lg/xl) = 12px, cards (rounded-2xl) = 20px, hero surfaces (rounded-3xl) = 24px. */
+  --radius-sm: var(--sh-radius-sm);
+  --radius-md: var(--sh-radius-default);
+  --radius-lg: var(--sh-radius-default);
+  --radius-xl: var(--sh-radius-default);
+  --radius-2xl: var(--sh-radius-lg);
+  --radius-3xl: var(--sh-radius-xl);
+  --font-sans: var(--sh-font-body);
+  --font-display: var(--sh-font-display);
+  --font-mono: var(--sh-font-mono);
 }
 
 @layer base {
@@ -48,6 +62,45 @@
     letter-spacing: 0 !important;
     line-height: 1.65;
   }
+}
+
+/* Stitch "tactile clinical glassmorphism": translucent elevated surface with a hairline border. */
+@utility sh-glass {
+  background-color: color-mix(in srgb, var(--card) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* Holographic gradient used by the Medical ID card, showcase panels and verified seals. */
+@utility sh-holo {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary) 28%, transparent),
+    var(--muted) 55%,
+    color-mix(in srgb, var(--sh-brand-bio-cyan) 22%, transparent)
+  );
+  border: 1px solid color-mix(in srgb, var(--sh-brand-bio-cyan) 40%, transparent);
+}
+
+body {
+  font-family: var(--sh-font-body);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--sh-font-display);
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  display: inline-block;
+  direction: ltr;
+  font-feature-settings: "liga";
+  -webkit-font-feature-settings: "liga";
 }
 
 .clinical-num {
@@ -96,7 +149,7 @@
     display: none !important;
   }
   body {
-    background: var(--card) !important;
-    color: var(--foreground) !important;
+    background: white !important;
+    color: black !important;
   }
 }
