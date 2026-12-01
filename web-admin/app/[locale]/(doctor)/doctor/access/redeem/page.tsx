@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { z } from 'zod';
+import { OtpInput } from '@/components/common/OtpInput';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
 
@@ -44,7 +45,7 @@ export default function RedeemShareCodePage() {
   };
 
   return (
-    <div className="mx-auto max-w-lg sh-glass rounded-2xl p-6 shadow-sm">
+    <div className="mx-auto max-w-lg sh-glass rounded-3xl p-6 shadow-sm sm:p-8" data-testid="redeem-card">
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <KeyRound className="h-5 w-5" />
@@ -74,27 +75,16 @@ export default function RedeemShareCodePage() {
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="redeem-code" className="text-sm font-medium text-foreground">
+        <div className="space-y-2">
+          <p id="redeem-code-label" className="text-sm font-medium text-foreground">
             {tDoc('shareCodeLabel')}
-          </label>
-          <input
-            id="redeem-code"
-            required
-            inputMode="numeric"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="123456"
-            className="clinical-num w-full rounded-xl sh-field sh-field-focus px-3 py-2.5 text-center font-mono text-lg tracking-widest outline-none focus:ring-2 focus:ring-ring"
-            dir="ltr"
-          />
+          </p>
+          <OtpInput idPrefix="redeem-code" label={tDoc('shareCodeLabel')} value={code} onChange={setCode} invalid={error !== null} />
         </div>
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || code.length !== 6}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"
         >
           <Unlock className="h-4 w-4" />

@@ -143,6 +143,12 @@ import {
   PrescriptionDetailSchema,
 } from '../src/schemas/prescriptions.js';
 import {
+  VisionLabReportResponseSchema,
+  VisionMedicineBoxResponseSchema,
+  VisionPrescriptionOcrResponseSchema,
+  VisionUploadRequestSchema,
+} from '../src/schemas/ai.js';
+import {
   AcquireLeaseRequestSchema,
   AcquireLeaseResponseSchema,
   DispenseRequestSchema,
@@ -969,6 +975,51 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     security: authSec,
     request: { params: IdParamSchema, body: jsonBody(DispenseRequestSchema) },
     responses: { 201: { description: 'Dispensed', ...jsonBody(DispenseResponseSchema) }, 409: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/ai/vision/lab-report',
+    summary: 'Smart Vision: analyse a lab report photo (abnormal values + Egyptian Arabic explanation)',
+    description: 'Mode `lab_report`. Image is hashed (SHA-256) and the AI cache is checked first (a repeated image costs 0 tokens); output is capped at 400 tokens; counted against the daily vision quota; audit-logged without the image.',
+    tags: ['AI'],
+    security: authSec,
+    request: { body: { content: { 'multipart/form-data': { schema: VisionUploadRequestSchema } } } },
+    responses: {
+      200: { description: 'Structured analysis', ...jsonBody(VisionLabReportResponseSchema) },
+      401: PROBLEM_RESPONSE,
+      422: PROBLEM_RESPONSE,
+      429: PROBLEM_RESPONSE,
+    },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/ai/vision/prescription-ocr',
+    summary: 'Smart Vision: digitise a paper prescription photo',
+    description: 'Mode `paper_rx`. Image is hashed (SHA-256) and the AI cache is checked first (a repeated image costs 0 tokens); output is capped at 400 tokens; counted against the daily vision quota; audit-logged without the image.',
+    tags: ['AI'],
+    security: authSec,
+    request: { body: { content: { 'multipart/form-data': { schema: VisionUploadRequestSchema } } } },
+    responses: {
+      200: { description: 'Structured analysis', ...jsonBody(VisionPrescriptionOcrResponseSchema) },
+      401: PROBLEM_RESPONSE,
+      422: PROBLEM_RESPONSE,
+      429: PROBLEM_RESPONSE,
+    },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/ai/vision/medicine-box',
+    summary: 'Smart Vision: identify a medicine box and cross-check allergies and active medications locally',
+    description: 'Mode `medicine_box`. Image is hashed (SHA-256) and the AI cache is checked first (a repeated image costs 0 tokens); output is capped at 400 tokens; counted against the daily vision quota; audit-logged without the image.',
+    tags: ['AI'],
+    security: authSec,
+    request: { body: { content: { 'multipart/form-data': { schema: VisionUploadRequestSchema } } } },
+    responses: {
+      200: { description: 'Structured analysis', ...jsonBody(VisionMedicineBoxResponseSchema) },
+      401: PROBLEM_RESPONSE,
+      422: PROBLEM_RESPONSE,
+      429: PROBLEM_RESPONSE,
+    },
   });
   registry.registerPath({
     method: 'post',

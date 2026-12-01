@@ -13295,6 +13295,1086 @@ paths:
                   - instance
                   - request_id
                 additionalProperties: false
+  /v1/ai/vision/lab-report:
+    post:
+      summary: >-
+        Smart Vision: analyse a lab report photo (abnormal values + Egyptian
+        Arabic explanation)
+      description: >-
+        Mode `lab_report`. Image is hashed (SHA-256) and the AI cache is checked
+        first (a repeated image costs 0 tokens); output is capped at 400 tokens;
+        counted against the daily vision quota; audit-logged without the image.
+      tags:
+        - AI
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: Compressed photo (JPEG/PNG/WebP, max 1024 px, <= 1.5 MB)
+                locale:
+                  type: string
+                  enum:
+                    - ar
+                    - en
+                  default: ar
+              required:
+                - image
+              additionalProperties: false
+      responses:
+        '200':
+          description: Structured analysis
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  summary:
+                    type: string
+                  abnormal_values:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        test_name:
+                          type: string
+                        value:
+                          type: string
+                        status:
+                          type: string
+                          enum:
+                            - high
+                            - low
+                            - critical
+                            - normal
+                        meaning:
+                          type: string
+                      required:
+                        - test_name
+                        - value
+                        - status
+                        - meaning
+                      additionalProperties: false
+                  recommended_specialty_code:
+                    type: string
+                  next_steps:
+                    type: array
+                    items:
+                      type: string
+                  provider:
+                    type: string
+                    enum:
+                      - gemini
+                      - groq
+                      - deterministic_fallback
+                      - cache
+                  image_hash:
+                    type: string
+                required:
+                  - summary
+                  - abnormal_values
+                  - recommended_specialty_code
+                  - next_steps
+                  - provider
+                  - image_hash
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+        '429':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+  /v1/ai/vision/prescription-ocr:
+    post:
+      summary: 'Smart Vision: digitise a paper prescription photo'
+      description: >-
+        Mode `paper_rx`. Image is hashed (SHA-256) and the AI cache is checked
+        first (a repeated image costs 0 tokens); output is capped at 400 tokens;
+        counted against the daily vision quota; audit-logged without the image.
+      tags:
+        - AI
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: Compressed photo (JPEG/PNG/WebP, max 1024 px, <= 1.5 MB)
+                locale:
+                  type: string
+                  enum:
+                    - ar
+                    - en
+                  default: ar
+              required:
+                - image
+              additionalProperties: false
+      responses:
+        '200':
+          description: Structured analysis
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  medications:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        raw_name:
+                          type: string
+                        matched_drug_id:
+                          type:
+                            - string
+                            - 'null'
+                        matched_generic_name:
+                          type:
+                            - string
+                            - 'null'
+                        dose:
+                          type:
+                            - string
+                            - 'null'
+                        frequency:
+                          type:
+                            - string
+                            - 'null'
+                        duration_days:
+                          type:
+                            - number
+                            - 'null'
+                      required:
+                        - raw_name
+                  notes:
+                    type: string
+                  provider:
+                    type: string
+                    enum:
+                      - gemini
+                      - groq
+                      - deterministic_fallback
+                      - cache
+                  image_hash:
+                    type: string
+                required:
+                  - medications
+                  - notes
+                  - provider
+                  - image_hash
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+        '429':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+  /v1/ai/vision/medicine-box:
+    post:
+      summary: >-
+        Smart Vision: identify a medicine box and cross-check allergies and
+        active medications locally
+      description: >-
+        Mode `medicine_box`. Image is hashed (SHA-256) and the AI cache is
+        checked first (a repeated image costs 0 tokens); output is capped at 400
+        tokens; counted against the daily vision quota; audit-logged without the
+        image.
+      tags:
+        - AI
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: Compressed photo (JPEG/PNG/WebP, max 1024 px, <= 1.5 MB)
+                locale:
+                  type: string
+                  enum:
+                    - ar
+                    - en
+                  default: ar
+              required:
+                - image
+              additionalProperties: false
+      responses:
+        '200':
+          description: Structured analysis
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detected_brand:
+                    type: string
+                  detected_generic:
+                    type: string
+                  matched_drug_id:
+                    type:
+                      - string
+                      - 'null'
+                  usage_summary:
+                    type: string
+                  timing:
+                    type: string
+                  allergy_warnings:
+                    type: array
+                    items:
+                      type: string
+                  medication_warnings:
+                    type: array
+                    items:
+                      type: string
+                  provider:
+                    type: string
+                    enum:
+                      - gemini
+                      - groq
+                      - deterministic_fallback
+                      - cache
+                  image_hash:
+                    type: string
+                required:
+                  - detected_brand
+                  - detected_generic
+                  - matched_drug_id
+                  - usage_summary
+                  - timing
+                  - allergy_warnings
+                  - medication_warnings
+                  - provider
+                  - image_hash
+                additionalProperties: false
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+        '429':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
   /v1/pharmacy/face-verifications:
     post:
       summary: 1:1 presence face check at pharmacy counter

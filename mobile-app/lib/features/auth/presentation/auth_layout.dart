@@ -99,7 +99,7 @@ class AuthLayout extends StatelessWidget {
             children: <Widget>[
               Positioned.fill(
                 child: IgnorePointer(
-                  child: CustomPaint(painter: _LatticePainter(colors.primary)),
+                  child: CustomPaint(painter: LatticePainter(colors.primary)),
                 ),
               ),
               if (split)
@@ -150,7 +150,7 @@ class _Showcase extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const _LivingShield(),
+                  const LivingShield(),
                   const SizedBox(height: 20),
                   Text(
                     l10n.authShowcaseKicker,
@@ -208,8 +208,8 @@ class _Showcase extends StatelessWidget {
 
 /// Faint interlaced eight-point-star lattice (the geometry of Egyptian mashrabiya screens and tile
 /// work), drawn very softly so it adds depth without decoration noise.
-class _LatticePainter extends CustomPainter {
-  const _LatticePainter(this.color);
+class LatticePainter extends CustomPainter {
+  const LatticePainter(this.color);
 
   final Color color;
 
@@ -240,18 +240,18 @@ class _LatticePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _LatticePainter old) => old.color != color;
+  bool shouldRepaint(covariant LatticePainter old) => old.color != color;
 }
 
 /// Brand shield with a slow heartbeat: a soft expanding ring and an ECG line that draws itself.
-class _LivingShield extends StatefulWidget {
-  const _LivingShield();
+class LivingShield extends StatefulWidget {
+  const LivingShield({super.key});
 
   @override
-  State<_LivingShield> createState() => _LivingShieldState();
+  State<LivingShield> createState() => LivingShieldState();
 }
 
-class _LivingShieldState extends State<_LivingShield>
+class LivingShieldState extends State<LivingShield>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl = AnimationController(
     vsync: this,

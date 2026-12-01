@@ -168,6 +168,8 @@ void main() {
     GoRouter.of(ctx).go('/terms');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('terms-screen')), findsOneWidget);
+    // The sections are in a lazy list below the hero card: scroll to it like a reader would.
+    await tester.scrollUntilVisible(find.text(ar.legalTermsS2H), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text(ar.legalTermsS2H), findsOneWidget);
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/privacy');
     await tester.pumpAndSettle();

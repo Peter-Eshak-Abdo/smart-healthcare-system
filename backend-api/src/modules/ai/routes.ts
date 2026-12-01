@@ -22,6 +22,7 @@ import { runSmartSearch } from '../../ai/search/smart-search.js';
 import { getAiTelemetrySummary } from '../../ai/telemetry.js';
 import {
   analyzeLabReportImage,
+  assertVisionImage,
   digitizePaperPrescription,
   scanMedicineBoxImage,
 } from '../../ai/vision/vision-engines.js';
@@ -63,6 +64,19 @@ function ageBandOf(dob: string | null | undefined): string {
 
 export function aiRoutes(deps: AppDeps): Router {
   const router = Router();
+
+  /** Non-PII audit trail for every vision analysis: who, which mode, which provider. Never the image. */
+  const auditVision = async (
+    auth: Parameters<typeof writeAuditLog>[1],
+    mode: 'lab_report' | 'paper_rx' | 'medicine_box',
+    provider: string,
+  ): Promise<void> => {
+    await writeAuditLog(deps.db, auth, {
+      action: 'AI_VISION_ANALYZED',
+      resourceType: 'ai_vision',
+      metadata: { mode, provider },
+    });
+  };
 
   // 1. Dynamic AI Smart Search & Symptom-to-Specialty Triage Routing (0-token local BM25)
   router.get(
@@ -261,11 +275,12 @@ export function aiRoutes(deps: AppDeps): Router {
         });
         const out = await analyzeLabReportImage(deps.env, {
           imageBuffer: file.buffer,
-          mimeType: file.mimetype || 'image/jpeg',
+          mimeType: assertVisionImage(file.mimetype, file.buffer),
           locale,
           db: deps.db,
           role: auth.role,
         });
+        await auditVision(auth, 'lab_report', out.provider);
         res.status(200).json(out);
       } catch (err) {
         next(err);
@@ -294,11 +309,12 @@ export function aiRoutes(deps: AppDeps): Router {
         });
         const out = await digitizePaperPrescription(deps.env, {
           imageBuffer: file.buffer,
-          mimeType: file.mimetype || 'image/jpeg',
+          mimeType: assertVisionImage(file.mimetype, file.buffer),
           locale,
           db: deps.db,
           role: auth.role,
         });
+        await auditVision(auth, 'paper_rx', out.provider);
         res.status(200).json(out);
       } catch (err) {
         next(err);
@@ -327,25 +343,31 @@ export function aiRoutes(deps: AppDeps): Router {
         });
 
         let patientAllergies: Array<{ allergen_code?: string | null }> = [];
+        let activeMedications: Array<{ drug_id?: string | null; drug_display?: string | null }> = [];
         if (deps.db && auth.role === 'patient') {
           const recSnap = await deps.db
             .collection(COLLECTIONS.medicalRecords)
             .where('patient_id', '==', auth.userId)
             .get();
-          patientAllergies = recSnap.docs
-            .map((d) => d.data() as MedicalRecordDoc)
+          const records = recSnap.docs.map((d) => d.data() as MedicalRecordDoc);
+          patientAllergies = records
             .filter((r) => r.kind === 'allergy' && r.status !== 'refuted')
             .map((r) => ({ allergen_code: r.allergen_code ?? null }));
+          activeMedications = records
+            .filter((r) => r.kind === 'medication' && r.status !== 'refuted' && (!r.until || r.until > new Date().toISOString().slice(0, 10)))
+            .map((r) => ({ drug_id: r.drug_id ?? null, drug_display: r.drug_display ?? null }));
         }
 
         const out = await scanMedicineBoxImage(deps.env, {
           imageBuffer: file.buffer,
-          mimeType: file.mimetype || 'image/jpeg',
+          mimeType: assertVisionImage(file.mimetype, file.buffer),
           locale,
           patientAllergies,
+          activeMedications,
           db: deps.db,
           role: auth.role,
         });
+        await auditVision(auth, 'medicine_box', out.provider);
         res.status(200).json(out);
       } catch (err) {
         next(err);

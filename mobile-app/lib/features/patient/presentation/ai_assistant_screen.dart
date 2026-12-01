@@ -13,6 +13,7 @@ import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/ai_orb.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
+import 'assistant_fallbacks.dart';
 
 class _ChatEntry {
   const _ChatEntry({
@@ -105,6 +106,18 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     final String text = _inputCtrl.text.trim();
     if (text.isEmpty || _sending) return;
 
+    // Local safety net: never send self-harm text to the AI. 0 tokens, works offline.
+    if (detectSelfHarm(text)) {
+      _inputCtrl.clear();
+      await HapticService.heavy();
+      final Map<String, Object?>? contact = await _trustedContact();
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (BuildContext _) => CalmCrisisScreen(trustedContact: contact)),
+      );
+      return;
+    }
+
     _inputCtrl.clear();
     setState(() {
       _messages.add(_ChatEntry(isUser: true, text: text));
@@ -181,10 +194,42 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
         }
         return;
       }
+      if (isAiUnavailable(e)) {
+        await _manualSpecialty();
+        return;
+      }
       await showProblemSheet(context, e, onRetry: () => _deliver(text));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
+  }
+
+  /// Highest-priority contact the patient allowed paramedics to see. Best-effort, never blocks the crisis screen.
+  Future<Map<String, Object?>?> _trustedContact() async {
+    try {
+      final Map<String, Object?> res = await _repo.listEmergencyContacts().timeout(const Duration(seconds: 3));
+      return pickTrustedContact(res['data']);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The AI is down: let the patient pick the specialty themselves and show it like a normal recommendation.
+  Future<void> _manualSpecialty() async {
+    final ({String code, String ar, String en})? pick = await showSpecialtyPickerSheet(context);
+    if (pick == null || !mounted) return;
+    final bool ar = Localizations.localeOf(context).languageCode == 'ar';
+    setState(() {
+      _messages.add(
+        _ChatEntry(
+          isUser: false,
+          text: ar
+              ? 'تمام. اخترت ${pick.ar}. احجز مع دكتور ${pick.ar} وقوله على الأعراض. ولو الحالة طارئة اتصل 123 فوراً.'
+              : 'Okay, you chose ${pick.en}. Book a ${pick.en} visit and describe your symptoms. If it is an emergency, call 123 now.',
+          specialty: ar ? pick.ar : pick.en,
+        ),
+      );
+    });
   }
 
   Future<void> _call123() async {
@@ -405,7 +450,9 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
             ),
           ),
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16),
+          // The shell's floating tab bar overlays the body (extendBody), and Scaffold reports its
+          // height through MediaQuery.padding — without this the input sat underneath the bar.
+          padding: EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16 + MediaQuery.paddingOf(context).bottom),
           child: Row(
             children: <Widget>[
               Expanded(

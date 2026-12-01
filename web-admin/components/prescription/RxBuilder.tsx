@@ -7,6 +7,7 @@ import type {
 } from '@smarthealth/contracts';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { CheckCircle2, FileSignature, Lock, Printer, Search, Trash2 } from 'lucide-react';
+import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -14,8 +15,10 @@ import type { z } from 'zod';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { OverrideDialog } from '@/components/prescription/OverrideDialog';
 import { SafetyAlertBanner } from '@/components/prescription/SafetyAlertBanner';
+import { RxAuthenticitySeal } from '@/components/three/RxAuthenticitySeal';
 import { apiFetch } from '@/lib/api/client';
 import { isApiErrorCode } from '@/lib/api/errors';
+import { detectMotionTier } from '@/lib/motion/tier';
 import { getFirebaseIdToken, syncFirebaseSessionCookie } from '@/lib/firebase/client';
 import { useRxBuilderStore, type DraftRxItem } from '@/stores/rx-builder.store';
 
@@ -34,6 +37,27 @@ const FREQUENCIES: Array<DraftRxItem['frequency']> = [
   'once',
   'weekly',
 ];
+
+/** Animated Ed25519 stamp: slams in as "signing", then settles to "authentic" (the server has already signed). */
+function IssuedStamp({ arabic }: { arabic: boolean }) {
+  const [state, setState] = useState<'verifying' | 'authentic'>('verifying');
+  const still = detectMotionTier() === 'C';
+  useEffect(() => {
+    const id = window.setTimeout(() => setState('authentic'), still ? 0 : 900);
+    return () => window.clearTimeout(id);
+  }, [still]);
+  return (
+    <motion.div
+      data-testid="rx-stamp"
+      className="mx-auto mb-4 w-fit"
+      initial={still ? {} : { scale: 1.8, rotate: -14, opacity: 0 }}
+      animate={{ scale: 1, rotate: 0, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+    >
+      <RxAuthenticitySeal state={state} size={132} arabic={arabic} />
+    </motion.div>
+  );
+}
 
 export function RxBuilder({
   patientId,
@@ -193,6 +217,7 @@ export function RxBuilder({
     const prefix = locale === 'ar' ? '' : '/en';
     return (
       <div className="rounded-2xl border border-success/50 bg-success-surface p-6">
+        <IssuedStamp arabic={locale === 'ar'} />
         <div className="flex items-center gap-3 text-success">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
           <h2 className="text-xl font-bold text-foreground">{tRx('issuedSuccess')}</h2>
@@ -422,7 +447,7 @@ export function RxBuilder({
 
         {issueMutation.error ? <ProblemAlert error={issueMutation.error} /> : null}
 
-        <div className="sticky bottom-4 flex items-center justify-between sh-glass rounded-2xl/95 p-4 shadow-lg backdrop-blur">
+        <div className="sticky bottom-24 z-30 flex items-center justify-between gap-3 sh-glass rounded-2xl p-4 shadow-lg backdrop-blur md:bottom-4">
           <span className="clinical-num text-sm text-muted-foreground">
             {draft.items.length} item(s) · {blockingMissingCount} blocking alert(s)
           </span>
@@ -459,6 +484,14 @@ export function RxBuilder({
                 <span>{tRx('manualAttest')}</span>
               </label>
             </div>
+          ) : null}
+
+          {draft.items.length === 0 ? (
+            <p className="mt-3 text-xs leading-6 text-muted-foreground" data-testid="safety-idle">
+              {locale === 'ar'
+                ? 'ضيف دواء وهنفحص الحساسية والتداخلات والجرعات فوراً.'
+                : 'Add a drug and allergies, interactions and dosing are checked instantly.'}
+            </p>
           ) : null}
 
           {!safetyQuery.isFetching && !isUnavailable && draft.items.length > 0 && alerts.length === 0 ? (

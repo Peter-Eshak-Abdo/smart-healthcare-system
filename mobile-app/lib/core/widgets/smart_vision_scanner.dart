@@ -75,6 +75,14 @@ class _SmartVisionScannerState extends State<SmartVisionScanner>
       children: <Widget>[
         SegmentedButton<VisionMode>(
           showSelectedIcon: false,
+          // Explicit colors: the default selected fill is a dark tint, which left the selected
+          // label (dark on dark) nearly unreadable in the Dark theme.
+          style: SegmentedButton.styleFrom(
+            foregroundColor: colors.foreground,
+            selectedBackgroundColor: colors.primary,
+            selectedForegroundColor: colors.primaryForeground,
+            side: BorderSide(color: colors.border),
+          ),
           segments: VisionMode.values
               .map(
                 (VisionMode m) => ButtonSegment<VisionMode>(

@@ -8,6 +8,7 @@ import {
   Globe,
   LogOut,
   Moon,
+  ScanLine,
   ShieldAlert,
   ShieldCheck,
   Sun,
@@ -19,6 +20,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useThemeMode } from '@/components/providers/AppProviders';
+import { IdleLock } from '@/components/shell/IdleLock';
 import { LogoMark } from '@/components/brand/Logo';
 import { OfflineRibbon } from '@/components/common/OfflineRibbon';
 import { signOutFirebaseBrowser } from '@/lib/firebase/client';
@@ -59,6 +61,8 @@ export function AppShell({
   const warnBeforeMs = 60_000;
   const [warnSeconds, setWarnSeconds] = useState<number | null>(null);
   const [lastActivity, setLastActivity] = useState<number>(() => Date.now());
+  // After the idle window the console is blurred and asks for re-auth; it is NOT unmounted, so unsaved drafts survive.
+  const [locked, setLocked] = useState(false);
 
   const handleLogout = useCallback(async () => {
     await signOutFirebaseBrowser();
@@ -69,7 +73,7 @@ export function AppShell({
   }, [clearDrafts, locale, queryClient, router]);
 
   useEffect(() => {
-    if (portal === 'er') return;
+    if (portal === 'er' || locked) return;
     const bump = () => {
       setLastActivity(Date.now());
       setWarnSeconds(null);
@@ -81,7 +85,8 @@ export function AppShell({
     const timer = window.setInterval(() => {
       const remaining = timeoutMs - (Date.now() - lastActivity);
       if (remaining <= 0) {
-        void handleLogout();
+        setWarnSeconds(null);
+        setLocked(true);
       } else if (remaining <= warnBeforeMs) {
         setWarnSeconds(Math.ceil(remaining / 1000));
       }
@@ -90,7 +95,7 @@ export function AppShell({
       for (const ev of events) window.removeEventListener(ev, bump);
       window.clearInterval(timer);
     };
-  }, [handleLogout, lastActivity, portal, timeoutMs]);
+  }, [lastActivity, locked, portal, timeoutMs]);
 
   const toggleLocale = () => {
     const nextLocale = locale === 'ar' ? 'en' : 'ar';
@@ -109,6 +114,7 @@ export function AppShell({
           { href: `${prefix}/patient/access`, label: tPortal('access'), icon: <ShieldCheck className="h-4 w-4" /> },
           { href: `${prefix}/patient/contacts`, label: tPortal('contacts'), icon: <Users className="h-4 w-4" /> },
           { href: `${prefix}/patient/assistant`, label: tPortal('assistant'), icon: <ShieldAlert className="h-4 w-4" /> },
+          { href: `${prefix}/patient/scanner`, label: tPortal('scanner'), icon: <ScanLine className="h-4 w-4" /> },
         ]
       : portal === 'doctor'
       ? [
@@ -133,8 +139,14 @@ export function AppShell({
               { href: `${prefix}/admin/security-flags`, label: tNavAdm('securityFlags'), icon: <ShieldCheck className="h-4 w-4" /> },
             ];
 
+  // Longest matching nav href wins, so /doctor/patients/123 highlights "Patients", not "Dashboard".
+  const currentNav = [...navItems]
+    .sort((a, b) => b.href.length - a.href.length)
+    .find((i) => pathname === i.href || pathname.startsWith(`${i.href}/`));
+
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <>
+    <div id="app-shell-content" data-portal={portal} className="min-h-screen bg-background text-foreground flex flex-col">
       <OfflineRibbon message={tErr('OFFLINE')} />
       <div className="flex flex-1">
         <aside className="no-print hidden md:flex w-64 shrink-0 flex-col border-e border-border sh-glass p-4">
@@ -238,20 +250,40 @@ export function AppShell({
             </div>
           </header>
 
-          <main className="flex-1 p-4 pb-28 md:p-6 md:pb-6">{children}</main>
+          <main className="sh-portal-glow sh-lattice flex-1 p-4 pb-28 md:p-6 md:pb-6">
+            {currentNav && portal !== 'er' ? (
+              <div
+                data-testid="portal-hero"
+                className="sh-portal-hero no-print mb-5 flex items-center gap-3 rounded-2xl px-4 py-3"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card/80 text-[color:var(--portal-a)] shadow-sm">
+                  {currentNav.icon}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-display text-base font-extrabold text-foreground">{currentNav.label}</p>
+                  <p className="truncate text-xs text-muted-foreground">{subtitle ?? tApp('tagline')}</p>
+                </div>
+              </div>
+            ) : null}
+            {children}
+          </main>
 
           <nav
             aria-label={portal}
-            className="no-print sh-glass fixed inset-x-3 bottom-3 z-40 flex items-stretch justify-around rounded-2xl p-1 shadow-xl md:hidden"
+            className="no-print sh-glass fixed inset-x-3 bottom-3 z-40 flex items-stretch gap-1 overflow-x-auto rounded-2xl p-1 shadow-xl [scrollbar-width:none] md:hidden"
           >
-            {navItems.slice(0, 5).map((item) => {
-              const active = pathname === item.href || pathname === `${item.href}/`;
+            {/* Every destination stays reachable (the admin portal has six); the strip scrolls instead of dropping items. */}
+            {navItems.map((item) => {
+              const active = currentNav?.href === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href as never}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-12 min-w-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-semibold ${
+                  ref={(el) => {
+                    if (active) el?.scrollIntoView({ inline: 'center', block: 'nearest' });
+                  }}
+                  className={`flex min-h-12 min-w-[4.6rem] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-semibold ${
                     active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
                   }`}
                 >
@@ -298,5 +330,16 @@ export function AppShell({
         </div>
       ) : null}
     </div>
+    <IdleLock
+      locked={locked}
+      arabic={locale === 'ar'}
+      onUnlock={() => {
+        setLastActivity(Date.now());
+        setWarnSeconds(null);
+        setLocked(false);
+      }}
+      onSignOut={() => void handleLogout()}
+    />
+    </>
   );
 }
