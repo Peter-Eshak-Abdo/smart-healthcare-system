@@ -9,6 +9,10 @@ import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/sh_bdi.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/widgets/sh_surfaces.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/countdown_ring.dart';
+import '../../../core/widgets/rx_authenticity_seal.dart';
+import '../../../core/widgets/sh_motion.dart';
 
 class RxDispenseScreen extends ConsumerStatefulWidget {
   const RxDispenseScreen({
@@ -115,6 +119,13 @@ class _RxDispenseScreenState extends ConsumerState<RxDispenseScreen> {
         ? rxRaw['items'] as List<Object?>
         : const <Object?>[];
 
+    final bool ar = Localizations.localeOf(context).languageCode == 'ar';
+    final RxSealState seal = _detail == null
+        ? RxSealState.verifying
+        : _offline
+        ? RxSealState.offline
+        : RxSealState.authentic;
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.rxDispenseBtn)),
       body: ShAdaptiveBody(
@@ -122,64 +133,214 @@ class _RxDispenseScreenState extends ConsumerState<RxDispenseScreen> {
           child: ListView(
             padding: const EdgeInsetsDirectional.all(16),
             children: <Widget>[
-              if (_offline)
-                Card(
-                  color: colors.warning.withValues(alpha: 0.16),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.all(12),
-                    child: Text(l10n.rxOfflineWarn),
-                  ),
-                ),
-              for (final Object? item in items)
-                if (item is Map<Object?, Object?>)
-                  Card(
-                    margin: const EdgeInsetsDirectional.only(bottom: 10),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.all(14),
+              // Counter header: authenticity seal + the 15-minute dispensing context ring.
+              ShGlassCard(
+                radius: ShRadii.xl,
+                holographic: true,
+                child: Row(
+                  children: <Widget>[
+                    RxAuthenticitySeal(state: seal, size: 112),
+                    const SizedBox(width: 16),
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          ShBdi(
-                            (item['drug']
-                                        as Map<
-                                          Object?,
-                                          Object?
-                                        >?)?['brand_name']
-                                    ?.toString() ??
-                                '',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          Text(
+                            seal == RxSealState.offline
+                                ? (ar ? 'أوفلاين — نسخة محفوظة' : 'Offline — saved copy')
+                                : (ar ? 'روشتة أصلية وموثّقة رقمياً' : 'Genuine, digitally signed'),
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          Slider(
-                            value:
-                                _quantities[item['id']?.toString() ?? ''] ?? 0,
-                            min: 0,
-                            max: ((item['quantity_remaining'] as num?) ?? 1)
-                                .toDouble(),
-                            onChanged: (double v) {
-                              setState(() {
-                                _quantities[item['id']?.toString() ?? ''] = v
-                                    .roundToDouble();
-                              });
-                            },
+                          const SizedBox(height: 4),
+                          Text(
+                            ar
+                                ? 'الصرف متاح لمدة 15 دقيقة من التحقق.'
+                                : 'Dispensing stays open for 15 minutes after verification.',
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
                       ),
                     ),
-                  ),
-              CheckboxListTile(
-                title: Text(AppLocalizations.of(context).rxCounsellingGiven),
-                value: _counselling,
-                onChanged: (bool? v) =>
-                    setState(() => _counselling = v ?? false),
+                    CountdownRing(
+                      total: const Duration(minutes: 15),
+                      size: 84,
+                      label: ar ? 'متبقي' : 'left',
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              FilledButton(
+              const SizedBox(height: 14),
+              if (_offline)
+                Container(
+                  margin: const EdgeInsetsDirectional.only(bottom: 12),
+                  padding: const EdgeInsetsDirectional.all(14),
+                  decoration: BoxDecoration(
+                    color: colors.warningSurface,
+                    borderRadius: BorderRadius.circular(ShRadii.md),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.cloud_off_outlined, color: colors.warning),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(l10n.rxOfflineWarn)),
+                    ],
+                  ),
+                ),
+              for (final (int i, Object? item) in items.indexed)
+                if (item is Map<Object?, Object?>)
+                  ShStaggerIn(
+                    index: i,
+                    child: _MedicationCard(
+                      name:
+                          (item['drug'] as Map<Object?, Object?>?)?['brand_name']
+                              ?.toString() ??
+                          '',
+                      remaining: ((item['quantity_remaining'] as num?) ?? 1)
+                          .toDouble(),
+                      value: _quantities[item['id']?.toString() ?? ''] ?? 0,
+                      onChanged: (double v) => setState(() {
+                        _quantities[item['id']?.toString() ?? ''] = v;
+                      }),
+                    ),
+                  ),
+              Container(
+                margin: const EdgeInsetsDirectional.only(top: 4, bottom: 12),
+                decoration: BoxDecoration(
+                  color: colors.raised,
+                  borderRadius: BorderRadius.circular(ShRadii.md),
+                ),
+                child: SwitchListTile(
+                  title: Text(AppLocalizations.of(context).rxCounsellingGiven),
+                  value: _counselling,
+                  onChanged: (bool v) => setState(() => _counselling = v),
+                ),
+              ),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                ),
                 onPressed: _offline || _submitting ? null : _dispense,
-                child: Text(l10n.rxDispenseBtn),
+                icon: const Icon(Icons.check_circle_outline),
+                label: Text(l10n.rxDispenseBtn),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Tactile medication card: pill icon, name, remaining quantity, a +/- stepper and the two quick
+/// partial-dispensing chips (`اتصرف` = all remaining, `مش متوفر عندي` = none).
+class _MedicationCard extends StatelessWidget {
+  const _MedicationCard({
+    required this.name,
+    required this.remaining,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String name;
+  final double remaining;
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ShColors c = context.shColors;
+    final bool ar = Localizations.localeOf(context).languageCode == 'ar';
+    final bool all = value >= remaining && remaining > 0;
+    final bool none = value == 0;
+    return Container(
+      margin: const EdgeInsetsDirectional.only(bottom: 12),
+      padding: const EdgeInsetsDirectional.all(16),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: BorderRadius.circular(ShRadii.lg),
+        border: Border.all(
+          color: all ? c.success : c.border,
+          width: all ? 2 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: c.successSurface,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.medication_outlined, color: c.success),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    ShBdi(
+                      name,
+                      style: ShFonts.numberStyle(
+                        color: c.foreground,
+                        size: 16,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '${ar ? 'المتبقي' : 'Remaining'}: ${remaining.toStringAsFixed(0)}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              IconButton.filledTonal(
+                tooltip: ar ? 'أقل' : 'Less',
+                onPressed: value > 0 ? () => onChanged(value - 1) : null,
+                icon: const Icon(Icons.remove),
+              ),
+              SizedBox(
+                width: 44,
+                child: Text(
+                  value.toStringAsFixed(0),
+                  textAlign: TextAlign.center,
+                  style: ShFonts.numberStyle(
+                    color: c.foreground,
+                    size: 22,
+                    weight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              IconButton.filledTonal(
+                tooltip: ar ? 'أكتر' : 'More',
+                onPressed: value < remaining ? () => onChanged(value + 1) : null,
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: <Widget>[
+              FilterChip(
+                selected: all,
+                showCheckmark: true,
+                avatar: const Icon(Icons.check, size: 16),
+                label: Text(ar ? 'اتصرف' : 'Dispense all'),
+                onSelected: (_) => onChanged(remaining),
+              ),
+              FilterChip(
+                selected: none,
+                avatar: const Icon(Icons.block, size: 16),
+                label: Text(ar ? 'مش متوفر عندي' : 'Not in stock'),
+                onSelected: (_) => onChanged(0),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

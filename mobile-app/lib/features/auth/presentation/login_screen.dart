@@ -70,6 +70,55 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final Locale locale = ref.watch(localeProvider);
 
     return AuthLayout(
+      dock: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          // Emergency card dock: reachable without signing in, so it gets its own prominent tile.
+          Material(
+            color: colors.dangerSurface,
+            borderRadius: BorderRadius.circular(ShRadii.md),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(ShRadii.md),
+              onTap: () => context.push('/card'),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.medical_information_outlined, color: colors.danger),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l10n.authOfflineCardBtn,
+                        style: ShFonts.bodyStyle(
+                          color: colors.foreground,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.chevron_left, color: colors.mutedForeground),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (kIsWeb) ...<Widget>[
+            const SizedBox(height: 10),
+            Align(
+              child: ActionChip(
+                avatar: const Icon(Icons.android_rounded, size: 18),
+                label: Text(l10n.authDownloadAndroidApk),
+                onPressed: () => PlatformServices.openExternalUri(
+                  FirebaseConfig.androidApkDownloadUrl,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
       title: l10n.authLoginTitle,
       subtitle: l10n.appTagline,
       actions: <Widget>[
@@ -151,22 +200,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          OutlinedButton.icon(
-            onPressed: () => context.push('/card'),
-            icon: Icon(Icons.medical_information_outlined, color: colors.info),
-            label: Text(l10n.authOfflineCardBtn),
-          ),
-          if (kIsWeb) ...<Widget>[
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: () => PlatformServices.openExternalUri(
-                FirebaseConfig.androidApkDownloadUrl,
-              ),
-              icon: const Icon(Icons.android_rounded),
-              label: Text(l10n.authDownloadAndroidApk),
-            ),
-          ],
         ],
       ),
     );

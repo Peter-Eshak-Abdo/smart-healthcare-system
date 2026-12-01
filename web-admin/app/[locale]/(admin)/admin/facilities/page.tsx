@@ -74,12 +74,12 @@ export default function AdminFacilitiesPage() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={isEn ? 'Facility name' : 'اسم المستشفى أو الصيدلية'}
-          className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+          className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
         />
         <select
           value={type}
           onChange={(e) => setType(e.target.value as typeof type)}
-          className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+          className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
         >
           <option value="hospital">hospital</option>
           <option value="clinic">clinic</option>
@@ -90,7 +90,7 @@ export default function AdminFacilitiesPage() {
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           placeholder={isEn ? 'Address' : 'العنوان'}
-          className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+          className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
         />
         <button
           type="submit"

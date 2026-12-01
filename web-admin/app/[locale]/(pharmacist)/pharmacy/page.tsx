@@ -174,7 +174,7 @@ export default function PharmacyVerifyPage() {
           id="pharmacy-facility-select"
           value={selectedPharmacyId}
           onChange={(e) => setSelectedPharmacyId(e.target.value)}
-          className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+          className="mt-2 w-full rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
         >
           {facilities.map((f) => (
             <option key={f.id} value={f.id}>
@@ -272,7 +272,7 @@ export default function PharmacyVerifyPage() {
                     value={rxNumber}
                     onChange={(e) => setRxNumber(e.target.value)}
                     placeholder="RX-2026-000102"
-                    className="clinical-num w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm"
+                    className="clinical-num w-full rounded-xl sh-field sh-field-focus px-3 py-2 font-mono text-sm"
                     dir="ltr"
                   />
                 </div>
@@ -286,7 +286,7 @@ export default function PharmacyVerifyPage() {
                     value={paperCode}
                     onChange={(e) => setPaperCode(e.target.value)}
                     placeholder="K7M2P9"
-                    className="clinical-num w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm uppercase"
+                    className="clinical-num w-full rounded-xl sh-field sh-field-focus px-3 py-2 font-mono text-sm uppercase"
                     dir="ltr"
                   />
                 </div>
@@ -304,7 +304,7 @@ export default function PharmacyVerifyPage() {
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value)}
                     placeholder="123456"
-                    className="clinical-num w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm"
+                    className="clinical-num w-full rounded-xl sh-field sh-field-focus px-3 py-2 font-mono text-sm"
                     dir="ltr"
                   />
                 </div>

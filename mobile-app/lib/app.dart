@@ -18,6 +18,7 @@ import 'features/paramedic/presentation/er_profile_screen.dart';
 import 'features/paramedic/presentation/er_scan_screen.dart';
 import 'features/patient/presentation/face_enrollment_screen.dart';
 import 'features/patient/presentation/patient_onboarding_screen.dart';
+import 'features/patient/presentation/smart_vision_screen.dart';
 import 'features/patient/presentation/patient_shell.dart';
 import 'features/pharmacist/presentation/rx_dispense_screen.dart';
 import 'features/pharmacist/presentation/rx_scan_screen.dart';
@@ -120,6 +121,11 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
         path: '/p/profile',
         builder: (BuildContext context, GoRouterState state) =>
             const PatientShell(initialTab: 3),
+      ),
+      GoRoute(
+        path: '/p/vision',
+        builder: (BuildContext context, GoRouterState state) =>
+            const SmartVisionScreen(),
       ),
       GoRoute(
         path: '/p/face-enroll',

@@ -193,7 +193,7 @@ export default function ErConsolePage() {
           value={reason}
           onChange={(e) => setReason(e.target.value as typeof reason)}
           aria-label={tEr('reasonLabel')}
-          className="rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold"
+          className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm font-semibold"
         >
           {(['unconscious', 'unable_to_communicate', 'altered_mental_status', 'language_barrier', 'other'] as const).map(
             (r) => (
@@ -309,7 +309,7 @@ export default function ErConsolePage() {
                 <select
                   value={idType}
                   onChange={(e) => setIdType(e.target.value as 'national_id' | 'passport')}
-                  className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                  className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
                 >
                   <option value="national_id">{tEr('modeNationalId')}</option>
                   <option value="passport">{isEn ? 'Passport' : 'جواز سفر'}</option>
@@ -319,7 +319,7 @@ export default function ErConsolePage() {
                   value={idNumber}
                   onChange={(e) => setIdNumber(e.target.value)}
                   placeholder="29901011234567"
-                  className="clinical-num flex-1 rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm"
+                  className="clinical-num flex-1 rounded-xl sh-field sh-field-focus px-3 py-2 font-mono text-sm"
                   dir="ltr"
                 />
               </div>

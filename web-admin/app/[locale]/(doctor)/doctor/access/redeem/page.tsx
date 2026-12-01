@@ -69,7 +69,7 @@ export default function RedeemShareCodePage() {
             value={mrn}
             onChange={(e) => setMrn(e.target.value)}
             placeholder="SH-EG-000102"
-            className="clinical-num w-full rounded-xl border border-border bg-background px-3 py-2.5 font-mono text-sm uppercase outline-none focus:ring-2 focus:ring-ring"
+            className="clinical-num w-full rounded-xl sh-field sh-field-focus px-3 py-2.5 font-mono text-sm uppercase outline-none focus:ring-2 focus:ring-ring"
             dir="ltr"
           />
         </div>
@@ -87,7 +87,7 @@ export default function RedeemShareCodePage() {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="123456"
-            className="clinical-num w-full rounded-xl border border-border bg-background px-3 py-2.5 text-center font-mono text-lg tracking-widest outline-none focus:ring-2 focus:ring-ring"
+            className="clinical-num w-full rounded-xl sh-field sh-field-focus px-3 py-2.5 text-center font-mono text-lg tracking-widest outline-none focus:ring-2 focus:ring-ring"
             dir="ltr"
           />
         </div>

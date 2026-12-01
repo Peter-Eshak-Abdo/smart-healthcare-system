@@ -1,6 +1,7 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/sh_motion.dart' show shPageTransitions;
 import 'sh_colors.dart';
 
 enum ShThemeMode { light, dark, emergency, sunlight }
@@ -181,6 +182,11 @@ class AppTheme {
           borderSide: BorderSide(color: c, width: w),
         );
 
+    OutlineInputBorder softBorder(Color c) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(ShRadii.md),
+      borderSide: BorderSide(color: c, width: 0),
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -209,6 +215,7 @@ class AppTheme {
         outlineVariant: p.border,
         surfaceContainerHighest: p.muted,
       ),
+      pageTransitionsTheme: shPageTransitions,
       dividerColor: p.border,
       dividerTheme: DividerThemeData(color: p.border, space: 1),
       appBarTheme: AppBarTheme(
@@ -356,15 +363,18 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: p.card,
+        // Soft-filled "floating" fields: a tonal fill and no resting outline (high-contrast themes
+        // keep a real border because the fill alone is not enough contrast there).
+        fillColor: highContrast ? p.card : p.raised.withValues(alpha: 0.85),
         contentPadding: const EdgeInsetsDirectional.symmetric(
-          horizontal: 14,
-          vertical: 14,
+          horizontal: 16,
+          vertical: 16,
         ),
         labelStyle: ShFonts.bodyStyle(color: p.mutedForeground),
         hintStyle: ShFonts.bodyStyle(color: p.mutedForeground),
-        border: fieldBorder(p.input),
-        enabledBorder: fieldBorder(p.input),
+        prefixIconColor: p.mutedForeground,
+        border: highContrast ? fieldBorder(p.input) : softBorder(Colors.transparent),
+        enabledBorder: highContrast ? fieldBorder(p.input) : softBorder(Colors.transparent),
         focusedBorder: fieldBorder(p.ring, 2),
         errorBorder: fieldBorder(p.danger),
         focusedErrorBorder: fieldBorder(p.danger, 2),

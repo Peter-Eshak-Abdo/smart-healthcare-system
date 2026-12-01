@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_providers.dart';
@@ -36,6 +38,7 @@ class _PatientShellState extends ConsumerState<PatientShell> {
     ];
 
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         title: Text(l10n.appName),
         actions: <Widget>[
@@ -86,12 +89,22 @@ class _PatientShellState extends ConsumerState<PatientShell> {
       ),
       bottomNavigationBar: MediaQuery.sizeOf(context).width >= 840
           ? null
-          : NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (int next) {
-                setState(() => _index = next);
-              },
-              destinations: _destinations(l10n),
+          // Floating glass tab bar (UI-08 `.tabbar`): detached from the edges, blurred, rounded.
+          : Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 10),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: NavigationBar(
+                    selectedIndex: _index,
+                    onDestinationSelected: (int next) {
+                      setState(() => _index = next);
+                    },
+                    destinations: _destinations(l10n),
+                  ),
+                ),
+              ),
             ),
     );
   }

@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { LivingShield } from '@/components/brand/LivingShield';
 import { LogoMark } from '@/components/brand/Logo';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
@@ -125,11 +126,11 @@ export default function LoginPage() {
   const busy = submitting || resuming;
 
   const inputClass =
-    'w-full min-h-12 rounded-md border border-border bg-muted px-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-brand-cyan focus:ring-2 focus:ring-ring/40';
+    'w-full min-h-12 sh-field sh-field-focus px-4 text-sm text-foreground placeholder:text-muted-foreground';
 
   // Presentation below follows Stitch screens 02a/02b (split layout: form + holographic showcase).
   return (
-    <main className="grid min-h-screen grid-cols-1 bg-background lg:grid-cols-2">
+    <main className="sh-lattice grid min-h-screen grid-cols-1 bg-background lg:grid-cols-2">
       <div className="mx-auto flex w-full max-w-lg flex-col justify-center gap-6 px-6 py-12 md:px-8">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -239,8 +240,9 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <aside className="hidden flex-col items-center justify-center gap-6 border-s border-border bg-card p-12 lg:flex">
-        <div className="flex w-full max-w-md flex-col gap-5 rounded-xl border border-brand-cyan/40 bg-gradient-to-br from-primary/25 via-muted to-accent p-8 shadow-2xl">
+      <aside className="hidden flex-col items-center justify-center gap-6 border-s border-border bg-card/60 p-12 backdrop-blur lg:flex">
+        <LivingShield />
+        <div className="sh-holo flex w-full max-w-md flex-col gap-5 rounded-3xl p-8 shadow-2xl">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-brand-cyan">{tAuth('loginShowcaseKicker')}</span>
             <span

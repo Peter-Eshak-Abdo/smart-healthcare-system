@@ -8,6 +8,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/security/confirm_identity.dart';
 import '../../../core/services/haptic_service.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/ai_orb.dart';
 import '../../../l10n/app_localizations.dart';
@@ -196,53 +197,63 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     final ShColors colors = context.shColors;
 
     if (_redFlagTakeover) {
+      final ThemeData t = Theme.of(context);
       return Container(
-        color: Colors.black,
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0, -0.4),
+            radius: 1.1,
+            colors: <Color>[Color(0xFF5C0A06), Color(0xFF000000)],
+          ),
+        ),
         padding: const EdgeInsetsDirectional.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const AiOrb(state: AiOrbState.emergency, size: 96),
-            const SizedBox(height: 20),
-            Text(
-              l10n.emergencyTakeoverTitle,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFFFF3B30),
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (_messages.isNotEmpty)
+        child: SafeArea(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              const AiOrb(state: AiOrbState.emergency, size: 120),
+              const SizedBox(height: 12),
               Text(
-                _messages.last.text,
+                l10n.emergencyTakeoverTitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 16),
-              ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFFF3B30),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: 28,
-                  vertical: 16,
+                style: ShFonts.displayStyle(
+                  color: const Color(0xFFFF3B30),
+                  size: 28,
+                  weight: FontWeight.w800,
                 ),
               ),
-              onPressed: _call123,
-              icon: const Icon(Icons.call),
-              label: Text(l10n.emergencyCall123),
-            ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: () => setState(() => _redFlagTakeover = false),
-              child: Text(
-                l10n.navCommonBack,
-                style: const TextStyle(color: Colors.white70),
+              const SizedBox(height: 16),
+              if (_messages.isNotEmpty)
+                Text(
+                  _messages.last.text,
+                  textAlign: TextAlign.center,
+                  style: t.textTheme.bodyLarge?.copyWith(color: Colors.white),
+                ),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: double.infinity,
+                height: 68,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF3B30),
+                    foregroundColor: Colors.black,
+                    textStyle: ShFonts.displayStyle(size: 22, weight: FontWeight.w800),
+                  ),
+                  onPressed: _call123,
+                  icon: const Icon(Icons.call, size: 28),
+                  label: Text(l10n.emergencyCall123),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => setState(() => _redFlagTakeover = false),
+                child: Text(
+                  l10n.navCommonBack,
+                  style: const TextStyle(color: Colors.white70),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -253,9 +264,24 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
           padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 8),
           child: Row(
             children: <Widget>[
-              AiOrb(
-                state: _sending ? AiOrbState.thinking : AiOrbState.idle,
-                size: 56,
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _inputCtrl,
+                builder: (BuildContext context, TextEditingValue v, Widget? _) {
+                  final bool advised =
+                      _messages.isNotEmpty &&
+                      !_messages.last.isUser &&
+                      _messages.last.specialty != null;
+                  return AiOrb(
+                    state: _sending
+                        ? AiOrbState.thinking
+                        : v.text.isNotEmpty
+                        ? AiOrbState.listening
+                        : advised
+                        ? AiOrbState.guidance
+                        : AiOrbState.idle,
+                    size: 52,
+                  );
+                },
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -281,9 +307,18 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                   margin: const EdgeInsetsDirectional.only(bottom: 10),
                   padding: const EdgeInsetsDirectional.all(14),
                   decoration: BoxDecoration(
-                    color: m.isUser ? colors.primary : colors.card,
-                    borderRadius: BorderRadius.circular(16),
-                    border: m.isUser ? null : Border.all(color: colors.border),
+                    color: m.isUser
+                        ? colors.primary
+                        : colors.card.withValues(alpha: 0.85),
+                    borderRadius: BorderRadiusDirectional.only(
+                      topStart: const Radius.circular(20),
+                      topEnd: const Radius.circular(20),
+                      bottomStart: Radius.circular(m.isUser ? 20 : 6),
+                      bottomEnd: Radius.circular(m.isUser ? 6 : 20),
+                    ),
+                    border: m.isUser
+                        ? null
+                        : Border.all(color: colors.ai.withValues(alpha: 0.25)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,6 +369,41 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
             },
           ),
         ),
+        if (_messages.isEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: (Localizations.localeOf(context).languageCode == 'ar'
+                      ? const <String>[
+                          'عندي صداع',
+                          'ألم في المعدة',
+                          'كحة وسخونية',
+                          'دوخة ومش متركّز',
+                          'وجع في الضهر',
+                        ]
+                      : const <String>[
+                          'I have a headache',
+                          'Stomach pain',
+                          'Cough and fever',
+                          'Feeling dizzy',
+                          'Back pain',
+                        ])
+                  .map(
+                    (String q) => ActionChip(
+                      label: Text(q),
+                      onPressed: _sending
+                          ? null
+                          : () {
+                              _inputCtrl.text = q;
+                              _send();
+                            },
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16),
           child: Row(
@@ -341,15 +411,34 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
               Expanded(
                 child: TextField(
                   controller: _inputCtrl,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => _send(),
                   decoration: InputDecoration(
                     hintText: l10n.assistantPlaceholder,
+                    contentPadding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(999),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(999),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(999),
+                      borderSide: BorderSide(color: colors.ring, width: 2),
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              FilledButton(
+              const SizedBox(width: 10),
+              IconButton.filled(
+                tooltip: l10n.assistantSend,
                 onPressed: _sending ? null : _send,
-                child: Text(l10n.assistantSend),
+                icon: const Icon(Icons.arrow_upward_rounded),
               ),
             ],
           ),
