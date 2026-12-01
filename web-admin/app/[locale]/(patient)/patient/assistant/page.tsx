@@ -3,10 +3,12 @@
 import { Bot, Loader2, PhoneCall, Send, ShieldCheck, Stethoscope, UserRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { CalmCrisis, SpecialtyPicker, type TrustedContact } from '@/components/assistant/AssistantFallbacks';
 import { AiOrb3D } from '@/components/three/AiOrb3D';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
 import { ApiRequestError } from '@/lib/api/errors';
+import { detectSelfHarm, isAiUnavailable, type ManualSpecialty } from '@/lib/safety/crisis';
 import { cn } from '@/lib/utils';
 
 interface AssistantReply {
@@ -36,6 +38,8 @@ export default function PatientAssistantPage() {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [emergency, setEmergency] = useState<string | null>(null);
+  const [crisis, setCrisis] = useState<TrustedContact | null | undefined>(undefined); // undefined = closed
+  const [pickSpecialty, setPickSpecialty] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [messages, busy]);
@@ -70,6 +74,8 @@ export default function PatientAssistantPage() {
       if (e instanceof ApiRequestError && e.problem.detail === 'consent_required') {
         setPending(q);
         setNeedsConsent(true);
+      } else if (isAiUnavailable(e)) {
+        setPickSpecialty(true);
       } else {
         setPending(q);
         setError(e);
@@ -84,8 +90,42 @@ export default function PatientAssistantPage() {
     const q = (preset ?? text).trim();
     if (!q || busy) return;
     setText('');
+    // Local safety net: self-harm text is never sent to the AI (0 tokens, works offline).
+    if (detectSelfHarm(q)) {
+      void openCrisis();
+      return;
+    }
     setMessages((m) => [...m, { from: 'me', text: q }]);
     void deliver(q);
+  };
+
+  /** Shows the calm screen immediately, then fills in the closest trusted contact when it arrives. */
+  const openCrisis = async () => {
+    setCrisis(null);
+    try {
+      const res = await apiFetch<{ data: Array<{ full_name: string; phone: string; priority: number }> }>(
+        '/v1/patients/me/emergency-contacts',
+      );
+      const first = [...res.data].sort((a, b) => a.priority - b.priority)[0];
+      if (first) setCrisis({ name: first.full_name, phone: first.phone });
+    } catch {
+      /* the calm screen already works without a contact */
+    }
+  };
+
+  const chooseSpecialty = (sp: ManualSpecialty) => {
+    setPickSpecialty(false);
+    setMessages((m) => [
+      ...m,
+      {
+        from: 'bot',
+        text:
+          locale === 'ar'
+            ? `تمام. اخترت ${sp.ar}. احجز مع دكتور ${sp.ar} وقوله على الأعراض. ولو الحالة طارئة اتصل 123 فوراً.`
+            : `Okay, you chose ${sp.en}. Book a ${sp.en} visit and describe your symptoms. If it is an emergency, call 123 now.`,
+        specialty: locale === 'ar' ? sp.ar : sp.en,
+      },
+    ]);
   };
 
   const acceptConsent = async () => {
@@ -236,6 +276,12 @@ export default function PatientAssistantPage() {
         </button>
       </form>
       <p className="text-center text-xs text-muted-foreground">{t('disclaimer')}</p>
+      {crisis !== undefined ? (
+        <CalmCrisis arabic={locale === 'ar'} contact={crisis} onContinue={() => setCrisis(undefined)} />
+      ) : null}
+      {pickSpecialty ? (
+        <SpecialtyPicker arabic={locale === 'ar'} onPick={chooseSpecialty} onClose={() => setPickSpecialty(false)} />
+      ) : null}
     </div>
   );
 }
