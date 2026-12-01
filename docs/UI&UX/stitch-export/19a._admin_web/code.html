@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة المدير العام — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>19A. لوحة المدير العام — Admin (ويب)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,110 +135,106 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[1024px] relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- Admin RTL Sidebar -->
-    <aside class="hidden lg:flex w-[264px] shrink-0 min-h-[1024px] bg-dark-surface-container-low border-l border-dark-outline p-xl flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
-      <div class="flex flex-col gap-2xl">
-        <div class="flex items-center gap-md">
-          <div class="w-10 h-10 rounded-md bg-electric-blue text-on-electric-blue flex items-center justify-center">
-            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">admin_panel_settings</span>
-          </div>
-          <div>
-            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface block">سمارت هيلث</span>
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-bio-cyan block">إدارة المنظومة</span>
-          </div>
+  <!-- Architectural Command Center Atmosphere -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-32 -right-24 w-[520px] h-[520px] rounded-full bg-electric-blue/10 blur-[140px]"></div>
+    <div class="absolute bottom-0 -left-24 w-[420px] h-[420px] rounded-full bg-bio-cyan/10 blur-[140px]"></div>
+  </div>
+
+  <div class="relative z-10 max-w-[1440px] mx-auto px-page-mobile lg:px-page-desktop py-xl space-y-xl">
+
+    <!-- Architectural Top Navigation -->
+    <header class="flex flex-wrap items-center justify-between gap-lg">
+      <div class="flex items-center gap-md">
+        <div class="w-12 h-12 rounded-md bg-primary-container flex items-center justify-center text-bio-cyan shadow-lg">
+          <span class="material-symbols-outlined text-[26px]">admin_panel_settings</span>
         </div>
-        <nav aria-label="قائمة المدير العام" class="flex flex-col gap-sm">
-          <a href="#" class="min-h-[48px] px-lg rounded bg-primary-container text-on-primary-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">مركز القيادة</span>
-          </a>
-          <a href="#" class="min-h-[48px] px-lg rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">manage_accounts</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">المستخدمين والتراخيص</span>
-          </a>
-          <a href="#" class="min-h-[48px] px-lg rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">policy</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">سجل الأمان والمراجعة</span>
-          </a>
-        </nav>
-      </div>
-      <div class="rounded-xl bg-dark-surface-container border border-dark-outline p-lg">
-        <p data-design-text-token="label-lg" class="font-body text-label-lg text-dark-on-surface">م. طارق المنياوي</p>
-        <p data-design-text-token="label-sm" class="font-body text-label-sm text-bio-cyan">المدير العام للمنظومة</p>
-      </div>
-    </aside>
-
-    <!-- Main Admin Command Center -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="px-page-desktop py-lg border-b border-dark-outline bg-dark-surface-container-low/60 flex items-center justify-between">
         <div>
-          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">مركز قيادة المنظومة</h1>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">مراقبة المستشفيات، التراخيص، وكفاءة الذكاء الاصطناعي</p>
+          <h1 class="font-headline text-headline-sm font-bold text-dark-on-surface">مركز القيادة والتحكم — سمارت هيلث</h1>
+          <p class="font-mono text-body-sm text-emerald-verified" dir="ltr">SYSTEM STATUS: 99.98% UPTIME • HASH CHAIN VERIFIED</p>
         </div>
-        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="px-md py-xs rounded-full bg-verified-container text-on-verified-container inline-flex items-center gap-xs">
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shield_lock</span>
-          <span data-design-text-token="label-sm" class="font-body text-label-sm">حالة الأمان: مستقر 99.9%</span>
-        </span>
-      </header>
+      </div>
 
-      <main class="p-page-desktop flex flex-col gap-xl">
-        <!-- Bento KPIs -->
-        <section aria-label="إحصائيات المنظومة" class="grid grid-cols-1 md:grid-cols-4 gap-lg">
-          <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col gap-sm">
-            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">المستشفيات المتصلة</span>
-            <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">142</span>
-          </article>
-          <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col gap-sm">
-            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">الصيدليات المعتمدة</span>
-            <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">864</span>
-          </article>
-          <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col gap-sm">
-            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">الأطباء المعتمدين</span>
-            <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-emerald-verified">3,420</span>
-          </article>
-          <article class="rounded-xl bg-dark-surface-container-low border border-amber-moderate/60 p-xl flex flex-col gap-sm">
-            <span data-design-text-token="label-md" class="font-body text-label-md text-amber-moderate">طلبات تراخيص معلقة</span>
-            <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-amber-moderate">19</span>
-          </article>
-        </section>
+      <nav class="flex flex-wrap items-center gap-sm">
+        <a href="AdminCommandDesktop.html" class="min-h-11 px-lg rounded-md bg-electric-blue text-on-electric-blue font-headline text-label-lg font-bold inline-flex items-center">نظرة عامة</a>
+        <a href="../admin-users-desktop/AdminUsersDesktop.html" class="min-h-11 px-lg rounded-md bg-dark-surface-container/75 text-dark-on-surface hover:bg-dark-surface-container-high font-headline text-label-lg inline-flex items-center">المستخدمين والتراخيص</a>
+        <a href="../admin-audit-desktop/AdminAuditDesktop.html" class="min-h-11 px-lg rounded-md bg-dark-surface-container/75 text-dark-on-surface hover:bg-dark-surface-container-high font-headline text-label-lg inline-flex items-center">سجل الأمان</a>
+      </nav>
+    </header>
 
-        <!-- AI Token & Cache Efficiency Widget -->
-        <section aria-label="كفاءة الذكاء الاصطناعي والتخزين المؤقت" class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
-          <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col gap-lg">
-            <div class="flex items-center justify-between">
-              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">كفاءة الذكاء الاصطناعي والـ Cache</h2>
-              <span class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm">AI Engine v2</span>
-            </div>
-            <div class="grid grid-cols-2 gap-lg">
-              <div class="rounded-lg bg-dark-surface-container p-lg">
-                <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant block">نسبة إصابة الكاش (Cache Hit)</span>
-                <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-emerald-verified">84.6%</span>
-              </div>
-              <div class="rounded-lg bg-dark-surface-container p-lg">
-                <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant block">توكنز تم توفيرها اليوم</span>
-                <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-bio-cyan">1.42M</span>
-              </div>
-            </div>
-          </article>
+    <!-- System Telemetry Grid -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-lg">
+      <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-xs">
+        <span class="text-label-md text-dark-on-surface-variant">إجمالي المرضى المسجلين</span>
+        <p class="font-mono text-mono-lg font-bold text-dark-on-surface" dir="ltr">142,890</p>
+        <span class="text-label-sm text-emerald-verified">+412 النهاردة</span>
+      </div>
+      <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-xs">
+        <span class="text-label-md text-dark-on-surface-variant">طلبات تراخيص معلقة</span>
+        <p class="font-mono text-mono-lg font-bold text-amber-moderate" dir="ltr">14</p>
+        <span class="text-label-sm text-amber-moderate">أطباء وصيادلة</span>
+      </div>
+      <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-xs">
+        <span class="text-label-md text-dark-on-surface-variant">حالات طوارئ Break-Glass</span>
+        <p class="font-mono text-mono-lg font-bold text-critical-red" dir="ltr">3</p>
+        <span class="text-label-sm text-dark-on-surface-variant">مراجعة أمنية نشطة</span>
+      </div>
+      <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-xs">
+        <span class="text-label-md text-dark-on-surface-variant">سلسلة التوثيق (Hash)</span>
+        <p class="font-mono text-mono-lg font-bold text-bio-cyan" dir="ltr">100%</p>
+        <span class="text-label-sm text-emerald-verified">سلسلة سليمة بدون تعديل</span>
+      </div>
+    </section>
 
-          <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col justify-between gap-md">
-            <div class="flex items-center justify-between">
-              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">تنبيهات الأمان اللحظية</h2>
-              <span class="px-md py-xs rounded-full bg-critical-container text-on-critical-container font-body text-label-sm">٢ محاولة مرفوضة</span>
+    <!-- Quick Action Split -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-xl">
+      <section class="lg:col-span-7 rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-2xl space-y-lg">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-title-lg font-bold text-dark-on-surface">تراخيص بانتظار الاعتماد</h2>
+          <a href="../admin-users-desktop/AdminUsersDesktop.html" class="text-label-md text-bio-cyan font-semibold">عرض الكل</a>
+        </div>
+        <div class="space-y-md">
+          <div class="rounded-lg bg-dark-surface-container/75 p-lg flex flex-wrap items-center justify-between gap-md">
+            <div>
+              <p class="font-headline text-title-md font-bold text-dark-on-surface">د. مريم نبيل فوزي</p>
+              <p class="font-mono text-body-sm text-dark-on-surface-variant" dir="ltr">MED-EG-88291 • Cardiology</p>
             </div>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">تم إحباط محاولتي تزوير بصمة وجه في منفذ طوارئ الجيزة وتسجيلهما في سجل المراجعة.</p>
-            <button type="button" class="self-start px-lg py-sm rounded bg-electric-blue text-on-electric-blue font-body text-label-md">مراجعة سجل الأمان</button>
-          </article>
-        </section>
-      </main>
-    </div>
+            <button type="button" class="min-h-10 px-lg rounded-md bg-emerald-verified text-on-emerald-verified font-headline text-label-md font-bold">اعتماد الترخيص</button>
+          </div>
+          <div class="rounded-lg bg-dark-surface-container/75 p-lg flex flex-wrap items-center justify-between gap-md">
+            <div>
+              <p class="font-headline text-title-md font-bold text-dark-on-surface">د. سلمى نادر</p>
+              <p class="font-mono text-body-sm text-dark-on-surface-variant" dir="ltr">PH-EG-33104 • Pharmacist</p>
+            </div>
+            <button type="button" class="min-h-10 px-lg rounded-md bg-emerald-verified text-on-emerald-verified font-headline text-label-md font-bold">اعتماد الترخيص</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-5 rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-2xl space-y-lg">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-title-lg font-bold text-dark-on-surface">أحدث تنبيهات الأمان</h2>
+          <a href="../admin-audit-desktop/AdminAuditDesktop.html" class="text-label-md text-bio-cyan font-semibold">السجل الكامل</a>
+        </div>
+        <div class="space-y-md">
+          <div class="rounded-lg bg-critical-container/75 p-md text-on-critical-container space-y-xs">
+            <p class="font-headline text-label-lg font-bold">فتح طوارئ (Break-Glass ER)</p>
+            <p class="font-mono text-mono-sm" dir="ltr">SHA256: 8f9c...3a12 • القصر العيني</p>
+          </div>
+          <div class="rounded-lg bg-warning-container/75 p-md text-on-warning-container space-y-xs">
+            <p class="font-headline text-label-lg font-bold">محاولة صرف مزدوج #RX-7204</p>
+            <p class="font-mono text-mono-sm" dir="ltr">SHA256: 4b21...9e08 • تم الإيقاف</p>
+          </div>
+        </div>
+      </aside>
+    </main>
 
   </div>
 

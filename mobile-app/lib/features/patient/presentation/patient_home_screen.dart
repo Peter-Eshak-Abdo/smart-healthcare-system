@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,10 @@ import '../../../core/widgets/problem_card.dart';
 import '../../../core/widgets/sh_bdi.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
+import 'home_bento.dart';
+import '../../../core/widgets/sh_motion.dart';
+import '../../../core/widgets/countdown_ring.dart';
+import '../../../core/theme/app_theme.dart';
 
 typedef Json = Map<String, Object?>;
 
@@ -181,9 +186,9 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
         final Json token = await _repo.generatePickupToken(rx['id']?.toString() ?? '', stepUpToken: stepUp);
         if (!mounted) return;
         final AppLocalizations l10n = AppLocalizations.of(context);
-        await showModalBottomSheet<void>(
-          context: context,
-          showDragHandle: true,
+        await showShSheet<void>(
+          context,
+          scrollControlled: false,
           builder: (BuildContext ctx) => SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -195,10 +200,9 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                   const SizedBox(height: 4),
                   ShBdi(rx['rx_number']?.toString() ?? '', style: Theme.of(ctx).textTheme.titleMedium),
                   const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                    child: QrImageView(data: token['qr_payload']?.toString() ?? '', size: 210, backgroundColor: Colors.white),
+                  _PickupQr(
+                    payload: token['qr_payload']?.toString() ?? '',
+                    expiresAt: DateTime.tryParse(token['expires_at']?.toString() ?? ''),
                   ),
                   const SizedBox(height: 12),
                   Text(l10n.rxPickupHint, textAlign: TextAlign.center),
@@ -387,7 +391,48 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
               allergies: allergies.map(_allergyName).where((String s) => s.isNotEmpty).toList(),
               qrPayload: _card?['qr_payload']?.toString(),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
+            HomeBento(
+              firstName: fullName.trim().split(' ').first,
+              medCount: meds.length,
+              rxCount: _prescriptions.length,
+              viewerCount: _accessLog.length,
+              onDoses: () => showShSheet<void>(
+                context,
+                builder: (BuildContext ctx) => DoseTrackerSheet(
+                  medications: meds
+                      .map((Json m) => _map(m['drug'])['display']?.toString() ?? '')
+                      .where((String n) => n.isNotEmpty)
+                      .toList(),
+                ),
+              ),
+              onRx: () => showShSheet<void>(
+                context,
+                builder: (BuildContext ctx) => _ListSheet(
+                  title: l10n.patientRxTitle,
+                  empty: l10n.patientNoRx,
+                  lines: _prescriptions
+                      .map((Json rx) => '${rx['rx_number'] ?? ''}')
+                      .toList(),
+                ),
+              ),
+              onAssistant: () => context.go('/p/assistant'),
+              onVision: () => context.push('/p/vision'),
+              onViewers: () => showShSheet<void>(
+                context,
+                builder: (BuildContext ctx) => _ListSheet(
+                  title: l10n.patientAccessLogTitle,
+                  empty: l10n.patientNoAccessLog,
+                  lines: _accessLog
+                      .take(12)
+                      .map(
+                        (Json e) =>
+                            '${e['actor_name'] ?? ''} · ${_logLabel(e['action']?.toString() ?? '', l10n)}',
+                      )
+                      .toList(),
+                ),
+              ),
+            ),
 
             // ---- key medical info
             _Section(
@@ -807,6 +852,110 @@ class _RxItemTile extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// Simple spring sheet listing a few lines (prescription numbers, who viewed the file).
+class _ListSheet extends StatelessWidget {
+  const _ListSheet({required this.title, required this.empty, required this.lines});
+
+  final String title;
+  final String empty;
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            if (lines.isEmpty) Text(empty),
+            for (final String l in lines)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(bottom: 8),
+                child: ShBdi(l),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Pickup QR with a 10-minute countdown ring. When the ring runs out the QR is blurred and replaced by
+/// an "expired" notice, so a stale screenshot is visibly useless. (The backend enforces the same expiry.)
+class _PickupQr extends StatefulWidget {
+  const _PickupQr({required this.payload, this.expiresAt});
+
+  final String payload;
+  final DateTime? expiresAt;
+
+  @override
+  State<_PickupQr> createState() => _PickupQrState();
+}
+
+class _PickupQrState extends State<_PickupQr> {
+  bool _expired = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool ar = Localizations.localeOf(context).languageCode == 'ar';
+    final ShColors c = context.shColors;
+    const Duration total = Duration(minutes: 10);
+    final Duration? left = widget.expiresAt?.difference(DateTime.now());
+    final Duration remaining = left == null || left.isNegative
+        ? (left == null ? total : Duration.zero)
+        : (left > total ? total : left);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        Stack(
+          alignment: Alignment.center,
+          children: <Widget>[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              child: ImageFiltered(
+                enabled: _expired,
+                imageFilter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+                child: QrImageView(data: widget.payload, size: 190, backgroundColor: Colors.white),
+              ),
+            ),
+            if (_expired)
+              Container(
+                width: 214,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: c.dangerSurface.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  ar ? 'الكود انتهى — اطلب كود جديد' : 'Code expired — request a new one',
+                  textAlign: TextAlign.center,
+                  style: ShFonts.bodyStyle(color: c.danger, weight: FontWeight.w800),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(width: 16),
+        CountdownRing(
+          total: total,
+          remaining: remaining,
+          size: 84,
+          label: ar ? 'متبقي' : 'left',
+          onExpired: () => setState(() => _expired = true),
+        ),
+      ],
     );
   }
 }

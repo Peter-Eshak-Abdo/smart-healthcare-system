@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Activity, Cpu, FileText, ShieldCheck, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { z } from 'zod';
+import { AnimatedNumber, AuditChainBadge, RadialGauge } from '@/components/admin/CommandCenterWidgets';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
 
@@ -29,9 +30,12 @@ export default function AdminOverviewPage() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm font-semibold text-primary">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 shrink-0" />
-          <span>{tAdm('noPhiNotice')}</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 shrink-0" />
+            <span>{tAdm('noPhiNotice')}</span>
+          </div>
+          <AuditChainBadge locale={locale} />
         </div>
       </div>
 
@@ -46,7 +50,7 @@ export default function AdminOverviewPage() {
                 <Users className="h-4 w-4 text-primary" />
               </div>
               <p className="clinical-num mt-2 text-3xl font-extrabold">
-                {query.data.active_patients}
+                <AnimatedNumber value={query.data.active_patients} />
               </p>
             </div>
 
@@ -56,7 +60,7 @@ export default function AdminOverviewPage() {
                 <FileText className="h-4 w-4 text-primary" />
               </div>
               <p className="clinical-num mt-2 text-3xl font-extrabold">
-                {query.data.rx_issued_7d}
+                <AnimatedNumber value={query.data.rx_issued_7d} />
               </p>
             </div>
 
@@ -66,7 +70,7 @@ export default function AdminOverviewPage() {
                 <Activity className="h-4 w-4 text-success" />
               </div>
               <p className="clinical-num mt-2 text-3xl font-extrabold">
-                {(query.data.dispense_rate * 100).toFixed(1)}%
+                <AnimatedNumber value={query.data.dispense_rate * 100} decimals={1} suffix="%" />
               </p>
             </div>
 
@@ -76,7 +80,7 @@ export default function AdminOverviewPage() {
                 <ShieldCheck className="h-4 w-4 text-warning" />
               </div>
               <p className="clinical-num mt-2 text-3xl font-extrabold">
-                {query.data.ai_red_flags_7d}
+                <AnimatedNumber value={query.data.ai_red_flags_7d} />
               </p>
             </div>
           </section>
@@ -117,12 +121,10 @@ export default function AdminOverviewPage() {
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-4">
                 <div className="sh-glass rounded-xl p-3.5">
-                  <p className="text-xs text-muted-foreground">
-                    {isEn ? 'Cache Hit Rate' : 'نسبة إصابة الكاش'}
-                  </p>
-                  <p className="clinical-num mt-1 text-2xl font-extrabold text-success">
-                    {(aiMetricsQuery.data.cache_hit_rate * 100).toFixed(1)}%
-                  </p>
+                  <RadialGauge
+                    value={aiMetricsQuery.data.cache_hit_rate}
+                    label={isEn ? 'Cache Hit Rate' : 'نسبة إصابة الكاش'}
+                  />
                 </div>
                 <div className="sh-glass rounded-xl p-3.5">
                   <p className="text-xs text-muted-foreground">

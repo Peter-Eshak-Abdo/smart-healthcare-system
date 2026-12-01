@@ -9,7 +9,8 @@ import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/problem_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
-import '../../../core/widgets/sh_surfaces.dart';
+import '../../../core/widgets/sh_display_settings.dart';
+import 'auth_layout.dart';
 
 /// Self-service sign-up (patient or clinical staff) wired to `POST /v1/auth/register`.
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -205,337 +206,327 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ('paramedic', l10n.modeParamedic, Icons.emergency_outlined),
     ];
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.authRegisterTitle)),
-      body: ShAdaptiveBody(
-        maxWidth: 800,
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsetsDirectional.all(20),
-            children: <Widget>[
-              Text(
-                _step == 0
-                    ? '1/2 · ${l10n.authStepCredentials}'
-                    : '2/2 · ${l10n.authStepPersonal}',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 12),
-              if (_problem != null)
-                ShProblemCard(
-                  key: const Key('register-error'),
-                  error: _problem!,
-                  onRetry: _submitting || _step != 1 ? null : _submit,
-                )
-              else if (_error != null)
-                Container(
-                  key: const Key('register-error'),
-                  margin: const EdgeInsetsDirectional.only(bottom: 14),
-                  padding: const EdgeInsetsDirectional.all(12),
-                  decoration: BoxDecoration(
-                    color: colors.danger.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(_error!, style: TextStyle(color: colors.danger)),
-                ),
-              if (_step == 0)
-                Form(
-                  key: _step1Key,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Text(l10n.authAccountType),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: <Widget>[
-                          for (final (String value, String label, IconData icon)
-                              in roles)
-                            ChoiceChip(
-                              key: Key('role-$value'),
-                              avatar: Icon(icon, size: 18),
-                              label: Text(label),
-                              selected: _role == value,
-                              onSelected: (_) => setState(() => _role = value),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        key: const Key('reg-name'),
-                        controller: _name,
-                        decoration: InputDecoration(
-                          labelText: l10n.authFullName,
-                        ),
-                        validator: (String? v) =>
-                            (v == null || v.trim().length < 2)
-                            ? l10n.authErrRequired
-                            : null,
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        key: const Key('reg-email'),
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        textDirection: TextDirection.ltr,
-                        decoration: InputDecoration(labelText: l10n.authEmail),
-                        validator: (String? v) =>
-                            RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                .hasMatch(v?.trim() ?? '')
-                            ? null
-                            : l10n.authErrEmail,
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        key: const Key('reg-phone'),
-                        controller: _phone,
-                        keyboardType: TextInputType.phone,
-                        textDirection: TextDirection.ltr,
-                        decoration: InputDecoration(
-                          labelText: l10n.authPhone,
-                          hintText: '01001234567',
-                        ),
-                        validator: (String? v) =>
-                            RegExp(r'^(\+?20|0)?1[0125]\d{8}$').hasMatch(
-                              (v ?? '').replaceAll(RegExp(r'[\s-]'), ''),
-                            )
-                            ? null
-                            : l10n.authErrPhone,
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        key: const Key('reg-password'),
-                        controller: _password,
-                        obscureText: _obscure,
-                        textDirection: TextDirection.ltr,
-                        decoration: InputDecoration(
-                          labelText: l10n.authPassword,
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscure
-                                  ? Icons.visibility_off
-                                  : Icons.visibility,
-                            ),
-                            onPressed: () =>
-                                setState(() => _obscure = !_obscure),
-                          ),
-                        ),
-                        validator: (String? v) => (v == null || v.length < 8)
-                            ? l10n.authErrPasswordShort
-                            : null,
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        key: const Key('reg-confirm'),
-                        controller: _confirm,
-                        obscureText: _obscure,
-                        textDirection: TextDirection.ltr,
-                        decoration: InputDecoration(
-                          labelText: l10n.authConfirmPassword,
-                        ),
-                        validator: (String? v) => v != _password.text
-                            ? l10n.authErrPasswordMismatch
-                            : null,
-                      ),
-                      const SizedBox(height: 20),
-                      FilledButton(
-                        key: const Key('reg-next'),
-                        onPressed: _next,
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.symmetric(
-                            vertical: 14,
-                          ),
-                          child: Text(l10n.authNext),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                Form(
-                  key: _step2Key,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      TextFormField(
-                        key: const Key('reg-nid'),
-                        controller: _nationalId,
-                        keyboardType: TextInputType.number,
-                        textDirection: TextDirection.ltr,
-                        maxLength: 14,
-                        decoration: InputDecoration(
-                          labelText: _isStaff
-                              ? l10n.authNationalIdOptional
-                              : l10n.authNationalId,
-                        ),
-                        validator: (String? v) {
-                          final String t = v?.trim() ?? '';
-                          if (_isStaff && t.isEmpty) return null;
-                          return RegExp(r'^\d{14}$').hasMatch(t)
-                              ? null
-                              : l10n.authErrNationalId;
-                        },
-                      ),
-                      const SizedBox(height: 4),
-                      OutlinedButton.icon(
-                        key: const Key('reg-dob'),
-                        onPressed: _pickDob,
-                        icon: const Icon(Icons.calendar_today_outlined),
-                        label: Text(
-                          _dob == null
-                              ? l10n.authDateOfBirth
-                              : '${l10n.authDateOfBirth}: ${_isoDate(_dob!)}',
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        initialValue: _sex,
-                        decoration: InputDecoration(labelText: l10n.authSex),
-                        items: <DropdownMenuItem<String>>[
-                          DropdownMenuItem<String>(
-                            value: 'male',
-                            child: Text(l10n.authMale),
-                          ),
-                          DropdownMenuItem<String>(
-                            value: 'female',
-                            child: Text(l10n.authFemale),
-                          ),
-                        ],
-                        onChanged: (String? v) =>
-                            setState(() => _sex = v ?? 'male'),
-                      ),
-                      const SizedBox(height: 12),
-                      if (!_isStaff)
-                        DropdownButtonFormField<String>(
-                          initialValue: _bloodType,
-                          decoration: InputDecoration(
-                            labelText: l10n.authBloodType,
-                          ),
-                          items: <DropdownMenuItem<String>>[
-                            DropdownMenuItem<String>(
-                              value: 'unknown',
-                              child: Text(l10n.authBloodUnknown),
-                            ),
-                            for (final String b in _bloodTypes)
-                              DropdownMenuItem<String>(
-                                value: b,
-                                child: Text(b),
-                              ),
-                          ],
-                          onChanged: (String? v) =>
-                              setState(() => _bloodType = v ?? 'unknown'),
-                        )
-                      else ...<Widget>[
-                        TextFormField(
-                          key: const Key('reg-license'),
-                          controller: _license,
-                          textDirection: TextDirection.ltr,
-                          decoration: InputDecoration(
-                            labelText: l10n.authLicenseNumber,
-                          ),
-                          validator: (String? v) =>
-                              (v == null || v.trim().length < 3)
-                              ? l10n.authErrLicense
-                              : _required(v, l10n),
-                        ),
-                        const SizedBox(height: 12),
-                        DropdownButtonFormField<String?>(
-                          initialValue: _specialty,
-                          decoration: InputDecoration(
-                            labelText: l10n.authSpecialty,
-                          ),
-                          items: <DropdownMenuItem<String?>>[
-                            const DropdownMenuItem<String?>(
-                              value: null,
-                              child: Text('—'),
-                            ),
-                            for (final MapEntry<String, (String, String)> e
-                                in _specialties.entries)
-                              DropdownMenuItem<String?>(
-                                value: e.key,
-                                child: Text(ar ? e.value.$1 : e.value.$2),
-                              ),
-                          ],
-                          onChanged: (String? v) =>
-                              setState(() => _specialty = v),
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                      CheckboxListTile(
-                        key: const Key('reg-terms'),
-                        contentPadding: EdgeInsetsDirectional.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        value: _acceptTerms,
-                        onChanged: (bool? v) =>
-                            setState(() => _acceptTerms = v ?? false),
-                        title: Text.rich(
-                          key: const Key('reg-terms-links'),
-                          TextSpan(
-                            children: <InlineSpan>[
-                              TextSpan(text: '${l10n.legalAcceptPrefix} '),
-                              TextSpan(
-                                text: l10n.legalReadTerms,
-                                style: TextStyle(
-                                  color: colors.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                recognizer: _termsTap,
-                              ),
-                              TextSpan(text: ' ${l10n.legalAnd} '),
-                              TextSpan(
-                                text: l10n.legalReadPrivacy,
-                                style: TextStyle(
-                                  color: colors.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                recognizer: _privacyTap,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: <Widget>[
-                          OutlinedButton(
-                            onPressed: _submitting
-                                ? null
-                                : () => setState(() => _step = 0),
-                            child: Text(l10n.authBack),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: FilledButton(
-                              key: const Key('reg-submit'),
-                              onPressed: _submitting ? null : _submit,
-                              child: Padding(
-                                padding: const EdgeInsetsDirectional.symmetric(
-                                  vertical: 14,
-                                ),
-                                child: _submitting
-                                    ? const SizedBox.square(
-                                        dimension: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : Text(l10n.authSubmitRegister),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: _submitting ? null : () => context.go('/login'),
-                child: Text(l10n.authHaveAccount),
-              ),
-            ],
-          ),
+    return AuthLayout(
+      title: l10n.authRegisterTitle,
+      subtitle: l10n.appTagline,
+      formWidth: 560,
+      actions: <Widget>[
+        const ShDisplaySettingsButton(),
+        TextButton(
+          onPressed: _submitting ? null : () => context.go('/login'),
+          child: Text(l10n.authHaveAccount),
         ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            _step == 0
+                ? '1/2 · ${l10n.authStepCredentials}'
+                : '2/2 · ${l10n.authStepPersonal}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 12),
+          if (_problem != null)
+            ShProblemCard(
+              key: const Key('register-error'),
+              error: _problem!,
+              onRetry: _submitting || _step != 1 ? null : _submit,
+            )
+          else if (_error != null)
+            Container(
+              key: const Key('register-error'),
+              margin: const EdgeInsetsDirectional.only(bottom: 14),
+              padding: const EdgeInsetsDirectional.all(12),
+              decoration: BoxDecoration(
+                color: colors.danger.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(_error!, style: TextStyle(color: colors.danger)),
+            ),
+          if (_step == 0)
+            Form(
+              key: _step1Key,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(l10n.authAccountType),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      for (final (String value, String label, IconData icon)
+                          in roles)
+                        ChoiceChip(
+                          key: Key('role-$value'),
+                          avatar: Icon(icon, size: 18),
+                          label: Text(label),
+                          selected: _role == value,
+                          onSelected: (_) => setState(() => _role = value),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    key: const Key('reg-name'),
+                    controller: _name,
+                    decoration: InputDecoration(labelText: l10n.authFullName),
+                    validator: (String? v) => (v == null || v.trim().length < 2)
+                        ? l10n.authErrRequired
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('reg-email'),
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    textDirection: TextDirection.ltr,
+                    decoration: InputDecoration(labelText: l10n.authEmail),
+                    validator: (String? v) =>
+                        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                            .hasMatch(v?.trim() ?? '')
+                        ? null
+                        : l10n.authErrEmail,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('reg-phone'),
+                    controller: _phone,
+                    keyboardType: TextInputType.phone,
+                    textDirection: TextDirection.ltr,
+                    decoration: InputDecoration(
+                      labelText: l10n.authPhone,
+                      hintText: '01001234567',
+                    ),
+                    validator: (String? v) =>
+                        RegExp(
+                          r'^(\+?20|0)?1[0125]\d{8}$',
+                        ).hasMatch((v ?? '').replaceAll(RegExp(r'[\s-]'), ''))
+                        ? null
+                        : l10n.authErrPhone,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('reg-password'),
+                    controller: _password,
+                    obscureText: _obscure,
+                    textDirection: TextDirection.ltr,
+                    decoration: InputDecoration(
+                      labelText: l10n.authPassword,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscure ? Icons.visibility_off : Icons.visibility,
+                        ),
+                        onPressed: () => setState(() => _obscure = !_obscure),
+                      ),
+                    ),
+                    validator: (String? v) => (v == null || v.length < 8)
+                        ? l10n.authErrPasswordShort
+                        : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('reg-confirm'),
+                    controller: _confirm,
+                    obscureText: _obscure,
+                    textDirection: TextDirection.ltr,
+                    decoration: InputDecoration(
+                      labelText: l10n.authConfirmPassword,
+                    ),
+                    validator: (String? v) => v != _password.text
+                        ? l10n.authErrPasswordMismatch
+                        : null,
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    key: const Key('reg-next'),
+                    onPressed: _next,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        vertical: 14,
+                      ),
+                      child: Text(l10n.authNext),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Form(
+              key: _step2Key,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  TextFormField(
+                    key: const Key('reg-nid'),
+                    controller: _nationalId,
+                    keyboardType: TextInputType.number,
+                    textDirection: TextDirection.ltr,
+                    maxLength: 14,
+                    decoration: InputDecoration(
+                      labelText: _isStaff
+                          ? l10n.authNationalIdOptional
+                          : l10n.authNationalId,
+                    ),
+                    validator: (String? v) {
+                      final String t = v?.trim() ?? '';
+                      if (_isStaff && t.isEmpty) return null;
+                      return RegExp(r'^\d{14}$').hasMatch(t)
+                          ? null
+                          : l10n.authErrNationalId;
+                    },
+                  ),
+                  const SizedBox(height: 4),
+                  OutlinedButton.icon(
+                    key: const Key('reg-dob'),
+                    onPressed: _pickDob,
+                    icon: const Icon(Icons.calendar_today_outlined),
+                    label: Text(
+                      _dob == null
+                          ? l10n.authDateOfBirth
+                          : '${l10n.authDateOfBirth}: ${_isoDate(_dob!)}',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: _sex,
+                    decoration: InputDecoration(labelText: l10n.authSex),
+                    items: <DropdownMenuItem<String>>[
+                      DropdownMenuItem<String>(
+                        value: 'male',
+                        child: Text(l10n.authMale),
+                      ),
+                      DropdownMenuItem<String>(
+                        value: 'female',
+                        child: Text(l10n.authFemale),
+                      ),
+                    ],
+                    onChanged: (String? v) =>
+                        setState(() => _sex = v ?? 'male'),
+                  ),
+                  const SizedBox(height: 12),
+                  if (!_isStaff)
+                    DropdownButtonFormField<String>(
+                      initialValue: _bloodType,
+                      decoration: InputDecoration(
+                        labelText: l10n.authBloodType,
+                      ),
+                      items: <DropdownMenuItem<String>>[
+                        DropdownMenuItem<String>(
+                          value: 'unknown',
+                          child: Text(l10n.authBloodUnknown),
+                        ),
+                        for (final String b in _bloodTypes)
+                          DropdownMenuItem<String>(value: b, child: Text(b)),
+                      ],
+                      onChanged: (String? v) =>
+                          setState(() => _bloodType = v ?? 'unknown'),
+                    )
+                  else ...<Widget>[
+                    TextFormField(
+                      key: const Key('reg-license'),
+                      controller: _license,
+                      textDirection: TextDirection.ltr,
+                      decoration: InputDecoration(
+                        labelText: l10n.authLicenseNumber,
+                      ),
+                      validator: (String? v) =>
+                          (v == null || v.trim().length < 3)
+                          ? l10n.authErrLicense
+                          : _required(v, l10n),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String?>(
+                      initialValue: _specialty,
+                      decoration: InputDecoration(
+                        labelText: l10n.authSpecialty,
+                      ),
+                      items: <DropdownMenuItem<String?>>[
+                        const DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text('—'),
+                        ),
+                        for (final MapEntry<String, (String, String)> e
+                            in _specialties.entries)
+                          DropdownMenuItem<String?>(
+                            value: e.key,
+                            child: Text(ar ? e.value.$1 : e.value.$2),
+                          ),
+                      ],
+                      onChanged: (String? v) => setState(() => _specialty = v),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  CheckboxListTile(
+                    key: const Key('reg-terms'),
+                    contentPadding: EdgeInsetsDirectional.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _acceptTerms,
+                    onChanged: (bool? v) =>
+                        setState(() => _acceptTerms = v ?? false),
+                    title: Text.rich(
+                      key: const Key('reg-terms-links'),
+                      TextSpan(
+                        children: <InlineSpan>[
+                          TextSpan(text: '${l10n.legalAcceptPrefix} '),
+                          TextSpan(
+                            text: l10n.legalReadTerms,
+                            style: TextStyle(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            recognizer: _termsTap,
+                          ),
+                          TextSpan(text: ' ${l10n.legalAnd} '),
+                          TextSpan(
+                            text: l10n.legalReadPrivacy,
+                            style: TextStyle(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            recognizer: _privacyTap,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: <Widget>[
+                      OutlinedButton(
+                        onPressed: _submitting
+                            ? null
+                            : () => setState(() => _step = 0),
+                        child: Text(l10n.authBack),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          key: const Key('reg-submit'),
+                          onPressed: _submitting ? null : _submit,
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.symmetric(
+                              vertical: 14,
+                            ),
+                            child: _submitting
+                                ? const SizedBox.square(
+                                    dimension: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(l10n.authSubmitRegister),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>التحقق من الروشتة — موبايل الصيدلي</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>14B. التحقق من الروشتة — صيدلي (موبايل)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,41 +135,58 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[884px] flex flex-col justify-between px-page-mobile pt-2xl pb-xl max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <header class="flex items-center justify-between pt-md">
-      <div>
-        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">ماسح الصيدلي</h1>
-        <p data-design-text-token="body-sm" class="font-body text-body-sm text-emerald-verified">د. سلمى نادر • صيدلية الشفاء</p>
-      </div>
-      <span class="px-md py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm">متصل</span>
-    </header>
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile py-xl flex flex-col gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <main class="flex flex-col gap-xl my-lg">
-      <div class="rounded-xl bg-dark-surface-container-low border-2 border-dashed border-emerald-verified/60 p-xl min-h-[220px] flex flex-col items-center justify-center gap-md text-center">
-        <span class="material-symbols-outlined text-emerald-verified text-[52px]" aria-hidden="true">qr_code_scanner</span>
-        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">امسح كود <span dir="ltr" class="font-mono">QR</span> الروشتة أو وجه المريض</p>
-      </div>
-
-      <div class="rounded-xl bg-verified-container/40 border border-emerald-verified p-lg flex items-center gap-md">
-        <span class="material-symbols-outlined text-emerald-verified text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+    <header class="flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="w-10 h-10 rounded-md bg-verified-container flex items-center justify-center text-emerald-verified">
+          <span class="material-symbols-outlined text-[22px]">local_pharmacy</span>
+        </div>
         <div>
-          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-verified-container">روشتة أصلية وموثّقة من د. كريم</h2>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-verified-container">#RX-8419 • أحمد محمود حسن</p>
+          <h1 class="font-headline text-title-md font-bold">التحقق الصيدلي</h1>
+          <p class="text-body-sm text-emerald-verified">صيدلية الشفاء</p>
         </div>
       </div>
-    </main>
+      <span class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-mono text-label-sm" dir="ltr">PH-8820</span>
+    </header>
 
-    <footer>
-      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[52px] rounded bg-electric-blue text-on-electric-blue font-body text-label-lg">
-        <span data-design-text-token="label-lg">بدء صرف الأدوية</span>
-      </button>
-    </footer>
+    <!-- Holographic Seal -->
+    <section class="rounded-xl bg-verified-container/85 p-xl text-center space-y-sm shadow-xl">
+      <span class="material-symbols-outlined text-on-verified-container text-[40px]">verified</span>
+      <h2 class="font-headline text-title-lg font-bold text-on-verified-container">روشتة أصلية ومعتمدة</h2>
+      <p class="font-mono text-mono-sm text-on-verified-container" dir="ltr">#RX-2025-9914</p>
+    </section>
+
+    <!-- Pearl Verification Card -->
+    <main class="rounded-xl bg-light-surface text-light-on-surface p-xl shadow-2xl space-y-lg">
+      <div>
+        <p class="text-label-sm text-light-on-surface-variant">المريض</p>
+        <p class="font-headline text-title-lg font-bold">أحمد محمود الشريف</p>
+      </div>
+
+      <div class="space-y-sm">
+        <div class="rounded-lg bg-light-surface-container p-md flex items-center justify-between">
+          <span class="font-mono text-body-md font-bold" dir="ltr">Glucophage XR 500mg</span>
+          <span class="text-label-sm text-light-tertiary font-bold">1 علبة</span>
+        </div>
+        <div class="rounded-lg bg-light-surface-container p-md flex items-center justify-between">
+          <span class="font-mono text-body-md font-bold" dir="ltr">Concor 5mg</span>
+          <span class="text-label-sm text-light-tertiary font-bold">1 علبة</span>
+        </div>
+      </div>
+
+      <a href="../pharmacist-dispense/PharmacistDispense.html" class="w-full min-h-[52px] rounded-md bg-light-tertiary text-light-on-tertiary font-headline text-title-md font-bold flex items-center justify-center gap-sm">
+        <span>صرف الروشتة الآن</span>
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+    </main>
 
   </div>
 

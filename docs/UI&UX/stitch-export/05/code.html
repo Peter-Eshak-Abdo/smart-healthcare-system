@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>بوابة المريض — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>05. الرئيسية — بوابة المريض</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,200 +135,224 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <style>
-    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
-    .holo-card { transform: perspective(1000px) rotateX(2deg); transition: transform 280ms cubic-bezier(0.2, 0, 0, 1); }
+    @keyframes holoSheen {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    .holo-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.94) 0%, rgba(17, 24, 39, 0.96) 55%, rgba(0, 42, 120, 0.78) 100%);
+    }
+    .holo-sheen {
+      background: linear-gradient(115deg, transparent 20%, rgba(6, 182, 212, 0.16) 42%, rgba(37, 99, 235, 0.18) 54%, transparent 82%);
+      background-size: 220% 220%;
+      animation: holoSheen 6s ease infinite;
+    }
+    .orb-breathe { animation: orbBreathe 3s ease-in-out infinite; }
   </style>
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <!-- Top Greeting & Notification Header -->
-    <header class="px-page-mobile pt-2xl pb-lg flex items-center justify-between gap-md">
+  <!-- Warm Nile-Night Companion Atmosphere -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-24 -right-16 w-80 h-80 rounded-full bg-electric-blue/15 blur-[100px]"></div>
+    <div class="absolute top-1/2 -left-20 w-72 h-72 rounded-full bg-bio-cyan/15 blur-[100px]"></div>
+    <div class="absolute bottom-0 right-1/4 w-64 h-64 rounded-full bg-emerald-verified/10 blur-[100px]"></div>
+  </div>
+
+  <!-- 390px Mobile Container -->
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile pt-xl pb-28 flex flex-col gap-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Warm Greeting Header -->
+    <header class="flex items-center justify-between gap-md">
       <div class="flex items-center gap-md">
-        <div class="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center border border-electric-blue/50">
-          <span data-design-text-token="title-md" class="font-title text-title-md">أ.ح</span>
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-electric-blue to-bio-cyan flex items-center justify-center shadow-lg shadow-electric-blue/25 font-headline text-title-lg font-bold text-on-electric-blue">
+          أ
         </div>
         <div>
-          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">أهلاً يا أحمد</h1>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">ملفك الطبي محدّث ومؤمّن</p>
+          <p class="text-body-sm text-bio-cyan">صباح الخير يا بطل</p>
+          <h1 class="font-headline text-headline-sm font-bold text-dark-on-surface">أحمد محمود الشريف</h1>
         </div>
       </div>
 
       <div class="flex items-center gap-sm">
-        <button type="button" aria-label="التنبيهات الطبية" class="relative w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline flex items-center justify-center">
-          <span class="material-symbols-outlined text-[22px] text-dark-on-surface" aria-hidden="true">notifications</span>
-          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="إشعار جديد" class="w-2.5 h-2.5 rounded-full bg-critical-red absolute top-2.5 right-2.5"></span>
-        </button>
+        <a href="../patient-emergency-settings/EmergencySettings.html" aria-label="إعدادات الطوارئ" class="w-11 h-11 rounded-full bg-dark-surface-container/80 backdrop-blur-md flex items-center justify-center text-dark-on-surface hover:bg-dark-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">shield_person</span>
+        </a>
+        <a href="../auth-login-mobile/LoginMobile.html" aria-label="الإشعارات" class="relative w-11 h-11 rounded-full bg-dark-surface-container/80 backdrop-blur-md flex items-center justify-center text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+          <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-emerald-verified"></span>
+        </a>
       </div>
     </header>
 
-    <main class="px-page-mobile flex flex-col gap-xl">
+    <!-- Hero: 3D Holographic Medical ID Card -->
+    <section aria-label="بطاقتك الطبية">
+      <div class="holo-card relative rounded-xl p-xl shadow-2xl overflow-hidden">
+        <div class="holo-sheen pointer-events-none absolute inset-0"></div>
 
-      <!-- 3D Holographic Medical ID Card (Quick-Flip) -->
-      <section aria-label="بطاقة الهوية الطبية">
-        <div class="holo-card rounded-xl bg-gradient-to-br from-primary-container via-dark-surface-container to-secondary-container border border-bio-cyan/40 p-xl shadow-xl flex flex-col gap-md">
-          <div class="flex items-start justify-between gap-md">
+        <div class="relative z-10 flex items-start justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <div class="w-10 h-10 rounded-md bg-electric-blue/30 flex items-center justify-center text-bio-cyan">
+              <span class="material-symbols-outlined text-[22px]">verified_user</span>
+            </div>
             <div>
-              <span data-design-text-token="label-sm" class="font-body text-label-sm text-bio-cyan block">كارت الطوارئ الذكي</span>
-              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">أحمد محمود حسن</h2>
-              <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">ID: 2940815-0102948</span>
-            </div>
-            <div class="px-md py-xs rounded-md bg-critical-container border border-critical-red text-on-critical-container text-center">
-              <span data-design-text-token="label-sm" class="font-body text-label-sm block">الفصيلة</span>
-              <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums">O+</span>
+              <p class="text-label-md text-bio-cyan font-semibold">بطاقتك الطبية الموحدة</p>
+              <p class="font-mono text-mono-sm text-on-primary-container" dir="ltr">SH-EG-2025-8841</p>
             </div>
           </div>
-
-          <div class="flex flex-wrap items-center gap-sm">
-            <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="px-md py-xs rounded-full bg-critical-container text-on-critical-container inline-flex items-center gap-xs">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
-              <span data-design-text-token="label-sm" class="font-body text-label-sm">حساسية بنسلين</span>
-            </span>
-            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="px-md py-xs rounded-full bg-primary-container text-on-primary-container inline-flex items-center gap-xs">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">monitor_heart</span>
-              <span data-design-text-token="label-sm" class="font-body text-label-sm">سكري نوع ٢</span>
-            </span>
-          </div>
-
-          <div class="flex items-center justify-between pt-sm border-t border-dark-outline/60">
-            <span class="inline-flex items-center gap-xs text-emerald-verified">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
-              <span data-design-text-token="label-sm" class="font-body text-label-sm">بصمة مفعّلة</span>
-            </span>
-            <button id="flip-id-btn" type="button" class="text-bio-cyan inline-flex items-center gap-xs">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flip</span>
-              <span data-design-text-token="label-sm" class="font-body text-label-sm">اقلب الكارت للطوارئ</span>
-            </button>
-          </div>
-          <div id="id-emergency-back" class="hidden pt-sm border-t border-dark-outline/60 flex items-center justify-between">
-            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface">جهة اتصال الطوارئ: سارة (الأخت)</span>
-            <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm tabular-nums text-bio-cyan">0100-482-9103</span>
-          </div>
+          <span class="px-md py-xs rounded-full bg-critical-container/90 text-on-critical-container font-mono text-title-md font-bold" dir="ltr">O+</span>
         </div>
-      </section>
 
-      <!-- Quick Actions Grid -->
-      <section aria-label="إجراءات سريعة" class="grid grid-cols-3 gap-md">
-        <a href="#" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-dark-surface-container-low border border-dark-outline p-md flex flex-col items-center text-center gap-sm hover:border-bio-cyan transition-colors duration-state-change">
-          <span class="w-11 h-11 rounded-full bg-primary-container text-bio-cyan flex items-center justify-center">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">smart_toy</span>
-          </span>
-          <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface">المساعد الذكي</span>
-        </a>
+        <div class="relative z-10 mt-lg flex items-end justify-between gap-md">
+          <div class="space-y-xs">
+            <div class="flex flex-wrap items-center gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-warning-container/85 text-on-warning-container text-label-sm">
+                <span class="material-symbols-outlined text-[14px]">warning</span>
+                <span>حساسية: Penicillin</span>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-verified-container/85 text-on-verified-container text-label-sm">
+                <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                <span>ملف نشط</span>
+              </span>
+            </div>
+            <p class="text-body-sm text-on-primary-container pt-xs">آخر تحديث: النهاردة 9:15 ص</p>
+          </div>
+          <a href="../patient-eprescriptions-ai/EPrescriptionsExplainer.html" aria-label="عرض كود الاستلام" class="w-12 h-12 rounded-md bg-dark-surface/75 flex items-center justify-center text-bio-cyan">
+            <span class="material-symbols-outlined text-[28px]">qr_code_2</span>
+          </a>
+        </div>
+      </div>
+    </section>
 
-        <a href="#" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-dark-surface-container-low border border-dark-outline p-md flex flex-col items-center text-center gap-sm hover:border-bio-cyan transition-colors duration-state-change">
-          <span class="w-11 h-11 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">document_scanner</span>
-          </span>
-          <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface">امسح تحليل</span>
-        </a>
+    <!-- Living AI Companion Banner -->
+    <a href="../patient-ai-chat/AiAssistantChat.html" class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-lg flex items-center justify-between gap-md shadow-xl hover:bg-dark-surface-container/80 transition-colors">
+      <div class="flex items-center gap-md">
+        <div class="orb-breathe w-12 h-12 rounded-full bg-gradient-to-br from-electric-blue to-bio-cyan flex items-center justify-center shadow-lg shadow-bio-cyan/30 shrink-0">
+          <span class="material-symbols-outlined text-on-electric-blue text-[24px]">auto_awesome</span>
+        </div>
+        <div>
+          <p class="font-headline text-title-md font-bold text-dark-on-surface">اسأل مساعدك الطبي</p>
+          <p class="text-body-sm text-dark-on-surface-variant">حاسس بتعب أو عايز تفهم تحليل؟</p>
+        </div>
+      </div>
+      <span class="material-symbols-outlined text-bio-cyan text-[22px]">chevron_left</span>
+    </a>
 
-        <a href="#" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-md bg-dark-surface-container-low border border-dark-outline p-md flex flex-col items-center text-center gap-sm hover:border-critical-red transition-colors duration-state-change">
-          <span class="w-11 h-11 rounded-full bg-critical-container text-critical-red flex items-center justify-center">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">call</span>
-          </span>
-          <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface">طوارئ الأسرة</span>
-        </a>
-      </section>
-
-      <!-- Active E-Prescriptions Carousel -->
-      <section aria-label="الروشتات النشطة" class="flex flex-col gap-md">
+    <!-- Bento Grid Tiles -->
+    <section class="grid grid-cols-2 gap-md">
+      <!-- Active Prescriptions -->
+      <a href="../patient-eprescriptions-ai/EPrescriptionsExplainer.html" class="rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl p-lg space-y-md shadow-lg hover:bg-dark-surface-container/75 transition-colors">
         <div class="flex items-center justify-between">
-          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">روشتاتك النشطة</h2>
-          <a href="#" data-design-text-token="label-md" class="font-body text-label-md text-bio-cyan">عرض الكل</a>
+          <span class="w-10 h-10 rounded-md bg-primary-container/80 text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">prescriptions</span>
+          </span>
+          <span class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-mono text-label-sm">2 نشطة</span>
         </div>
-
-        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col gap-md">
-          <header class="flex items-start justify-between gap-md">
-            <div>
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">د. كريم الشافعي</h3>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">باطنة وجهاز هضمي • النهارده</p>
-            </div>
-            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="px-md py-xs rounded-full bg-primary-container text-on-primary-container inline-flex items-center gap-xs">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
-              <span data-design-text-token="label-sm" class="font-body text-label-sm">قيد الصرف</span>
-            </span>
-          </header>
-
-          <div class="flex items-center justify-between text-dark-on-surface-variant">
-            <span data-design-text-token="body-md" class="font-body text-body-md"><span dir="ltr" class="font-mono tabular-nums text-dark-on-surface">3</span> أدوية موثّقة</span>
-            <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm tabular-nums text-emerald-verified">#RX-8419</span>
-          </div>
-
-          <footer class="pt-sm border-t border-dark-outline-variant flex items-center gap-md">
-            <button type="button" class="flex-1 min-h-[44px] px-lg rounded bg-electric-blue text-on-electric-blue font-body text-label-lg inline-flex items-center justify-center gap-xs">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
-              <span data-design-text-token="label-lg">شرح الروشتة بالعامية</span>
-            </button>
-          </footer>
-        </article>
-      </section>
-
-      <!-- Today's Medication Schedule -->
-      <section aria-label="مواعيد أدويتك النهارده" class="flex flex-col gap-md">
-        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">مواعيد أدويتك النهارده</h2>
-
-        <div class="rounded-xl bg-dark-surface-container-low border border-dark-outline divide-y divide-dark-outline-variant">
-          <label class="p-lg flex items-center justify-between gap-md cursor-pointer">
-            <div class="flex items-center gap-md">
-              <input type="checkbox" checked class="w-5 h-5 rounded border-dark-outline bg-dark-surface-container text-emerald-verified focus:ring-bio-cyan">
-              <div>
-                <span data-design-text-token="title-md" dir="ltr" class="font-mono text-title-md text-dark-on-surface block">Glucophage 1000mg</span>
-                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">قرص بعد الفطار • 9:00 صباحاً</span>
-              </div>
-            </div>
-            <span class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm">اتاخد</span>
-          </label>
-
-          <label class="p-lg flex items-center justify-between gap-md cursor-pointer">
-            <div class="flex items-center gap-md">
-              <input type="checkbox" class="w-5 h-5 rounded border-dark-outline bg-dark-surface-container text-electric-blue focus:ring-bio-cyan">
-              <div>
-                <span data-design-text-token="title-md" dir="ltr" class="font-mono text-title-md text-dark-on-surface block">Panadol Extra</span>
-                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">قرص عند اللزوم • 9:00 مساءً</span>
-              </div>
-            </div>
-            <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">بالليل</span>
-          </label>
+        <div>
+          <p class="font-headline text-title-md font-bold text-dark-on-surface">روشتاتك</p>
+          <p class="text-body-sm text-dark-on-surface-variant">جاهزة للصرف + شرح بالعامية</p>
         </div>
-      </section>
+      </a>
 
-    </main>
+      <!-- Smart Vision Scanner -->
+      <a href="../patient-vision-scanner/SmartVisionScanner.html" class="rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl p-lg space-y-md shadow-lg hover:bg-dark-surface-container/75 transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="w-10 h-10 rounded-md bg-secondary-container/80 text-on-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">document_scanner</span>
+          </span>
+          <span class="px-sm py-xs rounded-full bg-dark-surface-container text-bio-cyan text-label-sm">AI Vision</span>
+        </div>
+        <div>
+          <p class="font-headline text-title-md font-bold text-dark-on-surface">الماسح الذكي</p>
+          <p class="text-body-sm text-dark-on-surface-variant">صوّر علبة الدوا أو التحليل</p>
+        </div>
+      </a>
 
-    <!-- Floating Glass Bottom Tab Bar -->
-    <nav aria-label="التنقل الرئيسي للمريض" class="fixed bottom-4 left-4 right-4 max-w-[358px] mx-auto z-40 rounded-full bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline px-lg py-sm flex items-center justify-around shadow-2xl">
-      <a href="#" class="flex flex-col items-center gap-xs text-bio-cyan min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">الرئيسية</span>
+      <!-- Medical History Timeline -->
+      <a href="../patient-medical-history/MedicalHistoryTimeline.html" class="rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl p-lg space-y-md shadow-lg hover:bg-dark-surface-container/75 transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="w-10 h-10 rounded-md bg-verified-container/80 text-on-verified-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">history</span>
+          </span>
+          <span class="font-mono text-label-sm text-dark-on-surface-variant">12 زيارة</span>
+        </div>
+        <div>
+          <p class="font-headline text-title-md font-bold text-dark-on-surface">التاريخ المرضي</p>
+          <p class="text-body-sm text-dark-on-surface-variant">زياراتك وتحاليلك بالترتيب</p>
+        </div>
       </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">prescriptions</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">روشتاتك</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">smart_toy</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">المساعد</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">history</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">السجل</span>
-      </a>
-    </nav>
+
+      <!-- Next Dose Reminder -->
+      <div class="rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl p-lg space-y-md shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="w-10 h-10 rounded-md bg-warning-container/80 text-on-warning-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]">alarm</span>
+          </span>
+          <span class="font-mono text-label-sm text-amber-moderate" dir="ltr">02:00 PM</span>
+        </div>
+        <div>
+          <p class="font-headline text-title-md font-bold text-dark-on-surface">الجرعة الجاية</p>
+          <p class="text-body-sm text-dark-on-surface-variant font-mono" dir="ltr">Glucophage 500mg</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Vitals Strip -->
+    <section class="rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl p-lg space-y-md shadow-lg">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-title-md font-bold text-dark-on-surface">مؤشراتك الحيوية</h2>
+        <span class="text-label-sm text-emerald-verified">مستقرة</span>
+      </div>
+      <div class="grid grid-cols-3 gap-sm text-center">
+        <div class="rounded-lg bg-dark-surface-container/75 p-md">
+          <p class="text-label-sm text-dark-on-surface-variant">الضغط</p>
+          <p class="font-mono text-title-md font-bold text-dark-on-surface mt-xs" dir="ltr">120/80</p>
+        </div>
+        <div class="rounded-lg bg-dark-surface-container/75 p-md">
+          <p class="text-label-sm text-dark-on-surface-variant">النبض</p>
+          <p class="font-mono text-title-md font-bold text-bio-cyan mt-xs" dir="ltr">74 bpm</p>
+        </div>
+        <div class="rounded-lg bg-dark-surface-container/75 p-md">
+          <p class="text-label-sm text-dark-on-surface-variant">السكر</p>
+          <p class="font-mono text-title-md font-bold text-emerald-verified mt-xs" dir="ltr">104 mg</p>
+        </div>
+      </div>
+    </section>
 
   </div>
 
-  <script>
-    const flipBtn = document.getElementById('flip-id-btn');
-    const backInfo = document.getElementById('id-emergency-back');
-    if (flipBtn && backInfo) {
-      flipBtn.addEventListener('click', () => {
-        backInfo.classList.toggle('hidden');
-      });
-    }
-  </script>
+  <!-- Bottom Floating Navigation Bar -->
+  <nav class="fixed bottom-4 inset-x-0 z-20 max-w-[360px] mx-auto rounded-full bg-dark-surface-container/90 backdrop-blur-2xl px-lg py-sm shadow-2xl flex items-center justify-between">
+    <a href="PatientHomeDashboard.html" class="flex flex-col items-center gap-xs text-bio-cyan px-sm py-xs">
+      <span class="material-symbols-outlined text-[22px]">home</span>
+      <span class="text-label-sm">الرئيسية</span>
+    </a>
+    <a href="../patient-medical-history/MedicalHistoryTimeline.html" class="flex flex-col items-center gap-xs text-dark-on-surface-variant hover:text-dark-on-surface px-sm py-xs">
+      <span class="material-symbols-outlined text-[22px]">history</span>
+      <span class="text-label-sm">السجل</span>
+    </a>
+    <a href="../patient-ai-chat/AiAssistantChat.html" aria-label="المساعد الذكي" class="w-12 h-12 rounded-full bg-gradient-to-br from-primary-container to-electric-blue text-on-electric-blue flex items-center justify-center shadow-lg shadow-electric-blue/30">
+      <span class="material-symbols-outlined text-[24px]">auto_awesome</span>
+    </a>
+    <a href="../patient-eprescriptions-ai/EPrescriptionsExplainer.html" class="flex flex-col items-center gap-xs text-dark-on-surface-variant hover:text-dark-on-surface px-sm py-xs">
+      <span class="material-symbols-outlined text-[22px]">prescriptions</span>
+      <span class="text-label-sm">الروشتات</span>
+    </a>
+    <a href="../patient-vision-scanner/SmartVisionScanner.html" class="flex flex-col items-center gap-xs text-dark-on-surface-variant hover:text-dark-on-surface px-sm py-xs">
+      <span class="material-symbols-outlined text-[22px]">document_scanner</span>
+      <span class="text-label-sm">الماسح</span>
+    </a>
+  </nav>
 
 
 </body></html>

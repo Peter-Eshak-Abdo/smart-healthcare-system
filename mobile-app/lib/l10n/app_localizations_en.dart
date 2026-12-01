@@ -55,6 +55,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSecureBadge => 'Secure sign-in';
 
   @override
+  String get authShowcaseKicker => 'Unified Medical ID';
+
+  @override
+  String get authShowcaseTitle => 'One sign-in for all your health services';
+
+  @override
+  String get authShowcaseBody =>
+      'Digitally verified prescriptions, instant drug-interaction alerts, and secure emergency access in seconds.';
+
+  @override
+  String get authTrustEncrypted => 'Full medical-grade encryption';
+
+  @override
+  String get authTrustSigned => 'Digitally signed prescriptions';
+
+  @override
+  String get authTrustAudit => 'Tamper-proof audit trail';
+
+  @override
   String get modePatient => 'Patient';
 
   @override

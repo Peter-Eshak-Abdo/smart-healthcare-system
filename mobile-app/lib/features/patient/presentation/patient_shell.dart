@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_providers.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/sh_display_settings.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
@@ -27,7 +29,6 @@ class _PatientShellState extends ConsumerState<PatientShell> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final Locale locale = ref.watch(localeProvider);
-    final ShThemeMode themeMode = ref.watch(themeModeProvider);
 
     const List<Widget> pages = <Widget>[
       PatientHomeScreen(),
@@ -37,24 +38,11 @@ class _PatientShellState extends ConsumerState<PatientShell> {
     ];
 
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         title: Text(l10n.appName),
         actions: <Widget>[
-          IconButton(
-            tooltip: l10n.navCommonTheme,
-            onPressed: () {
-              ref
-                  .read(themeModeProvider.notifier)
-                  .state = themeMode == ShThemeMode.light
-                  ? ShThemeMode.dark
-                  : ShThemeMode.light;
-            },
-            icon: Icon(
-              themeMode == ShThemeMode.dark
-                  ? Icons.light_mode_outlined
-                  : Icons.dark_mode_outlined,
-            ),
-          ),
+          const ShDisplaySettingsButton(),
           TextButton(
             onPressed: () {
               ref
@@ -101,12 +89,22 @@ class _PatientShellState extends ConsumerState<PatientShell> {
       ),
       bottomNavigationBar: MediaQuery.sizeOf(context).width >= 840
           ? null
-          : NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (int next) {
-                setState(() => _index = next);
-              },
-              destinations: _destinations(l10n),
+          // Floating glass tab bar (UI-08 `.tabbar`): detached from the edges, blurred, rounded.
+          : Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 10),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: NavigationBar(
+                    selectedIndex: _index,
+                    onDestinationSelected: (int next) {
+                      setState(() => _index = next);
+                    },
+                    destinations: _destinations(l10n),
+                  ),
+                ),
+              ),
             ),
     );
   }

@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>إدارة التراخيص — موبايل</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>20B. إدارة المستخدمين والتراخيص (موبايل)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,65 +135,54 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <header class="px-page-mobile pt-2xl pb-md flex flex-col gap-md">
-      <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">التراخيص والمستخدمين</h1>
-      <div class="flex items-center gap-sm overflow-x-auto pb-xs">
-        <button type="button" class="px-lg py-xs rounded-full bg-electric-blue text-on-electric-blue font-body text-label-sm shrink-0">الكل</button>
-        <button type="button" class="px-lg py-xs rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-sm shrink-0">دكاترة</button>
-        <button type="button" class="px-lg py-xs rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-sm shrink-0">صيادلة</button>
-        <button type="button" class="px-lg py-xs rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-sm shrink-0">مسعفين</button>
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile py-xl flex flex-col gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="flex items-center gap-sm">
+      <a href="../admin-command-mobile/AdminCommandMobile.html" class="w-10 h-10 rounded-full bg-dark-surface-container flex items-center justify-center text-dark-on-surface">
+        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+      </a>
+      <div>
+        <h1 class="font-headline text-title-lg font-bold">التراخيص والمستخدمين</h1>
+        <p class="text-body-sm text-dark-on-surface-variant">14 طلب بانتظار المراجعة</p>
       </div>
     </header>
 
-    <main class="px-page-mobile flex flex-col gap-md">
-      <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex flex-col gap-md">
-        <div class="flex items-start justify-between">
+    <main class="space-y-md">
+      <article class="rounded-xl bg-dark-surface-container-low/80 p-lg space-y-md shadow-lg">
+        <div class="flex items-start justify-between gap-sm">
           <div>
-            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">د. مريم نبيل فوزي</h2>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">دكتور قلب • <span dir="ltr" class="font-mono">MED-EG-48291</span></p>
+            <h2 class="font-headline text-title-md font-bold">د. مريم نبيل فوزي</h2>
+            <p class="font-mono text-mono-sm text-dark-on-surface-variant" dir="ltr">MED-EG-88291</p>
           </div>
-          <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">قيد المراجعة</span>
+          <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm">معلق</span>
         </div>
-        <div class="grid grid-cols-2 gap-sm">
-          <button type="button" class="min-h-[44px] rounded bg-verified-container text-on-verified-container font-body text-label-md">اعتماد الترخيص</button>
-          <button type="button" class="min-h-[44px] rounded bg-critical-container text-on-critical-container font-body text-label-md">رفض</button>
+        <div class="flex items-center gap-sm">
+          <button type="button" class="flex-1 min-h-11 rounded-md bg-emerald-verified text-on-emerald-verified font-headline text-label-md font-bold">اعتماد</button>
+          <button type="button" class="min-h-11 px-md rounded-md bg-critical-container text-on-critical-container font-headline text-label-md font-bold">رفض</button>
         </div>
       </article>
 
-      <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex flex-col gap-md">
-        <div class="flex items-start justify-between">
+      <article class="rounded-xl bg-dark-surface-container-low/80 p-lg space-y-md shadow-lg">
+        <div class="flex items-start justify-between gap-sm">
           <div>
-            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">د. سلمى نادر</h2>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">صيدلي • <span dir="ltr" class="font-mono">PHM-EG-19304</span></p>
+            <h2 class="font-headline text-title-md font-bold">د. سلمى نادر</h2>
+            <p class="font-mono text-mono-sm text-dark-on-surface-variant" dir="ltr">PH-EG-33104</p>
           </div>
-          <span class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm">معتمد</span>
+          <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm">معلق</span>
         </div>
-        <button type="button" class="min-h-[44px] rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface font-body text-label-md">إيقاف مؤقت</button>
+        <div class="flex items-center gap-sm">
+          <button type="button" class="flex-1 min-h-11 rounded-md bg-emerald-verified text-on-emerald-verified font-headline text-label-md font-bold">اعتماد</button>
+          <button type="button" class="min-h-11 px-md rounded-md bg-critical-container text-on-critical-container font-headline text-label-md font-bold">رفض</button>
+        </div>
       </article>
     </main>
-
-    <!-- Admin Mobile Floating Glass Bottom Tab Bar -->
-    <nav aria-label="التنقل للمدير العام" class="fixed bottom-4 left-4 right-4 max-w-[358px] mx-auto z-40 rounded-full bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline px-lg py-sm flex items-center justify-around shadow-2xl">
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[64px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">dashboard</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">القيادة</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-bio-cyan min-w-[64px]">
-        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">manage_accounts</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">التراخيص</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[64px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">policy</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">الأمان</span>
-      </a>
-    </nav>
 
   </div>
 

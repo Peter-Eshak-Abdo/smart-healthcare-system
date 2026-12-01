@@ -10,6 +10,8 @@ import '../../../core/theme/sh_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../../core/widgets/sh_surfaces.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/rx_authenticity_seal.dart';
 
 class RxScanScreen extends ConsumerStatefulWidget {
   const RxScanScreen({super.key});
@@ -104,31 +106,69 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
             padding: const EdgeInsetsDirectional.all(16),
             children: <Widget>[
               if (_tamperBlocked)
-                Card(
-                  color: colors.danger,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.all(16),
-                    child: Text(
-                      l10n.rxTamperBlock,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
+                Container(
+                  margin: const EdgeInsetsDirectional.only(bottom: 14),
+                  padding: const EdgeInsetsDirectional.all(20),
+                  decoration: BoxDecoration(
+                    color: colors.dangerSurface,
+                    borderRadius: BorderRadius.circular(ShRadii.xl),
+                    border: Border.all(color: colors.danger, width: 3),
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      const RxAuthenticitySeal(state: RxSealState.failed, size: 140),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.rxTamperBlock,
+                        textAlign: TextAlign.center,
+                        style: ShFonts.displayStyle(
+                          color: colors.danger,
+                          size: 20,
+                          weight: FontWeight.w800,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               if (_error != null && !_tamperBlocked)
                 Text(_error!, style: TextStyle(color: colors.danger)),
-              Text(
-                l10n.rxVerifyScan,
-                style: Theme.of(context).textTheme.titleLarge,
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: colors.successSurface,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Icon(Icons.verified_user_outlined, color: colors.success),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.rxVerifyScan,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               if (PlatformServices.supportsQrScanner)
-                SizedBox(
-                  height: 240,
+                Container(
+                  height: 260,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(ShRadii.xl),
+                    border: Border.all(color: colors.success, width: 3),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: colors.success.withValues(alpha: 0.25),
+                        blurRadius: 30,
+                        spreadRadius: -6,
+                      ),
+                    ],
+                  ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(ShRadii.xl - 3),
                     child: MobileScanner(
                       onDetect: (BarcodeCapture capture) {
                         final String? val =
@@ -149,29 +189,49 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
                   ),
                 ),
               const SizedBox(height: 18),
-              Text(l10n.rxManualTitle),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _rxCtrl,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context).rxScanHint,
+              ShGlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      l10n.rxManualTitle,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _rxCtrl,
+                      textDirection: TextDirection.ltr,
+                      style: ShFonts.monoStyle(color: colors.foreground, size: 15),
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(context).rxScanHint,
+                        prefixIcon: const Icon(Icons.tag, size: 20),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _codeCtrl,
+                      textDirection: TextDirection.ltr,
+                      style: ShFonts.monoStyle(color: colors.foreground, size: 15),
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(context).rxPaperCodeHint,
+                        prefixIcon: const Icon(Icons.password, size: 20),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        backgroundColor: colors.success,
+                        foregroundColor: colors.primaryForeground,
+                      ),
+                      onPressed: _busy
+                          ? null
+                          : () => _verifyPickupToken(_rxCtrl.text.trim()),
+                      icon: const Icon(Icons.verified_outlined),
+                      label: Text(l10n.rxDispenseBtn),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _codeCtrl,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context).rxPaperCodeHint,
-                ),
-              ),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: _busy
-                    ? null
-                    : () => _verifyPickupToken(_rxCtrl.text.trim()),
-                child: Text(l10n.rxDispenseBtn),
               ),
             ],
           ),

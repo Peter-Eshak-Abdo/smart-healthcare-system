@@ -15,6 +15,11 @@ final localeProvider = StateProvider<Locale>((Ref ref) => const Locale('ar'));
 final themeModeProvider = StateProvider<ShThemeMode>(
   (Ref ref) => ShThemeMode.dark,
 );
+/// User font scale: 1.0x / 1.15x / 1.3x (account settings).
+final fontScaleProvider = StateProvider<double>((Ref ref) => 1.0);
+
+/// Reduced-motion switch (also forced on by the OS setting and by the Emergency theme).
+final reducedMotionProvider = StateProvider<bool>((Ref ref) => false);
 final largeFontProvider = StateProvider<bool>((Ref ref) => false);
 final activeRoleModeProvider = StateProvider<AppPortalMode>(
   (Ref ref) => AppPortalMode.patient,

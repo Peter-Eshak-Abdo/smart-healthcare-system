@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة الطوارئ واستقبال غير المسجلين (ER) — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>18. لوحة الطوارئ واستقبال غير المسجلين (ER)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,60 +135,80 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-emergency-canvas text-emergency-text font-body antialiased min-h-[1024px] relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <header class="px-page-desktop py-lg border-b border-critical-red/50 bg-dark-surface-container-low flex items-center justify-between">
+  <div class="relative z-10 max-w-[1440px] mx-auto px-page-mobile lg:px-page-desktop py-xl space-y-xl">
+
+    <!-- Tactical ER Console Header -->
+    <header class="flex flex-wrap items-center justify-between gap-lg">
       <div class="flex items-center gap-md">
-        <span class="w-10 h-10 rounded-md bg-dark-error text-dark-on-error flex items-center justify-center">
-          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">emergency</span>
-        </span>
+        <div class="w-14 h-14 rounded-xl bg-critical-container flex items-center justify-center text-emergency-accent">
+          <span class="material-symbols-outlined text-[32px]">emergency</span>
+        </div>
         <div>
-          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface">وحدة استقبال الطوارئ (ER Console)</h1>
-          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">كل عمليات الفتح الطارئ مسجلة أمنياً (Break-Glass Audit)</span>
+          <h1 class="font-headline text-headline-md font-bold text-emergency-text">غرفة عمليات الطوارئ — القصر العيني</h1>
+          <p class="font-mono text-body-sm text-amber-moderate" dir="ltr">BREAK-GLASS HUD • LIVE TRIAGE</p>
         </div>
       </div>
-      <span class="px-md py-xs rounded-full bg-critical-container text-on-critical-container font-body text-label-sm">بث مباشر للإسعاف</span>
+
+      <button type="button" class="min-h-[64px] px-xl rounded-xl bg-emergency-accent text-on-emergency-accent font-headline text-title-md font-bold inline-flex items-center gap-sm">
+        <span class="material-symbols-outlined text-[24px]">person_add</span>
+        <span>فتح ملف طوارئ لمصاب مجهول</span>
+      </button>
     </header>
 
-    <main class="flex-1 p-page-desktop grid grid-cols-1 lg:grid-cols-2 gap-xl">
-      <!-- Unregistered Patient Rapid ER Intake -->
-      <section aria-label="تسجيل طوارئ لمريض غير مسجل" class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col gap-lg">
-        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">استقبال سريع لمريض غير مسجل</h2>
-        <div class="grid grid-cols-2 gap-md">
-          <div class="flex flex-col gap-xs">
-            <label data-design-text-token="label-md" class="font-body text-label-md">الاسم التقريبي أو الكود</label>
-            <input type="text" value="مجهول الهوية #ER-409" class="min-h-[48px] px-md rounded bg-dark-surface-container border border-dark-outline font-body text-body-md">
-          </div>
-          <div class="flex flex-col gap-xs">
-            <label data-design-text-token="label-md" class="font-body text-label-md">درجة الخطورة (Triage)</label>
-            <select class="min-h-[48px] px-md rounded bg-critical-container border border-critical-red text-on-critical-container font-body text-body-md"><option>حرج — أحمر (فوري)</option></select>
-          </div>
-        </div>
-        <div class="flex flex-col gap-xs">
-          <label data-design-text-token="label-md" class="font-body text-label-md">العلامات الحيوية المبدئية</label>
-          <input type="text" dir="ltr" value="BP 90/60 • HR 118 • SpO2 91%" class="min-h-[48px] px-md rounded bg-dark-surface-container border border-dark-outline font-mono text-mono-md">
-        </div>
-        <button data-component-id="button-error-solid" data-component-type="button" data-component-variant="destructive" type="button" class="w-full min-h-[52px] rounded bg-dark-error text-dark-on-error font-body text-label-lg">
-          <span data-design-text-token="label-lg">فتح ملف طوارئ مؤقت وإبلاغ الفريق</span>
-        </button>
-      </section>
-
-      <!-- Live Incoming ER Scans -->
-      <section aria-label="حالات الإسعاف القادمة" class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col gap-md">
-        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">حالات الإسعاف القادمة الآن</h2>
-        <div class="rounded-lg bg-critical-container/40 border border-critical-red p-lg flex items-center justify-between">
+    <!-- Incoming Ambulance Cases -->
+    <main class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+      <!-- Case 1 -->
+      <article class="rounded-xl bg-dark-surface-container-low p-xl space-y-lg">
+        <div class="flex items-start justify-between gap-md">
           <div>
-            <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">أحمد محمود حسن • فصيلة <span dir="ltr" class="font-mono">O+</span></h3>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-critical-container">تم المسح بالوجه من سيارة إسعاف ١٢٣ • حساسية بنسلين</p>
+            <span class="px-md py-xs rounded-full bg-critical-container text-on-critical-container text-label-sm font-bold">حالة حرجة • وصول خلال 3 د</span>
+            <h2 class="font-headline text-headline-sm font-bold text-emergency-text mt-sm">أحمد محمود الشريف</h2>
+            <p class="font-mono text-body-sm text-dark-on-surface-variant" dir="ltr">AMB-123-CAIRO • SH-EG-2025-8841</p>
           </div>
-          <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm text-bio-cyan">ETA 4 min</span>
+          <span class="px-lg py-sm rounded-xl bg-emergency-accent text-on-emergency-accent font-mono text-headline-sm font-bold" dir="ltr">O+</span>
         </div>
-      </section>
+
+        <div class="rounded-lg bg-critical-container p-lg text-on-critical-container flex items-center gap-md">
+          <span class="material-symbols-outlined text-emergency-accent text-[28px]">dangerous</span>
+          <div>
+            <p class="font-headline text-title-md font-bold">حساسية: <span class="font-mono" dir="ltr">Penicillin</span></p>
+            <p class="text-body-sm">السكري النوع الثاني • الضغط: <span class="font-mono" dir="ltr">90/60</span></p>
+          </div>
+        </div>
+
+        <a href="../emergency-profile-card/EmergencyProfileCard.html" class="w-full min-h-[64px] rounded-xl bg-amber-moderate text-on-amber-moderate font-headline text-title-md font-bold flex items-center justify-center gap-sm">
+          <span class="material-symbols-outlined text-[24px]">medical_services</span>
+          <span>استلام الحالة وتجهيز السرير</span>
+        </a>
+      </article>
+
+      <!-- Case 2: Unregistered Trauma -->
+      <article class="rounded-xl bg-dark-surface-container-low p-xl space-y-lg">
+        <div class="flex items-start justify-between gap-md">
+          <div>
+            <span class="px-md py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm font-bold">مصاب غير مسجل • كود مؤقت</span>
+            <h2 class="font-headline text-headline-sm font-bold text-emergency-text mt-sm">مصاب حادث طريق — محور 26 يوليو</h2>
+            <p class="font-mono text-body-sm text-amber-moderate" dir="ltr">TEMP-ER-2025-091</p>
+          </div>
+          <span class="px-lg py-sm rounded-xl bg-dark-surface-container text-emergency-text font-mono text-headline-sm font-bold" dir="ltr">?</span>
+        </div>
+
+        <div class="rounded-lg bg-dark-surface-container p-lg text-body-md text-dark-on-surface">
+          بانتظار فصيلة الدم من المعمل السريع. تم إخطار بنك الدم بالاستعداد.
+        </div>
+
+        <button type="button" class="w-full min-h-[64px] rounded-xl bg-emergency-accent text-on-emergency-accent font-headline text-title-md font-bold flex items-center justify-center gap-sm">
+          <span class="material-symbols-outlined text-[24px]">biotech</span>
+          <span>طلب فصيلة دم عاجل</span>
+        </button>
+      </article>
     </main>
 
   </div>

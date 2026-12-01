@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>إنذار طوارئ فوري — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>08B. إنذار طوارئ فوري — Red-Flag</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,53 +135,71 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @keyframes sirenPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    .siren-pulse { animation: sirenPulse 1.4s ease-in-out infinite; }
+  </style>
 </head>
-<body class="bg-emergency-canvas text-emergency-text font-body antialiased">
-  <div class="min-h-[884px] flex flex-col justify-between px-page-mobile pt-2xl pb-xl max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-emergency-canvas text-emergency-text font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <header class="flex items-center justify-between pt-md">
-      <span data-component-id="badge-emergency-alert" data-component-type="badge" data-component-variant="error" role="status" class="px-md py-xs rounded-full bg-dark-error text-dark-on-error inline-flex items-center gap-xs">
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">إنذار خطورة طبية</span>
-      </span>
-      <button type="button" aria-label="إغلاق" class="w-11 h-11 rounded-full border border-emergency-text/40 text-emergency-text flex items-center justify-center">
-        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
-      </button>
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute top-0 inset-x-0 h-80 bg-emergency-accent/20 blur-[110px]"></div>
+  </div>
+
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile py-xl flex flex-col justify-between gap-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Urgent Banner -->
+    <header class="flex items-center justify-between gap-md">
+      <div class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-critical-container text-on-critical-container text-label-md font-bold">
+        <span class="w-2.5 h-2.5 rounded-full bg-emergency-accent animate-ping"></span>
+        <span>حالة طوارئ حرجة</span>
+      </div>
+      <a href="../patient-ai-chat/AiAssistantChat.html" class="min-h-10 px-md rounded-full bg-dark-surface-container text-dark-on-surface text-label-md flex items-center">إلغاء</a>
     </header>
 
-    <main class="flex flex-col items-center text-center gap-xl my-xl">
-      <!-- Pulsing Red 3D AI Orb -->
-      <div class="w-28 h-28 rounded-full bg-dark-error border-4 border-emergency-text flex items-center justify-center shadow-2xl">
-        <span class="material-symbols-outlined text-dark-on-error text-[52px]" aria-hidden="true">emergency</span>
+    <!-- Core Red-Flag Alert -->
+    <main class="flex flex-col items-center text-center gap-xl my-auto">
+      <div class="siren-pulse w-28 h-28 rounded-full bg-critical-container flex items-center justify-center shadow-2xl shadow-emergency-accent/40">
+        <span class="material-symbols-outlined text-emergency-accent text-[56px]">emergency</span>
       </div>
 
-      <div class="flex flex-col gap-md">
-        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-emergency-text text-balance">
-          الأعراض دي محتاجة تدخل طوارئ فوراً
+      <div class="space-y-md">
+        <h1 class="font-display text-display-lg-mobile font-bold text-emergency-text text-balance">
+          الأعراض دي محتاجة تدخل طبي فوراً
         </h1>
-        <p data-design-text-token="body-lg" class="font-body text-body-lg text-emergency-text/90 text-pretty">
-          ألم الصدر مع ضيق النفس ممكن يكون علامة خطيرة. ما تستناش وكلم الإسعاف أو روح أقرب طوارئ دلوقتي.
+        <p class="text-body-lg text-on-critical-container text-pretty">
+          ألم الصدر مع ضيق التنفس مينفعش نستنى عليه. اتصل بالإسعاف دلوقتي أو ابعت موقعك للطوارئ.
         </p>
       </div>
 
-      <div class="w-full rounded-xl bg-critical-container border border-critical-red p-lg text-right flex flex-col gap-xs">
-        <span data-design-text-token="label-md" class="font-body text-label-md text-on-critical-container">بياناتك جاهزة للمسعف تلقائياً:</span>
-        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-critical-container">فصيلة الدم <span dir="ltr" class="font-mono font-bold">O+</span> • حساسية بنسلين • سكري نوع ٢</span>
+      <!-- 64px Touch Target Call 123 -->
+      <a href="tel:123" class="w-full min-h-[64px] px-xl rounded-xl bg-emergency-accent text-on-emergency-accent font-headline text-headline-sm font-bold flex items-center justify-center gap-md shadow-2xl shadow-emergency-accent/40">
+        <span class="material-symbols-outlined text-[28px]">call</span>
+        <span>اتصل بالإسعاف <span class="font-mono" dir="ltr">123</span> فوراً</span>
+      </a>
+
+      <!-- Secondary Actions -->
+      <div class="w-full space-y-md">
+        <a href="../emergency-profile-card/EmergencyProfileCard.html" class="w-full min-h-[52px] px-lg rounded-xl bg-dark-surface-container text-dark-on-surface font-headline text-title-md font-bold flex items-center justify-center gap-sm">
+          <span class="material-symbols-outlined text-amber-moderate text-[22px]">badge</span>
+          <span>افتح كارت الطوارئ للمسعف</span>
+        </a>
+        <button type="button" class="w-full min-h-[52px] px-lg rounded-xl bg-critical-container/80 text-on-critical-container font-headline text-title-md font-bold flex items-center justify-center gap-sm">
+          <span class="material-symbols-outlined text-[22px]">share_location</span>
+          <span>ابعت موقعي لجهات الطوارئ</span>
+        </button>
       </div>
     </main>
 
-    <footer class="flex flex-col gap-md">
-      <button data-component-id="button-emergency" data-component-type="button" data-component-variant="destructive" type="button" class="w-full min-h-[64px] px-xl rounded bg-dark-error text-dark-on-error font-headline text-title-lg inline-flex items-center justify-center gap-md">
-        <span class="material-symbols-outlined text-[28px]" aria-hidden="true">call</span>
-        <span data-design-text-token="title-lg">اتصل بالإسعاف 123 فوراً</span>
-      </button>
-
-      <button type="button" class="w-full min-h-[48px] px-xl rounded border border-emergency-text/50 text-emergency-text font-body text-label-lg">
-        <span data-design-text-token="label-lg">اتصل بجهة طوارئ الأسرة (سارة)</span>
-      </button>
+    <footer class="text-center text-body-sm text-dark-on-surface-variant">
+      بيتم مشاركة فصيلة دمك (<span class="font-mono text-emergency-text" dir="ltr">O+</span>) وحساسية البنسلين تلقائياً مع المسعف.
     </footer>
 
   </div>

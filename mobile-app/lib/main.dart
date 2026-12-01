@@ -6,9 +6,12 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 
 import 'app.dart';
 import 'core/config/firebase_config.dart';
+import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Real brand fonts (Cairo / IBM Plex Sans Arabic / Inter / JetBrains Mono); off in unit tests.
+  ShFonts.enabled = true;
 
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
@@ -24,9 +27,5 @@ Future<void> main() async {
     await Hive.initFlutter();
   } catch (_) {}
   await FirebaseConfig.initializeSafely();
-  runApp(
-    const ProviderScope(
-      child: SmartHealthApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: SmartHealthApp()));
 }

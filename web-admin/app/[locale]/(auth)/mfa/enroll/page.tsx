@@ -127,7 +127,7 @@ export default function MfaEnrollPage() {
               required
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="clinical-num w-full rounded-xl border border-border bg-background px-3 py-2.5 text-center font-mono text-lg tracking-widest outline-none focus:ring-2 focus:ring-ring"
+              className="clinical-num w-full rounded-xl sh-field sh-field-focus px-3 py-2.5 text-center font-mono text-lg tracking-widest outline-none focus:ring-2 focus:ring-ring"
               dir="ltr"
             />
           </div>

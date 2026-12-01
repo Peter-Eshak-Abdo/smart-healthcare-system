@@ -1,56 +1,56 @@
 {
   "stitchUrl": "https://stitch.google.com/projects/1437344202955287653",
-  "acceptedAt": "2026-12-01T11:35:08.910Z",
+  "acceptedAt": "2026-12-01T14:39:22.360Z",
   "designSystemHash": "cde63506f4381880fbbc7a6279322f07dec3a1bacd372efe6c3a6686dcbecfd2",
   "tokensHash": "c4f1afaf1a34e7316e42a464bef07978c96de4fa7ff0e26ec9b2e3cb7a198fe5",
   "screens": {
     "10": {
       "name": "Emergency Contacts & Privacy",
       "src": "10",
-      "sha256": "c7dbf7c1bfc525ff3b51dd756036477fbd9f2c68d84e276a532a8564c94ebc46",
-      "bytes": 13912
+      "sha256": "4b0e1f5f15eca3f7d57c8ba2be60a2a3bed83f0defba787a3848ff27338f1fb2",
+      "bytes": 11164
     },
     "11": {
       "name": "Doctor Dashboard",
       "src": "11",
-      "sha256": "8c2ebc2a6a0f435ea8158fbb8e8b77807e855855163e3ba6b6cd951e582d1757",
-      "bytes": 20305
+      "sha256": "8d0c3b4f9b22160a67ec43e8fef31b3f6d5791b6ecd6cb25d24288786ee9a9a7",
+      "bytes": 16182
     },
     "12": {
       "name": "Patient Chart + AI Summary",
       "src": "12._ai",
-      "sha256": "0268ddb84254c68471691fd645c43134d6b32fca7c2848025898dd7728199081",
-      "bytes": 16742
+      "sha256": "6458a5a5571685d66f7f0c00d33a808e15dc2773408b68a9a9d437dce96202c6",
+      "bytes": 13507
     },
     "13": {
       "name": "E-Prescription Builder",
       "src": "13",
-      "sha256": "79eaf0a213658cbc2df10824a5030dbf217b285002d60a7731ec4b53a7a1801b",
-      "bytes": 14870
+      "sha256": "e573a3f59f229735959e91475ec6a9a0526000fed52d188ff9d702899abc086a",
+      "bytes": 13104
     },
     "15": {
       "name": "Dispensing Workspace",
       "src": "15._dispensing_workspace",
-      "sha256": "dbee167bf4cc1b961be73188e592c101543cccbc672b51d8538c85508c9080ae",
-      "bytes": 12364
+      "sha256": "d9e45302323784413201a9af7d51c10d98a407bdfc3c3b23fc39cdb3ac2d8f63",
+      "bytes": 10635
     },
     "16": {
       "name": "ER Emergency Scan",
       "src": "16._er",
-      "sha256": "49df7a2d933f72b7468a31cb9ef20eb28d5fc44140aa68917c0c4a689767a9e3",
-      "bytes": 10975
+      "sha256": "1fce134237552b44b72c6d73a79b008839b76be98c3ffed8f2c7e1f18c798062",
+      "bytes": 10199
     },
     "17": {
       "name": "Scoped Emergency Profile",
       "src": "17._er",
-      "sha256": "8d07af3f324ff545c9d19e10096120be3ae2533939d8ca7d9b844179ec068415",
-      "bytes": 9863
+      "sha256": "e1ea24e3b7f3c425b47be9cb02421cac633493097c8089701b3102e2d3fca286",
+      "bytes": 10073
     },
     "18": {
       "name": "Unregistered ER Intake",
       "src": "18._er",
-      "sha256": "82f551776509aef95ababe746c2c4afc7171fdbf1f3d136cc947ff7f09c0cba6",
-      "bytes": 10711
+      "sha256": "5156bc2894686ff7a5adc262108d1d8da9a0bd14e5f99e636947fefd0053c4b8",
+      "bytes": 10813
     },
     "22": {
       "name": "Edge-Case States Kit",
@@ -73,20 +73,26 @@
     "02a": {
       "name": "Login (Web)",
       "src": "02a._login_web",
-      "sha256": "a47c29b600a00cec77dce9e40d4b9da5f73b4a0591116f9d11ef2823207b6cdc",
-      "bytes": 13766
+      "sha256": "74d6f5928e3a00b3c043899139dd24ba8af1c341939f408a8f33ad0f9fa70b06",
+      "bytes": 25967
     },
     "02b": {
       "name": "Login (Mobile)",
       "src": "02b._login_mobile",
-      "sha256": "637b0b5b0f7bdf7b817c5585e57a236dce63f5c9a31eb3ee61ea1c9cfcfbe173",
-      "bytes": 11750
+      "sha256": "7d5b07f6bc87f1310c32b578e44bad137760469c98db706237abee68d6a47aa5",
+      "bytes": 15878
     },
     "03": {
       "name": "Sign-Up Wizard",
       "src": "03._sign_up_wizard",
-      "sha256": "d13e24a231f6dd5ba2777c54a0acaff878377773599517b88a16b808187835f5",
-      "bytes": 13050
+      "sha256": "9f644aba82638625e13e0385b240836b0b598cfd2308a058a0f3c20b15306d83",
+      "bytes": 18843
+    },
+    "03a": {
+      "name": "Sign-Up (Web)",
+      "src": "03a._sign_up_web",
+      "sha256": "1c42a1d96caa98d3c19d93b28f3d72674d1282c64117c8379d4563c6bc7b7d70",
+      "bytes": 26595
     },
     "04": {
       "name": "Biometric & 2FA Setup",
@@ -97,86 +103,86 @@
     "05": {
       "name": "Patient Home + 3D Medical ID",
       "src": "05",
-      "sha256": "d3329569ba71f1dcc461f5177ddcb61d3d737dbc7c06c1f7f4cebb8b642ae595",
-      "bytes": 20562
+      "sha256": "2e9a94a08d9c33456593c88d3a27f76d9f7f66d4b9a9c28041e242a474a947f1",
+      "bytes": 19455
     },
     "06": {
       "name": "Medical History Timeline",
       "src": "06._medical_history",
-      "sha256": "73ade17f6513f8059d373c5239baa7a8cbfe5e6e49f05fde36de43952e88a967",
-      "bytes": 13937
+      "sha256": "1eeabff5ac22b920b40d04e954e919257ba37c6b571d473cfb25015322cee49c",
+      "bytes": 13004
     },
     "07": {
       "name": "E-Prescriptions + AI Explainer",
       "src": "07",
-      "sha256": "166d30540fa677014b8d1cbe96ab6c23da8b5e6a1e40ba14277e6d6eeb9d18e0",
-      "bytes": 14486
+      "sha256": "1ce7302e0b0c10685f85f48f8d24478e7e9214a9c614bf5067f3bc041122021c",
+      "bytes": 11860
     },
     "08a": {
       "name": "AI Medical Assistant",
       "src": "08a._ai_chat",
-      "sha256": "43de168e83dace7e3de6851776f194c84e60b40c465534ab3d91df05d2dbfcd2",
-      "bytes": 13177
+      "sha256": "ea5cdfb08cd6284d82a7021df44716e0d084cc0c3be63ff4d77c3db62e0e2493",
+      "bytes": 11763
     },
     "08b": {
       "name": "Red-Flag 123 Takeover",
       "src": "08b._red_flag",
-      "sha256": "e793d04623a036b99dce15b0b98cfc24d616dbdecf385746a8a428384be2bc39",
-      "bytes": 9690
+      "sha256": "6785971bdc7c1a62730754db309892527d5d8a27bacb686ad1b1a531c2ca541a",
+      "bytes": 10034
     },
     "09": {
       "name": "Smart Vision Scanner",
       "src": "09._smart_vision_scanner",
-      "sha256": "9e7e5f0666c50e4c1426d3e783d5449e0baca859cce262e2ee73592d1209cea5",
-      "bytes": 13013
+      "sha256": "6c605c3222f7eaf4a90c92473f9e7d63ed3530cec31c791af3e6158954c808c1",
+      "bytes": 10469
     },
     "14a": {
       "name": "Verification Scanner (Web)",
       "src": "14a._web",
-      "sha256": "a1c92a8f4b9d94ec98604c263cd9f7ece940aa767b92ed814bf678e0e4bee79b",
-      "bytes": 11476
+      "sha256": "53b393b05602b651ab3b8223458a2b0d63db209aded3494d63ea536eecf3b0d2",
+      "bytes": 12400
     },
     "14b": {
       "name": "Verification Scanner (Mobile)",
       "src": "14b._mobile",
-      "sha256": "3fb47b1f585dceec9750e5e32c037b1a6dd55aa77bb1a1cce9fd64a144e96c94",
-      "bytes": 8678
+      "sha256": "0918812e5bb4b881ad038df7fa3c610cffc472f4d81652622fede6f943673590",
+      "bytes": 9053
     },
     "19a": {
       "name": "Admin Command Center (Desktop)",
       "src": "19a._admin_web",
-      "sha256": "2a2766a8364f6bed54d3f100329c8d8805e1e41f37b1a030e01eb4310bdb5569",
-      "bytes": 14755
+      "sha256": "68a7747b676e1e759b9dd0bf69b15d8218525c71999f9208f591489de1da0a51",
+      "bytes": 13181
     },
     "19b": {
       "name": "Admin Command Center (Mobile)",
       "src": "19b._admin_mobile",
-      "sha256": "da587f606d5d36b563805e21799a779a9be50fc83fdf1bb8371178969233adc0",
-      "bytes": 11067
+      "sha256": "a1f39b40e4a3b5be691a9327dbf3b8a7df7cf58a30514b7a9d616842611b4324",
+      "bytes": 9805
     },
     "20a": {
       "name": "Users, RBAC & Licenses (Desktop)",
       "src": "20a._web",
-      "sha256": "355e86bb23dabe405d2b2c3c6b7eb0b2c931af33c8c635068b5e0e22c1648a11",
-      "bytes": 13884
+      "sha256": "fa29343f6f28321a6ebfe91d087a63540c221c82262b7f29a1c3fe3931dd3276",
+      "bytes": 11290
     },
     "20b": {
       "name": "Users, RBAC & Licenses (Mobile)",
       "src": "20b._mobile",
-      "sha256": "dd9993e97b580ed3c3b8def0c5ae6030599b49c3a9b9c92d69c7f28758c39b5c",
-      "bytes": 10939
+      "sha256": "4850a972fe9d24b33e5b995ab26b044d68c530c7f48cee6a06c1d4ceb96e2736",
+      "bytes": 9053
     },
     "21a": {
       "name": "Audit & Security Flags (Desktop)",
       "src": "21a._web",
-      "sha256": "df1eae21da75b2ce730a4fe5fa4511648f0d559178a774ad1353ae67a2624066",
-      "bytes": 13462
+      "sha256": "1117a44c29cb1466c6b75f07400daa12552704ddd9cbf5099da2bba2efd7b178",
+      "bytes": 10546
     },
     "21b": {
       "name": "Audit & Security Flags (Mobile)",
       "src": "21b._mobile",
-      "sha256": "8fb6b5e730b8c58bc84c437099ffaf7e7e9a3b51d57eb59d1889385631820a50",
-      "bytes": 10095
+      "sha256": "463a73ab7fbdb076f4478d336e1d1288949c1a34ef08946e2b2e6e246f3a478c",
+      "bytes": 9089
     }
   }
 }

@@ -216,7 +216,7 @@ export default function DoctorPatientSummaryPage() {
               summary.critical.chronic_conditions.map((c) => (
                 <span
                   key={c.id}
-                  className="rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold"
+                  className="rounded-xl sh-field sh-field-focus px-3 py-1.5 text-xs font-semibold"
                 >
                   {isEn ? c.name.en : c.name.ar}{' '}
                   {c.icd10_code && (
@@ -239,7 +239,7 @@ export default function DoctorPatientSummaryPage() {
             {summary.critical.current_medications.map((m, idx) => (
               <div
                 key={`${m.drug.id}-${idx}`}
-                className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
               >
                 <span className="font-semibold">
                   <bdi>{m.drug.display}</bdi>
@@ -298,7 +298,7 @@ export default function DoctorPatientSummaryPage() {
                   e.target.value as 'outpatient' | 'inpatient' | 'telehealth' | 'emergency',
                 )
               }
-              className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
             >
               <option value="outpatient">{isEn ? 'Outpatient clinic' : 'عيادة خارجية'}</option>
               <option value="inpatient">{isEn ? 'Inpatient' : 'محجوز بالمستشفى'}</option>
@@ -331,7 +331,7 @@ export default function DoctorPatientSummaryPage() {
             <select
               value={bloodType}
               onChange={(e) => setBloodType(e.target.value as typeof bloodType)}
-              className="clinical-num rounded-xl border border-border bg-background px-3 py-2 text-sm"
+              className="clinical-num rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
               dir="ltr"
             >
               {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown'].map((bt) => (

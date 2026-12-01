@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>إنشاء روشتة إلكترونية — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>13. إنشاء روشتة إلكترونية + فحص الأمان</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,120 +135,118 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[1024px] relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- Persistent RTL Right Sidebar -->
-    <aside class="w-[264px] shrink-0 min-h-[1024px] bg-dark-surface-container-low border-l border-dark-outline p-xl flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
-      <div class="flex flex-col gap-2xl">
-        <div class="flex items-center gap-md">
-          <div class="w-10 h-10 rounded-md bg-electric-blue text-on-electric-blue flex items-center justify-center">
-            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">health_and_safety</span>
-          </div>
-          <div>
-            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface block">سمارت هيلث</span>
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-bio-cyan block">بوابة الدكتور</span>
-          </div>
+  <div class="relative z-10 max-w-[1440px] mx-auto px-page-mobile lg:px-page-desktop py-xl space-y-xl">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="../doctor-patient-chart/PatientMedicalChart.html" class="w-10 h-10 rounded-full bg-dark-surface-container flex items-center justify-center text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </a>
+        <div>
+          <h1 class="font-headline text-headline-sm font-bold text-dark-on-surface">تحرير روشتة إلكترونية</h1>
+          <p class="text-body-sm text-dark-on-surface-variant">المريض: أحمد محمود الشريف • فصيلة الدم <span class="font-mono text-critical-red font-bold" dir="ltr">O+</span></p>
         </div>
-        <nav aria-label="القائمة الجانبية للدكتور" class="flex flex-col gap-sm">
-          <a href="#" class="min-h-[48px] px-lg rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">لوحة العيادة</span>
-          </a>
-          <a href="#" class="min-h-[48px] px-lg rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">folder_shared</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">ملفات المرضى</span>
-          </a>
-          <a href="#" class="min-h-[48px] px-lg rounded bg-primary-container text-on-primary-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">prescriptions</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">روشتة إلكترونية جديدة</span>
-          </a>
-        </nav>
       </div>
-    </aside>
 
-    <!-- Split Builder Workspace -->
-    <main class="flex-1 p-page-desktop grid grid-cols-1 lg:grid-cols-2 gap-xl">
+      <button type="button" class="min-h-11 px-xl rounded-md bg-gradient-to-l from-primary-container via-electric-blue to-electric-blue text-on-electric-blue font-headline text-label-lg font-bold inline-flex items-center gap-sm shadow-lg shadow-electric-blue/25">
+        <span class="material-symbols-outlined text-[20px]">verified</span>
+        <span>اعتماد وختم الروشتة</span>
+      </button>
+    </header>
 
-      <!-- Right Panel: Medication Search & Clinical Safety Engine -->
-      <section aria-label="إضافة الأدوية وفحص الأمان" class="flex flex-col gap-lg">
-        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">إنشاء روشتة إلكترونية — أحمد محمود</h1>
+    <!-- 8/4 Split Prescription Builder & Severity Safety Rail -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
 
-        <div class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col gap-md">
-          <label data-design-text-token="label-md" class="font-body text-label-md">ابحث عن الدواء</label>
-          <input type="search" dir="ltr" value="Augmentin 1g" class="w-full min-h-[48px] px-lg rounded bg-dark-surface-container border border-critical-red text-dark-on-surface font-mono text-mono-md">
-
-          <!-- Live Critical Allergy Conflict Banner -->
-          <div role="alert" data-component-id="alert-error" data-component-type="alert" data-component-variant="error" class="rounded-md bg-critical-container border border-critical-red text-on-critical-container p-lg flex flex-col gap-sm">
-            <div class="flex items-center gap-sm">
-              <span class="material-symbols-outlined text-critical-red text-[24px]" aria-hidden="true">gpp_maybe</span>
-              <span data-design-text-token="title-md" class="font-title text-title-md">تحذير حرج: تعارض حساسية البنسلين!</span>
-            </div>
-            <p data-design-text-token="body-sm" class="font-body text-body-sm">المريض مسجل عنده حساسية من البنسلين. البديل الآمن المقترح: <span dir="ltr" class="font-mono font-bold">Azithromycin 500mg</span>.</p>
-            <div class="flex items-center gap-md pt-xs">
-              <button type="button" class="px-lg py-sm rounded bg-verified-container text-on-verified-container font-body text-label-md">استبدال بالبديل الآمن</button>
-              <button type="button" class="px-lg py-sm rounded border border-critical-red text-on-critical-container font-body text-label-md">تجاوز ببصمة الدكتور</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-md pt-sm">
-            <div class="flex flex-col gap-xs">
-              <label data-design-text-token="label-sm" class="font-body text-label-sm">الجرعة</label>
-              <select class="min-h-[44px] rounded bg-dark-surface-container border border-dark-outline font-body text-body-sm"><option>قرص كل ١٢ ساعة</option></select>
-            </div>
-            <div class="flex flex-col gap-xs">
-              <label data-design-text-token="label-sm" class="font-body text-label-sm">التوقيت</label>
-              <select class="min-h-[44px] rounded bg-dark-surface-container border border-dark-outline font-body text-body-sm"><option>بعد الأكل</option></select>
-            </div>
-            <div class="flex flex-col gap-xs">
-              <label data-design-text-token="label-sm" class="font-body text-label-sm">المدة</label>
-              <select class="min-h-[44px] rounded bg-dark-surface-container border border-dark-outline font-body text-body-sm"><option>٧ أيام</option></select>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Left Panel: Live E-Prescription Preview with 3D Authenticity Seal & A4 Print -->
-      <section aria-label="معاينة الروشتة المباشرة" class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col justify-between gap-lg">
-        <div class="flex flex-col gap-lg">
-          <div class="flex items-start justify-between border-b border-dark-outline pb-lg">
-            <div>
-              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface">روشتة إلكترونية موثّقة</h2>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">د. كريم الشافعي • استشاري الباطنة</p>
-            </div>
-            <span class="px-md py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm inline-flex items-center gap-xs">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
-              <span>موقّعة رقمياً</span>
-            </span>
-          </div>
-
-          <div class="rounded-lg bg-dark-surface-container p-lg flex items-center justify-between">
-            <div>
-              <span data-design-text-token="title-md" dir="ltr" class="font-mono text-title-md text-dark-on-surface block">1. Glucophage 1000mg XR</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">قرص واحد يومياً بعد الفطار • لمدة ٣٠ يوم</span>
-            </div>
-            <span class="material-symbols-outlined text-emerald-verified text-[22px]" aria-hidden="true">check_circle</span>
+      <!-- 8-Column Prescription Composer -->
+      <main class="lg:col-span-8 rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-2xl space-y-xl">
+        <!-- Soft-Filled Drug Search -->
+        <div class="space-y-xs">
+          <label for="rx-drug-search" class="block text-label-lg text-dark-on-surface">إضافة دواء للروشتة</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute right-lg text-dark-on-surface-variant text-[20px] pointer-events-none">medication</span>
+            <input id="rx-drug-search" type="text" dir="ltr" placeholder="Search medicine (e.g., Azithromycin 500mg)..." class="w-full min-h-[52px] pr-12 pl-lg rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 font-mono text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50 text-right">
           </div>
         </div>
 
-        <footer class="flex items-center gap-md pt-lg border-t border-dark-outline">
-          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 min-h-[48px] px-xl rounded bg-electric-blue text-on-electric-blue font-body text-label-lg inline-flex items-center justify-center gap-sm">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fingerprint</span>
-            <span data-design-text-token="label-lg">اعتماد وإرسال للمريض بالبصمة</span>
-          </button>
-          <button type="button" class="min-h-[48px] px-lg rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface font-body text-label-lg inline-flex items-center gap-xs">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>
-            <span>A4</span>
-          </button>
-        </footer>
-      </section>
+        <!-- Added Drugs List -->
+        <div class="space-y-md">
+          <!-- Drug 1 (Has Critical Conflict Flagged on Safety Rail) -->
+          <article class="rounded-xl bg-critical-container/40 p-lg space-y-md">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div>
+                <h2 class="font-mono text-title-md font-bold text-dark-on-surface" dir="ltr">Augmentin 1g</h2>
+                <p class="text-body-sm text-on-critical-container">تعارض حرج مع حساسية البنسلين المسجلة</p>
+              </div>
+              <span class="px-md py-xs rounded-full bg-critical-container text-on-critical-container text-label-sm font-bold">مرفوض تلقائياً</span>
+            </div>
+          </article>
 
-    </main>
+          <!-- Drug 2 (Safe) -->
+          <article class="rounded-xl bg-dark-surface-container/75 p-lg space-y-md">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div>
+                <h2 class="font-mono text-title-md font-bold text-dark-on-surface" dir="ltr">Glucophage XR 500mg</h2>
+                <p class="text-body-sm text-dark-on-surface-variant">قرص واحد بعد العشاء • لمدة 30 يوم</p>
+              </div>
+              <span class="px-md py-xs rounded-full bg-verified-container text-on-verified-container text-label-sm font-bold">آمن للاستخدام</span>
+            </div>
+          </article>
 
+          <!-- Drug 3 (Safe) -->
+          <article class="rounded-xl bg-dark-surface-container/75 p-lg space-y-md">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <div>
+                <h2 class="font-mono text-title-md font-bold text-dark-on-surface" dir="ltr">Concor 5mg</h2>
+                <p class="text-body-sm text-dark-on-surface-variant">نصف قرص صباحاً • لمدة 30 يوم</p>
+              </div>
+              <span class="px-md py-xs rounded-full bg-verified-container text-on-verified-container text-label-sm font-bold">آمن للاستخدام</span>
+            </div>
+          </article>
+        </div>
+      </main>
+
+      <!-- 4-Column Severity Safety Rail -->
+      <aside class="lg:col-span-4 space-y-lg">
+        <section class="rounded-xl bg-dark-surface-container-low/85 backdrop-blur-xl p-xl shadow-2xl space-y-lg">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-bio-cyan text-[24px]">health_and_safety</span>
+            <h2 class="font-headline text-title-md font-bold text-dark-on-surface">رادار الأمان الدوائي</h2>
+          </div>
+
+          <!-- Critical Severity Alert -->
+          <div class="rounded-xl bg-critical-container/85 p-lg space-y-sm text-on-critical-container">
+            <div class="flex items-center gap-xs font-headline text-label-lg font-bold">
+              <span class="material-symbols-outlined text-critical-red text-[20px]">dangerous</span>
+              <span>تحذير حرج (CRITICAL)</span>
+            </div>
+            <p class="text-body-sm text-pretty">
+              دواء <span class="font-mono font-bold" dir="ltr">Augmentin 1g</span> يحتوي على <span class="font-mono font-bold" dir="ltr">Penicillin</span>. المريض لديه حساسية شديدة مسجلة.
+            </p>
+            <button type="button" class="w-full min-h-10 rounded-md bg-emergency-canvas text-emergency-text text-label-md font-bold">
+              استبدال بـ Azithromycin 500mg
+            </button>
+          </div>
+
+          <!-- Moderate Severity Alert -->
+          <div class="rounded-xl bg-warning-container/80 p-lg space-y-xs text-on-warning-container">
+            <div class="flex items-center gap-xs font-headline text-label-lg font-bold">
+              <span class="material-symbols-outlined text-amber-moderate text-[20px]">info</span>
+              <span>ملاحظة جرعة (MODERATE)</span>
+            </div>
+            <p class="text-body-sm text-pretty">يُنصح بمتابعة قياس السكر الصائم عند الجمع بين الدوائين.</p>
+          </div>
+        </section>
+      </aside>
+
+    </div>
   </div>
 
 

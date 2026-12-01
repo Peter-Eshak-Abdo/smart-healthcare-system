@@ -98,6 +98,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('reg-password')), 'short');
+    await tester.ensureVisible(find.byKey(const Key('reg-next')));
     await tester.tap(find.byKey(const Key('reg-next')));
     await tester.pumpAndSettle();
 

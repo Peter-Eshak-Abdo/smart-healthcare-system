@@ -7,6 +7,8 @@ import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/problem_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
+import '../../../core/widgets/sh_motion.dart';
+import '../../../core/widgets/sh_surfaces.dart';
 
 class PatientHistoryScreen extends ConsumerStatefulWidget {
   const PatientHistoryScreen({super.key});
@@ -83,8 +85,8 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
         ? (item['diagnoses']! as List<Object?>).map(m).toList()
         : const <Map<String, Object?>>[];
     final int rxCount = item['prescription_ids'] is List ? (item['prescription_ids']! as List<Object?>).length : 0;
-    return Card(
-      margin: const EdgeInsetsDirectional.only(bottom: 10),
+    final Widget card = Card(
+      margin: const EdgeInsetsDirectional.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsetsDirectional.all(14),
         child: Column(
@@ -102,6 +104,15 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
             ),
             const SizedBox(height: 2),
             Text(m(item['facility'])['name']?.toString() ?? '', style: TextStyle(color: colors.mutedForeground, fontSize: 12.5)),
+            if (restricted)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: ShStatusPill(
+                  label: ar ? 'زيارة مقيّدة — مخفية' : 'Restricted visit — hidden',
+                  icon: Icons.lock_outline,
+                  tone: ShPillTone.warning,
+                ),
+              ),
             if (diagnoses.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
               Wrap(
@@ -136,6 +147,41 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
                   }
                 },
               ),
+          ],
+        ),
+      ),
+    );
+    return ShStaggerIn(
+      index: 0,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            SizedBox(
+              width: 32,
+              child: Column(
+                children: <Widget>[
+                  Container(
+                    width: 16,
+                    height: 16,
+                    margin: const EdgeInsets.only(top: 18),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: restricted ? colors.warning : colors.primary,
+                      border: Border.all(color: colors.background, width: 3),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: (restricted ? colors.warning : colors.primary).withValues(alpha: 0.5),
+                          blurRadius: 8,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(child: Container(width: 2, color: colors.border)),
+                ],
+              ),
+            ),
+            Expanded(child: card),
           ],
         ),
       ),

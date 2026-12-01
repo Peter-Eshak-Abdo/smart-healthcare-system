@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>التاريخ المرضي — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>06. التاريخ المرضي — سمارت هيلث</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,104 +135,104 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <header class="px-page-mobile pt-2xl pb-lg flex flex-col gap-md">
-      <div class="flex items-center justify-between">
-        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">تاريخك المرضي</h1>
-        <button type="button" aria-label="بحث في السجل" class="w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline flex items-center justify-center">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
-        </button>
-      </div>
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-24 -right-16 w-72 h-72 rounded-full bg-electric-blue/15 blur-[95px]"></div>
+    <div class="absolute bottom-16 -left-16 w-72 h-72 rounded-full bg-emerald-verified/10 blur-[95px]"></div>
+  </div>
 
-      <!-- Filter Chips -->
-      <div class="flex items-center gap-sm overflow-x-auto pb-xs">
-        <button type="button" class="px-lg py-sm rounded-full bg-electric-blue text-on-electric-blue font-body text-label-md shrink-0">الكل</button>
-        <button type="button" class="px-lg py-sm rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-md shrink-0">كشوفات</button>
-        <button type="button" class="px-lg py-sm rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-md shrink-0">تحاليل</button>
-        <button type="button" class="px-lg py-sm rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-md shrink-0">روشتات</button>
-      </div>
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile py-xl flex flex-col gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-md">
+      <a href="../patient-home-dashboard/PatientHomeDashboard.html" class="inline-flex items-center gap-sm text-dark-on-surface">
+        <span class="w-10 h-10 rounded-full bg-dark-surface-container/80 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </span>
+        <div>
+          <h1 class="font-headline text-title-lg font-bold leading-tight">التاريخ المرضي</h1>
+          <p class="text-body-sm text-dark-on-surface-variant">كل زياراتك وتحاليلك في مكان واحد</p>
+        </div>
+      </a>
+      <span class="px-md py-xs rounded-full bg-verified-container text-on-verified-container font-mono text-label-sm">12 سجل</span>
     </header>
 
-    <main class="px-page-mobile flex flex-col gap-lg">
-      <!-- Timeline Item 1 -->
-      <div class="flex gap-md">
-        <div class="flex flex-col items-center">
-          <span class="w-9 h-9 rounded-full bg-primary-container text-bio-cyan border border-bio-cyan/50 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">stethoscope</span>
-          </span>
-          <div class="w-0.5 flex-1 bg-dark-outline mt-xs"></div>
-        </div>
-        <article class="flex-1 rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex flex-col gap-sm mb-sm">
-          <div class="flex items-center justify-between">
-            <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-body text-label-sm">كشف باطنة</span>
-            <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">30 Nov 2026</span>
-          </div>
-          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">د. كريم الشافعي — مستشفى السلام</h2>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">متابعة السكري التراكمي وضبط جرعة <span dir="ltr" class="font-mono">Glucophage 1000mg</span>.</p>
-        </article>
+    <!-- Soft-Filled Search & Filter Chips -->
+    <div class="space-y-md">
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined absolute right-md text-dark-on-surface-variant text-[20px] pointer-events-none">search</span>
+        <input type="text" placeholder="دور باسم الدكتور أو التحليل..." class="w-full min-h-[48px] pr-11 pl-md rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50">
       </div>
 
-      <!-- Timeline Item 2 -->
-      <div class="flex gap-md">
-        <div class="flex flex-col items-center">
-          <span class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container border border-bio-cyan/40 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">biotech</span>
-          </span>
-          <div class="w-0.5 flex-1 bg-dark-outline mt-xs"></div>
-        </div>
-        <article class="flex-1 rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex flex-col gap-sm mb-sm">
-          <div class="flex items-center justify-between">
-            <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-body text-label-sm">تحليل معمل</span>
-            <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">18 Nov 2026</span>
-          </div>
-          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">تحليل <span dir="ltr" class="font-mono">HbA1c</span> وصورة دم كاملة</h2>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-emerald-verified">النتيجة: <span dir="ltr" class="font-mono tabular-nums">6.8%</span> — تحسن ملحوظ عن الشهر اللي فات.</p>
-        </article>
+      <div class="flex items-center gap-sm overflow-x-auto pb-xs">
+        <button type="button" class="min-h-10 px-lg rounded-full bg-electric-blue text-on-electric-blue text-label-md font-bold shrink-0">الكل</button>
+        <button type="button" class="min-h-10 px-lg rounded-full bg-dark-surface-container/75 text-dark-on-surface-variant text-label-md shrink-0">زيارات عيادة</button>
+        <button type="button" class="min-h-10 px-lg rounded-full bg-dark-surface-container/75 text-dark-on-surface-variant text-label-md shrink-0">تحاليل</button>
+        <button type="button" class="min-h-10 px-lg rounded-full bg-dark-surface-container/75 text-dark-on-surface-variant text-label-md shrink-0">أشعة</button>
       </div>
+    </div>
 
-      <!-- Timeline Item 3 -->
-      <div class="flex gap-md">
-        <div class="flex flex-col items-center">
-          <span class="w-9 h-9 rounded-full bg-verified-container text-on-verified-container border border-emerald-verified/50 flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">prescriptions</span>
-          </span>
-        </div>
-        <article class="flex-1 rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex flex-col gap-sm">
-          <div class="flex items-center justify-between">
-            <span data-design-text-token="label-sm" class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm">روشتة مصروفة</span>
-            <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">04 Oct 2026</span>
+    <!-- Timeline List -->
+    <main class="relative space-y-lg pr-md">
+      <!-- Vertical Nile-Light Guide Line -->
+      <div class="absolute top-4 bottom-4 right-5 w-0.5 bg-dark-surface-container-high" aria-hidden="true"></div>
+
+      <!-- Entry 1 -->
+      <article class="relative pr-xl">
+        <span class="absolute top-5 right-0 w-4 h-4 rounded-full bg-bio-cyan ring-4 ring-dark-surface"></span>
+        <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-lg shadow-xl space-y-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="px-sm py-xs rounded-full bg-primary-container text-on-primary-container text-label-sm">كشف باطنة</span>
+            <span class="font-mono text-label-sm text-dark-on-surface-variant" dir="ltr">24 Nov 2025</span>
           </div>
-          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">د. سمر نبيل — أنف وأذن وحنجرة</h2>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">اتصرفت بالكامل من صيدلية العزبي (<span dir="ltr" class="font-mono">#RX-7204</span>).</p>
-        </article>
-      </div>
+          <h2 class="font-headline text-title-md font-bold text-dark-on-surface">متابعة السكر التراكمي وضغط الدم</h2>
+          <p class="text-body-sm text-dark-on-surface-variant">د. كريم مصطفى — عيادة المعادي التخصصية</p>
+          <div class="flex items-center justify-between pt-xs">
+            <span class="inline-flex items-center gap-xs text-label-sm text-emerald-verified">
+              <span class="material-symbols-outlined text-[16px]">verified</span>
+              <span>مختوم إلكترونياً</span>
+            </span>
+            <a href="../patient-eprescriptions-ai/EPrescriptionsExplainer.html" class="text-label-md text-bio-cyan font-semibold">عرض الروشتة</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Entry 2 -->
+      <article class="relative pr-xl">
+        <span class="absolute top-5 right-0 w-4 h-4 rounded-full bg-emerald-verified ring-4 ring-dark-surface"></span>
+        <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-lg shadow-xl space-y-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container text-label-sm">تحليل معمل</span>
+            <span class="font-mono text-label-sm text-dark-on-surface-variant" dir="ltr">18 Nov 2025</span>
+          </div>
+          <h2 class="font-headline text-title-md font-bold text-dark-on-surface font-mono" dir="ltr">HbA1c + Lipid Profile</h2>
+          <p class="text-body-sm text-dark-on-surface-variant">معمل المختبر — النتيجة: <span class="font-mono text-emerald-verified font-semibold" dir="ltr">6.1%</span> (في المعدل الطبيعي)</p>
+          <div class="flex items-center justify-between pt-xs">
+            <span class="text-label-sm text-dark-on-surface-variant">ملف PDF جاهز</span>
+            <a href="../patient-ai-chat/AiAssistantChat.html" class="text-label-md text-bio-cyan font-semibold">اشرحلي النتيجة</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Entry 3 -->
+      <article class="relative pr-xl">
+        <span class="absolute top-5 right-0 w-4 h-4 rounded-full bg-amber-moderate ring-4 ring-dark-surface"></span>
+        <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-lg shadow-xl space-y-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm">أشعة تشخيصية</span>
+            <span class="font-mono text-label-sm text-dark-on-surface-variant" dir="ltr">03 Oct 2025</span>
+          </div>
+          <h2 class="font-headline text-title-md font-bold text-dark-on-surface">أشعة مقطعية على الصدر</h2>
+          <p class="text-body-sm text-dark-on-surface-variant">مركز النيل للأشعة — التقرير سليم تماماً</p>
+        </div>
+      </article>
     </main>
-
-    <!-- Floating Glass Bottom Tab Bar -->
-    <nav aria-label="التنقل الرئيسي للمريض" class="fixed bottom-4 left-4 right-4 max-w-[358px] mx-auto z-40 rounded-full bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline px-lg py-sm flex items-center justify-around shadow-2xl">
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">home</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">الرئيسية</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">prescriptions</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">روشتاتك</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">smart_toy</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">المساعد</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-bio-cyan min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">history</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">السجل</span>
-      </a>
-    </nav>
 
   </div>
 
