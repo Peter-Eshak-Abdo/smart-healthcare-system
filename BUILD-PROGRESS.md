@@ -352,3 +352,22 @@ Web: login, assistant, dispensing, ER scanner overlay, admin command center (ani
 
 ### Verification
 build ui-tokens, contracts, backend-api, web-admin ✅ · `contracts:check` ✅ · compiled backend boots (no ERR_MODULE_NOT_FOUND) ✅ · lint/typecheck ✅ · tests: contracts 3, ui-tokens 6, backend 97, web 19, scripts 5 ✅ · `stitch:sync` 0 pending ✅ · Flutter analyze 0 issues, test 39 ✅, `build web --release` ✅.
+
+---
+
+## Pass 5 — remaining roles, real Smart Vision, cache fix
+
+### Done
+- **Smart Vision (real)**: `POST /v1/ai/vision/{lab-report,prescription-ocr,medicine-box}` — auth + RBAC + rate limit + daily quota, magic-byte JPEG/PNG/WebP check, <=1.5 MB, SHA-256 cache-first (repeat = 0 LLM calls), Tier-2 Gemini with key rotation and <=400 output tokens, local fallback, audit log (no image), medicine box cross-checked locally against allergies and active medications. Contracts + OpenAPI updated. Flutter and web capture/gallery with on-device compression (1024 px, q0.72), laser state, structured Arabic result cards.
+- **Cache fix**: `firebase.json` no-store for index/flutter_bootstrap/flutter/main.dart/service-worker/version/manifest, revalidate for `/assets/**`, 1 week for `/canvaskit/**`; `index.html` unregisters stale service workers once.
+- **Flutter**: Emergency Contacts (numbered 1-5, drag + up/down, paramedic-visibility switch, add/edit sheet, PATCH priorities, re-syncs encrypted card, toast); Offline card in Tier E with real stored data (the old screen hard-coded `O+`), giant blood type, anaphylaxis block, age ribbon, QR, Sunlight toggle; Calm-Crisis "إحنا معاك" (local detection, 0 tokens); AI-down specialty sheet (7 specialties). Emergency `danger-surface` token -> `#7F1D1D` via `stitch.config.json`.
+- **Web**: same Calm-Crisis + specialty picker on the assistant; contacts priority reorder; ER console in Sunlight tokens; animated Rx stamp; inactivity now blurs and asks for password/TOTP re-auth (drafts survive) instead of logging out.
+
+### Not done (be honest)
+- Doctor dashboard bento, 1-click patient summary UI polish, redeem 6-digit redesign, severity sidebar restyle, admin per-page 390px layouts, patient prescription detail/pickup-QR restyle on web, Flutter onboarding and legal redesign: not redesigned (existing functional pages kept).
+- Authenticated screens were never viewed in a browser (no credentials; typing test passwords into production Firebase was not done). Verified by widget/unit tests only. Signed-out login and the offline card were checked at 1440x900 and 390x844 with no console errors or overflow.
+- `kMentalHealthHotline` / `MENTAL_HEALTH_HOTLINE` (08008880700) must be confirmed by the product owner.
+- Web idle-lock re-auth is unit-tested with mocked Firebase, not exercised against a real account.
+
+### Verification
+All builds ✅ · `contracts:check` ✅ · compiled backend boots, no ERR_MODULE_NOT_FOUND ✅ · lint/typecheck ✅ · tests: contracts 3, ui-tokens 6, backend 109, web 57 ✅ · `stitch:sync` 0 pending ✅ · Flutter analyze 0 issues, 77 tests ✅, `build web --release` ✅.
