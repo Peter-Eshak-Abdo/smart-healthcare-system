@@ -1,0 +1,449 @@
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03A. إنشاء حساب جديد — سمارت هيلث (ويب)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'bio-cyan': '#06B6D4',
+        'on-bio-cyan': '#001F26',
+        'emerald-verified': '#10B981',
+        'on-emerald-verified': '#002113',
+        'amber-moderate': '#F59E0B',
+        'on-amber-moderate': '#2A1700',
+        'critical-red': '#EF4444',
+        'on-critical-red': '#000000',
+        'emergency-canvas': '#000000',
+        'emergency-accent': '#FF1E42',
+        'on-emergency-accent': '#000000',
+        'emergency-text': '#FFFFFF',
+        'primary-container': '#002A78',
+        'on-primary-container': '#DBE1FF',
+        'secondary-container': '#003640',
+        'on-secondary-container': '#ACEDFF',
+        'verified-container': '#003824',
+        'on-verified-container': '#6FFBBE',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'critical-container': '#68000A',
+        'on-critical-container': '#FFDAD7',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#00687A',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#006C49',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91A24',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#2563EB',
+        'dark-on-primary': '#FFFFFF',
+        'dark-secondary': '#06B6D4',
+        'dark-on-secondary': '#001F26',
+        'dark-tertiary': '#10B981',
+        'dark-on-tertiary': '#002113',
+        'dark-error': '#B91A24',
+        'dark-on-error': '#FFFFFF',
+        'dark-surface': '#0B1120',
+        'dark-surface-container-low': '#111827',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#2C303D',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '48px',
+        'page-mobile': '16px',
+        'page-desktop': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'mono': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @keyframes pulseRing {
+      0% { transform: scale(0.88); opacity: 0.65; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    @keyframes holoSheen {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .pulse-ring { animation: pulseRing 2.6s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    .holo-card-wrapper { perspective: 1100px; }
+    .holo-card {
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92) 0%, rgba(17, 24, 39, 0.96) 55%, rgba(0, 42, 120, 0.72) 100%);
+    }
+    .holo-sheen {
+      background: linear-gradient(115deg, transparent 20%, rgba(6, 182, 212, 0.16) 40%, rgba(37, 99, 235, 0.18) 52%, rgba(16, 185, 129, 0.12) 64%, transparent 82%);
+      background-size: 220% 220%;
+      animation: holoSheen 6s ease infinite;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[1024px] relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Layered Nile-Night Atmospheric Backdrop -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-28 -right-24 w-[520px] h-[520px] rounded-full bg-electric-blue/15 blur-[130px]"></div>
+    <div class="absolute top-1/2 -left-32 w-[480px] h-[480px] rounded-full bg-bio-cyan/15 blur-[130px]"></div>
+    <div class="absolute -bottom-24 right-1/3 w-[380px] h-[380px] rounded-full bg-emerald-verified/10 blur-[120px]"></div>
+    <svg class="absolute inset-0 w-full h-full opacity-[0.035]" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="egyptian-star-signup" width="96" height="96" patternUnits="userSpaceOnUse">
+          <path d="M48 8 L58 38 L88 48 L58 58 L48 88 L38 58 L8 48 L38 38 Z" fill="none" stroke="#06B6D4" stroke-width="0.9"></path>
+          <circle cx="48" cy="48" r="2.5" fill="#2563EB"></circle>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#egyptian-star-signup)"></rect>
+    </svg>
+  </div>
+
+  <div class="relative z-10 min-h-[1024px] max-w-[1440px] mx-auto px-page-mobile lg:px-page-desktop py-xl flex flex-col justify-between gap-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-lg">
+      <a href="../landing-role-entry/LandingRoleEntry.html" class="flex items-center gap-md">
+        <div class="w-12 h-12 rounded-md bg-gradient-to-br from-electric-blue to-bio-cyan flex items-center justify-center shadow-lg shadow-electric-blue/25">
+          <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18 3L6 8.5V17.5C6 25.1 11.1 31.9 18 34C24.9 31.9 30 25.1 30 17.5V8.5L18 3Z" fill="#0B1120" fill-opacity="0.28" stroke="#FFFFFF" stroke-width="1.8"></path>
+            <path d="M10 18.5H14L16.2 13.5L19.5 23L21.8 18.5H26" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="font-headline text-headline-sm font-bold text-dark-on-surface block">سمارت هيلث</span>
+          <span class="text-body-sm text-dark-on-surface-variant font-mono" dir="ltr">SmartHealth — Create Account</span>
+        </div>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-md">
+        <a href="#download-apk" class="inline-flex items-center gap-sm min-h-11 px-lg rounded-full bg-dark-surface-container/75 backdrop-blur-md text-dark-on-surface hover:bg-dark-surface-container-high text-label-lg">
+          <span class="material-symbols-outlined text-bio-cyan text-[20px]">android</span>
+          <span>تحميل التطبيق</span>
+          <span class="font-mono text-label-sm px-sm py-xs rounded-full bg-primary-container text-on-primary-container" dir="ltr">APK</span>
+        </a>
+        <a href="../emergency-face-scan/EmergencyFaceScan.html" class="inline-flex items-center gap-sm min-h-11 px-lg rounded-full bg-critical-container/85 text-on-critical-container text-label-lg shadow-lg shadow-critical-container/30">
+          <span class="material-symbols-outlined text-critical-red text-[20px]">emergency</span>
+          <span>كارت الطوارئ السريع</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Wide Split Main -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start my-auto">
+
+      <!-- Right Column: Interactive Role Selector + Soft-Filled Registration Form -->
+      <section class="lg:col-span-7 rounded-xl bg-dark-surface-container-low/75 backdrop-blur-2xl p-xl lg:p-2xl shadow-2xl space-y-xl">
+        <div class="space-y-xs">
+          <h1 class="font-display text-display-lg-mobile lg:text-headline-lg font-bold text-dark-on-surface text-balance">
+            اعمل حسابك الطبي الموحد
+          </h1>
+          <p class="text-body-md text-dark-on-surface-variant text-pretty">
+            اختار دورك في المنظومة وسجل بياناتك في خطوة واحدة بسيطة.
+          </p>
+        </div>
+
+        <!-- Role Selector Tabs -->
+        <div class="space-y-sm">
+          <span class="block text-label-lg text-dark-on-surface">أنا بسجل كـ:</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-sm" role="tablist">
+            <button type="button" data-role="patient" class="role-btn min-h-[48px] px-md rounded-md bg-electric-blue text-on-electric-blue font-headline text-label-lg font-bold flex items-center justify-center gap-xs shadow-md shadow-electric-blue/25 transition-all">
+              <span class="material-symbols-outlined text-[20px]">person</span>
+              <span>مريض</span>
+            </button>
+            <button type="button" data-role="doctor" class="role-btn min-h-[48px] px-md rounded-md bg-dark-surface-container/75 text-dark-on-surface-variant hover:text-dark-on-surface font-headline text-label-lg font-semibold flex items-center justify-center gap-xs transition-all">
+              <span class="material-symbols-outlined text-[20px]">stethoscope</span>
+              <span>دكتور</span>
+            </button>
+            <button type="button" data-role="pharmacist" class="role-btn min-h-[48px] px-md rounded-md bg-dark-surface-container/75 text-dark-on-surface-variant hover:text-dark-on-surface font-headline text-label-lg font-semibold flex items-center justify-center gap-xs transition-all">
+              <span class="material-symbols-outlined text-[20px]">local_pharmacy</span>
+              <span>صيدلي</span>
+            </button>
+            <button type="button" data-role="paramedic" class="role-btn min-h-[48px] px-md rounded-md bg-dark-surface-container/75 text-dark-on-surface-variant hover:text-dark-on-surface font-headline text-label-lg font-semibold flex items-center justify-center gap-xs transition-all">
+              <span class="material-symbols-outlined text-[20px]">emergency_share</span>
+              <span>مسعف</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clinical Staff Review Notice (Hidden for Patient, Shown for Clinical Roles) -->
+        <div id="clinical-notice" class="hidden rounded-lg bg-warning-container/80 p-lg flex items-start gap-md text-on-warning-container">
+          <span class="material-symbols-outlined text-amber-moderate text-[22px] shrink-0">verified_user</span>
+          <div class="space-y-xs">
+            <p class="font-headline text-label-lg font-bold">تنبيه خاص بالطاقم الطبي</p>
+            <p class="text-body-sm">حسابك هيفضل تحت المراجعة من الإدارة لحد ما نأكد رقم القيد النقابي وترخيص مزاولة المهنة.</p>
+          </div>
+        </div>
+
+        <!-- Soft-Filled Borderless Form -->
+        <form class="space-y-lg" onsubmit="event.preventDefault(); window.location.href=&#39;../auth-biometric-mfa/BiometricMfaSetup.html&#39;;">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+            <!-- Full Name -->
+            <div class="space-y-xs">
+              <label for="su-name" class="block text-label-md text-dark-on-surface">الاسم بالكامل</label>
+              <input id="su-name" type="text" placeholder="أحمد محمود الشريف" class="w-full min-h-[48px] px-lg rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50">
+            </div>
+
+            <!-- Email -->
+            <div class="space-y-xs">
+              <label for="su-email" class="block text-label-md text-dark-on-surface">الإيميل</label>
+              <input id="su-email" type="email" dir="ltr" placeholder="ahmed@smarthealth.eg" class="w-full min-h-[48px] px-lg rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 font-mono text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50 text-right">
+            </div>
+
+            <!-- Mobile -->
+            <div class="space-y-xs">
+              <label for="su-phone" class="block text-label-md text-dark-on-surface">رقم الموبايل</label>
+              <input id="su-phone" type="tel" dir="ltr" placeholder="+20 101 234 5678" class="w-full min-h-[48px] px-lg rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 font-mono text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50 text-right">
+            </div>
+
+            <!-- National ID -->
+            <div class="space-y-xs">
+              <label for="su-nid" class="block text-label-md text-dark-on-surface">الرقم القومي</label>
+              <input id="su-nid" type="text" dir="ltr" placeholder="29504120102834" class="w-full min-h-[48px] px-lg rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 font-mono text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50 text-right">
+            </div>
+
+            <!-- Birth Date -->
+            <div class="space-y-xs">
+              <label for="su-dob" class="block text-label-md text-dark-on-surface">تاريخ الميلاد</label>
+              <input id="su-dob" type="date" dir="ltr" value="1995-04-12" class="w-full min-h-[48px] px-lg rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface font-mono text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50">
+            </div>
+
+            <!-- Gender + Blood Type -->
+            <div class="grid grid-cols-2 gap-md">
+              <div class="space-y-xs">
+                <label for="su-gender" class="block text-label-md text-dark-on-surface">النوع</label>
+                <select id="su-gender" class="w-full min-h-[48px] px-md rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50">
+                  <option value="male">ذكر</option>
+                  <option value="female">أنثى</option>
+                </select>
+              </div>
+              <div class="space-y-xs">
+                <label for="su-blood" class="block text-label-md text-dark-on-surface">فصيلة الدم</label>
+                <select id="su-blood" dir="ltr" class="w-full min-h-[48px] px-md rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface font-mono text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50">
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="AB+">AB+</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Clinical License (Shown only for clinical roles) -->
+            <div id="clinical-license-field" class="hidden sm:col-span-2 space-y-xs">
+              <label for="su-license" class="block text-label-md text-dark-on-surface">رقم القيد النقابي / ترخيص المزاولة</label>
+              <input id="su-license" type="text" dir="ltr" placeholder="MED-EG-449201" class="w-full min-h-[48px] px-lg rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 font-mono text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50 text-right">
+            </div>
+
+            <!-- Password -->
+            <div class="sm:col-span-2 space-y-xs">
+              <label for="su-pass" class="block text-label-md text-dark-on-surface">كلمة السر</label>
+              <input id="su-pass" type="password" dir="ltr" placeholder="••••••••••••" class="w-full min-h-[48px] px-lg rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 font-mono text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50 text-right">
+            </div>
+          </div>
+
+          <button type="submit" class="w-full min-h-[52px] px-xl rounded-md bg-gradient-to-l from-primary-container via-electric-blue to-electric-blue text-on-electric-blue font-headline text-title-md font-bold flex items-center justify-center gap-sm shadow-lg shadow-electric-blue/25 hover:opacity-95 transition-opacity">
+            <span>تأكيد وإنشاء الحساب</span>
+            <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+          </button>
+
+          <div class="flex flex-wrap items-center justify-between gap-sm text-body-md pt-xs">
+            <span class="text-dark-on-surface-variant">عندك حساب بالفعل؟</span>
+            <a href="../auth-login-desktop/LoginDesktop.html" class="font-headline font-bold text-bio-cyan hover:underline">سجّل دخولك من هنا</a>
+          </div>
+        </form>
+      </section>
+
+      <!-- Left Column: Live Holographic Medical ID Preview + Living 3D Pulse Shield -->
+      <aside class="hidden lg:flex lg:col-span-5 flex-col items-center gap-2xl py-lg sticky top-8">
+
+        <!-- Living 3D Medical Pulse Shield -->
+        <div class="relative flex items-center justify-center w-48 h-48">
+          <div class="pulse-ring absolute inset-0 rounded-full bg-bio-cyan/20"></div>
+          <div class="relative w-36 h-36 rounded-full bg-dark-surface-container-low/90 shadow-2xl flex items-center justify-center">
+            <svg class="w-24 h-24 drop-shadow-[0_10px_24px_rgba(6,182,212,0.45)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="shield3d-su" x1="18" y1="10" x2="102" y2="110" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#06B6D4"></stop>
+                  <stop offset="60%" stop-color="#2563EB"></stop>
+                  <stop offset="100%" stop-color="#002A78"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M60 10L20 26V56C20 82.5 37.1 105.6 60 112C82.9 105.6 100 82.5 100 56V26L60 10Z" fill="url(#shield3d-su)"></path>
+              <path d="M32 61H44L50.5 44L59 76L66 56L72 61H88" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Live Tilting Holographic Medical ID Card -->
+        <div class="holo-card-wrapper w-full">
+          <div id="holo-preview-card" class="holo-card relative rounded-xl p-xl shadow-2xl overflow-hidden">
+            <div class="holo-sheen pointer-events-none absolute inset-0"></div>
+            <div class="relative z-10 flex items-start justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <div class="w-10 h-10 rounded-md bg-electric-blue/30 flex items-center justify-center text-bio-cyan">
+                  <span class="material-symbols-outlined text-[22px]">badge</span>
+                </div>
+                <div>
+                  <p class="text-label-md text-bio-cyan font-semibold">معاينة بطاقتك الطبية</p>
+                  <p id="preview-role-badge" class="text-label-sm text-on-primary-container">مريض — سمارت هيلث</p>
+                </div>
+              </div>
+              <div id="preview-blood" class="px-md py-xs rounded-full bg-critical-container/90 text-on-critical-container font-mono text-title-md font-bold" dir="ltr">
+                O+
+              </div>
+            </div>
+
+            <div class="relative z-10 mt-xl flex items-end justify-between gap-md">
+              <div class="space-y-xs">
+                <p class="text-label-sm text-on-primary-container">الاسم على البطاقة</p>
+                <p id="preview-name" class="font-headline text-headline-sm font-bold text-dark-on-surface">أحمد محمود الشريف</p>
+                <p class="font-mono text-mono-sm text-on-verified-container pt-xs" dir="ltr">SH-EG-NEW-2025</p>
+              </div>
+              <div class="w-14 h-14 rounded-md bg-dark-surface/75 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-bio-cyan text-[32px]">qr_code_2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-body-sm text-dark-on-surface-variant text-center max-w-sm text-pretty">
+          أول ما تخلص تسجيلك هتتفعل بطاقتك الطبية الموحدة وتقدر تربطها ببصمة الوجه فوراً.
+        </p>
+      </aside>
+    </main>
+
+  </div>
+
+  <script>
+    const roleBtns = document.querySelectorAll('.role-btn');
+    const notice = document.getElementById('clinical-notice');
+    const licenseField = document.getElementById('clinical-license-field');
+    const roleBadge = document.getElementById('preview-role-badge');
+    const roleLabels = {
+      patient: 'مريض — سمارت هيلث',
+      doctor: 'دكتور — قيد المراجعة',
+      pharmacist: 'صيدلي — قيد المراجعة',
+      paramedic: 'مسعف — قيد المراجعة'
+    };
+
+    roleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const role = btn.dataset.role;
+        roleBtns.forEach((b) => {
+          b.classList.remove('bg-electric-blue', 'text-on-electric-blue', 'font-bold', 'shadow-md', 'shadow-electric-blue/25');
+          b.classList.add('bg-dark-surface-container/75', 'text-dark-on-surface-variant', 'font-semibold');
+        });
+        btn.classList.add('bg-electric-blue', 'text-on-electric-blue', 'font-bold', 'shadow-md', 'shadow-electric-blue/25');
+        btn.classList.remove('bg-dark-surface-container/75', 'text-dark-on-surface-variant', 'font-semibold');
+
+        const isClinical = role !== 'patient';
+        notice.classList.toggle('hidden', !isClinical);
+        licenseField.classList.toggle('hidden', !isClinical);
+        if (roleBadge) roleBadge.textContent = roleLabels[role] || '';
+      });
+    });
+
+    const nameInput = document.getElementById('su-name');
+    const bloodSelect = document.getElementById('su-blood');
+    const previewName = document.getElementById('preview-name');
+    const previewBlood = document.getElementById('preview-blood');
+
+    if (nameInput && previewName) {
+      nameInput.addEventListener('input', () => {
+        previewName.textContent = nameInput.value.trim() || 'أحمد محمود الشريف';
+      });
+    }
+    if (bloodSelect && previewBlood) {
+      bloodSelect.addEventListener('change', () => {
+        previewBlood.textContent = bloodSelect.value;
+      });
+    }
+  </script>
+
+
+</body></html>

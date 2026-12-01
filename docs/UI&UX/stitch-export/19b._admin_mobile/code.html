@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة المدير العام — موبايل</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>19B. لوحة المدير العام — Admin (موبايل)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,71 +135,72 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <header class="px-page-mobile pt-2xl pb-lg flex items-center justify-between">
-      <div>
-        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">مركز القيادة</h1>
-        <p data-design-text-token="body-sm" class="font-body text-body-sm text-bio-cyan">إدارة سمارت هيلث</p>
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile py-xl flex flex-col gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="w-10 h-10 rounded-md bg-primary-container flex items-center justify-center text-bio-cyan">
+          <span class="material-symbols-outlined text-[22px]">admin_panel_settings</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-title-md font-bold">مركز القيادة</h1>
+          <p class="font-mono text-label-sm text-emerald-verified" dir="ltr">99.98% UPTIME</p>
+        </div>
       </div>
-      <span class="px-md py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm">آمن 99.9%</span>
+      <span class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container text-label-sm font-bold">آمن</span>
     </header>
 
-    <main class="px-page-mobile flex flex-col gap-lg">
-      <div class="grid grid-cols-2 gap-md">
-        <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg">
-          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant block">المستشفيات</span>
-          <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">142</span>
-        </article>
-        <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg">
-          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant block">الصيدليات</span>
-          <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">864</span>
-        </article>
-        <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg">
-          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant block">أطباء معتمدين</span>
-          <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-emerald-verified">3,420</span>
-        </article>
-        <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg">
-          <span data-design-text-token="label-sm" class="font-body text-label-sm text-amber-moderate block">تراخيص معلقة</span>
-          <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">19</span>
-        </article>
+    <!-- Telemetry Cards -->
+    <section class="grid grid-cols-2 gap-md">
+      <div class="rounded-xl bg-dark-surface-container-low/80 p-lg space-y-xs">
+        <span class="text-label-sm text-dark-on-surface-variant">المرضى</span>
+        <p class="font-mono text-title-lg font-bold" dir="ltr">142,890</p>
       </div>
+      <div class="rounded-xl bg-dark-surface-container-low/80 p-lg space-y-xs">
+        <span class="text-label-sm text-dark-on-surface-variant">تراخيص معلقة</span>
+        <p class="font-mono text-title-lg font-bold text-amber-moderate" dir="ltr">14</p>
+      </div>
+      <div class="rounded-xl bg-dark-surface-container-low/80 p-lg space-y-xs">
+        <span class="text-label-sm text-dark-on-surface-variant">طوارئ نشطة</span>
+        <p class="font-mono text-title-lg font-bold text-critical-red" dir="ltr">3</p>
+      </div>
+      <div class="rounded-xl bg-dark-surface-container-low/80 p-lg space-y-xs">
+        <span class="text-label-sm text-dark-on-surface-variant">سلامة الهاش</span>
+        <p class="font-mono text-title-lg font-bold text-bio-cyan" dir="ltr">100%</p>
+      </div>
+    </section>
 
-      <section class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex flex-col gap-md">
-        <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">كفاءة الذكاء الاصطناعي (AI Cache)</h2>
-        <div class="flex items-center justify-between">
+    <!-- Navigation Cards -->
+    <main class="space-y-md">
+      <a href="../admin-users-mobile/AdminUsersMobile.html" class="rounded-xl bg-dark-surface-container-low/80 p-xl flex items-center justify-between shadow-lg">
+        <div class="flex items-center gap-md">
+          <span class="material-symbols-outlined text-bio-cyan text-[26px]">badge</span>
           <div>
-            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant block">Cache Hit Rate</span>
-            <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-emerald-verified">84.6%</span>
-          </div>
-          <div class="text-left">
-            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant block">Tokens Saved</span>
-            <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-bio-cyan">1.42M</span>
+            <p class="font-headline text-title-md font-bold">إدارة المستخدمين والتراخيص</p>
+            <p class="text-body-sm text-dark-on-surface-variant">14 طلب اعتماد جديد</p>
           </div>
         </div>
-      </section>
-    </main>
+        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      </a>
 
-    <!-- Admin Mobile Floating Glass Bottom Tab Bar -->
-    <nav aria-label="التنقل للمدير العام" class="fixed bottom-4 left-4 right-4 max-w-[358px] mx-auto z-40 rounded-full bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline px-lg py-sm flex items-center justify-around shadow-2xl">
-      <a href="#" class="flex flex-col items-center gap-xs text-bio-cyan min-w-[64px]">
-        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">القيادة</span>
+      <a href="../admin-audit-mobile/AdminAuditMobile.html" class="rounded-xl bg-dark-surface-container-low/80 p-xl flex items-center justify-between shadow-lg">
+        <div class="flex items-center gap-md">
+          <span class="material-symbols-outlined text-emerald-verified text-[26px]">security</span>
+          <div>
+            <p class="font-headline text-title-md font-bold">سجل الأمان والمراجعة</p>
+            <p class="text-body-sm text-dark-on-surface-variant">سلسلة التوثيق SHA-256 سليمة</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
       </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[64px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">manage_accounts</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">التراخيص</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[64px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">policy</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">الأمان</span>
-      </a>
-    </nav>
+    </main>
 
   </div>
 

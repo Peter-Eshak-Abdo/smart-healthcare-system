@@ -109,6 +109,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: 10),
             Align(
               child: ActionChip(
+                labelPadding: const EdgeInsetsDirectional.symmetric(vertical: 6, horizontal: 4),
                 avatar: const Icon(Icons.android_rounded, size: 18),
                 label: Text(l10n.authDownloadAndroidApk),
                 onPressed: () => PlatformServices.openExternalUri(

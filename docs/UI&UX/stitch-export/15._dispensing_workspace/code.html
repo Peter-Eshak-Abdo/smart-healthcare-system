@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>صرف الروشتة — بوابة الصيدلي</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>15. صرف الروشتة — Dispensing Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,91 +135,73 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[1024px] relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- Pharmacist RTL Sidebar -->
-    <aside class="w-[264px] shrink-0 min-h-[1024px] bg-dark-surface-container-low border-l border-dark-outline p-xl flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
-      <div class="flex flex-col gap-2xl">
-        <div class="flex items-center gap-md">
-          <div class="w-10 h-10 rounded-md bg-emerald-verified text-on-emerald-verified flex items-center justify-center">
-            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">medication</span>
-          </div>
-          <div>
-            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface block">سمارت هيلث</span>
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-emerald-verified block">بوابة الصيدلي</span>
-          </div>
-        </div>
-        <nav aria-label="قائمة الصيدلي" class="flex flex-col gap-sm">
-          <a href="#" class="min-h-[48px] px-lg rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">qr_code_scanner</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">التحقق من الروشتة</span>
-          </a>
-          <a href="#" class="min-h-[48px] px-lg rounded bg-primary-container text-on-primary-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">inventory_2</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">صرف الروشتة</span>
-          </a>
-        </nav>
-      </div>
-    </aside>
+  <div class="relative z-10 max-w-[1440px] mx-auto px-page-mobile lg:px-page-desktop py-xl space-y-xl">
 
-    <main class="flex-1 p-page-desktop flex flex-col gap-xl max-w-5xl">
-      <div class="flex items-center justify-between">
+    <header class="flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="../pharmacist-verify-desktop/PharmacistVerifyDesktop.html" class="w-10 h-10 rounded-full bg-dark-surface-container flex items-center justify-center text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </a>
         <div>
-          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">صرف الروشتة <span dir="ltr" class="font-mono">#RX-8419</span></h1>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">المريض: أحمد محمود حسن • د. كريم الشافعي</p>
+          <h1 class="font-headline text-headline-sm font-bold text-dark-on-surface">منصة صرف الروشتة</h1>
+          <p class="text-body-sm text-emerald-verified font-mono" dir="ltr">#RX-2025-9914 • أحمد محمود الشريف</p>
         </div>
-        <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="px-md py-xs rounded-full bg-warning-container text-on-warning-container inline-flex items-center gap-xs">
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">pie_chart</span>
-          <span data-design-text-token="label-sm" class="font-body text-label-sm">اتصرفت جزئياً</span>
-        </span>
       </div>
 
-      <!-- Itemized Medication Checklist (Partial Dispensing) -->
-      <section class="rounded-xl bg-dark-surface-container-low border border-dark-outline divide-y divide-dark-outline-variant">
-        <div class="p-xl flex items-center justify-between gap-lg">
-          <div class="flex items-center gap-md">
-            <input type="checkbox" checked class="w-6 h-6 rounded border-dark-outline bg-dark-surface-container text-emerald-verified">
-            <div>
-              <h2 data-design-text-token="title-md" dir="ltr" class="font-mono text-title-md text-dark-on-surface">Glucophage 1000mg XR — علبة واحدة</h2>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">قرص بعد الفطار يومياً • متوفر في الصيدلية</p>
-            </div>
-          </div>
-          <span class="px-md py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm">اتصرف</span>
-        </div>
+      <span class="px-md py-xs rounded-full bg-verified-container text-on-verified-container text-label-md font-bold">جاهز للصرف النهائي</span>
+    </header>
 
-        <div class="p-xl flex items-center justify-between gap-lg">
-          <div class="flex items-center gap-md">
-            <input type="checkbox" class="w-6 h-6 rounded border-dark-outline bg-dark-surface-container text-electric-blue">
-            <div>
-              <h2 data-design-text-token="title-md" dir="ltr" class="font-mono text-title-md text-dark-on-surface">Panadol Extra 500mg — علبة واحدة</h2>
-              <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">قرص عند اللزوم • غير متوفر حالياً</p>
-            </div>
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+
+      <!-- Dispensing Steppers -->
+      <section class="lg:col-span-8 space-y-lg">
+        <!-- Item 1 -->
+        <article class="rounded-xl bg-light-surface text-light-on-surface p-xl shadow-xl flex flex-wrap items-center justify-between gap-lg">
+          <div class="space-y-xs">
+            <h2 class="font-mono text-title-lg font-bold" dir="ltr">Glucophage XR 500mg</h2>
+            <p class="text-body-sm text-light-on-surface-variant">المطلوب: 1 علبة • تشغيل رقم <span class="font-mono" dir="ltr">B-9042</span></p>
           </div>
-          <span class="px-md py-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">متبقّي للصرف</span>
-        </div>
+          <div class="flex items-center gap-md">
+            <button type="button" aria-label="تقليل الكمية" class="w-11 h-11 rounded-md bg-light-surface-container text-light-on-surface font-bold text-title-lg flex items-center justify-center">-</button>
+            <span class="font-mono text-title-lg font-bold w-8 text-center">1</span>
+            <button type="button" aria-label="زيادة الكمية" class="w-11 h-11 rounded-md bg-light-tertiary text-light-on-tertiary font-bold text-title-lg flex items-center justify-center">+</button>
+          </div>
+        </article>
+
+        <!-- Item 2 -->
+        <article class="rounded-xl bg-light-surface text-light-on-surface p-xl shadow-xl flex flex-wrap items-center justify-between gap-lg">
+          <div class="space-y-xs">
+            <h2 class="font-mono text-title-lg font-bold" dir="ltr">Concor 5mg</h2>
+            <p class="text-body-sm text-light-on-surface-variant">المطلوب: 1 علبة • تشغيل رقم <span class="font-mono" dir="ltr">C-1180</span></p>
+          </div>
+          <div class="flex items-center gap-md">
+            <button type="button" aria-label="تقليل الكمية" class="w-11 h-11 rounded-md bg-light-surface-container text-light-on-surface font-bold text-title-lg flex items-center justify-center">-</button>
+            <span class="font-mono text-title-lg font-bold w-8 text-center">1</span>
+            <button type="button" aria-label="زيادة الكمية" class="w-11 h-11 rounded-md bg-light-tertiary text-light-on-tertiary font-bold text-title-lg flex items-center justify-center">+</button>
+          </div>
+        </article>
       </section>
 
-      <!-- Double-Dispense Blocked Lock State Preview -->
-      <div role="alert" data-component-id="alert-error" data-component-type="alert" data-component-variant="error" class="rounded-md bg-critical-container border border-critical-red text-on-critical-container p-lg flex items-center justify-between gap-md">
-        <div class="flex items-center gap-md">
-          <span class="material-symbols-outlined text-critical-red text-[24px]" aria-hidden="true">lock</span>
-          <span data-design-text-token="body-md" class="font-body text-body-md">حالة القفل: لو الروشتة اتصرفت بالكامل بيظهر منع فوري للصرف المزدوج مع توقيت الصرف.</span>
+      <!-- Final Dispense Confirmation -->
+      <aside class="lg:col-span-4 rounded-xl bg-dark-surface-container-low/85 backdrop-blur-xl p-xl shadow-2xl space-y-lg">
+        <h2 class="font-headline text-title-md font-bold text-dark-on-surface">تأكيد الصرف والختم</h2>
+        <div class="rounded-lg bg-verified-container/80 p-md text-on-verified-container text-body-sm">
+          تم التحقق من عدم وجود تعارض مع حساسية المريض (<span class="font-mono font-bold" dir="ltr">Penicillin</span>).
         </div>
-      </div>
-
-      <div class="flex justify-end">
-        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[52px] px-2xl rounded bg-electric-blue text-on-electric-blue font-body text-label-lg inline-flex items-center gap-sm">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
-          <span data-design-text-token="label-lg">تأكيد الصرف الجزئي</span>
+        <button type="button" class="w-full min-h-[52px] rounded-md bg-emerald-verified text-on-emerald-verified font-headline text-title-md font-bold flex items-center justify-center gap-sm shadow-lg">
+          <span class="material-symbols-outlined text-[22px]">check_circle</span>
+          <span>إتمام الصرف وإغلاق الروشتة</span>
         </button>
-      </div>
-    </main>
+      </aside>
 
+    </main>
   </div>
 
 

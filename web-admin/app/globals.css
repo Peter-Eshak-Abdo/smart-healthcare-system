@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* next/font self-hosted families override the generated names (same order of fallbacks). */
+:root {
+  --sh-font-display: var(--font-cairo), "Cairo", var(--font-plex), system-ui, sans-serif;
+  --sh-font-body: var(--font-plex), "IBM Plex Sans Arabic", var(--font-cairo), system-ui, sans-serif;
+  --sh-font-mono: var(--font-inter), "Inter", var(--font-mono-jb), ui-monospace, monospace;
+}
+
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 @custom-variant emergency (&:where([data-theme=emergency], [data-theme=emergency] *));
 @custom-variant sunlight (&:where([data-theme=sunlight], [data-theme=sunlight] *));

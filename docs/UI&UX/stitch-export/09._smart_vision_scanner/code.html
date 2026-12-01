@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>الماسح الذكي — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>09. الماسح الذكي — Smart Vision Scanner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,93 +135,78 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @keyframes scanBeam {
+      0%, 100% { top: 15%; }
+      50% { top: 82%; }
+    }
+    .scan-beam { animation: scanBeam 2.8s ease-in-out infinite; }
+  </style>
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <header class="px-page-mobile pt-2xl pb-md flex flex-col gap-md">
-      <div class="flex items-center justify-between">
-        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">الماسح الطبي الذكي</h1>
-        <button type="button" aria-label="إضاءة الكاميرا" class="w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline flex items-center justify-center">
-          <span class="material-symbols-outlined text-[20px] text-bio-cyan" aria-hidden="true">flash_on</span>
-        </button>
-      </div>
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile py-xl flex flex-col justify-between gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-      <!-- 3 Mode Tabs -->
-      <div role="tablist" aria-label="نوع المسح" class="grid grid-cols-3 gap-xs bg-dark-surface-container p-xs rounded-md border border-dark-outline">
-        <button type="button" role="tab" aria-selected="true" class="min-h-10 rounded bg-electric-blue text-on-electric-blue font-body text-label-sm">تحليل طبي</button>
-        <button type="button" role="tab" aria-selected="false" class="min-h-10 rounded text-dark-on-surface-variant font-body text-label-sm">روشتة ورقية</button>
-        <button type="button" role="tab" aria-selected="false" class="min-h-10 rounded text-dark-on-surface-variant font-body text-label-sm">علبة دواء</button>
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-md">
+      <a href="../patient-home-dashboard/PatientHomeDashboard.html" class="w-10 h-10 rounded-full bg-dark-surface-container/80 flex items-center justify-center text-dark-on-surface">
+        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+      </a>
+      <div class="text-center">
+        <h1 class="font-headline text-title-lg font-bold">الماسح الذكي</h1>
+        <p class="text-label-sm text-bio-cyan">قراءة الأدوية والتحاليل بالذكاء الاصطناعي</p>
       </div>
+      <span class="w-10 h-10 rounded-full bg-dark-surface-container/80 flex items-center justify-center text-bio-cyan">
+        <span class="material-symbols-outlined text-[20px]">flash_on</span>
+      </span>
     </header>
 
-    <main class="px-page-mobile flex flex-col gap-lg">
-      <!-- Camera Viewfinder -->
-      <div class="rounded-xl bg-dark-surface-container-low border-2 border-dashed border-bio-cyan/70 p-xl min-h-[220px] flex flex-col items-center justify-center gap-md text-center">
-        <span class="material-symbols-outlined text-bio-cyan text-[48px]" aria-hidden="true">document_scanner</span>
-        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-balance">وجّه الكاميرا على ورقة التحليل أو علبة الدواء في إضاءة واضحة</p>
-        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[44px] px-xl rounded bg-electric-blue text-on-electric-blue font-body text-label-lg inline-flex items-center gap-sm">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_camera</span>
-          <span data-design-text-token="label-lg">التقط واقرأ فوراً</span>
-        </button>
+    <!-- Mode Switcher -->
+    <div class="grid grid-cols-3 gap-xs rounded-xl bg-dark-surface-container-low/80 p-xs">
+      <button type="button" class="min-h-10 rounded-lg bg-electric-blue text-on-electric-blue text-label-md font-bold">علبة دوا</button>
+      <button type="button" class="min-h-10 rounded-lg text-dark-on-surface-variant text-label-md">ورقة تحليل</button>
+      <button type="button" class="min-h-10 rounded-lg text-dark-on-surface-variant text-label-md">روشتة ورقية</button>
+    </div>
+
+    <!-- Camera Viewfinder -->
+    <section class="relative h-72 rounded-xl bg-dark-surface-container-low/90 overflow-hidden shadow-2xl flex items-center justify-center">
+      <!-- Corner Reticles -->
+      <div class="absolute top-6 right-6 w-8 h-8 border-t-2 border-r-2 border-bio-cyan rounded-tr-md"></div>
+      <div class="absolute top-6 left-6 w-8 h-8 border-t-2 border-l-2 border-bio-cyan rounded-tl-md"></div>
+      <div class="absolute bottom-6 right-6 w-8 h-8 border-b-2 border-r-2 border-bio-cyan rounded-br-md"></div>
+      <div class="absolute bottom-6 left-6 w-8 h-8 border-b-2 border-l-2 border-bio-cyan rounded-bl-md"></div>
+
+      <!-- Animated Scan Beam -->
+      <div class="scan-beam absolute inset-x-8 h-0.5 bg-bio-cyan shadow-[0_0_16px_#06B6D4]"></div>
+
+      <div class="text-center space-y-sm px-xl">
+        <span class="material-symbols-outlined text-bio-cyan text-[44px]">medication</span>
+        <p class="font-headline text-title-md font-bold text-dark-on-surface font-mono" dir="ltr">Augmentin 1g</p>
+        <p class="text-body-sm text-dark-on-surface-variant">تم التعرف على الدواء — جاري فحص التعارضات</p>
       </div>
+    </section>
 
-      <!-- Structured AI Scan Results Bottom Sheet -->
-      <section aria-label="نتائج القراءة الذكية" class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col gap-md shadow-2xl">
-        <div class="flex items-center justify-between">
-          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">ملخص التحليل (CBC + HbA1c)</h2>
-          <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="px-md py-xs rounded-full bg-warning-container text-on-warning-container inline-flex items-center gap-xs">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
-            <span data-design-text-token="label-sm" class="font-body text-label-sm">قيمة مرتفعة</span>
-          </span>
-        </div>
+    <!-- Instant Conflict Warning Card -->
+    <section class="rounded-xl bg-critical-container/85 p-lg shadow-xl space-y-sm">
+      <div class="flex items-center gap-sm text-on-critical-container">
+        <span class="material-symbols-outlined text-critical-red text-[24px]">warning</span>
+        <h2 class="font-headline text-title-md font-bold">تحذير حساسية فوري!</h2>
+      </div>
+      <p class="text-body-sm text-on-critical-container text-pretty">
+        الدوا ده بيحتوي على <span class="font-mono font-bold" dir="ltr">Amoxicillin (Penicillin)</span> وده بيتعارض مع الحساسية المسجلة في ملفك. متاخدوش وارجع لدكتورك.
+      </p>
+    </section>
 
-        <div class="divide-y divide-dark-outline-variant">
-          <div class="py-sm flex items-center justify-between">
-            <div>
-              <span data-design-text-token="title-md" dir="ltr" class="font-mono text-title-md text-dark-on-surface block">HbA1c (السكر التراكمي)</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-amber-moderate">أعلى بشوية من الطبيعي (&lt; 6.5%)</span>
-            </div>
-            <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-amber-moderate">6.8%</span>
-          </div>
-
-          <div class="py-sm flex items-center justify-between">
-            <div>
-              <span data-design-text-token="title-md" dir="ltr" class="font-mono text-title-md text-dark-on-surface block">Hemoglobin (الهيموجلوبين)</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-emerald-verified">في المعدل الطبيعي</span>
-            </div>
-            <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-emerald-verified">14.1</span>
-          </div>
-        </div>
-
-        <button type="button" class="w-full min-h-[44px] rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface font-body text-label-lg">
-          <span data-design-text-token="label-lg">حفظ في التاريخ المرضي</span>
-        </button>
-      </section>
-    </main>
-
-    <!-- Floating Glass Bottom Tab Bar -->
-    <nav aria-label="التنقل الرئيسي للمريض" class="fixed bottom-4 left-4 right-4 max-w-[358px] mx-auto z-40 rounded-full bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline px-lg py-sm flex items-center justify-around shadow-2xl">
-      <a href="#" class="flex flex-col items-center gap-xs text-bio-cyan min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">الرئيسية</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">prescriptions</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">روشتاتك</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">smart_toy</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">المساعد</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">history</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">السجل</span>
-      </a>
-    </nav>
+    <!-- Capture CTA -->
+    <div class="flex items-center justify-center gap-xl pb-sm">
+      <button type="button" class="w-16 h-16 rounded-full bg-gradient-to-br from-primary-container to-electric-blue text-on-electric-blue flex items-center justify-center shadow-2xl shadow-electric-blue/40 ring-4 ring-bio-cyan/30">
+        <span class="material-symbols-outlined text-[30px]">photo_camera</span>
+      </button>
+    </div>
 
   </div>
 

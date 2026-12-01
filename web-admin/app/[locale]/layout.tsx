@@ -4,7 +4,15 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { AppProviders } from '@/components/providers/AppProviders';
 import { routing } from '@/i18n/routing';
+import { Cairo, IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono } from 'next/font/google';
 import '../globals.css';
+
+// Self-hosted at build time (served from our own origin, so the strict CSP stays intact and no
+// browser ever talks to Google Fonts).
+const cairo = Cairo({ subsets: ['arabic', 'latin'], weight: ['600', '700', '800'], variable: '--font-cairo', display: 'swap' });
+const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex', display: 'swap' });
+const inter = Inter({ subsets: ['latin'], weight: ['500', '600', '700', '800'], variable: '--font-inter', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['500', '700'], variable: '--font-mono-jb', display: 'swap' });
 
 export default async function LocaleLayout({
   children,
@@ -21,15 +29,12 @@ export default async function LocaleLayout({
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <html lang={locale} dir={dir} data-theme="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@500;600;700&family=Material+Symbols+Outlined&display=swap"
-        />
-      </head>
+    <html
+      lang={locale}
+      dir={dir}
+      data-theme="dark"
+      className={`${cairo.variable} ${plex.variable} ${inter.variable} ${mono.variable}`}
+    >
       <body>
         <NextIntlClientProvider messages={messages}>
           <AppProviders>{children}</AppProviders>

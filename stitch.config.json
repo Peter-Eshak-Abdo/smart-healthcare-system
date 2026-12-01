@@ -9,7 +9,7 @@
     "webCss": "web-admin/app/tokens.css",
     "flutterColors": "mobile-app/lib/core/theme/sh_colors.dart"
   },
-  "lastSyncedAt": "2026-12-01T11:35:08.910Z",
+  "lastSyncedAt": "2026-12-01T14:39:22.360Z",
   "designSystemHash": "cde63506f4381880fbbc7a6279322f07dec3a1bacd372efe6c3a6686dcbecfd2",
   "presentationLayer": {
     "$comment": "Files /sync-stitch MAY edit. Everything else (api calls, firebase, stores, RBAC, validation, tests) is logic and must not be touched by a UI sync.",
@@ -259,6 +259,16 @@
     "03": {
       "name": "Sign-Up Wizard",
       "src": "03._sign_up_wizard",
+      "web": [
+        "web-admin/app/[locale]/register/page.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/auth/presentation/register_screen.dart"
+      ]
+    },
+    "03a": {
+      "name": "Sign-Up (Web)",
+      "src": "03a._sign_up_web",
       "web": [
         "web-admin/app/[locale]/register/page.tsx"
       ],

@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>إدارة المستخدمين والتراخيص — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>20A. إدارة المستخدمين والتراخيص (ويب)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,97 +135,82 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[1024px] relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- Admin RTL Sidebar -->
-    <aside class="hidden lg:flex w-[264px] shrink-0 min-h-[1024px] bg-dark-surface-container-low border-l border-dark-outline p-xl flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
-      <div class="flex flex-col gap-2xl">
-        <div class="flex items-center gap-md">
-          <div class="w-10 h-10 rounded-md bg-electric-blue text-on-electric-blue flex items-center justify-center">
-            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">admin_panel_settings</span>
-          </div>
-          <div>
-            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface block">سمارت هيلث</span>
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface block">إدارة المنظومة</span>
-          </div>
-        </div>
-        <nav aria-label="قائمة المدير العام" class="flex flex-col gap-sm">
-          <a href="#" class="min-h-[48px] px-lg rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">مركز القيادة</span>
-          </a>
-          <a href="#" class="min-h-[48px] px-lg rounded bg-primary-container text-on-primary-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">manage_accounts</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">المستخدمين والتراخيص</span>
-          </a>
-          <a href="#" class="min-h-[48px] px-lg rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">policy</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">سجل الأمان والمراجعة</span>
-          </a>
-        </nav>
-      </div>
-    </aside>
+  <div class="relative z-10 max-w-[1440px] mx-auto px-page-mobile lg:px-page-desktop py-xl space-y-xl">
 
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="px-page-desktop py-lg border-b border-dark-outline bg-dark-surface-container-low/60 flex items-center justify-between">
+    <header class="flex flex-wrap items-center justify-between gap-lg">
+      <div class="flex items-center gap-md">
+        <a href="../admin-command-desktop/AdminCommandDesktop.html" class="w-10 h-10 rounded-full bg-dark-surface-container flex items-center justify-center text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </a>
         <div>
-          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">إدارة المستخدمين والتراخيص (RBAC)</h1>
-          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">مراجعة واعتماد أو إيقاف التراخيص الطبية بضغطة واحدة</p>
+          <h1 class="font-headline text-headline-sm font-bold text-dark-on-surface">إدارة المستخدمين والتراخيص</h1>
+          <p class="text-body-sm text-dark-on-surface-variant">مراجعة واعتماد القيد النقابي للأطباء والصيادلة والمسعفين</p>
         </div>
-      </header>
+      </div>
 
-      <main class="p-page-desktop flex flex-col gap-xl">
-        <!-- Role Filter Tabs -->
-        <div class="flex flex-wrap items-center gap-sm">
-          <button type="button" class="px-lg py-sm rounded-full bg-electric-blue text-on-electric-blue font-body text-label-md">الكل</button>
-          <button type="button" class="px-lg py-sm rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-md">دكاترة</button>
-          <button type="button" class="px-lg py-sm rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-md">صيادلة</button>
-          <button type="button" class="px-lg py-sm rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-md">مسعفين</button>
-          <button type="button" class="px-lg py-sm rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-md">مرضى</button>
-        </div>
+      <div class="relative flex items-center w-full sm:w-80">
+        <span class="material-symbols-outlined absolute right-md text-dark-on-surface-variant text-[20px] pointer-events-none">search</span>
+        <input type="text" placeholder="ابحث بالاسم أو رقم الترخيص..." class="w-full min-h-11 pr-11 pl-md rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 text-body-md focus:outline-none focus:ring-2 focus:ring-bio-cyan/50">
+      </div>
+    </header>
 
-        <!-- License Verification Table -->
-        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded-xl bg-dark-surface-container-low border border-dark-outline">
-          <table class="w-full text-right border-collapse">
-            <thead>
-              <tr class="border-b border-dark-outline bg-dark-surface-container/60">
-                <th scope="col" class="px-xl py-md text-dark-on-surface"><span data-design-text-token="label-md" class="font-body text-label-md">الاسم</span></th>
-                <th scope="col" class="px-xl py-md text-dark-on-surface"><span data-design-text-token="label-md" class="font-body text-label-md">الدور</span></th>
-                <th scope="col" class="px-xl py-md text-dark-on-surface"><span data-design-text-token="label-md" class="font-body text-label-md">رقم الترخيص</span></th>
-                <th scope="col" class="px-xl py-md text-dark-on-surface"><span data-design-text-token="label-md" class="font-body text-label-md">الحالة</span></th>
-                <th scope="col" class="px-xl py-md text-dark-on-surface"><span data-design-text-token="label-md" class="font-body text-label-md">الإجراء</span></th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-dark-outline-variant">
-              <tr>
-                <td class="px-xl py-lg"><span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">د. مريم نبيل فوزي</span></td>
-                <td class="px-xl py-lg"><span data-design-text-token="body-md" class="font-body text-body-md">دكتور — قلب</span></td>
-                <td class="px-xl py-lg"><span data-design-text-token="mono-md" dir="ltr" class="font-mono text-mono-md tabular-nums">MED-EG-48291</span></td>
-                <td class="px-xl py-lg"><span class="px-md py-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">قيد المراجعة</span></td>
-                <td class="px-xl py-lg flex items-center gap-sm">
-                  <button type="button" class="px-md py-xs rounded bg-verified-container text-on-verified-container font-body text-label-sm">اعتماد</button>
-                  <button type="button" class="px-md py-xs rounded bg-critical-container text-on-critical-container font-body text-label-sm">رفض</button>
-                </td>
-              </tr>
-              <tr>
-                <td class="px-xl py-lg"><span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">د. سلمى نادر</span></td>
-                <td class="px-xl py-lg"><span data-design-text-token="body-md" class="font-body text-body-md">صيدلي</span></td>
-                <td class="px-xl py-lg"><span data-design-text-token="mono-md" dir="ltr" class="font-mono text-mono-md tabular-nums">PHM-EG-19304</span></td>
-                <td class="px-xl py-lg"><span class="px-md py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm">معتمد</span></td>
-                <td class="px-xl py-lg">
-                  <button type="button" class="px-md py-xs rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface font-body text-label-sm">إيقاف مؤقت</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+    <!-- Responsive License Cards (Clean on both Mobile and Desktop) -->
+    <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
+      <article class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-lg">
+        <div class="flex items-start justify-between gap-md">
+          <div>
+            <h2 class="font-headline text-title-lg font-bold text-dark-on-surface">د. مريم نبيل فوزي</h2>
+            <p class="text-body-sm text-bio-cyan">استشاري قلب وأوعية دموية</p>
+          </div>
+          <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm font-bold">قيد المراجعة</span>
         </div>
-      </main>
-    </div>
+        <div class="rounded-lg bg-dark-surface-container/75 p-md font-mono text-mono-sm text-dark-on-surface-variant" dir="ltr">
+          License: MED-EG-88291
+        </div>
+        <div class="flex items-center gap-sm">
+          <button type="button" class="flex-1 min-h-11 rounded-md bg-emerald-verified text-on-emerald-verified font-headline text-label-lg font-bold">اعتماد</button>
+          <button type="button" class="min-h-11 px-lg rounded-md bg-critical-container text-on-critical-container font-headline text-label-lg font-bold">رفض</button>
+        </div>
+      </article>
+
+      <article class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-lg">
+        <div class="flex items-start justify-between gap-md">
+          <div>
+            <h2 class="font-headline text-title-lg font-bold text-dark-on-surface">د. سلمى نادر</h2>
+            <p class="text-body-sm text-emerald-verified">صيدلي إكلينيكي — صيدلية النيل</p>
+          </div>
+          <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container text-label-sm font-bold">قيد المراجعة</span>
+        </div>
+        <div class="rounded-lg bg-dark-surface-container/75 p-md font-mono text-mono-sm text-dark-on-surface-variant" dir="ltr">
+          License: PH-EG-33104
+        </div>
+        <div class="flex items-center gap-sm">
+          <button type="button" class="flex-1 min-h-11 rounded-md bg-emerald-verified text-on-emerald-verified font-headline text-label-lg font-bold">اعتماد</button>
+          <button type="button" class="min-h-11 px-lg rounded-md bg-critical-container text-on-critical-container font-headline text-label-lg font-bold">رفض</button>
+        </div>
+      </article>
+
+      <article class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-lg">
+        <div class="flex items-start justify-between gap-md">
+          <div>
+            <h2 class="font-headline text-title-lg font-bold text-dark-on-surface">أ. طارق كمال</h2>
+            <p class="text-body-sm text-amber-moderate">مسعف طوارئ — هيئة الإسعاف</p>
+          </div>
+          <span class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container text-label-sm font-bold">معتمد</span>
+        </div>
+        <div class="rounded-lg bg-dark-surface-container/75 p-md font-mono text-mono-sm text-dark-on-surface-variant" dir="ltr">
+          License: EMS-EG-10492
+        </div>
+        <button type="button" class="w-full min-h-11 rounded-md bg-dark-surface-container text-dark-on-surface font-headline text-label-lg font-semibold">عرض الملف</button>
+      </article>
+    </main>
 
   </div>
 

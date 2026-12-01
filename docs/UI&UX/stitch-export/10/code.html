@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>أرقام الطوارئ والخصوصية — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>10. أرقام الطوارئ والخصوصية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,111 +135,92 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <header class="px-page-mobile pt-2xl pb-lg flex items-center justify-between">
-      <div>
-        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">الطوارئ والخصوصية</h1>
-        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">تحكم كامل في أرقام الأسرة وسجل الوصول</p>
-      </div>
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-24 -right-16 w-72 h-72 rounded-full bg-critical-red/10 blur-[95px]"></div>
+    <div class="absolute bottom-16 -left-16 w-72 h-72 rounded-full bg-bio-cyan/10 blur-[95px]"></div>
+  </div>
+
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile py-xl flex flex-col gap-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-md">
+      <a href="../patient-home-dashboard/PatientHomeDashboard.html" class="inline-flex items-center gap-sm text-dark-on-surface">
+        <span class="w-10 h-10 rounded-full bg-dark-surface-container/80 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </span>
+        <div>
+          <h1 class="font-headline text-title-lg font-bold leading-tight">كارت الطوارئ والخصوصية</h1>
+          <p class="text-body-sm text-dark-on-surface-variant">بياناتك اللي بتظهر للمسعف بدون فتح القفل</p>
+        </div>
+      </a>
     </header>
 
-    <main class="px-page-mobile flex flex-col gap-xl">
-      <!-- Family Emergency Contacts -->
-      <section aria-label="أرقام طوارئ الأسرة" class="flex flex-col gap-md">
-        <div class="flex items-center justify-between">
-          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">أرقام طوارئ الأسرة</h2>
-          <button type="button" class="px-md py-xs rounded bg-electric-blue text-on-electric-blue font-body text-label-sm inline-flex items-center gap-xs">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
-            <span>إضافة رقم</span>
-          </button>
-        </div>
+    <!-- Scoped Emergency Card Preview -->
+    <section class="rounded-xl bg-critical-container/80 p-xl shadow-2xl space-y-md">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-xs text-label-md font-bold text-on-critical-container">
+          <span class="material-symbols-outlined text-critical-red text-[20px]">emergency</span>
+          <span>معاينة كارت الطوارئ</span>
+        </span>
+        <span class="px-md py-xs rounded-full bg-emergency-canvas text-emergency-text font-mono text-title-md font-bold" dir="ltr">O+</span>
+      </div>
+      <div class="space-y-xs">
+        <p class="font-headline text-title-lg font-bold text-on-critical-container">أحمد محمود الشريف</p>
+        <p class="text-body-sm text-on-critical-container">حساسية حرجة: <span class="font-mono font-bold" dir="ltr">Penicillin</span> • أمراض مزمنة: السكري</p>
+      </div>
+    </section>
 
-        <div class="rounded-xl bg-dark-surface-container-low border border-dark-outline divide-y divide-dark-outline-variant">
-          <div class="p-lg flex items-center justify-between gap-md">
-            <div>
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">سارة محمود (الأخت)</h3>
-              <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm tabular-nums text-bio-cyan">0100-482-9103</span>
-            </div>
-            <button type="button" aria-label="اتصال بسارة" class="w-11 h-11 rounded-full bg-verified-container text-on-verified-container flex items-center justify-center">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
-            </button>
-          </div>
-          <div class="p-lg flex items-center justify-between gap-md">
-            <div>
-              <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">د. طارق حسن (الأب)</h3>
-              <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm tabular-nums text-bio-cyan">0122-391-8402</span>
-            </div>
-            <button type="button" aria-label="اتصال بطارق" class="w-11 h-11 rounded-full bg-verified-container text-on-verified-container flex items-center justify-center">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
-            </button>
-          </div>
-        </div>
-      </section>
+    <!-- Privacy Toggles -->
+    <section class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-lg">
+      <h2 class="font-headline text-title-md font-bold text-dark-on-surface">صلاحيات كارت الطوارئ</h2>
 
-      <!-- Accessibility & Display Mode -->
-      <section aria-label="إعدادات العرض وسهولة القراءة" class="flex flex-col gap-md">
-        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">إعدادات القراءة والمظهر</h2>
-        <div class="rounded-xl bg-dark-surface-container-low border border-dark-outline divide-y divide-dark-outline-variant">
-          <label class="p-lg flex items-center justify-between cursor-pointer">
-            <div>
-              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface block">وضع الخط الكبير (Accessibility)</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">تكبير نصوص الروشتات والأزرار</span>
-            </div>
-            <input type="checkbox" class="w-6 h-6 rounded border-dark-outline bg-dark-surface-container text-electric-blue">
-          </label>
-          <label class="p-lg flex items-center justify-between cursor-pointer">
-            <div>
-              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface block">الوضع الداكن الافتراضي</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">مريح للعين في الإضاءة الضعيفة</span>
-            </div>
-            <input type="checkbox" checked class="w-6 h-6 rounded border-dark-outline bg-dark-surface-container text-electric-blue">
-          </label>
+      <div class="flex items-center justify-between gap-md">
+        <div>
+          <p class="text-body-md font-semibold text-dark-on-surface">عرض فصيلة الدم والحساسية</p>
+          <p class="text-body-sm text-dark-on-surface-variant">مطلوب لفرق الإسعاف والطوارئ</p>
         </div>
-      </section>
+        <input type="checkbox" checked class="w-5 h-5 accent-emerald-verified rounded-sm">
+      </div>
 
-      <!-- Emergency Access Log -->
-      <section aria-label="مين فتح ملف الطوارئ بتاعك" class="flex flex-col gap-md">
-        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">مين فتح ملف الطوارئ بتاعك</h2>
-        <div class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex items-center justify-between gap-md">
-          <div class="flex items-center gap-md">
-            <span class="w-10 h-10 rounded-full bg-primary-container text-bio-cyan flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
-            </span>
-            <div>
-              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface block">د. كريم الشافعي</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">كشف عيادة الباطنة • النهارده <span dir="ltr" class="font-mono">10:30 AM</span></span>
-            </div>
-          </div>
-          <span class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm">مصرح</span>
+      <div class="flex items-center justify-between gap-md">
+        <div>
+          <p class="text-body-md font-semibold text-dark-on-surface">إشعار فوري لأهلي عند المسح</p>
+          <p class="text-body-sm text-dark-on-surface-variant">يبعت رسالة بالموقع لأقرب جهة</p>
         </div>
-      </section>
-    </main>
+        <input type="checkbox" checked class="w-5 h-5 accent-emerald-verified rounded-sm">
+      </div>
+    </section>
 
-    <!-- Floating Glass Bottom Tab Bar -->
-    <nav aria-label="التنقل الرئيسي للمريض" class="fixed bottom-4 left-4 right-4 max-w-[358px] mx-auto z-40 rounded-full bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline px-lg py-sm flex items-center justify-around shadow-2xl">
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">home</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">الرئيسية</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">prescriptions</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">روشتاتك</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">smart_toy</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">المساعد</span>
-      </a>
-      <a href="#" class="flex flex-col items-center gap-xs text-bio-cyan min-w-[56px]">
-        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">الإعدادات</span>
-      </a>
-    </nav>
+    <!-- Emergency Contacts -->
+    <section class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-title-md font-bold text-dark-on-surface">جهات الاتصال في الطوارئ</h2>
+        <button type="button" class="text-label-md text-bio-cyan font-semibold">+ إضافة رقم</button>
+      </div>
+
+      <div class="rounded-lg bg-dark-surface-container/75 p-md flex items-center justify-between">
+        <div>
+          <p class="font-headline text-body-md font-bold text-dark-on-surface">محمود الشريف (الوالد)</p>
+          <p class="font-mono text-body-sm text-dark-on-surface-variant" dir="ltr">+20 100 554 2219</p>
+        </div>
+        <span class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container text-label-sm">أساسي</span>
+      </div>
+
+      <div class="rounded-lg bg-dark-surface-container/75 p-md flex items-center justify-between">
+        <div>
+          <p class="font-headline text-body-md font-bold text-dark-on-surface">سارة محمود (الأخت)</p>
+          <p class="font-mono text-body-sm text-dark-on-surface-variant" dir="ltr">+20 111 892 3304</p>
+        </div>
+        <span class="px-sm py-xs rounded-full bg-dark-surface-container-high text-dark-on-surface-variant text-label-sm">احتياطي</span>
+      </div>
+    </section>
 
   </div>
 

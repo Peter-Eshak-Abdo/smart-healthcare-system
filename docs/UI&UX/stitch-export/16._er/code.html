@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مسح الطوارئ السريع (ER) — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>16. مسح الطوارئ السريع (ER)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,66 +135,71 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    @keyframes meshScan {
+      0%, 100% { transform: translateY(-28px); opacity: 0.7; }
+      50% { transform: translateY(28px); opacity: 1; }
+    }
+    .mesh-beam { animation: meshScan 2.2s ease-in-out infinite; }
+  </style>
 </head>
-<body class="bg-emergency-canvas text-emergency-text font-body antialiased">
-  <div class="min-h-[884px] flex flex-col justify-between px-page-mobile pt-2xl pb-xl max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+<body class="bg-emergency-canvas text-emergency-text font-body antialiased min-h-[884px] relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <!-- High-Contrast ER Header -->
-    <header class="flex items-center justify-between gap-md pt-md">
-      <div class="flex items-center gap-sm">
-        <span class="w-10 h-10 rounded-md bg-emergency-accent text-on-emergency-accent flex items-center justify-center">
-          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">emergency</span>
-        </span>
-        <div>
-          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-emergency-text">وضع الطوارئ الفوري</h1>
-          <span data-design-text-token="label-sm" class="font-body text-label-sm text-bio-cyan">وصول مقيّد لإنقاذ الحياة</span>
-        </div>
+  <div class="relative z-10 max-w-[390px] mx-auto min-h-[884px] px-page-mobile py-xl flex flex-col justify-between gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Tactical HUD Header -->
+    <header class="flex items-center justify-between gap-md">
+      <div class="inline-flex items-center gap-sm px-md py-xs rounded-full bg-critical-container text-on-critical-container text-label-md font-bold">
+        <span class="w-2.5 h-2.5 rounded-full bg-emergency-accent animate-ping"></span>
+        <span>وضع المسعف السريع</span>
       </div>
-
-      <span data-component-id="badge-emergency" data-component-type="badge" data-component-variant="status" role="status" class="px-md py-xs rounded-full bg-dark-surface-container border border-emergency-text/40 text-emergency-text inline-flex items-center gap-xs">
-        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">offline_pin</span>
-        <span data-design-text-token="label-sm" class="font-body text-label-sm">جاهز أوفلاين</span>
-      </span>
+      <span class="font-mono text-mono-sm text-amber-moderate font-bold" dir="ltr">ER-HUD • WCAG AAA</span>
     </header>
 
-    <!-- Fast Fallback Tabs (Face Scan / QR / National ID) -->
-    <main class="flex flex-col gap-xl my-xl">
-      <div role="tablist" aria-label="طريقة التعرف على المريض" class="grid grid-cols-3 gap-sm bg-dark-surface-container-low p-xs rounded-md border border-emergency-text/30">
-        <button type="button" role="tab" aria-selected="true" class="min-h-[44px] rounded bg-electric-blue text-on-electric-blue font-body text-label-md">بصمة الوجه</button>
-        <button type="button" role="tab" aria-selected="false" class="min-h-[44px] rounded text-emergency-text font-body text-label-md">كارت <span dir="ltr" class="font-mono">QR</span></button>
-        <button type="button" role="tab" aria-selected="false" class="min-h-[44px] rounded text-emergency-text font-body text-label-md">الرقم القومي</button>
+    <!-- 3D Face-Mesh Scanner -->
+    <main class="flex-1 flex flex-col items-center justify-center gap-xl">
+      <div class="relative w-72 h-80 rounded-xl bg-dark-surface-container-low flex items-center justify-center overflow-hidden shadow-2xl">
+        <!-- Tactical Reticles -->
+        <div class="absolute top-4 right-4 w-8 h-8 border-t-4 border-r-4 border-emergency-accent"></div>
+        <div class="absolute top-4 left-4 w-8 h-8 border-t-4 border-l-4 border-emergency-accent"></div>
+        <div class="absolute bottom-4 right-4 w-8 h-8 border-b-4 border-r-4 border-emergency-accent"></div>
+        <div class="absolute bottom-4 left-4 w-8 h-8 border-b-4 border-l-4 border-emergency-accent"></div>
+
+        <!-- 3D Face-Mesh SVG -->
+        <svg class="w-48 h-56 opacity-85" viewBox="0 0 180 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="90" cy="105" rx="54" ry="74" stroke="#FF1E42" stroke-width="1.5" stroke-dasharray="4 4"></ellipse>
+          <path d="M90 31V179 M36 105H144 M52 68L128 68 M48 135L132 135" stroke="#F59E0B" stroke-width="1" stroke-opacity="0.7"></path>
+          <path d="M90 31 L52 68 L36 105 L48 135 L90 179 L132 135 L144 105 L128 68 Z" stroke="#FF1E42" stroke-width="1.5"></path>
+          <circle cx="68" cy="86" r="4" fill="#F59E0B"></circle>
+          <circle cx="112" cy="86" r="4" fill="#F59E0B"></circle>
+          <circle cx="90" cy="112" r="3.5" fill="#FF1E42"></circle>
+          <circle cx="90" cy="144" r="3.5" fill="#FF1E42"></circle>
+        </svg>
+
+        <div class="mesh-beam absolute inset-x-6 h-1 bg-emergency-accent shadow-[0_0_20px_#FF1E42]"></div>
       </div>
 
-      <!-- 3D Biometric Face Mesh Scanner Frame -->
-      <section aria-label="ماسح الوجه البيومتري ثلاثي الأبعاد" class="flex flex-col items-center gap-lg">
-        <div class="w-[260px] h-[260px] rounded-full border-4 border-bio-cyan bg-dark-surface-container-low flex items-center justify-center relative shadow-2xl">
-          <!-- Inner Face Alignment Wireframe Ring -->
-          <div class="w-[216px] h-[216px] rounded-full border-2 border-dashed border-emergency-accent/80 flex flex-col items-center justify-center gap-sm p-lg text-center">
-            <span class="material-symbols-outlined text-bio-cyan text-[64px]" aria-hidden="true">face_retouching_natural</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg text-emergency-text">بص للكاميرا ثانية</span>
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-bio-cyan">ارمش بعينك للتأكيد</span>
-          </div>
-        </div>
-
-        <p data-design-text-token="body-md" class="font-body text-body-md text-emergency-text text-center max-w-xs">
-          بيظهر فوراً: فصيلة الدم، الحساسية الخطيرة، والأمراض المزمنة بس — مع تسجيل أمني كامل.
-        </p>
-      </section>
+      <div class="text-center space-y-xs">
+        <h1 class="font-display text-headline-md font-bold text-emergency-text">وجّه الكاميرا لوجه المصاب</h1>
+        <p class="text-body-md text-amber-moderate font-semibold">التعرف البيومتري يتم بدون فتح قفل الموبايل</p>
+      </div>
     </main>
 
-    <!-- Giant One-Tap Emergency Action -->
-    <footer class="flex flex-col gap-md">
-      <button data-component-id="button-emergency" data-component-type="button" data-component-variant="destructive" type="button" class="w-full min-h-[64px] px-xl py-lg rounded bg-dark-error text-dark-on-error font-headline text-title-lg inline-flex items-center justify-center gap-md hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change">
-        <span class="material-symbols-outlined text-[28px]" aria-hidden="true">center_focus_strong</span>
-        <span data-design-text-token="title-lg">مسح وجه المريض فوراً</span>
-      </button>
+    <!-- 64px Touch Targets -->
+    <footer class="space-y-md">
+      <a href="../emergency-profile-card/EmergencyProfileCard.html" class="w-full min-h-[64px] px-xl rounded-xl bg-emergency-accent text-on-emergency-accent font-headline text-title-lg font-bold flex items-center justify-center gap-sm shadow-2xl">
+        <span class="material-symbols-outlined text-[26px]">face_retouching_natural</span>
+        <span>مسح فوري وفتح الكارت</span>
+      </a>
 
-      <button type="button" class="w-full min-h-[48px] px-xl rounded border border-emergency-text/50 text-emergency-text font-body text-label-lg">
-        <span data-design-text-token="label-lg">مريض غير مسجل — تسجيل طوارئ سريع</span>
-      </button>
+      <a href="../emergency-er-console/ErDesktopConsole.html" class="w-full min-h-[64px] px-xl rounded-xl bg-amber-moderate text-on-amber-moderate font-headline text-title-md font-bold flex items-center justify-center gap-sm">
+        <span class="material-symbols-outlined text-[24px]">person_off</span>
+        <span>مصاب غير مسجل — فتح طوارئ</span>
+      </a>
     </footer>
 
   </div>

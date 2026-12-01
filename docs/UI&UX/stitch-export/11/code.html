@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+<!DOCTYPE html><html dir="rtl" lang="ar" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة الدكتور — سمارت هيلث</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <title>11. لوحة الدكتور — عيادة الباطنة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -135,173 +135,151 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased min-h-[1024px] relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-    <!-- Persistent Collapsible RTL Right Sidebar -->
-    <aside class="w-[264px] shrink-0 min-h-[1024px] bg-dark-surface-container-low border-l border-dark-outline p-xl flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
-      <div class="flex flex-col gap-2xl">
-        <div class="flex items-center gap-md">
-          <div class="w-10 h-10 rounded-md bg-electric-blue text-on-electric-blue flex items-center justify-center">
-            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">health_and_safety</span>
-          </div>
-          <div>
-            <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface block">سمارت هيلث</span>
-            <span data-design-text-token="label-sm" class="font-body text-label-sm text-bio-cyan block">بوابة الدكتور</span>
-          </div>
+  <!-- Calm Clinical Cockpit Atmosphere -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-32 -right-24 w-[480px] h-[480px] rounded-full bg-electric-blue/10 blur-[130px]"></div>
+    <div class="absolute bottom-0 -left-24 w-[420px] h-[420px] rounded-full bg-bio-cyan/10 blur-[130px]"></div>
+  </div>
+
+  <div class="relative z-10 min-h-[1024px] max-w-[1440px] mx-auto px-page-mobile lg:px-page-desktop py-xl flex flex-col gap-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Cockpit Top Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-lg">
+      <div class="flex items-center gap-md">
+        <div class="w-12 h-12 rounded-md bg-gradient-to-br from-electric-blue to-bio-cyan flex items-center justify-center shadow-lg shadow-electric-blue/25">
+          <span class="material-symbols-outlined text-on-electric-blue text-[26px]">stethoscope</span>
         </div>
-
-        <nav aria-label="القائمة الجانبية للدكتور" class="flex flex-col gap-sm">
-          <a href="#" class="min-h-[48px] px-lg rounded bg-primary-container text-on-primary-container flex items-center gap-md">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">لوحة العيادة</span>
-          </a>
-          <a href="#" class="min-h-[48px] px-lg rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-md transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">folder_shared</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">ملفات المرضى</span>
-          </a>
-          <a href="#" class="min-h-[48px] px-lg rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-md transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">prescriptions</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">روشتة إلكترونية جديدة</span>
-          </a>
-          <a href="#" class="min-h-[48px] px-lg rounded text-dark-on-surface-variant hover:bg-dark-surface-container flex items-center gap-md transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mic</span>
-            <span data-design-text-token="label-lg" class="font-body text-label-lg">التفريغ الطبي الذكي</span>
-          </a>
-        </nav>
-      </div>
-
-      <div class="rounded-xl bg-dark-surface-container border border-dark-outline p-lg flex items-center gap-md">
-        <div class="w-10 h-10 rounded-full bg-verified-container text-on-verified-container flex items-center justify-center shrink-0">
-          <span data-design-text-token="label-lg" class="font-title text-label-lg">د.ك</span>
-        </div>
-        <div class="min-w-0">
-          <p data-design-text-token="label-lg" class="font-body text-label-lg text-dark-on-surface">د. كريم الشافعي</p>
-          <p data-design-text-token="label-sm" class="font-body text-label-sm text-emerald-verified">استشاري باطنة • موثّق</p>
+        <div>
+          <h1 class="font-headline text-headline-sm font-bold text-dark-on-surface">عيادة د. كريم مصطفى — باطنة</h1>
+          <p class="text-body-sm text-bio-cyan">كابينة المتابعة الإكلينيكية • قيد نقابي <span class="font-mono" dir="ltr">MED-EG-4492</span></p>
         </div>
       </div>
-    </aside>
 
-    <!-- Main Clinical Workspace -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Search & Quick Scan Bar -->
-      <header class="px-page-desktop py-lg border-b border-dark-outline bg-dark-surface-container-low/60 backdrop-blur-md flex items-center justify-between gap-xl">
-        <div class="flex-1 max-w-xl relative">
-          <span class="material-symbols-outlined text-dark-on-surface-variant text-[20px] absolute right-lg top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
-          <input type="search" placeholder="ابحث بالرقم القومي أو اسم المريض أو كود الملف..." class="w-full min-h-[48px] pr-[48px] pl-lg rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-md focus:border-bio-cyan focus:ring-0">
-        </div>
+      <div class="flex flex-wrap items-center gap-md">
+        <a href="../doctor-eprescription-builder/EPrescriptionBuilder.html" class="min-h-11 px-lg rounded-md bg-electric-blue text-on-electric-blue font-headline text-label-lg font-bold inline-flex items-center gap-sm shadow-lg shadow-electric-blue/25">
+          <span class="material-symbols-outlined text-[20px]">edit_note</span>
+          <span>روشتة إلكترونية جديدة</span>
+        </a>
+        <a href="../auth-login-desktop/LoginDesktop.html" class="w-11 h-11 rounded-full bg-dark-surface-container/80 flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]">logout</span>
+        </a>
+      </div>
+    </header>
 
-        <div class="flex items-center gap-md">
-          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="min-h-[48px] px-xl rounded bg-electric-blue text-on-electric-blue font-body text-label-lg inline-flex items-center gap-sm hover:opacity-90">
-            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">face</span>
-            <span data-design-text-token="label-lg">مسح وجه / QR المريض</span>
-          </button>
-        </div>
-      </header>
+    <!-- Cockpit KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-lg">
+      <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-lg space-y-xs">
+        <span class="text-label-md text-dark-on-surface-variant">مرضى النهاردة</span>
+        <p class="font-mono text-mono-lg font-bold text-dark-on-surface">18</p>
+        <span class="text-label-sm text-emerald-verified">11 خلصوا الكشف</span>
+      </div>
+      <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-lg space-y-xs">
+        <span class="text-label-md text-dark-on-surface-variant">في الانتظار</span>
+        <p class="font-mono text-mono-lg font-bold text-bio-cyan">7</p>
+        <span class="text-label-sm text-dark-on-surface-variant">متوسط الانتظار 12 د</span>
+      </div>
+      <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-lg space-y-xs">
+        <span class="text-label-md text-dark-on-surface-variant">تنبيهات تعارض دوائي</span>
+        <p class="font-mono text-mono-lg font-bold text-amber-moderate">2</p>
+        <span class="text-label-sm text-amber-moderate">تحتاج مراجعة فورية</span>
+      </div>
+      <div class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-lg space-y-xs">
+        <span class="text-label-md text-dark-on-surface-variant">روشتات مختومة</span>
+        <p class="font-mono text-mono-lg font-bold text-emerald-verified">14</p>
+        <span class="text-label-sm text-dark-on-surface-variant">موثقة بالبصمة</span>
+      </div>
+    </section>
 
-      <main class="p-page-desktop flex flex-col gap-xl">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">صباح الخير يا د. كريم</h1>
-            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">ملخص عيادة الباطنة وطابور الكشوفات النهارده</p>
-          </div>
-          <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm tabular-nums px-md py-sm rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant">Ctrl + K للبحث السريع</span>
-        </div>
-
-        <!-- Bento KPI Cards -->
-        <section aria-label="مؤشرات العيادة" class="grid grid-cols-3 gap-xl items-stretch">
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col justify-between gap-md">
-            <header class="flex items-center justify-between">
-              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">مرضى النهارده</h2>
-              <span class="w-11 h-11 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
-                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">groups</span>
-              </span>
-            </header>
-            <div class="flex items-center gap-md">
-              <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">24</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-emerald-verified">6 في الانتظار دلوقتي</span>
-            </div>
-          </article>
-
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col justify-between gap-md">
-            <header class="flex items-center justify-between">
-              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">روشتات مصروفة</h2>
-              <span class="w-11 h-11 rounded-md bg-verified-container text-on-verified-container flex items-center justify-center">
-                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">verified</span>
-              </span>
-            </header>
-            <div class="flex items-center gap-md">
-              <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-dark-on-surface">18</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-bio-cyan">كلها موثّقة رقمياً</span>
-            </div>
-          </article>
-
-          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-xl bg-dark-surface-container-low border border-dark-outline p-xl flex flex-col justify-between gap-md">
-            <header class="flex items-center justify-between">
-              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">تنبيهات حرجة</h2>
-              <span class="w-11 h-11 rounded-md bg-critical-container text-critical-red flex items-center justify-center">
-                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">warning</span>
-              </span>
-            </header>
-            <div class="flex items-center gap-md">
-              <span data-design-text-token="mono-lg" dir="ltr" class="font-mono text-mono-lg tabular-nums text-critical-red">2</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-critical-container">تعارض حساسية دوائية</span>
-            </div>
-          </article>
-        </section>
-
-        <!-- Today's Patient Queue Table -->
-        <section aria-label="طابور مرضى النهارده" class="flex flex-col gap-md">
-          <div class="flex items-center justify-between">
-            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">طابور الكشوفات النهارده</h2>
-            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[44px] px-xl rounded bg-electric-blue text-on-electric-blue font-body text-label-lg inline-flex items-center gap-sm">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
-              <span data-design-text-token="label-lg">كشف جديد</span>
-            </button>
-          </div>
-
-          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded-xl bg-dark-surface-container-low border border-dark-outline">
-            <table class="w-full text-right border-collapse">
-              <thead>
-                <tr class="border-b border-dark-outline bg-dark-surface-container/60">
-                  <th scope="col" class="px-xl py-md text-dark-on-surface"><span data-design-text-token="label-md" class="font-body text-label-md">المريض</span></th>
-                  <th scope="col" class="px-xl py-md text-dark-on-surface"><span data-design-text-token="label-md" class="font-body text-label-md">الفصيلة</span></th>
-                  <th scope="col" class="px-xl py-md text-dark-on-surface"><span data-design-text-token="label-md" class="font-body text-label-md">الحساسية</span></th>
-                  <th scope="col" class="px-xl py-md text-dark-on-surface"><span data-design-text-token="label-md" class="font-body text-label-md">الموعد</span></th>
-                  <th scope="col" class="px-xl py-md text-dark-on-surface"><span data-design-text-token="label-md" class="font-body text-label-md">الإجراء</span></th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-dark-outline-variant">
-                <tr class="hover:bg-dark-surface-container/40">
-                  <td class="px-xl py-lg">
-                    <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface block">أحمد محمود حسن</span>
-                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">متابعة سكري من النوع الثاني</span>
-                  </td>
-                  <td class="px-xl py-lg"><span data-design-text-token="mono-md" dir="ltr" class="font-mono text-mono-md tabular-nums text-dark-on-surface">O+</span></td>
-                  <td class="px-xl py-lg"><span data-design-text-token="label-sm" class="px-md py-xs rounded-full bg-critical-container text-on-critical-container font-body text-label-sm">بنسلين</span></td>
-                  <td class="px-xl py-lg"><span data-design-text-token="mono-md" dir="ltr" class="font-mono text-mono-md tabular-nums text-dark-on-surface-variant">10:30 AM</span></td>
-                  <td class="px-xl py-lg"><button type="button" class="px-lg py-sm rounded bg-electric-blue text-on-electric-blue font-body text-label-md">فتح الملف</button></td>
-                </tr>
-                <tr class="hover:bg-dark-surface-container/40">
-                  <td class="px-xl py-lg">
-                    <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface block">منى عبد الرحمن علي</span>
-                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">كشف باطنة جديد</span>
-                  </td>
-                  <td class="px-xl py-lg"><span data-design-text-token="mono-md" dir="ltr" class="font-mono text-mono-md tabular-nums text-dark-on-surface">A+</span></td>
-                  <td class="px-xl py-lg"><span data-design-text-token="label-sm" class="px-md py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm">لا توجد</span></td>
-                  <td class="px-xl py-lg"><span data-design-text-token="mono-md" dir="ltr" class="font-mono text-mono-md tabular-nums text-dark-on-surface-variant">11:00 AM</span></td>
-                  <td class="px-xl py-lg"><button type="button" class="px-lg py-sm rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface font-body text-label-md">فتح الملف</button></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </main>
+    <!-- Soft-Filled Patient Search -->
+    <div class="relative flex items-center max-w-xl">
+      <span class="material-symbols-outlined absolute right-lg text-dark-on-surface-variant text-[20px] pointer-events-none">search</span>
+      <input type="text" placeholder="ابحث بالاسم، الرقم القومي، أو كود المريض..." class="w-full min-h-[52px] pr-12 pl-lg rounded-md border-0 bg-dark-surface-container/75 text-dark-on-surface placeholder:text-dark-on-surface-variant/70 text-body-md focus:outline-none focus:bg-dark-surface-container-high focus:ring-2 focus:ring-bio-cyan/50">
     </div>
+
+    <!-- Patient Queue Cards (Responsive Grid — Zero Mobile Cramping) -->
+    <main class="space-y-md">
+      <h2 class="font-headline text-title-lg font-bold text-dark-on-surface">قائمة الكشف الحالية</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
+        <!-- Patient 1 -->
+        <article class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-lg">
+          <div class="flex items-start justify-between gap-md">
+            <div>
+              <h3 class="font-headline text-title-lg font-bold text-dark-on-surface">أحمد محمود الشريف</h3>
+              <p class="font-mono text-mono-sm text-dark-on-surface-variant" dir="ltr">SH-EG-2025-8841 • 30y</p>
+            </div>
+            <span class="px-md py-xs rounded-full bg-critical-container text-on-critical-container font-mono text-label-md font-bold" dir="ltr">O+</span>
+          </div>
+
+          <div class="flex flex-wrap gap-xs">
+            <span class="px-sm py-xs rounded-sm bg-warning-container text-on-warning-container text-label-sm">حساسية: Penicillin</span>
+            <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container text-label-sm">متابعة سكري</span>
+          </div>
+
+          <div class="flex items-center gap-sm pt-xs">
+            <a href="../doctor-patient-chart/PatientMedicalChart.html" class="flex-1 min-h-11 rounded-md bg-electric-blue text-on-electric-blue font-headline text-label-lg font-bold flex items-center justify-center gap-xs">
+              <span>فتح الملف</span>
+              <span class="material-symbols-outlined text-[18px]">folder_open</span>
+            </a>
+            <a href="../doctor-eprescription-builder/EPrescriptionBuilder.html" class="min-h-11 px-md rounded-md bg-dark-surface-container text-dark-on-surface text-label-md font-semibold flex items-center justify-center">روشتة</a>
+          </div>
+        </article>
+
+        <!-- Patient 2 -->
+        <article class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-lg">
+          <div class="flex items-start justify-between gap-md">
+            <div>
+              <h3 class="font-headline text-title-lg font-bold text-dark-on-surface">نادية حسن إبراهيم</h3>
+              <p class="font-mono text-mono-sm text-dark-on-surface-variant" dir="ltr">SH-EG-2024-3310 • 48y</p>
+            </div>
+            <span class="px-md py-xs rounded-full bg-secondary-container text-on-secondary-container font-mono text-label-md font-bold" dir="ltr">A+</span>
+          </div>
+
+          <div class="flex flex-wrap gap-xs">
+            <span class="px-sm py-xs rounded-sm bg-verified-container text-on-verified-container text-label-sm">لا توجد حساسية</span>
+            <span class="px-sm py-xs rounded-sm bg-primary-container text-on-primary-container text-label-sm">ضغط مرتفع</span>
+          </div>
+
+          <div class="flex items-center gap-sm pt-xs">
+            <a href="../doctor-patient-chart/PatientMedicalChart.html" class="flex-1 min-h-11 rounded-md bg-dark-surface-container hover:bg-dark-surface-container-high text-dark-on-surface font-headline text-label-lg font-bold flex items-center justify-center gap-xs">
+              <span>فتح الملف</span>
+              <span class="material-symbols-outlined text-[18px]">folder_open</span>
+            </a>
+            <a href="../doctor-eprescription-builder/EPrescriptionBuilder.html" class="min-h-11 px-md rounded-md bg-dark-surface-container text-dark-on-surface text-label-md font-semibold flex items-center justify-center">روشتة</a>
+          </div>
+        </article>
+
+        <!-- Patient 3 -->
+        <article class="rounded-xl bg-dark-surface-container-low/80 backdrop-blur-xl p-xl shadow-xl space-y-lg">
+          <div class="flex items-start justify-between gap-md">
+            <div>
+              <h3 class="font-headline text-title-lg font-bold text-dark-on-surface">يوسف طارق علي</h3>
+              <p class="font-mono text-mono-sm text-dark-on-surface-variant" dir="ltr">SH-EG-2025-1109 • 24y</p>
+            </div>
+            <span class="px-md py-xs rounded-full bg-secondary-container text-on-secondary-container font-mono text-label-md font-bold" dir="ltr">B+</span>
+          </div>
+
+          <div class="flex flex-wrap gap-xs">
+            <span class="px-sm py-xs rounded-sm bg-verified-container text-on-verified-container text-label-sm">تحليل CBC جديد</span>
+          </div>
+
+          <div class="flex items-center gap-sm pt-xs">
+            <a href="../doctor-patient-chart/PatientMedicalChart.html" class="flex-1 min-h-11 rounded-md bg-dark-surface-container hover:bg-dark-surface-container-high text-dark-on-surface font-headline text-label-lg font-bold flex items-center justify-center gap-xs">
+              <span>فتح الملف</span>
+              <span class="material-symbols-outlined text-[18px]">folder_open</span>
+            </a>
+            <a href="../doctor-eprescription-builder/EPrescriptionBuilder.html" class="min-h-11 px-md rounded-md bg-dark-surface-container text-dark-on-surface text-label-md font-semibold flex items-center justify-center">روشتة</a>
+          </div>
+        </article>
+      </div>
+    </main>
 
   </div>
 
