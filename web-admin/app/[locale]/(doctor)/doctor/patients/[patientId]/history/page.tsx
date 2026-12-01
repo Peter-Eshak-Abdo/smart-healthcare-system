@@ -61,7 +61,7 @@ export default function DoctorPatientHistoryPage() {
             item.kind === 'restricted_placeholder' ? (
               <div
                 key={`restricted-${idx}`}
-                className="flex items-center justify-between rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-semibold text-amber-800 dark:text-amber-300"
+                className="flex items-center justify-between rounded-2xl border border-warning/30 bg-warning/10 p-4 text-xs font-semibold text-warning dark:text-warning"
               >
                 <span className="inline-flex items-center gap-2">
                   <Lock className="h-4 w-4" />
@@ -70,7 +70,7 @@ export default function DoctorPatientHistoryPage() {
                 <span>{formatCairoDateTime(item.started_at, locale)}</span>
               </div>
             ) : (
-              <div key={item.id} className="rounded-2xl border border-border bg-card p-4">
+              <div key={item.id} className="sh-glass rounded-2xl p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-bold text-foreground">

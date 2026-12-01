@@ -61,7 +61,7 @@ export default function DoctorPrescribePage() {
 
   if (!encounterId) {
     return (
-      <div className="rounded-2xl border border-border bg-card p-6 text-center">
+      <div className="sh-glass rounded-2xl p-6 text-center">
         {error !== null && (
           <div className="mb-4 text-start">
             <ProblemAlert error={error} />

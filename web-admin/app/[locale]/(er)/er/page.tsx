@@ -208,7 +208,7 @@ export default function ErConsolePage() {
       {error !== null && <ProblemAlert error={error} />}
 
       {!sessionId ? (
-        <div className="space-y-5 rounded-2xl border border-border bg-card p-6">
+        <div className="space-y-5 sh-glass rounded-2xl p-6">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -250,7 +250,7 @@ export default function ErConsolePage() {
           )}
 
           {candidates.length > 0 && (
-            <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-4">
+            <div className="rounded-xl border border-warning/50 bg-warning/10 p-4">
               <p className="text-sm font-bold">
                 {isEn ? 'Select matching candidate profile:' : 'اختر التطابق المحتمل:'}
               </p>
@@ -337,7 +337,7 @@ export default function ErConsolePage() {
         profileQuery.data && (
           <div className="space-y-5">
             {profileQuery.data.session.low_confidence && (
-              <div className="rounded-xl border-2 border-amber-500 bg-amber-500/20 p-3 text-sm font-bold">
+              <div className="rounded-xl border-2 border-warning bg-warning/20 p-3 text-sm font-bold">
                 {isEn
                   ? 'LOW CONFIDENCE MATCH — verify physical identity before invasive procedures.'
                   : 'تطابق بدرجة ثقة متوسطة — تأكد من هوية المريض قبل أي إجراء تداخلي.'}
@@ -448,7 +448,7 @@ export default function ErConsolePage() {
                 </div>
 
                 {showContacts && contactsQuery.data && (
-                  <div className="rounded-2xl border border-border bg-card p-4">
+                  <div className="sh-glass rounded-2xl p-4">
                     <h3 className="text-sm font-bold">{tEr('contactsTitle')}</h3>
                     <div className="mt-2 space-y-2">
                       {contactsQuery.data.data.map((c) => (

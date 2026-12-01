@@ -12,21 +12,25 @@ import '../theme/app_theme.dart';
 enum AppPortalMode { patient, paramedic, pharmacist }
 
 final localeProvider = StateProvider<Locale>((Ref ref) => const Locale('ar'));
-final themeModeProvider =
-    StateProvider<ShThemeMode>((Ref ref) => ShThemeMode.light);
+final themeModeProvider = StateProvider<ShThemeMode>(
+  (Ref ref) => ShThemeMode.dark,
+);
 final largeFontProvider = StateProvider<bool>((Ref ref) => false);
-final activeRoleModeProvider =
-    StateProvider<AppPortalMode>((Ref ref) => AppPortalMode.patient);
+final activeRoleModeProvider = StateProvider<AppPortalMode>(
+  (Ref ref) => AppPortalMode.patient,
+);
 
 final String _envApiBase = FirebaseConfig.clean(
   const String.fromEnvironment('API_BASE_URL'),
 ).replaceAll(RegExp(r'/+$'), '');
 
-final encryptedStorageProvider =
-    Provider<EncryptedStorage>((Ref ref) => EncryptedStorage());
+final encryptedStorageProvider = Provider<EncryptedStorage>(
+  (Ref ref) => EncryptedStorage(),
+);
 
-final deviceKeyServiceProvider =
-    Provider<DeviceKeyService>((Ref ref) => DeviceKeyService());
+final deviceKeyServiceProvider = Provider<DeviceKeyService>(
+  (Ref ref) => DeviceKeyService(),
+);
 
 final apiClientProvider = Provider<ApiClient>((Ref ref) {
   final String baseUrl = _envApiBase.isNotEmpty

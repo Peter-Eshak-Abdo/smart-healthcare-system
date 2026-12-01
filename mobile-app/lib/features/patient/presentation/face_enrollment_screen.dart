@@ -13,6 +13,7 @@ import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/face_mesh_scanner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
+import '../../../core/widgets/sh_surfaces.dart';
 
 class FaceEnrollmentScreen extends ConsumerStatefulWidget {
   const FaceEnrollmentScreen({super.key});
@@ -78,8 +79,10 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
       for (int i = 0; i < 3; i++) {
         final XFile raw = await cam.takePicture();
         final Uint8List bytes = await raw.readAsBytes();
-        final Uint8List compressed =
-            await PlatformServices.compressJpegSafely(bytes, quality: 82);
+        final Uint8List compressed = await PlatformServices.compressJpegSafely(
+          bytes,
+          quality: 82,
+        );
         frames.add(compressed);
       }
 
@@ -94,7 +97,11 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
       await HapticService.medium();
       if (mounted) context.pop();
     } catch (e) {
-      if (mounted) setState(() => _status = describeAuthError(e, AppLocalizations.of(context)));
+      if (mounted) {
+        setState(
+          () => _status = describeAuthError(e, AppLocalizations.of(context)),
+        );
+      }
     } finally {
       if (mounted) setState(() => _capturing = false);
     }
@@ -107,54 +114,61 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.patientFaceEnrolCta)),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(20),
-          child: Column(
-            children: <Widget>[
-              Expanded(
-                child: Center(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: <Widget>[
-                      if (_camera != null && _camera!.value.isInitialized)
-                        ClipOval(
-                          child: SizedBox(
-                            width: 240,
-                            height: 240,
-                            child: CameraPreview(_camera!),
+      body: ShAdaptiveBody(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(20),
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: Center(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: <Widget>[
+                        if (_camera != null && _camera!.value.isInitialized)
+                          ClipOval(
+                            child: SizedBox(
+                              width: 240,
+                              height: 240,
+                              child: CameraPreview(_camera!),
+                            ),
                           ),
-                        ),
-                      FaceMeshScanner(hint: l10n.patientFaceHint),
-                    ],
+                        FaceMeshScanner(hint: l10n.patientFaceHint),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              if (!PlatformServices.supportsCamera)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: 12),
-                  child: Text(
-                    l10n.platformCameraUnavailable,
-                    style: TextStyle(color: colors.mutedForeground, fontSize: 13),
-                    textAlign: TextAlign.center,
+                if (!PlatformServices.supportsCamera)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(bottom: 12),
+                    child: Text(
+                      l10n.platformCameraUnavailable,
+                      style: TextStyle(
+                        color: colors.mutedForeground,
+                        fontSize: 13,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                if (_status != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(bottom: 12),
+                    child: Text(
+                      _status!,
+                      style: TextStyle(color: colors.danger, fontSize: 13),
+                    ),
+                  ),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _capturing || _camera == null
+                        ? null
+                        : _captureAndEnroll,
+                    child: Text(_capturing ? '…' : l10n.patientFaceEnrolCta),
                   ),
                 ),
-              if (_status != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: 12),
-                  child: Text(
-                    _status!,
-                    style: TextStyle(color: colors.danger, fontSize: 13),
-                  ),
-                ),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _capturing || _camera == null ? null : _captureAndEnroll,
-                  child: Text(_capturing ? '…' : l10n.patientFaceEnrolCta),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

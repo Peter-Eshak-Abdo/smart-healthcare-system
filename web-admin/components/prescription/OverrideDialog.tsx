@@ -43,7 +43,7 @@ export function OverrideDialog({
       aria-labelledby="override-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl">
+      <div className="w-full max-w-lg sh-glass rounded-2xl p-6 shadow-xl">
         <h2 id="override-title" className="text-lg font-bold text-foreground">
           {tRx('overrideDialogTitle')}
         </h2>

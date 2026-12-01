@@ -70,7 +70,7 @@ export default function DoctorDashboardPage() {
       </div>
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="sh-glass rounded-2xl p-5">
           <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>{tDoc('activeGrants')}</span>
             <Users className="h-4 w-4 text-primary" />
@@ -80,7 +80,7 @@ export default function DoctorDashboardPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="sh-glass rounded-2xl p-5">
           <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>{tDoc('rxToday')}</span>
             <FileText className="h-4 w-4 text-primary" />
@@ -90,10 +90,10 @@ export default function DoctorDashboardPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="sh-glass rounded-2xl p-5">
           <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>{tDoc('expiringSoon')}</span>
-            <Clock className="h-4 w-4 text-amber-600" />
+            <Clock className="h-4 w-4 text-warning" />
           </div>
           <p className="clinical-num mt-2 text-3xl font-extrabold text-foreground">
             {expiringSoon.length}
@@ -101,7 +101,7 @@ export default function DoctorDashboardPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-5">
+      <section className="sh-glass rounded-2xl p-5">
         <div className="relative">
           <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
           <input
@@ -120,7 +120,7 @@ export default function DoctorDashboardPage() {
         )}
 
         {expiringSoon.length > 0 && (
-          <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+          <div className="mt-4 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning dark:text-warning">
             <div className="flex items-center gap-2 font-bold">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>

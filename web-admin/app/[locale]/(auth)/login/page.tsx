@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { LogoMark } from '@/components/brand/Logo';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
 import { completeSignIn } from '@/lib/auth/session-client';
@@ -123,29 +124,46 @@ export default function LoginPage() {
 
   const busy = submitting || resuming;
 
+  const inputClass =
+    'w-full min-h-12 rounded-md border border-border bg-muted px-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-brand-cyan focus:ring-2 focus:ring-ring/40';
+
+  // Presentation below follows Stitch screens 02a/02b (split layout: form + holographic showcase).
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-6">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-md">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-            <ShieldCheck className="h-6 w-6" />
+    <main className="grid min-h-screen grid-cols-1 bg-background lg:grid-cols-2">
+      <div className="mx-auto flex w-full max-w-lg flex-col justify-center gap-6 px-6 py-12 md:px-8">
+        <header className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <LogoMark variant="dark" size={42} />
+            <div>
+              <p className="font-display text-lg font-semibold text-foreground">{tApp('name')}</p>
+              <p className="text-xs font-semibold text-brand-cyan">{tAuth('loginPortalName')}</p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs font-semibold text-primary">{tApp('name')}</p>
-            <h1 className="text-lg font-bold text-foreground">{tAuth('loginTitle')}</h1>
-          </div>
+          <span
+            role="status"
+            className="inline-flex items-center gap-1 rounded-full bg-success-surface px-3 py-1 text-xs font-semibold text-success"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            {tAuth('loginBadge')}
+          </span>
+        </header>
+
+        <div className="space-y-2">
+          <h1 className="font-display text-3xl font-bold leading-tight text-foreground">
+            {tAuth('loginTitle')}
+          </h1>
+          <p className="text-sm text-muted-foreground">{tAuth('loginSubtitle')}</p>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">{tAuth('loginSubtitle')}</p>
 
         {error !== null && (
-          <div className="mt-4" data-testid="login-error">
+          <div data-testid="login-error">
             <ProblemAlert error={error} />
           </div>
         )}
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
           <div className="space-y-1.5">
-            <label htmlFor="login-email" className="text-sm font-medium text-foreground">
+            <label htmlFor="login-email" className="text-sm font-semibold text-foreground">
               {tAuth('email')}
             </label>
             <input
@@ -156,13 +174,13 @@ export default function LoginPage() {
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className={`${inputClass} font-mono`}
               dir="ltr"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="login-password" className="text-sm font-medium text-foreground">
+            <label htmlFor="login-password" className="text-sm font-semibold text-foreground">
               {tAuth('password')}
             </label>
             <input
@@ -173,7 +191,7 @@ export default function LoginPage() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className={`${inputClass} font-mono`}
               dir="ltr"
             />
           </div>
@@ -181,38 +199,36 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-95 disabled:opacity-50"
+            className="flex min-h-13 w-full items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {busy ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
             ) : (
-              <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+              <LockKeyhole className="h-5 w-5" aria-hidden="true" />
             )}
             <span>{tAuth('signIn')}</span>
           </button>
         </form>
 
-        <div className="mt-4">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void handleGoogleSignIn()}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50"
-          >
-            <span>{tAuth('signInWithGoogle')}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void handleGoogleSignIn()}
+          className="flex min-h-13 w-full items-center justify-center gap-2 rounded-md border border-brand-cyan/60 bg-muted px-6 text-sm font-semibold text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
+        >
+          <span>{tAuth('signInWithGoogle')}</span>
+        </button>
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
+        <p className="text-center text-sm text-muted-foreground">
           {tAuth('noAccount')}{' '}
           <Link
             href={`${prefix}/register` as never}
-            className="font-bold text-primary hover:underline"
+            className="font-bold text-brand-cyan hover:underline"
           >
             {tAuth('createAccount')}
           </Link>
         </p>
-        <p className="mt-3 text-center text-xs text-muted-foreground">
+        <p className="text-center text-xs text-muted-foreground">
           <Link href={`${prefix}/terms` as never} className="hover:text-foreground hover:underline">
             {tLegal('readTerms')}
           </Link>
@@ -222,6 +238,26 @@ export default function LoginPage() {
           </Link>
         </p>
       </div>
+
+      <aside className="hidden flex-col items-center justify-center gap-6 border-s border-border bg-card p-12 lg:flex">
+        <div className="flex w-full max-w-md flex-col gap-5 rounded-xl border border-brand-cyan/40 bg-gradient-to-br from-primary/25 via-muted to-accent p-8 shadow-2xl">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-brand-cyan">{tAuth('loginShowcaseKicker')}</span>
+            <span
+              dir="ltr"
+              className="clinical-num rounded-md bg-danger-surface px-3 py-1 font-mono text-sm font-semibold text-destructive"
+            >
+              O+
+            </span>
+          </div>
+          <h2 className="font-display text-2xl font-bold text-foreground">{tAuth('loginShowcaseTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{tAuth('loginShowcaseBody')}</p>
+          <div className="flex items-center gap-3 border-t border-border pt-4 text-success">
+            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            <span className="text-xs font-semibold">{tAuth('loginShowcaseTrust')}</span>
+          </div>
+        </div>
+      </aside>
     </main>
   );
 }

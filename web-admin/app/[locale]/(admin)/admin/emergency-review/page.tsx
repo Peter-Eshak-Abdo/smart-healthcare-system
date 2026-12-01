@@ -54,7 +54,7 @@ export default function AdminEmergencyReviewPage() {
         <EmptyState title={isEn ? 'No emergency sessions to review.' : 'مفيش جلسات طوارئ للمراجعة.'} />
       ) : (
         (query.data?.data ?? []).map((s) => (
-          <div key={s.id} className="rounded-2xl border border-border bg-card p-4">
+          <div key={s.id} className="sh-glass rounded-2xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-bold text-foreground">
@@ -79,7 +79,7 @@ export default function AdminEmergencyReviewPage() {
                 <button
                   type="button"
                   onClick={() => reviewMutation.mutate({ id: s.id, outcome: 'appropriate' })}
-                  className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white"
+                  className="rounded-xl bg-success px-3 py-1.5 text-xs font-bold text-background"
                 >
                   {isEn ? 'Appropriate' : 'استخدام سليم'}
                 </button>

@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة التراخيص — موبايل</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'bio-cyan': '#06B6D4',
+        'on-bio-cyan': '#001F26',
+        'emerald-verified': '#10B981',
+        'on-emerald-verified': '#002113',
+        'amber-moderate': '#F59E0B',
+        'on-amber-moderate': '#2A1700',
+        'critical-red': '#EF4444',
+        'on-critical-red': '#000000',
+        'emergency-canvas': '#000000',
+        'emergency-accent': '#FF1E42',
+        'on-emergency-accent': '#000000',
+        'emergency-text': '#FFFFFF',
+        'primary-container': '#002A78',
+        'on-primary-container': '#DBE1FF',
+        'secondary-container': '#003640',
+        'on-secondary-container': '#ACEDFF',
+        'verified-container': '#003824',
+        'on-verified-container': '#6FFBBE',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'critical-container': '#68000A',
+        'on-critical-container': '#FFDAD7',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#00687A',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#006C49',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91A24',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#2563EB',
+        'dark-on-primary': '#FFFFFF',
+        'dark-secondary': '#06B6D4',
+        'dark-on-secondary': '#001F26',
+        'dark-tertiary': '#10B981',
+        'dark-on-tertiary': '#002113',
+        'dark-error': '#B91A24',
+        'dark-on-error': '#FFFFFF',
+        'dark-surface': '#0B1120',
+        'dark-surface-container-low': '#111827',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#2C303D',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '48px',
+        'page-mobile': '16px',
+        'page-desktop': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'mono': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="px-page-mobile pt-2xl pb-md flex flex-col gap-md">
+      <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">التراخيص والمستخدمين</h1>
+      <div class="flex items-center gap-sm overflow-x-auto pb-xs">
+        <button type="button" class="px-lg py-xs rounded-full bg-electric-blue text-on-electric-blue font-body text-label-sm shrink-0">الكل</button>
+        <button type="button" class="px-lg py-xs rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-sm shrink-0">دكاترة</button>
+        <button type="button" class="px-lg py-xs rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-sm shrink-0">صيادلة</button>
+        <button type="button" class="px-lg py-xs rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-body text-label-sm shrink-0">مسعفين</button>
+      </div>
+    </header>
+
+    <main class="px-page-mobile flex flex-col gap-md">
+      <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex flex-col gap-md">
+        <div class="flex items-start justify-between">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">د. مريم نبيل فوزي</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">دكتور قلب • <span dir="ltr" class="font-mono">MED-EG-48291</span></p>
+          </div>
+          <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">قيد المراجعة</span>
+        </div>
+        <div class="grid grid-cols-2 gap-sm">
+          <button type="button" class="min-h-[44px] rounded bg-verified-container text-on-verified-container font-body text-label-md">اعتماد الترخيص</button>
+          <button type="button" class="min-h-[44px] rounded bg-critical-container text-on-critical-container font-body text-label-md">رفض</button>
+        </div>
+      </article>
+
+      <article class="rounded-xl bg-dark-surface-container-low border border-dark-outline p-lg flex flex-col gap-md">
+        <div class="flex items-start justify-between">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">د. سلمى نادر</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">صيدلي • <span dir="ltr" class="font-mono">PHM-EG-19304</span></p>
+          </div>
+          <span class="px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-body text-label-sm">معتمد</span>
+        </div>
+        <button type="button" class="min-h-[44px] rounded bg-dark-surface-container border border-dark-outline text-dark-on-surface font-body text-label-md">إيقاف مؤقت</button>
+      </article>
+    </main>
+
+    <!-- Admin Mobile Floating Glass Bottom Tab Bar -->
+    <nav aria-label="التنقل للمدير العام" class="fixed bottom-4 left-4 right-4 max-w-[358px] mx-auto z-40 rounded-full bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline px-lg py-sm flex items-center justify-around shadow-2xl">
+      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[64px]">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">dashboard</span>
+        <span data-design-text-token="label-sm" class="font-body text-label-sm">القيادة</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-xs text-bio-cyan min-w-[64px]">
+        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">manage_accounts</span>
+        <span data-design-text-token="label-sm" class="font-body text-label-sm">التراخيص</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-xs text-dark-on-surface-variant min-w-[64px]">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">policy</span>
+        <span data-design-text-token="label-sm" class="font-body text-label-sm">الأمان</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

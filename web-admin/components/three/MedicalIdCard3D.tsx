@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
-import { QrCode, ShieldAlert } from 'lucide-react';
+import { QrCode, ShieldAlert, ShieldCheck } from 'lucide-react';
 import type { PointerEvent } from 'react';
 import { detectMotionTier } from '@/lib/motion/tier';
 
@@ -47,19 +47,19 @@ export function MedicalIdCard3D({
         onPointerMove={onPointerMove}
         onPointerLeave={resetTilt}
         {...(interactive ? { style: { rotateX: smoothRx, rotateY: smoothRy } } : {})}
-        className="relative overflow-hidden rounded-2xl border border-primary/30 bg-primary p-5 text-primary-foreground shadow-lg"
+        className="relative overflow-hidden rounded-3xl sh-holo p-5 text-foreground shadow-2xl"
       >
         {interactive ? (
           <motion.div
             aria-hidden="true"
             style={{ insetInlineStart: foilOffset }}
-            className="pointer-events-none absolute inset-y-0 w-1/3 bg-primary-foreground/15 blur-xl"
+            className="pointer-events-none absolute inset-y-0 w-1/3 bg-brand-cyan/20 blur-xl"
           />
         ) : null}
 
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-wider opacity-80">SmartHealth Medical ID</p>
+            <p className="flex items-center gap-1 text-xs uppercase tracking-wider text-brand-cyan"><ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden="true" />SmartHealth Medical ID</p>
             <h3 className="mt-1 text-lg font-bold">{fullName}</h3>
             <p className="clinical-num mt-0.5 font-mono text-xs opacity-90">{mrn}</p>
           </div>
@@ -83,7 +83,7 @@ export function MedicalIdCard3D({
               </span>
             ))
           ) : (
-            <span className="rounded-full bg-primary-foreground/15 px-2.5 py-0.5 text-xs">
+            <span className="rounded-full bg-success-surface text-success px-2.5 py-0.5 text-xs">
               No recorded severe allergies
             </span>
           )}

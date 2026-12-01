@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بطاقة الطوارئ الحرجة (ER) — سمارت هيلث</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'bio-cyan': '#06B6D4',
+        'on-bio-cyan': '#001F26',
+        'emerald-verified': '#10B981',
+        'on-emerald-verified': '#002113',
+        'amber-moderate': '#F59E0B',
+        'on-amber-moderate': '#2A1700',
+        'critical-red': '#EF4444',
+        'on-critical-red': '#000000',
+        'emergency-canvas': '#000000',
+        'emergency-accent': '#FF1E42',
+        'on-emergency-accent': '#000000',
+        'emergency-text': '#FFFFFF',
+        'primary-container': '#002A78',
+        'on-primary-container': '#DBE1FF',
+        'secondary-container': '#003640',
+        'on-secondary-container': '#ACEDFF',
+        'verified-container': '#003824',
+        'on-verified-container': '#6FFBBE',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'critical-container': '#68000A',
+        'on-critical-container': '#FFDAD7',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#00687A',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#006C49',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91A24',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#2563EB',
+        'dark-on-primary': '#FFFFFF',
+        'dark-secondary': '#06B6D4',
+        'dark-on-secondary': '#001F26',
+        'dark-tertiary': '#10B981',
+        'dark-on-tertiary': '#002113',
+        'dark-error': '#B91A24',
+        'dark-on-error': '#FFFFFF',
+        'dark-surface': '#0B1120',
+        'dark-surface-container-low': '#111827',
+        'dark-surface-container': '#1E293B',
+        'dark-surface-container-high': '#2C303D',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '48px',
+        'page-mobile': '16px',
+        'page-desktop': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'mono': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '52px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-emergency-canvas text-emergency-text font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between px-page-mobile pt-2xl pb-xl max-w-md mx-auto gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Offline Ribbon & Scoped Header -->
+    <header class="flex items-center justify-between pt-md">
+      <div>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-emergency-text">أحمد محمود حسن</h1>
+        <span data-design-text-token="mono-sm" dir="ltr" class="font-mono text-mono-sm text-bio-cyan">32 YRS • ID: 2940815</span>
+      </div>
+      <span data-component-id="badge-emergency" data-component-type="badge" data-component-variant="status" role="status" class="px-md py-xs rounded-full bg-dark-surface-container border border-emergency-text/40 text-emergency-text inline-flex items-center gap-xs">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">offline_pin</span>
+        <span data-design-text-token="label-sm" class="font-body text-label-sm">أوفلاين — نسخة محفوظة</span>
+      </span>
+    </header>
+
+    <!-- Giant Blood Type & Critical Allergies (ONLY Life-Saving Data) -->
+    <main class="flex flex-col gap-lg">
+      <div class="rounded-xl bg-dark-error text-dark-on-error p-xl flex items-center justify-between">
+        <div>
+          <span data-design-text-token="label-md" class="font-body text-label-md block">فصيلة الدم</span>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg">تأكد قبل نقل الدم</span>
+        </div>
+        <span dir="ltr" class="font-mono text-display-lg tabular-nums font-bold">O+</span>
+      </div>
+
+      <section class="rounded-xl bg-critical-container border-2 border-critical-red p-lg flex flex-col gap-sm">
+        <div class="flex items-center gap-sm text-on-critical-container">
+          <span class="material-symbols-outlined text-critical-red text-[24px]" aria-hidden="true">warning</span>
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg">حساسية خطيرة</h2>
+        </div>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-critical-container">بنسلين (<span dir="ltr" class="font-mono">Penicillin / Augmentin</span>) — ممنوع تماماً</p>
+      </section>
+
+      <section class="rounded-xl bg-dark-surface-container-low border border-emergency-text/30 p-lg flex flex-col gap-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-bio-cyan">الأمراض المزمنة والأدوية الحالية</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-emergency-text">سكري من النوع الثاني — بياخد <span dir="ltr" class="font-mono">Glucophage 1000mg</span></p>
+      </section>
+    </main>
+
+    <!-- One-Tap Call Emergency Contacts -->
+    <footer class="flex flex-col gap-md">
+      <button data-component-id="button-emergency" data-component-type="button" data-component-variant="destructive" type="button" class="w-full min-h-[60px] px-xl rounded bg-dark-error text-dark-on-error font-headline text-title-lg inline-flex items-center justify-center gap-md">
+        <span class="material-symbols-outlined text-[26px]" aria-hidden="true">call</span>
+        <span data-design-text-token="title-lg">اتصل بسارة (الأخت) فوراً</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

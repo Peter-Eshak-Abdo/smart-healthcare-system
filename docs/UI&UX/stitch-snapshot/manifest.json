@@ -1,0 +1,182 @@
+{
+  "stitchUrl": "https://stitch.google.com/projects/1437344202955287653",
+  "acceptedAt": "2026-12-01T11:35:08.910Z",
+  "designSystemHash": "cde63506f4381880fbbc7a6279322f07dec3a1bacd372efe6c3a6686dcbecfd2",
+  "tokensHash": "c4f1afaf1a34e7316e42a464bef07978c96de4fa7ff0e26ec9b2e3cb7a198fe5",
+  "screens": {
+    "10": {
+      "name": "Emergency Contacts & Privacy",
+      "src": "10",
+      "sha256": "c7dbf7c1bfc525ff3b51dd756036477fbd9f2c68d84e276a532a8564c94ebc46",
+      "bytes": 13912
+    },
+    "11": {
+      "name": "Doctor Dashboard",
+      "src": "11",
+      "sha256": "8c2ebc2a6a0f435ea8158fbb8e8b77807e855855163e3ba6b6cd951e582d1757",
+      "bytes": 20305
+    },
+    "12": {
+      "name": "Patient Chart + AI Summary",
+      "src": "12._ai",
+      "sha256": "0268ddb84254c68471691fd645c43134d6b32fca7c2848025898dd7728199081",
+      "bytes": 16742
+    },
+    "13": {
+      "name": "E-Prescription Builder",
+      "src": "13",
+      "sha256": "79eaf0a213658cbc2df10824a5030dbf217b285002d60a7731ec4b53a7a1801b",
+      "bytes": 14870
+    },
+    "15": {
+      "name": "Dispensing Workspace",
+      "src": "15._dispensing_workspace",
+      "sha256": "dbee167bf4cc1b961be73188e592c101543cccbc672b51d8538c85508c9080ae",
+      "bytes": 12364
+    },
+    "16": {
+      "name": "ER Emergency Scan",
+      "src": "16._er",
+      "sha256": "49df7a2d933f72b7468a31cb9ef20eb28d5fc44140aa68917c0c4a689767a9e3",
+      "bytes": 10975
+    },
+    "17": {
+      "name": "Scoped Emergency Profile",
+      "src": "17._er",
+      "sha256": "8d07af3f324ff545c9d19e10096120be3ae2533939d8ca7d9b844179ec068415",
+      "bytes": 9863
+    },
+    "18": {
+      "name": "Unregistered ER Intake",
+      "src": "18._er",
+      "sha256": "82f551776509aef95ababe746c2c4afc7171fdbf1f3d136cc947ff7f09c0cba6",
+      "bytes": 10711
+    },
+    "22": {
+      "name": "Edge-Case States Kit",
+      "src": "22._edge_cases_kit",
+      "sha256": "ff6585bd83aa64d71ad12e9869c62d98d4b305d48fcb679eb182d9836a79f26a",
+      "bytes": 12475
+    },
+    "00": {
+      "name": "Brand Logo & Component Kit",
+      "src": "00._smarthealth_brand_logo_component_kit",
+      "sha256": "ce698b872129be7f2ba9ef82b93aab4742e21f3c1d79ab9a661ced0bac86912e",
+      "bytes": 17417
+    },
+    "01": {
+      "name": "Landing",
+      "src": "01",
+      "sha256": "16102aecbb1fc8018f0608017609a4b520c32b299b12ac63d05030d073c70b85",
+      "bytes": 15548
+    },
+    "02a": {
+      "name": "Login (Web)",
+      "src": "02a._login_web",
+      "sha256": "a47c29b600a00cec77dce9e40d4b9da5f73b4a0591116f9d11ef2823207b6cdc",
+      "bytes": 13766
+    },
+    "02b": {
+      "name": "Login (Mobile)",
+      "src": "02b._login_mobile",
+      "sha256": "637b0b5b0f7bdf7b817c5585e57a236dce63f5c9a31eb3ee61ea1c9cfcfbe173",
+      "bytes": 11750
+    },
+    "03": {
+      "name": "Sign-Up Wizard",
+      "src": "03._sign_up_wizard",
+      "sha256": "d13e24a231f6dd5ba2777c54a0acaff878377773599517b88a16b808187835f5",
+      "bytes": 13050
+    },
+    "04": {
+      "name": "Biometric & 2FA Setup",
+      "src": "04._biometric_2fa",
+      "sha256": "8456908e7d19f18e814a090c5dd829a3af4c7b55bf227bfdcf455e2bf10bb071",
+      "bytes": 10934
+    },
+    "05": {
+      "name": "Patient Home + 3D Medical ID",
+      "src": "05",
+      "sha256": "d3329569ba71f1dcc461f5177ddcb61d3d737dbc7c06c1f7f4cebb8b642ae595",
+      "bytes": 20562
+    },
+    "06": {
+      "name": "Medical History Timeline",
+      "src": "06._medical_history",
+      "sha256": "73ade17f6513f8059d373c5239baa7a8cbfe5e6e49f05fde36de43952e88a967",
+      "bytes": 13937
+    },
+    "07": {
+      "name": "E-Prescriptions + AI Explainer",
+      "src": "07",
+      "sha256": "166d30540fa677014b8d1cbe96ab6c23da8b5e6a1e40ba14277e6d6eeb9d18e0",
+      "bytes": 14486
+    },
+    "08a": {
+      "name": "AI Medical Assistant",
+      "src": "08a._ai_chat",
+      "sha256": "43de168e83dace7e3de6851776f194c84e60b40c465534ab3d91df05d2dbfcd2",
+      "bytes": 13177
+    },
+    "08b": {
+      "name": "Red-Flag 123 Takeover",
+      "src": "08b._red_flag",
+      "sha256": "e793d04623a036b99dce15b0b98cfc24d616dbdecf385746a8a428384be2bc39",
+      "bytes": 9690
+    },
+    "09": {
+      "name": "Smart Vision Scanner",
+      "src": "09._smart_vision_scanner",
+      "sha256": "9e7e5f0666c50e4c1426d3e783d5449e0baca859cce262e2ee73592d1209cea5",
+      "bytes": 13013
+    },
+    "14a": {
+      "name": "Verification Scanner (Web)",
+      "src": "14a._web",
+      "sha256": "a1c92a8f4b9d94ec98604c263cd9f7ece940aa767b92ed814bf678e0e4bee79b",
+      "bytes": 11476
+    },
+    "14b": {
+      "name": "Verification Scanner (Mobile)",
+      "src": "14b._mobile",
+      "sha256": "3fb47b1f585dceec9750e5e32c037b1a6dd55aa77bb1a1cce9fd64a144e96c94",
+      "bytes": 8678
+    },
+    "19a": {
+      "name": "Admin Command Center (Desktop)",
+      "src": "19a._admin_web",
+      "sha256": "2a2766a8364f6bed54d3f100329c8d8805e1e41f37b1a030e01eb4310bdb5569",
+      "bytes": 14755
+    },
+    "19b": {
+      "name": "Admin Command Center (Mobile)",
+      "src": "19b._admin_mobile",
+      "sha256": "da587f606d5d36b563805e21799a779a9be50fc83fdf1bb8371178969233adc0",
+      "bytes": 11067
+    },
+    "20a": {
+      "name": "Users, RBAC & Licenses (Desktop)",
+      "src": "20a._web",
+      "sha256": "355e86bb23dabe405d2b2c3c6b7eb0b2c931af33c8c635068b5e0e22c1648a11",
+      "bytes": 13884
+    },
+    "20b": {
+      "name": "Users, RBAC & Licenses (Mobile)",
+      "src": "20b._mobile",
+      "sha256": "dd9993e97b580ed3c3b8def0c5ae6030599b49c3a9b9c92d69c7f28758c39b5c",
+      "bytes": 10939
+    },
+    "21a": {
+      "name": "Audit & Security Flags (Desktop)",
+      "src": "21a._web",
+      "sha256": "df1eae21da75b2ce730a4fe5fa4511648f0d559178a774ad1353ae67a2624066",
+      "bytes": 13462
+    },
+    "21b": {
+      "name": "Audit & Security Flags (Mobile)",
+      "src": "21b._mobile",
+      "sha256": "8fb6b5e730b8c58bc84c437099ffaf7e7e9a3b51d57eb59d1889385631820a50",
+      "bytes": 10095
+    }
+  }
+}

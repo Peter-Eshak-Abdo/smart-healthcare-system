@@ -34,7 +34,7 @@ export default function PharmacyHistoryPage() {
           {(query.data?.data ?? []).map((d) => (
             <div
               key={d.dispensation_id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4"
+              className="flex flex-wrap items-center justify-between gap-3 sh-glass rounded-2xl p-4"
             >
               <div>
                 <p className="clinical-num font-mono text-sm font-bold text-primary">

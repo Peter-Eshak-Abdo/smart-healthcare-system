@@ -156,7 +156,7 @@ export default function PharmacyDispenseDetailPage() {
 
   if (!verificationId) {
     return (
-      <div className="rounded-2xl border border-border bg-card p-6 text-center">
+      <div className="sh-glass rounded-2xl p-6 text-center">
         <p className="text-sm text-muted-foreground">
           {isEn
             ? 'Verify a pickup token or paper code first.'
@@ -176,7 +176,7 @@ export default function PharmacyDispenseDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 sh-glass rounded-2xl p-5">
         <div className="flex items-center gap-3">
           <RxSeal
             status={
@@ -209,7 +209,7 @@ export default function PharmacyDispenseDetailPage() {
       </div>
 
       {!online && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/15 p-3 text-sm font-semibold text-amber-900 dark:text-amber-200">
+        <div className="rounded-xl border border-warning/40 bg-warning/15 p-3 text-sm font-semibold text-warning dark:text-warning">
           {tPh('offlineBanner')}
         </div>
       )}
@@ -224,15 +224,15 @@ export default function PharmacyDispenseDetailPage() {
       )}
 
       {leaseHeldConflict && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
-          <div className="flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-amber-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-warning dark:text-warning">
             <AlertTriangle className="h-5 w-5" />
             <span>{tPh('leaseHeld')}</span>
           </div>
           <button
             type="button"
             onClick={() => leaseMutation.mutate(true)}
-            className="rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white"
+            className="rounded-xl bg-warning px-3 py-1.5 text-xs font-bold text-background"
           >
             {tPh('proceedAnyway')}
           </button>
@@ -242,7 +242,7 @@ export default function PharmacyDispenseDetailPage() {
       {error !== null && !leaseHeldConflict && <ProblemAlert error={error} />}
 
       {dispenseResult && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm font-bold text-emerald-700 dark:text-emerald-300">
+        <div className="flex items-center gap-2 rounded-2xl border border-success/40 bg-success/10 p-4 text-sm font-bold text-success dark:text-success">
           <CheckCircle2 className="h-5 w-5" />
           <span>
             {isEn ? 'Dispensed successfully' : 'تم الصرف بنجاح'} · {dispenseResult.prescription_status} (
@@ -272,7 +272,7 @@ export default function PharmacyDispenseDetailPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 sh-glass rounded-2xl p-4">
             <div className="flex items-center gap-2 text-xs font-semibold">
               <Lock className="h-4 w-4 text-primary" />
               <span>
@@ -295,7 +295,7 @@ export default function PharmacyDispenseDetailPage() {
 
           <section className="space-y-3">
             {data.prescription.items.map((item) => (
-              <div key={item.id} className="rounded-2xl border border-border bg-card p-4">
+              <div key={item.id} className="sh-glass rounded-2xl p-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="font-bold text-foreground">
@@ -389,7 +389,7 @@ export default function PharmacyDispenseDetailPage() {
             ))}
           </section>
 
-          <div className="rounded-2xl border border-border bg-card p-5">
+          <div className="sh-glass rounded-2xl p-5">
             <label className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <input
                 type="checkbox"

@@ -40,7 +40,7 @@ export default function AdminOverviewPage() {
       {query.data && (
         <>
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-border bg-card p-5">
+            <div className="sh-glass rounded-2xl p-5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{tAdm('activePatients')}</span>
                 <Users className="h-4 w-4 text-primary" />
@@ -50,7 +50,7 @@ export default function AdminOverviewPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card p-5">
+            <div className="sh-glass rounded-2xl p-5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{tAdm('rxIssued7d')}</span>
                 <FileText className="h-4 w-4 text-primary" />
@@ -60,20 +60,20 @@ export default function AdminOverviewPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card p-5">
+            <div className="sh-glass rounded-2xl p-5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{tAdm('dispenseRate')}</span>
-                <Activity className="h-4 w-4 text-emerald-600" />
+                <Activity className="h-4 w-4 text-success" />
               </div>
               <p className="clinical-num mt-2 text-3xl font-extrabold">
                 {(query.data.dispense_rate * 100).toFixed(1)}%
               </p>
             </div>
 
-            <div className="rounded-2xl border border-border bg-card p-5">
+            <div className="sh-glass rounded-2xl p-5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{isEn ? 'AI Red Flags (7d)' : 'تنبيهات الطوارئ (7 أيام)'}</span>
-                <ShieldCheck className="h-4 w-4 text-amber-600" />
+                <ShieldCheck className="h-4 w-4 text-warning" />
               </div>
               <p className="clinical-num mt-2 text-3xl font-extrabold">
                 {query.data.ai_red_flags_7d}
@@ -81,7 +81,7 @@ export default function AdminOverviewPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-border bg-card p-5">
+          <section className="sh-glass rounded-2xl p-5">
             <h2 className="text-base font-bold text-foreground">
               {isEn ? 'Safety Override Rate by Prescriber' : 'نسبة تجاوز تنبيهات الأدوية حسب الدكتور'}
             </h2>
@@ -108,7 +108,7 @@ export default function AdminOverviewPage() {
           </section>
 
           {aiMetricsQuery.data && (
-            <section className="rounded-2xl border border-primary/25 bg-primary/5 p-5">
+            <section className="sh-holo rounded-2xl p-5">
               <div className="flex items-center gap-2 text-base font-bold text-foreground">
                 <Cpu className="h-5 w-5 text-primary" />
                 <h2>
@@ -116,15 +116,15 @@ export default function AdminOverviewPage() {
                 </h2>
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-4">
-                <div className="rounded-xl border border-border bg-card p-3.5">
+                <div className="sh-glass rounded-xl p-3.5">
                   <p className="text-xs text-muted-foreground">
                     {isEn ? 'Cache Hit Rate' : 'نسبة إصابة الكاش'}
                   </p>
-                  <p className="clinical-num mt-1 text-2xl font-extrabold text-emerald-600">
+                  <p className="clinical-num mt-1 text-2xl font-extrabold text-success">
                     {(aiMetricsQuery.data.cache_hit_rate * 100).toFixed(1)}%
                   </p>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-3.5">
+                <div className="sh-glass rounded-xl p-3.5">
                   <p className="text-xs text-muted-foreground">
                     {isEn ? 'Tokens Used Today' : 'التوكنز المستهلكة اليوم'}
                   </p>
@@ -132,7 +132,7 @@ export default function AdminOverviewPage() {
                     {aiMetricsQuery.data.total_tokens_used_today}
                   </p>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-3.5">
+                <div className="sh-glass rounded-xl p-3.5">
                   <p className="text-xs text-muted-foreground">
                     {isEn ? 'Est. Tokens Saved' : 'التوكنز الموفرة'}
                   </p>
@@ -140,7 +140,7 @@ export default function AdminOverviewPage() {
                     {aiMetricsQuery.data.estimated_tokens_saved_today}
                   </p>
                 </div>
-                <div className="rounded-xl border border-border bg-card p-3.5">
+                <div className="sh-glass rounded-xl p-3.5">
                   <p className="text-xs text-muted-foreground">
                     {isEn ? '0-Token Requests' : 'طلبات بدون توكنز'}
                   </p>

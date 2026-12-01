@@ -62,7 +62,7 @@ export function FaceMeshScanner({
   };
 
   return (
-    <div className="relative flex flex-col items-center gap-3 rounded-2xl border border-border bg-card p-4">
+    <div className="relative flex flex-col items-center gap-3 sh-glass rounded-2xl p-4">
       <div className="relative h-56 w-56 overflow-hidden rounded-full border-2 border-primary bg-muted">
         {cameraError ? (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-xs text-muted-foreground">

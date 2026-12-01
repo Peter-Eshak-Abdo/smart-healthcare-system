@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" role="img" aria-label="سمارت هيلث">
+  <defs>
+    <linearGradient id="sh-grad-dark" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <path d="M24 4L40 10V22C40 32.5 33 41 24 44C15 41 8 32.5 8 22V10L24 4Z" fill="url(#sh-grad-dark)"/>
+  <circle cx="24" cy="23" r="8" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.9"/>
+  <path d="M15 23H20L22.5 17.5L25.5 28.5L28 23H33" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

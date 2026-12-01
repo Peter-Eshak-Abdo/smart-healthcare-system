@@ -14,6 +14,7 @@
   "authPassword": "Password",
   "authSignInBtn": "Sign in",
   "authOfflineCardBtn": "Open Offline Emergency Card",
+  "authSecureBadge": "Secure sign-in",
   "modePatient": "Patient",
   "modeParamedic": "Paramedic ER",
   "modePharmacist": "Pharmacist",

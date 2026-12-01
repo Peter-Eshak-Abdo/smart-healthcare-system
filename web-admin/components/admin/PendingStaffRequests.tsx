@@ -107,7 +107,7 @@ export function PendingStaffRequests() {
                 type="button"
                 disabled={review.isPending}
                 onClick={() => review.mutate({ id: u.id, approve: true })}
-                className="inline-flex items-center gap-1 rounded-lg bg-success px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg bg-success px-3 py-1.5 text-xs font-semibold text-background hover:opacity-90 disabled:opacity-50"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isEn ? 'Verify licence' : 'توثيق الترخيص'}</span>

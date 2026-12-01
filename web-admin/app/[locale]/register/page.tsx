@@ -151,7 +151,7 @@ export default function RegisterPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-4 sm:p-6">
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-md sm:p-8">
+      <div className="w-full max-w-lg sh-glass rounded-2xl p-6 shadow-md sm:p-8">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
             <UserPlus className="h-6 w-6" aria-hidden="true" />

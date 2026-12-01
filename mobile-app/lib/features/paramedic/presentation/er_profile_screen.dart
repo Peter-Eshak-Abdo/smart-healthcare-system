@@ -8,6 +8,7 @@ import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/medical_id_card_3d.dart';
 import '../../../core/widgets/sh_bdi.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/widgets/sh_surfaces.dart';
 
 class ErProfileScreen extends ConsumerStatefulWidget {
   const ErProfileScreen({super.key, required this.sessionId});
@@ -65,10 +66,12 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
   }
 
   Future<void> _extend() async {
-    await ref.read(apiClientProvider).postJson(
-      '/v1/emergency/sessions/${widget.sessionId}/extend',
-      body: const <String, Object?>{'reason': 'Ongoing ER care'},
-    );
+    await ref
+        .read(apiClientProvider)
+        .postJson(
+          '/v1/emergency/sessions/${widget.sessionId}/extend',
+          body: const <String, Object?>{'reason': 'Ongoing ER care'},
+        );
     await _load();
   }
 
@@ -98,67 +101,71 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
     final Object? allergiesRaw = _profile?['allergies'];
     final List<String> allergies = allergiesRaw is List
         ? allergiesRaw
-            .whereType<Map<Object?, Object?>>()
-            .map((Map<Object?, Object?> a) =>
-                '${a['name'] ?? ''} (${a['severity'] ?? ''})')
-            .toList()
+              .whereType<Map<Object?, Object?>>()
+              .map(
+                (Map<Object?, Object?> a) =>
+                    '${a['name'] ?? ''} (${a['severity'] ?? ''})',
+              )
+              .toList()
         : const <String>[];
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.modeParamedic)),
-      body: SafeArea(
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsetsDirectional.all(16),
-                children: <Widget>[
-                  MedicalIdCard3D(
-                    fullName: name,
-                    mrn: 'SH-••••$mrnLast4',
-                    bloodType: bt,
-                    allergies: allergies,
-                    emergencyMode: true,
-                  ),
-                  const SizedBox(height: 16),
-                  for (final Map<String, Object?> c in _contacts)
-                    Card(
-                      child: ListTile(
-                        title: Text(c['full_name']?.toString() ?? ''),
-                        subtitle: ShBdi(c['phone']?.toString() ?? ''),
-                        trailing: IconButton(
-                          icon: Icon(Icons.call, color: colors.success),
-                          onPressed: () => launchUrl(
-                            Uri(
-                              scheme: 'tel',
-                              path: c['phone']?.toString() ?? '',
+      body: ShAdaptiveBody(
+        child: SafeArea(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                  padding: const EdgeInsetsDirectional.all(16),
+                  children: <Widget>[
+                    MedicalIdCard3D(
+                      fullName: name,
+                      mrn: 'SH-••••$mrnLast4',
+                      bloodType: bt,
+                      allergies: allergies,
+                      emergencyMode: true,
+                    ),
+                    const SizedBox(height: 16),
+                    for (final Map<String, Object?> c in _contacts)
+                      Card(
+                        child: ListTile(
+                          title: Text(c['full_name']?.toString() ?? ''),
+                          subtitle: ShBdi(c['phone']?.toString() ?? ''),
+                          trailing: IconButton(
+                            icon: Icon(Icons.call, color: colors.success),
+                            onPressed: () => launchUrl(
+                              Uri(
+                                scheme: 'tel',
+                                path: c['phone']?.toString() ?? '',
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: _extend,
-                          child: Text(l10n.erExtendSession),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: colors.danger,
+                    const SizedBox(height: 16),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _extend,
+                            child: Text(l10n.erExtendSession),
                           ),
-                          onPressed: _close,
-                          child: Text(l10n.erCloseSession),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: colors.danger,
+                            ),
+                            onPressed: _close,
+                            child: Text(l10n.erCloseSession),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
