@@ -36,6 +36,7 @@ backend-api/coverage/
 
 # Contracts build
 packages/contracts/dist/
+packages/ui-tokens/dist/
 
 # Flutter / Multi-platform app
 mobile-app/.dart_tool/

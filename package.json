@@ -15,7 +15,7 @@
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "build": "npm run build -w @smarthealth/contracts && npm run build -w backend-api && npm run build -w web-admin",
+    "build": "npm run build -w @smarthealth/ui-tokens && npm run build -w @smarthealth/contracts && npm run build -w backend-api && npm run build -w web-admin",
     "build:backend": "npm run build -w @smarthealth/contracts && npm run build -w backend-api",
     "contracts:openapi": "npm run openapi -w @smarthealth/contracts",
     "contracts:check": "npm run check -w @smarthealth/contracts",
