@@ -7,6 +7,7 @@ import type {
 } from '@smarthealth/contracts';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { CheckCircle2, FileSignature, Lock, Printer, Search, Trash2 } from 'lucide-react';
+import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -14,8 +15,10 @@ import type { z } from 'zod';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { OverrideDialog } from '@/components/prescription/OverrideDialog';
 import { SafetyAlertBanner } from '@/components/prescription/SafetyAlertBanner';
+import { RxAuthenticitySeal } from '@/components/three/RxAuthenticitySeal';
 import { apiFetch } from '@/lib/api/client';
 import { isApiErrorCode } from '@/lib/api/errors';
+import { detectMotionTier } from '@/lib/motion/tier';
 import { getFirebaseIdToken, syncFirebaseSessionCookie } from '@/lib/firebase/client';
 import { useRxBuilderStore, type DraftRxItem } from '@/stores/rx-builder.store';
 
@@ -34,6 +37,27 @@ const FREQUENCIES: Array<DraftRxItem['frequency']> = [
   'once',
   'weekly',
 ];
+
+/** Animated Ed25519 stamp: slams in as "signing", then settles to "authentic" (the server has already signed). */
+function IssuedStamp({ arabic }: { arabic: boolean }) {
+  const [state, setState] = useState<'verifying' | 'authentic'>('verifying');
+  const still = detectMotionTier() === 'C';
+  useEffect(() => {
+    const id = window.setTimeout(() => setState('authentic'), still ? 0 : 900);
+    return () => window.clearTimeout(id);
+  }, [still]);
+  return (
+    <motion.div
+      data-testid="rx-stamp"
+      className="mx-auto mb-4 w-fit"
+      initial={still ? {} : { scale: 1.8, rotate: -14, opacity: 0 }}
+      animate={{ scale: 1, rotate: 0, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+    >
+      <RxAuthenticitySeal state={state} size={132} arabic={arabic} />
+    </motion.div>
+  );
+}
 
 export function RxBuilder({
   patientId,
@@ -193,6 +217,7 @@ export function RxBuilder({
     const prefix = locale === 'ar' ? '' : '/en';
     return (
       <div className="rounded-2xl border border-success/50 bg-success-surface p-6">
+        <IssuedStamp arabic={locale === 'ar'} />
         <div className="flex items-center gap-3 text-success">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
           <h2 className="text-xl font-bold text-foreground">{tRx('issuedSuccess')}</h2>

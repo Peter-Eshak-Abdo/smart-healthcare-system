@@ -1,19 +1,23 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Ambulance, Loader2, Phone, Trash2, UserPlus } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { Ambulance, ChevronDown, ChevronUp, EyeOff, GripVertical, Loader2, Phone, Trash2, UserPlus } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { type Contact, normalizePhoneE164 } from '@/components/patient/patient-api';
 import { Muted, Section, SkeletonRows } from '@/components/patient/ui';
 import { apiFetch } from '@/lib/api/client';
+import { byPriority, moveContact, priorityChanges } from '@/lib/contacts/order';
 
 const RELATIONSHIPS = ['spouse', 'mother', 'father', 'parent', 'sibling', 'child', 'relative', 'friend', 'guardian', 'other'] as const;
 
 export default function PatientContactsPage() {
   const t = useTranslations('patientPortal.contacts');
+  const ar = useLocale() !== 'en';
   const qc = useQueryClient();
+  const [toast, setToast] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [relationship, setRelationship] = useState<(typeof RELATIONSHIPS)[number]>('spouse');
@@ -36,11 +40,57 @@ export default function PatientContactsPage() {
     },
     onError: (e) => setError(e),
   });
-  const remove = useMutation({
-    mutationFn: (id: string) => apiFetch(`/v1/patients/me/emergency-contacts/${id}`, { method: 'DELETE' }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['my-contacts'] }),
-    onError: (e) => setError(e),
+  const saved = ar ? 'اتحفظ — وكارت الطوارئ اتحدّث.' : 'Saved — your emergency card is updated.';
+  const patch = (id: string, body: object) =>
+    apiFetch(`/v1/patients/me/emergency-contacts/${id}`, { method: 'PATCH', body });
+  const refresh = () => qc.invalidateQueries({ queryKey: ['my-contacts'] });
+
+  /** Saves a new order: optimistic UI, PATCH only the changed priorities, roll back on failure. */
+  const reorder = useMutation({
+    mutationFn: async (ordered: Contact[]) => {
+      for (const [id, priority] of Object.entries(priorityChanges(ordered))) await patch(id, { priority });
+    },
+    onMutate: async (ordered: Contact[]) => {
+      await qc.cancelQueries({ queryKey: ['my-contacts'] });
+      const previous = qc.getQueryData<{ data: Contact[] }>(['my-contacts']);
+      qc.setQueryData(['my-contacts'], { data: ordered.map((c, i) => ({ ...c, priority: i + 1 })) });
+      return { previous };
+    },
+    onError: (e, _v, ctx) => {
+      if (ctx?.previous) qc.setQueryData(['my-contacts'], ctx.previous);
+      setError(e);
+    },
+    onSuccess: () => {
+      setError(null);
+      setToast(saved);
+    },
+    onSettled: () => void refresh(),
   });
+  const setVisible = useMutation({
+    mutationFn: (v: { id: string; share: boolean }) => patch(v.id, { share_with_emergency: v.share }),
+    onSuccess: () => {
+      setError(null);
+      setToast(saved);
+    },
+    onError: (e) => setError(e),
+    onSettled: () => void refresh(),
+  });
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      await apiFetch(`/v1/patients/me/emergency-contacts/${id}`, { method: 'DELETE' });
+      // keep priorities contiguous 1..n
+      const rest = byPriority(contacts.data?.data ?? []).filter((c) => c.id !== id);
+      for (const [cid, priority] of Object.entries(priorityChanges(rest))) await patch(cid, { priority });
+    },
+    onSuccess: () => setToast(saved),
+    onError: (e) => setError(e),
+    onSettled: () => void refresh(),
+  });
+  const list = byPriority(contacts.data?.data ?? []);
+  const move = (from: number, to: number) => {
+    if (reorder.isPending || to < 0 || to >= list.length || from === to) return;
+    reorder.mutate(moveContact(list, from, to));
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -117,10 +167,35 @@ export default function PatientContactsPage() {
         {contacts.error ? <ProblemAlert error={contacts.error} onRetry={() => void contacts.refetch()} /> : null}
         {contacts.isLoading ? <SkeletonRows rows={2} /> : null}
         {contacts.data && contacts.data.data.length === 0 ? <Muted>{t('empty')}</Muted> : null}
+        {list.length > 0 ? (
+          <p className="mb-3 text-sm text-muted-foreground">
+            {ar ? 'الإسعاف بيكلّم الأرقام بالترتيب. اسحب المقبض أو استخدم ▲ ▼ عشان تغيّر الأولوية.' : 'Paramedics call in this order. Drag the handle or use ▲ ▼ to change priority.'}
+          </p>
+        ) : null}
         <ul className="space-y-2">
-          {(contacts.data?.data ?? []).map((c) => (
-            <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-border bg-background p-3" data-testid="contact">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/12 text-sm font-bold text-primary">{c.priority}</span>
+          {list.map((c, i) => (
+            <li
+              key={c.id}
+              draggable={!reorder.isPending}
+              onDragStart={() => setDragId(c.id)}
+              onDragEnd={() => setDragId(null)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={() => {
+                const from = list.findIndex((x) => x.id === dragId);
+                setDragId(null);
+                if (from >= 0) move(from, i);
+              }}
+              className={`flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-background p-3 ${dragId === c.id ? 'opacity-50' : ''}`}
+              data-testid="contact"
+            >
+              <GripVertical className="h-5 w-5 shrink-0 cursor-grab text-muted-foreground" aria-hidden="true" />
+              <span
+                data-testid="priority-badge"
+                aria-label={ar ? `الأولوية ${i + 1}` : `Priority ${i + 1}`}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-base font-extrabold text-primary-foreground"
+              >
+                {i + 1}
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-foreground">{c.full_name}</p>
                 <p className="text-xs text-muted-foreground">
@@ -128,7 +203,44 @@ export default function PatientContactsPage() {
                   <bdi dir="ltr">{c.phone}</bdi>
                 </p>
               </div>
-              {c.share_with_emergency ? <Ambulance className="h-4 w-4 text-success" aria-label={t('share')} /> : null}
+              <span className="flex flex-col">
+                <button
+                  type="button"
+                  data-testid={`contact-up-${i + 1}`}
+                  aria-label={ar ? 'حرّك لفوق' : 'Move up'}
+                  disabled={i === 0 || reorder.isPending}
+                  onClick={() => move(i, i - 1)}
+                  className="flex h-6 w-11 items-center justify-center rounded hover:bg-muted disabled:opacity-30"
+                >
+                  <ChevronUp className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  data-testid={`contact-down-${i + 1}`}
+                  aria-label={ar ? 'حرّك لتحت' : 'Move down'}
+                  disabled={i === list.length - 1 || reorder.isPending}
+                  onClick={() => move(i, i + 1)}
+                  className="flex h-6 w-11 items-center justify-center rounded hover:bg-muted disabled:opacity-30"
+                >
+                  <ChevronDown className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </span>
+              <label className="flex min-h-11 items-center gap-1.5 text-xs">
+                {c.share_with_emergency ? (
+                  <Ambulance className="h-4 w-4 text-success" aria-hidden="true" />
+                ) : (
+                  <EyeOff className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                )}
+                <input
+                  type="checkbox"
+                  role="switch"
+                  data-testid={`contact-share-${i + 1}`}
+                  checked={c.share_with_emergency}
+                  disabled={setVisible.isPending}
+                  onChange={(e) => setVisible.mutate({ id: c.id, share: e.target.checked })}
+                />
+                <span>{c.share_with_emergency ? (ar ? 'ظاهر للإسعاف' : 'Visible to paramedics') : ar ? 'مخفي عن الإسعاف' : 'Hidden from paramedics'}</span>
+              </label>
               {confirming === c.id ? (
                 <span className="flex items-center gap-1">
                   <button
@@ -156,6 +268,9 @@ export default function PatientContactsPage() {
             </li>
           ))}
         </ul>
+        <p role="status" aria-live="polite" data-testid="contacts-toast" className="mt-3 min-h-5 text-sm font-semibold text-success">
+          {toast}
+        </p>
       </Section>
     </div>
   );

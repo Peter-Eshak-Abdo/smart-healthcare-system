@@ -20,6 +20,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useThemeMode } from '@/components/providers/AppProviders';
+import { IdleLock } from '@/components/shell/IdleLock';
 import { LogoMark } from '@/components/brand/Logo';
 import { OfflineRibbon } from '@/components/common/OfflineRibbon';
 import { signOutFirebaseBrowser } from '@/lib/firebase/client';
@@ -60,6 +61,8 @@ export function AppShell({
   const warnBeforeMs = 60_000;
   const [warnSeconds, setWarnSeconds] = useState<number | null>(null);
   const [lastActivity, setLastActivity] = useState<number>(() => Date.now());
+  // After the idle window the console is blurred and asks for re-auth; it is NOT unmounted, so unsaved drafts survive.
+  const [locked, setLocked] = useState(false);
 
   const handleLogout = useCallback(async () => {
     await signOutFirebaseBrowser();
@@ -70,7 +73,7 @@ export function AppShell({
   }, [clearDrafts, locale, queryClient, router]);
 
   useEffect(() => {
-    if (portal === 'er') return;
+    if (portal === 'er' || locked) return;
     const bump = () => {
       setLastActivity(Date.now());
       setWarnSeconds(null);
@@ -82,7 +85,8 @@ export function AppShell({
     const timer = window.setInterval(() => {
       const remaining = timeoutMs - (Date.now() - lastActivity);
       if (remaining <= 0) {
-        void handleLogout();
+        setWarnSeconds(null);
+        setLocked(true);
       } else if (remaining <= warnBeforeMs) {
         setWarnSeconds(Math.ceil(remaining / 1000));
       }
@@ -91,7 +95,7 @@ export function AppShell({
       for (const ev of events) window.removeEventListener(ev, bump);
       window.clearInterval(timer);
     };
-  }, [handleLogout, lastActivity, portal, timeoutMs]);
+  }, [lastActivity, locked, portal, timeoutMs]);
 
   const toggleLocale = () => {
     const nextLocale = locale === 'ar' ? 'en' : 'ar';
@@ -136,7 +140,8 @@ export function AppShell({
             ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <>
+    <div id="app-shell-content" className="min-h-screen bg-background text-foreground flex flex-col">
       <OfflineRibbon message={tErr('OFFLINE')} />
       <div className="flex flex-1">
         <aside className="no-print hidden md:flex w-64 shrink-0 flex-col border-e border-border sh-glass p-4">
@@ -300,5 +305,16 @@ export function AppShell({
         </div>
       ) : null}
     </div>
+    <IdleLock
+      locked={locked}
+      arabic={locale === 'ar'}
+      onUnlock={() => {
+        setLastActivity(Date.now());
+        setWarnSeconds(null);
+        setLocked(false);
+      }}
+      onSignOut={() => void handleLogout()}
+    />
+    </>
   );
 }
