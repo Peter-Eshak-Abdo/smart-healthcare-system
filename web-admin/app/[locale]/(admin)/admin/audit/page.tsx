@@ -122,7 +122,42 @@ export default function AdminAuditPage() {
         <ProblemAlert error={eventsQuery.error} />
       )}
 
-      <div className="overflow-x-auto sh-glass rounded-2xl">
+      {/* Mobile: one stacked card per event (no sideways scrolling). */}
+      <ul className="space-y-3 md:hidden" data-testid="audit-cards">
+        {(eventsQuery.data?.data ?? []).map((ev) => (
+          <li key={ev.id} className="sh-glass space-y-2 rounded-2xl p-4">
+            <div className="flex items-start justify-between gap-2">
+              <p className="clinical-num break-all font-mono text-sm font-bold">{ev.action}</p>
+              <span
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
+                  ev.outcome === 'success'
+                    ? 'bg-success-surface text-success'
+                    : ev.outcome === 'denied'
+                      ? 'bg-warning-surface text-warning'
+                      : 'bg-danger-surface text-destructive'
+                }`}
+              >
+                {ev.outcome}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {ev.actor.name ?? 'system'} ({ev.actor.role ?? '—'})
+            </p>
+            <p className="clinical-num font-mono text-xs">
+              {ev.resource_type}
+              {ev.patient_mrn_last4 ? ` · ••${ev.patient_mrn_last4}` : ''}
+            </p>
+            <p className="clinical-num text-xs text-muted-foreground">{formatCairoDateTime(ev.occurred_at, locale)}</p>
+          </li>
+        ))}
+        {(eventsQuery.data?.data ?? []).length === 0 && !eventsQuery.isLoading ? (
+          <li className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            {isEn ? 'No audit events match.' : 'مفيش أحداث مطابقة.'}
+          </li>
+        ) : null}
+      </ul>
+
+      <div className="sh-glass hidden overflow-x-auto rounded-2xl md:block">
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-border text-start text-muted-foreground">

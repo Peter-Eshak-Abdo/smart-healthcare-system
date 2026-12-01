@@ -447,7 +447,7 @@ export function RxBuilder({
 
         {issueMutation.error ? <ProblemAlert error={issueMutation.error} /> : null}
 
-        <div className="sticky bottom-4 flex items-center justify-between sh-glass rounded-2xl/95 p-4 shadow-lg backdrop-blur">
+        <div className="sticky bottom-24 z-30 flex items-center justify-between gap-3 sh-glass rounded-2xl p-4 shadow-lg backdrop-blur md:bottom-4">
           <span className="clinical-num text-sm text-muted-foreground">
             {draft.items.length} item(s) · {blockingMissingCount} blocking alert(s)
           </span>
@@ -484,6 +484,14 @@ export function RxBuilder({
                 <span>{tRx('manualAttest')}</span>
               </label>
             </div>
+          ) : null}
+
+          {draft.items.length === 0 ? (
+            <p className="mt-3 text-xs leading-6 text-muted-foreground" data-testid="safety-idle">
+              {locale === 'ar'
+                ? 'ضيف دواء وهنفحص الحساسية والتداخلات والجرعات فوراً.'
+                : 'Add a drug and allergies, interactions and dosing are checked instantly.'}
+            </p>
           ) : null}
 
           {!safetyQuery.isFetching && !isUnavailable && draft.items.length > 0 && alerts.length === 0 ? (

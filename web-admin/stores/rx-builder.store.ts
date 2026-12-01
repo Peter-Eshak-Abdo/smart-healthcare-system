@@ -74,15 +74,31 @@ function emptyDraft(): PatientDraftState {
   };
 }
 
+/**
+ * One stable empty draft per patient. `getDraft` is used as a store selector, and a selector must
+ * return the SAME reference until the state changes — returning a fresh object (with a fresh random
+ * idempotency key) every call made React loop forever ("getSnapshot should be cached") and crashed
+ * the whole e-prescription builder. The entry is dropped on reset so the next Rx gets a new key.
+ */
+const emptyDrafts = new Map<string, PatientDraftState>();
+function stableEmptyDraft(patientId: string): PatientDraftState {
+  let d = emptyDrafts.get(patientId);
+  if (!d) {
+    d = emptyDraft();
+    emptyDrafts.set(patientId, d);
+  }
+  return d;
+}
+
 export const useRxBuilderStore = create<RxBuilderStore>()(
   persist(
     (set, get) => ({
       drafts: {},
       getDraft(patientId) {
-        return get().drafts[patientId] ?? emptyDraft();
+        return get().drafts[patientId] ?? stableEmptyDraft(patientId);
       },
       addItem(patientId, item) {
-        const cur = get().drafts[patientId] ?? emptyDraft();
+        const cur = get().drafts[patientId] ?? stableEmptyDraft(patientId);
         set({
           drafts: {
             ...get().drafts,
@@ -91,7 +107,7 @@ export const useRxBuilderStore = create<RxBuilderStore>()(
         });
       },
       updateItem(patientId, clientKey, patch) {
-        const cur = get().drafts[patientId] ?? emptyDraft();
+        const cur = get().drafts[patientId] ?? stableEmptyDraft(patientId);
         set({
           drafts: {
             ...get().drafts,
@@ -105,7 +121,7 @@ export const useRxBuilderStore = create<RxBuilderStore>()(
         });
       },
       removeItem(patientId, clientKey) {
-        const cur = get().drafts[patientId] ?? emptyDraft();
+        const cur = get().drafts[patientId] ?? stableEmptyDraft(patientId);
         set({
           drafts: {
             ...get().drafts,
@@ -117,7 +133,7 @@ export const useRxBuilderStore = create<RxBuilderStore>()(
         });
       },
       setOverride(patientId, ov) {
-        const cur = get().drafts[patientId] ?? emptyDraft();
+        const cur = get().drafts[patientId] ?? stableEmptyDraft(patientId);
         set({
           drafts: {
             ...get().drafts,
@@ -129,7 +145,7 @@ export const useRxBuilderStore = create<RxBuilderStore>()(
         });
       },
       pruneOverrides(patientId, activeAlertKeys) {
-        const cur = get().drafts[patientId] ?? emptyDraft();
+        const cur = get().drafts[patientId] ?? stableEmptyDraft(patientId);
         const nextOverrides: Record<string, OverrideDraft> = {};
         for (const [k, v] of Object.entries(cur.overrides)) {
           if (activeAlertKeys.has(k)) nextOverrides[k] = v;
@@ -142,7 +158,7 @@ export const useRxBuilderStore = create<RxBuilderStore>()(
         });
       },
       setManualAttested(patientId, attested) {
-        const cur = get().drafts[patientId] ?? emptyDraft();
+        const cur = get().drafts[patientId] ?? stableEmptyDraft(patientId);
         set({
           drafts: {
             ...get().drafts,
@@ -151,7 +167,7 @@ export const useRxBuilderStore = create<RxBuilderStore>()(
         });
       },
       setNotes(patientId, notes) {
-        const cur = get().drafts[patientId] ?? emptyDraft();
+        const cur = get().drafts[patientId] ?? stableEmptyDraft(patientId);
         set({
           drafts: {
             ...get().drafts,
@@ -162,9 +178,11 @@ export const useRxBuilderStore = create<RxBuilderStore>()(
       resetDraft(patientId) {
         const next = { ...get().drafts };
         delete next[patientId];
+        emptyDrafts.delete(patientId); // next Rx for this patient gets a fresh idempotency key
         set({ drafts: next });
       },
       clearAllDrafts() {
+        emptyDrafts.clear();
         set({ drafts: {} });
       },
     }),

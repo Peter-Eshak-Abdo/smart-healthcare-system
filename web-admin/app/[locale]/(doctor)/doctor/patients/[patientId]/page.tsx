@@ -236,6 +236,11 @@ export default function DoctorPatientSummaryPage() {
             <h2>{tCrit('medications')}</h2>
           </div>
           <div className="mt-3 space-y-2">
+            {summary.critical.current_medications.length === 0 ? (
+              <p className="text-sm text-muted-foreground" data-testid="no-medications">
+                {isEn ? 'No current medications on record.' : 'مفيش أدوية حالية مسجّلة.'}
+              </p>
+            ) : null}
             {summary.critical.current_medications.map((m, idx) => (
               <div
                 key={`${m.drug.id}-${idx}`}
@@ -257,6 +262,11 @@ export default function DoctorPatientSummaryPage() {
             {isEn ? 'Recent Encounters' : 'أحدث الزيارات الطبية'}
           </h2>
           <div className="mt-3 space-y-2">
+            {summary.recent_encounters.length === 0 ? (
+              <p className="text-sm text-muted-foreground" data-testid="no-encounters">
+                {isEn ? 'No visits yet. Start a new encounter from the panel.' : 'لسه مفيش زيارات. ابدأ زيارة جديدة من اللوحة.'}
+              </p>
+            ) : null}
             {summary.recent_encounters.map((enc) => (
               <Link
                 key={enc.id}
