@@ -26,6 +26,7 @@ import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { calculateAge } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
+import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 import { getRequestLocale } from '../../shared/request-context.js';
 import { loadPrescriptionDetail } from './detail.js';
 import { runClinicalSafetyCheck } from './safety.js';
@@ -465,19 +466,21 @@ export function prescriptionRoutes(deps: AppDeps): Router {
     },
   );
 
-  router.get('/doctor/prescriptions', requirePermission('prescription:create'), async (_req, res, next) => {
+  router.get('/doctor/prescriptions', requirePermission('prescription:create'), async (req, res, next) => {
     try {
       const auth = res.locals.auth!;
+      const paging = readPageParams(req.query, deps.keyring.blindIndexKey, 50);
       const db = requireDb(deps);
       const snap = await db
         .collection(COLLECTIONS.prescriptions)
         .where('doctor_id', '==', auth.userId)
         .orderBy('issued_at', 'desc')
-        .limit(50)
+        .limit(windowSize(paging))
         .get();
+      const rxPage = toPage(snap.docs, paging);
 
       const data = await Promise.all(
-        snap.docs.map(async (d) => {
+        rxPage.data.map(async (d) => {
           const rx = d.data() as PrescriptionDoc;
           const itemsSnap = await db
             .collection(COLLECTIONS.prescriptionItems)
@@ -498,7 +501,7 @@ export function prescriptionRoutes(deps: AppDeps): Router {
           };
         }),
       );
-      res.status(200).json({ data, next_cursor: null });
+      res.status(200).json({ data, page: rxPage.page });
     } catch (err) {
       next(err);
     }

@@ -11,26 +11,29 @@ jobs:
     name: Node (lint, typecheck, test, build)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
       - run: npm ci
       # backend-api and web-admin import @smarthealth/contracts from its built dist/ (gitignored),
       # so it must be built before lint/typecheck/test, otherwise every import is TS2307.
+      # ui-tokens builds first: its build validates the design tokens every UI layer consumes.
+      - run: npm run build -w @smarthealth/ui-tokens
       - run: npm run build -w @smarthealth/contracts
       - run: npm run lint --workspaces
       - run: npm run typecheck --workspaces
       - run: npm run test --workspaces
+      - run: npm run test:scripts
       - run: npm run build
 
   contracts:
     name: OpenAPI & Security Rules Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -46,7 +49,7 @@ jobs:
       run:
         working-directory: mobile-app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -60,3 +63,41 @@ jobs:
       - run: flutter analyze --fatal-warnings --no-fatal-infos
       - run: flutter test
       - run: flutter build web --release
+
+  flutter-apple:
+    name: Flutter iOS/macOS (no-codesign build)
+    # Needs a macOS runner (issue #25). Runs on main and on demand only, and is non-blocking until it has
+    # been proven on a real runner; codesigning/provisioning stays a manual release step.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: mobile-app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.5
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Write release defines (optional secret)
+        id: defines
+        env:
+          FLUTTER_DART_DEFINES_JSON: ${{ secrets.FLUTTER_DART_DEFINES_JSON }}
+        run: |
+          if [ -n "$FLUTTER_DART_DEFINES_JSON" ]; then
+            echo "$FLUTTER_DART_DEFINES_JSON" > "$RUNNER_TEMP/defines.json"
+            node ../scripts/check-release-defines.mjs "$RUNNER_TEMP/defines.json"
+            echo "args=--dart-define-from-file=$RUNNER_TEMP/defines.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "No FLUTTER_DART_DEFINES_JSON secret: building without production defines (compile check only)."
+            echo "args=" >> "$GITHUB_OUTPUT"
+          fi
+      - run: flutter build ios --release --no-codesign ${{ steps.defines.outputs.args }}
+      - run: flutter build macos --release ${{ steps.defines.outputs.args }}

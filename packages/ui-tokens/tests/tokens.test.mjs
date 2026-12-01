@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { checkContrast, contrastRatio } from '../scripts/contrast.mjs';
+import { validateTokens } from '../scripts/validate.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const tokens = JSON.parse(readFileSync(resolve(here, '../tokens.json'), 'utf8'));
+
+test('tokens.json is valid', () => {
+  assert.deepEqual(validateTokens(tokens), []);
+});
+
+test('Dark is a full theme and the Stitch brand colours are present', () => {
+  assert.equal(tokens.modes.dark.background, '#0B1120');
+  assert.equal(tokens.modes.dark.primary, '#2563EB');
+  assert.equal(tokens.modes.emergency.background, '#000000');
+  assert.equal(tokens.modes.emergency.destructive, '#FF1E42');
+  assert.deepEqual(tokens.fonts, { display: 'Cairo', body: 'IBM Plex Sans Arabic', mono: 'Inter' });
+});
+
+test('every mode meets its WCAG contrast floor', () => {
+  const failing = checkContrast(tokens.modes).filter((r) => !r.ok);
+  assert.deepEqual(failing, []);
+});
+
+test('contrastRatio is correct for known pairs', () => {
+  assert.ok(Math.abs(contrastRatio('#000000', '#FFFFFF') - 21) < 0.01);
+  assert.ok(Math.abs(contrastRatio('#777777', '#777777') - 1) < 0.01);
+});
+
+test('validateTokens rejects a broken token set', () => {
+  const broken = structuredClone(tokens);
+  broken.modes.dark.primary = 'blue';
+  delete broken.modes.light.card;
+  const errors = validateTokens(broken);
+  assert.ok(errors.some((e) => e.includes('modes.dark.primary')));
+  assert.ok(errors.some((e) => e.includes('variable set differs')));
+});
+
+test('validateTokens rejects low-contrast text', () => {
+  const low = structuredClone(tokens);
+  low.modes.light.foreground = '#F8FAFC';
+  assert.ok(validateTokens(low).some((e) => e.startsWith('contrast light-fg-bg')));
+});

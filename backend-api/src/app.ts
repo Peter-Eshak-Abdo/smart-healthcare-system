@@ -20,6 +20,7 @@ import { doctorRoutes } from './modules/doctor/routes.js';
 import { emergencyRoutes } from './modules/emergency/routes.js';
 import { meRoutes } from './modules/me/routes.js';
 import { patientRoutes } from './modules/patients/routes.js';
+import { faceVerificationRoutes } from './modules/pharmacy/face-verification.js';
 import { pharmacyRoutes } from './modules/pharmacy/routes.js';
 import { prescriptionRoutes } from './modules/prescriptions/routes.js';
 import { refRoutes } from './modules/ref/routes.js';
@@ -84,6 +85,7 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
     refRoutes(deps),
     prescriptionRoutes(deps),
     pharmacyRoutes(deps),
+    faceVerificationRoutes(deps),
     emergencyRoutes(deps),
     assistantRoutes(deps),
     aiRoutes(deps),

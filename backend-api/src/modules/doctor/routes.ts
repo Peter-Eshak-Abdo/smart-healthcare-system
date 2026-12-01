@@ -38,9 +38,11 @@ import {
 import { requirePermission } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
+import { requireFacilityMembership } from '../../security/facility-membership.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { calculateAge } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
+import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 import { computeShareCodeHmac } from '../access/routes.js';
 import { loadCriticalInfo } from '../patients/shared.js';
 
@@ -149,14 +151,16 @@ export function doctorRoutes(deps: AppDeps): Router {
       try {
         const auth = res.locals.auth!;
         const query = res.locals.validated!.query as { query?: string; limit: number };
+        const paging = readPageParams(res.locals.validated!.query, deps.keyring.blindIndexKey);
         const db = requireDb(deps);
         const nowIso = new Date().toISOString();
 
+        // Expired/unknown/non-matching grants are dropped in memory, so scan a wider window.
         const snap = await db
           .collection(COLLECTIONS.accessGrants)
           .where('doctor_id', '==', auth.userId)
           .where('status', '==', 'active')
-          .limit(query.limit)
+          .limit(Math.max(windowSize(paging), 200))
           .get();
 
         const data = [];
@@ -185,7 +189,7 @@ export function doctorRoutes(deps: AppDeps): Router {
             grant: { id: g.id, expires_at: g.expires_at },
           });
         }
-        res.status(200).json({ data, next_cursor: null });
+        res.status(200).json(toPage(data, paging));
       } catch (err) {
         next(err);
       }
@@ -271,10 +275,11 @@ export function doctorRoutes(deps: AppDeps): Router {
     '/doctor/patients/:patientId/history',
     requirePermission('patient_record:read:granted'),
     validate({ params: PatientIdParamSchema, query: MedicalHistoryQuerySchema }),
-    async (_req, res, next) => {
+    async (req, res, next) => {
       try {
         const auth = res.locals.auth!;
         const { patientId } = res.locals.validated!.params as { patientId: string };
+        const paging = readPageParams(req.query, deps.keyring.blindIndexKey, 50);
         const db = requireDb(deps);
         await requireDoctorGrant(db, patientId, auth.userId);
 
@@ -282,7 +287,7 @@ export function doctorRoutes(deps: AppDeps): Router {
           .collection(COLLECTIONS.encounters)
           .where('patient_id', '==', patientId)
           .orderBy('started_at', 'desc')
-          .limit(50)
+          .limit(windowSize(paging))
           .get();
 
         const data = snap.docs.map((d) => {
@@ -320,7 +325,7 @@ export function doctorRoutes(deps: AppDeps): Router {
           patientId,
         });
 
-        res.status(200).json({ data, next_cursor: null });
+        res.status(200).json(toPage(data, paging));
       } catch (err) {
         next(err);
       }
@@ -340,6 +345,7 @@ export function doctorRoutes(deps: AppDeps): Router {
           facility_id: string;
           chief_complaint?: string;
         };
+        requireFacilityMembership(auth, body.facility_id);
         const db = requireDb(deps);
         await requireDoctorGrant(db, patientId, auth.userId, 'read_write');
 

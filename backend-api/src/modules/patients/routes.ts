@@ -33,6 +33,7 @@ import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { isMinorPatient } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
+import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 import { issuePickupToken, type CanonicalRxItem } from '../prescriptions/signing.js';
 import { loadPrescriptionDetail } from '../prescriptions/detail.js';
 import { generateMrn } from '../auth/register.js';
@@ -297,12 +298,13 @@ export function patientRoutes(deps: AppDeps): Router {
     async (_req, res, next) => {
       try {
         const auth = res.locals.auth!;
+        const paging = readPageParams(res.locals.validated!.query, deps.keyring.blindIndexKey, 50);
         const db = requireDb(deps);
         const snap = await db
           .collection(COLLECTIONS.encounters)
           .where('patient_id', '==', auth.userId)
           .orderBy('started_at', 'desc')
-          .limit(50)
+          .limit(windowSize(paging))
           .get();
 
         const data = snap.docs.map((d) => {
@@ -323,7 +325,7 @@ export function patientRoutes(deps: AppDeps): Router {
             visibility: e.visibility,
           };
         });
-        res.status(200).json({ data, next_cursor: null });
+        res.status(200).json(toPage(data, paging));
       } catch (err) {
         next(err);
       }
@@ -415,12 +417,13 @@ export function patientRoutes(deps: AppDeps): Router {
       try {
         const auth = res.locals.auth!;
         const query = res.locals.validated!.query as { status?: 'active' | 'past'; limit: number };
+        const paging = readPageParams(res.locals.validated!.query, deps.keyring.blindIndexKey);
         const db = requireDb(deps);
         const snap = await db
           .collection(COLLECTIONS.prescriptions)
           .where('patient_id', '==', auth.userId)
           .orderBy('issued_at', 'desc')
-          .limit(query.limit)
+          .limit(query.status ? Math.max(windowSize(paging), 200) : windowSize(paging))
           .get();
 
         const rows = snap.docs
@@ -434,9 +437,10 @@ export function patientRoutes(deps: AppDeps): Router {
             }
             return true;
           });
+        const rxPage = toPage(rows, paging);
 
         const data = await Promise.all(
-          rows.map(async (rx) => {
+          rxPage.data.map(async (rx) => {
             const itemsSnap = await db
               .collection(COLLECTIONS.prescriptionItems)
               .where('prescription_id', '==', rx.id)
@@ -455,7 +459,7 @@ export function patientRoutes(deps: AppDeps): Router {
           }),
         );
 
-        res.status(200).json({ data, next_cursor: null });
+        res.status(200).json({ data, page: rxPage.page });
       } catch (err) {
         next(err);
       }

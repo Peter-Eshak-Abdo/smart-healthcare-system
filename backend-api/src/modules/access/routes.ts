@@ -18,6 +18,7 @@ import { requirePermission, requireStepUp } from '../../middleware/authorize.js'
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { AppError } from '../../shared/errors.js';
+import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 
 export function computeShareCodeHmac(
   blindIndexKey: Buffer,
@@ -171,13 +172,13 @@ export function accessRoutes(deps: AppDeps): Router {
     async (_req, res, next) => {
       try {
         const auth = res.locals.auth!;
-        const query = res.locals.validated!.query as { limit: number; cursor?: string };
+        const paging = readPageParams(res.locals.validated!.query, deps.keyring.blindIndexKey);
         const db = requireDb(deps);
         const snap = await db
           .collection(COLLECTIONS.systemLogs)
           .where('patient_id', '==', auth.userId)
           .orderBy('seq', 'desc')
-          .limit(query.limit)
+          .limit(windowSize(paging))
           .get();
 
         const data = snap.docs.map((doc) => {
@@ -191,7 +192,7 @@ export function accessRoutes(deps: AppDeps): Router {
             resource_type: row.resource_type,
           };
         });
-        res.status(200).json({ data, next_cursor: null });
+        res.status(200).json(toPage(data, paging));
       } catch (err) {
         next(err);
       }

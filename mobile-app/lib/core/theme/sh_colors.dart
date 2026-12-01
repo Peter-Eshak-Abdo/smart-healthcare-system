@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic colors generated from packages/ui-tokens/tokens.json (Stitch design system) by
 /// scripts/stitch-sync.mjs. Edit stitch.config.json tokenMap, not the values below.

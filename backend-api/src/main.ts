@@ -2,6 +2,7 @@ import { buildApp } from './app.js';
 import { createAppDeps } from './app-deps.js';
 import { loadEnv } from './config/env.js';
 import { cryptoReadiness } from './security/crypto/keyring.js';
+import { keyFingerprint } from './shared/seed-guard.js';
 import { createNotifier } from './integrations/notifier.js';
 import { startOutboxWorker } from './workers/outbox.js';
 
@@ -18,12 +19,20 @@ if (!crypto.ok) {
 }
 
 const outboxHandle = deps.db
-  ? startOutboxWorker(deps.db, createNotifier(deps.logger), deps.logger)
+  ? startOutboxWorker(
+      deps.db,
+      createNotifier({ logger: deps.logger, env, db: deps.db, redis: deps.redis }),
+      deps.logger,
+    )
   : null;
 
 const port = Number(process.env.PORT) || env.PORT || 4000;
 const server = app.listen(port, '0.0.0.0', () => {
-  deps.logger.info({ host: '0.0.0.0', port, env: env.APP_ENV }, 'backend-api listening');
+  deps.logger.info(
+    // Compare with the seed script's output: different fingerprints mean different KEK/blind-index keys.
+    { host: '0.0.0.0', port, env: env.APP_ENV, key_fingerprint: keyFingerprint(env) },
+    'backend-api listening',
+  );
 });
 
 async function shutdown(signal: string): Promise<void> {

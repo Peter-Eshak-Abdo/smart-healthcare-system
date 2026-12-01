@@ -88,6 +88,17 @@ export const EnvSchema = z
     FACE_MATCH_ACCEPT: z.coerce.number().default(0.5),
     FACE_MATCH_POSSIBLE: z.coerce.number().default(0.4),
     FACE_MATCH_MARGIN: z.coerce.number().default(0.08),
+    // Notification delivery (issue #22). Push uses the Firebase Admin credentials above (FCM).
+    FCM_ENABLED: z
+      .string()
+      .optional()
+      .transform((v) => v !== 'false'),
+    SMS_PROVIDER: z.enum(['none', 'twilio', 'webhook']).default('none'),
+    TWILIO_ACCOUNT_SID: z.string().min(10).optional(),
+    TWILIO_AUTH_TOKEN: z.string().min(10).optional(),
+    TWILIO_FROM: z.string().min(3).optional(),
+    SMS_WEBHOOK_URL: z.string().url().optional(),
+    SMS_WEBHOOK_TOKEN: z.string().min(8).optional(),
     MIN_CLIENT_VERSION_ANDROID: z.string().default('1.0.0'),
     MIN_CLIENT_VERSION_IOS: z.string().default('1.0.0'),
     MIN_CLIENT_VERSION_WEB: z.string().default('1.0.0'),

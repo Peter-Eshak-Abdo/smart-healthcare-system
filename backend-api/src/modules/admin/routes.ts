@@ -30,6 +30,7 @@ import { requirePermission, requireRecentAuth } from '../../middleware/authorize
 import { validate } from '../../middleware/validate.js';
 import { verifyAuditChain, writeAuditLog } from '../../security/audit.js';
 import { AppError } from '../../shared/errors.js';
+import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 
 export function adminRoutes(deps: AppDeps): Router {
   const router = Router();
@@ -46,6 +47,7 @@ export function adminRoutes(deps: AppDeps): Router {
           query?: string;
           limit: number;
         };
+        const paging = readPageParams(res.locals.validated!.query, deps.keyring.blindIndexKey);
         const db = requireDb(deps);
         const snap = await db.collection(COLLECTIONS.users).limit(200).get();
         let users = snap.docs.map((d) => d.data() as UserDoc);
@@ -60,8 +62,10 @@ export function adminRoutes(deps: AppDeps): Router {
           );
         }
 
+        const usersPage = toPage(users, paging);
+        const pageSlice = usersPage.data;
         const data = await Promise.all(
-          users.slice(0, query.limit).map(async (u) => {
+          pageSlice.map(async (u) => {
             const prSnap = await db.collection(COLLECTIONS.practitioners).doc(u.id).get();
             const pr = prSnap.exists ? (prSnap.data() as PractitionerDoc) : null;
             return {
@@ -83,7 +87,7 @@ export function adminRoutes(deps: AppDeps): Router {
             };
           }),
         );
-        res.status(200).json({ data, next_cursor: null });
+        res.status(200).json({ data, page: usersPage.page });
       } catch (err) {
         next(err);
       }
@@ -444,13 +448,16 @@ export function adminRoutes(deps: AppDeps): Router {
             .where('action', '==', exactAction)
             .orderBy('seq', 'desc');
         }
-        const scan = exactAction || !query.action ? query.limit : Math.max(query.limit, 500);
+        const paging = readPageParams(res.locals.validated!.query, deps.keyring.blindIndexKey);
+        const need = windowSize(paging);
+        const scan = exactAction || !query.action ? need : Math.max(need, 500);
         const snap = await q.limit(query.outcome ? Math.max(scan, 500) : scan).get();
 
         let rows = snap.docs.map((d) => d.data() as SystemLogDoc);
         if (query.action && !exactAction) rows = rows.filter((r) => r.action.includes(query.action!));
         if (query.outcome) rows = rows.filter((r) => r.outcome === query.outcome);
-        rows = rows.slice(0, query.limit);
+        const auditPage = toPage(rows, paging);
+        rows = auditPage.data;
 
         res.status(200).json({
           data: rows.map((r) => ({
@@ -465,7 +472,7 @@ export function adminRoutes(deps: AppDeps): Router {
             reason: r.reason,
             ip: r.ip,
           })),
-          next_cursor: null,
+          page: auditPage.page,
         });
       } catch (err) {
         next(err);
@@ -512,14 +519,17 @@ export function adminRoutes(deps: AppDeps): Router {
     async (_req, res, next) => {
       try {
         const query = res.locals.validated!.query as { review_status?: string; limit: number };
+        const paging = readPageParams(res.locals.validated!.query, deps.keyring.blindIndexKey);
         const db = requireDb(deps);
         const snap = await db
           .collection(COLLECTIONS.emergencySessions)
           .orderBy('started_at', 'desc')
-          .limit(query.limit)
+          .limit(query.review_status ? Math.max(windowSize(paging), 500) : windowSize(paging))
           .get();
         let rows = snap.docs.map((d) => d.data() as EmergencySessionDoc);
         if (query.review_status) rows = rows.filter((r) => r.review_status === query.review_status);
+        const sessionsPage = toPage(rows, paging);
+        rows = sessionsPage.data;
 
         res.status(200).json({
           data: rows.map((r) => ({
@@ -533,7 +543,7 @@ export function adminRoutes(deps: AppDeps): Router {
             reason_code: r.reason_code,
             review_status: r.review_status,
           })),
-          next_cursor: null,
+          page: sessionsPage.page,
         });
       } catch (err) {
         next(err);

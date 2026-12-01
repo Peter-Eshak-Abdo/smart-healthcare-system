@@ -36,6 +36,12 @@ backend-api/coverage/
 
 # Contracts build
 packages/contracts/dist/
+packages/ui-tokens/dist/
+
+# Release binaries are published via GitHub Releases / Firebase Hosting, never committed (issue #29).
+*.apk
+*.aab
+*.ipa
 
 # Flutter / Multi-platform app
 mobile-app/.dart_tool/

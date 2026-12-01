@@ -13,7 +13,7 @@ import { apiFetch } from '@/lib/api/client';
 import { formatCairoDateTime } from '@/lib/format/date';
 
 type PatientItem = z.infer<typeof DoctorPatientListItemSchema>;
-type PatientsPage = { data: PatientItem[]; next_cursor: string | null };
+type PatientsPage = { data: PatientItem[]; page: { next_cursor: string | null; has_more: boolean } };
 
 export default function DoctorPatientsPage() {
   const locale = useLocale() as 'ar' | 'en';

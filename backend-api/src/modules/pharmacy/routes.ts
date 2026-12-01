@@ -25,10 +25,13 @@ import { requirePermission } from '../../middleware/authorize.js';
 import { idempotencyMiddleware } from '../../middleware/idempotency.js';
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
+import { requireFacilityMembership } from '../../security/facility-membership.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { toCanonicalJson } from '../../security/crypto/jcs.js';
 import { AppError } from '../../shared/errors.js';
+import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 import { loadPrescriptionDetail } from '../prescriptions/detail.js';
+import { consumePickupToken } from './pickup-token-guard.js';
 import { buildCanonicalRxPayload, verifyPickupToken } from '../prescriptions/signing.js';
 
 interface VerifyContextDoc {
@@ -63,6 +66,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
                 | { method: 'sms_otp'; otp_request_id: string | null; otp_code?: string }
                 | { method: 'face_1to1'; face_verification_id: string };
             };
+        requireFacilityMembership(auth, body.pharmacy_id);
         const db = requireDb(deps);
 
         const facSnap = await db.collection(COLLECTIONS.facilities).doc(body.pharmacy_id).get();
@@ -72,6 +76,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
 
         let rxDoc: PrescriptionDoc | null = null;
         let pickupJti: string | null = null;
+        let pickupExp = 0;
         let claimsItemsHash: string | null = null;
 
         if (body.mode === 'pickup_token') {
@@ -80,6 +85,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
             throw new AppError('PICKUP_TOKEN_INVALID');
           }
           pickupJti = claims.jti;
+          pickupExp = claims.exp;
           claimsItemsHash = claims.items_hash;
 
           const rxSnap = await db.collection(COLLECTIONS.prescriptions).doc(claims.rx).get();
@@ -116,7 +122,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
                 user_id: rxDoc.patient_id,
                 channel: 'sms',
                 template: 'rx_dispense_otp',
-                payload: { rx_number: rxDoc.rx_number },
+                payload: { rx_number: rxDoc.rx_number, otp_request_id: otpReqId },
               });
               res.status(202).json({ otp_request_id: otpReqId, sent_to: '••• ••••' });
               return;
@@ -134,12 +140,18 @@ export function pharmacyRoutes(deps: AppDeps): Router {
             const faceKey = `rx:face:${body.presence.face_verification_id}`;
             const stored = await deps.redis.get(faceKey);
             const parsed = stored
-              ? (JSON.parse(stored) as { rxId?: string; patientId?: string; result?: string })
+              ? (JSON.parse(stored) as {
+                  rxId?: string;
+                  patientId?: string;
+                  result?: string;
+                  pharmacistId?: string;
+                })
               : null;
             if (
               !parsed ||
               parsed.result !== 'match' ||
-              (parsed.rxId !== rxDoc.id && parsed.patientId !== rxDoc.patient_id)
+              (parsed.rxId !== rxDoc.id && parsed.patientId !== rxDoc.patient_id) ||
+              (parsed.pharmacistId !== undefined && parsed.pharmacistId !== auth.userId)
             ) {
               throw new AppError('PICKUP_TOKEN_INVALID', { detail: 'face_verification_invalid' });
             }
@@ -240,6 +252,12 @@ export function pharmacyRoutes(deps: AppDeps): Router {
         else if (rxDoc.status === 'dispensed') result = 'already_dispensed';
         else if (rxDoc.status === 'expired' || new Date(rxDoc.expires_at).getTime() <= Date.now()) {
           result = 'expired';
+        }
+
+        // A pickup QR is single-use: the first successful verify burns its jti (atomic SET NX that
+        // lives as long as the token itself). A screenshot of the QR cannot be verified a second time.
+        if (pickupJti !== null && result === 'valid') {
+          await consumePickupToken(deps.redis, pickupJti, pickupExp);
         }
 
         const recSnap = await db
@@ -637,17 +655,18 @@ export function pharmacyRoutes(deps: AppDeps): Router {
     async (_req, res, next) => {
       try {
         const auth = res.locals.auth!;
-        const query = res.locals.validated!.query as { limit: number };
+        const paging = readPageParams(res.locals.validated!.query, deps.keyring.blindIndexKey);
         const db = requireDb(deps);
         const snap = await db
           .collection(COLLECTIONS.dispensations)
           .where('pharmacist_id', '==', auth.userId)
           .orderBy('dispensed_at', 'desc')
-          .limit(query.limit)
+          .limit(windowSize(paging))
           .get();
+        const historyPage = toPage(snap.docs, paging);
 
         res.status(200).json({
-          data: snap.docs.map((d) => {
+          data: historyPage.data.map((d) => {
             const row = d.data() as DispensationDoc;
             return {
               dispensation_id: row.id,
@@ -658,7 +677,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
               item_count: row.items.length,
             };
           }),
-          next_cursor: null,
+          page: historyPage.page,
         });
       } catch (err) {
         next(err);
