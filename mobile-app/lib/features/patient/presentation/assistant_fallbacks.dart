@@ -75,6 +75,20 @@ bool isAiUnavailable(Object error) {
   return false;
 }
 
+/// Picks the highest-priority emergency contact from the `GET /v1/patients/me/emergency-contacts`
+/// `data` list and maps the API's `full_name` to the `name` the crisis screen reads.
+Map<String, Object?>? pickTrustedContact(Object? rawList) {
+  if (rawList is! List) return null;
+  final List<Map<Object?, Object?>> contacts = rawList.whereType<Map<Object?, Object?>>().toList()
+    ..sort((Map<Object?, Object?> a, Map<Object?, Object?> b) =>
+        ((a['priority'] as num?) ?? 9).compareTo((b['priority'] as num?) ?? 9));
+  if (contacts.isEmpty) return null;
+  final Map<Object?, Object?> first = contacts.first;
+  final Object? phone = first['phone'];
+  if (phone == null || '$phone'.isEmpty) return null;
+  return <String, Object?>{'name': first['full_name'] ?? first['name'], 'phone': phone};
+}
+
 /// "اختار التخصص بنفسك": returns the chosen specialty (or null if dismissed).
 Future<({String code, String ar, String en})?> showSpecialtyPickerSheet(BuildContext context) {
   return showShSheet<({String code, String ar, String en})>(

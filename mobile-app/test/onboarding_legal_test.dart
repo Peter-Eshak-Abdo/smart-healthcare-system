@@ -37,10 +37,10 @@ Widget _host(Widget home, {_Api? api}) {
   );
   final GoRouter router = GoRouter(
     routes: <RouteBase>[
-      GoRoute(path: '/', builder: (_, __) => home),
-      GoRoute(path: '/p/home', builder: (_, __) => const Scaffold(body: Text('HOME'))),
-      GoRoute(path: '/register', builder: (_, __) => const Scaffold(body: Text('REGISTER'))),
-      GoRoute(path: '/privacy', builder: (_, __) => const LegalScreen(doc: LegalDoc.privacy)),
+      GoRoute(path: '/', builder: (_, _) => home),
+      GoRoute(path: '/p/home', builder: (_, _) => const Scaffold(body: Text('HOME'))),
+      GoRoute(path: '/register', builder: (_, _) => const Scaffold(body: Text('REGISTER'))),
+      GoRoute(path: '/privacy', builder: (_, _) => const LegalScreen(doc: LegalDoc.privacy)),
     ],
   );
   return ProviderScope(

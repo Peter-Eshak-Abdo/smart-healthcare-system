@@ -208,14 +208,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   Future<Map<String, Object?>?> _trustedContact() async {
     try {
       final Map<String, Object?> res = await _repo.listEmergencyContacts().timeout(const Duration(seconds: 3));
-      final Object? raw = res['data'];
-      if (raw is! List) return null;
-      final List<Map<String, Object?>> list = raw
-          .whereType<Map<Object?, Object?>>()
-          .map((Map<Object?, Object?> m) => m.map((Object? k, Object? v) => MapEntry<String, Object?>('$k', v)))
-          .toList()
-        ..sort((Map<String, Object?> a, Map<String, Object?> b) => ((a['priority'] as num?) ?? 9).compareTo((b['priority'] as num?) ?? 9));
-      return list.isEmpty ? null : list.first;
+      return pickTrustedContact(res['data']);
     } catch (_) {
       return null;
     }
@@ -457,7 +450,9 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
             ),
           ),
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16),
+          // The shell's floating tab bar overlays the body (extendBody), and Scaffold reports its
+          // height through MediaQuery.padding — without this the input sat underneath the bar.
+          padding: EdgeInsetsDirectional.fromSTEB(16, 4, 16, 16 + MediaQuery.paddingOf(context).bottom),
           child: Row(
             children: <Widget>[
               Expanded(

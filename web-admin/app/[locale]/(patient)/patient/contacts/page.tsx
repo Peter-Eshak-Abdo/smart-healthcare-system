@@ -225,7 +225,7 @@ export default function PatientContactsPage() {
                   <ChevronDown className="h-5 w-5" aria-hidden="true" />
                 </button>
               </span>
-              <label className="flex min-h-11 items-center gap-1.5 text-xs">
+              <label className="order-last flex min-h-11 w-full items-center gap-1.5 border-t border-border/60 pt-2 text-xs">
                 {c.share_with_emergency ? (
                   <Ambulance className="h-4 w-4 text-success" aria-hidden="true" />
                 ) : (

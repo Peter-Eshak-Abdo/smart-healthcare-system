@@ -142,16 +142,14 @@ class LegalScreen extends StatelessWidget {
                                   color: colors.primary.withValues(alpha: 0.14),
                                   shape: BoxShape.circle,
                                 ),
-                                child: Text(
-                                  '${i + 1}',
-                                  style: text.titleSmall?.copyWith(color: colors.primary, fontWeight: FontWeight.w800),
-                                ),
+                                child: Icon(Icons.bookmark_border_rounded, size: 18, color: colors.primary),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
+                                    // The copy already numbers its headings ("1. …"), so it is shown verbatim.
                                     Text(sections[i].$1, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                                     const SizedBox(height: 6),
                                     Text(

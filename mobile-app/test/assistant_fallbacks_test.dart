@@ -56,6 +56,17 @@ void main() {
     expect(isAiUnavailable(StateError('x')), isFalse);
   });
 
+  test('pickTrustedContact returns the priority-1 contact and maps full_name -> name', () {
+    final Map<String, Object?>? c = pickTrustedContact(<Object?>[
+      <String, Object?>{'full_name': 'ثاني', 'phone': '+2011', 'priority': 2},
+      <String, Object?>{'full_name': 'أول', 'phone': '+2012', 'priority': 1},
+    ]);
+    expect(c, <String, Object?>{'name': 'أول', 'phone': '+2012'});
+    expect(pickTrustedContact(<Object?>[]), isNull);
+    expect(pickTrustedContact(null), isNull);
+    expect(pickTrustedContact(<Object?>[<String, Object?>{'full_name': 'x', 'priority': 1}]), isNull); // no phone
+  });
+
   test('the seven manual specialties are exactly the specified Arabic labels', () {
     expect(
       kManualSpecialties.map((s) => s.ar).toList(),

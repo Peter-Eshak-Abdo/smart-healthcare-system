@@ -363,11 +363,31 @@ build ui-tokens, contracts, backend-api, web-admin ✅ · `contracts:check` ✅ 
 - **Flutter**: Emergency Contacts (numbered 1-5, drag + up/down, paramedic-visibility switch, add/edit sheet, PATCH priorities, re-syncs encrypted card, toast); Offline card in Tier E with real stored data (the old screen hard-coded `O+`), giant blood type, anaphylaxis block, age ribbon, QR, Sunlight toggle; Calm-Crisis "إحنا معاك" (local detection, 0 tokens); AI-down specialty sheet (7 specialties). Emergency `danger-surface` token -> `#7F1D1D` via `stitch.config.json`.
 - **Web**: same Calm-Crisis + specialty picker on the assistant; contacts priority reorder; ER console in Sunlight tokens; animated Rx stamp; inactivity now blurs and asks for password/TOTP re-auth (drafts survive) instead of logging out.
 
-### Not done (be honest)
-- Doctor dashboard bento, 1-click patient summary UI polish, redeem 6-digit redesign, severity sidebar restyle, admin per-page 390px layouts, patient prescription detail/pickup-QR restyle on web, Flutter onboarding and legal redesign: not redesigned (existing functional pages kept).
-- Authenticated screens were never viewed in a browser (no credentials; typing test passwords into production Firebase was not done). Verified by widget/unit tests only. Signed-out login and the offline card were checked at 1440x900 and 390x844 with no console errors or overflow.
-- `kMentalHealthHotline` / `MENTAL_HEALTH_HOTLINE` (08008880700) must be confirmed by the product owner.
-- Web idle-lock re-auth is unit-tested with mocked Firebase, not exercised against a real account.
+
+### Pass 6 — signed-in QA against the Firebase emulators (found real defects)
+Stack used: Firebase Auth + Firestore **emulators**, `backend-api` via `npm run dev:emulator -- --seed`, web-admin production build, Flutter web built with an emulator defines file. Seeded accounts for all five roles. Nothing touched production Firebase.
+
+Defects found by actually signing in, and fixed:
+- **E-prescription builder crashed for every doctor** (`getDraft` selector returned a new object each render -> infinite render loop). Stable per-patient empty draft + regression test.
+- **Flutter AI assistant input was hidden under the floating tab bar** (unusable on phones). Input now respects the bar's inset.
+- Admin bottom nav dropped the 6th page (Security Flags) on mobile; now scrollable and all reachable.
+- Sticky "Sign & Issue" bar collided with the mobile nav.
+- Calm-Crisis contact button showed a generic label (API returns `full_name`, screen read `name`); tested helper added.
+- Smart Vision mode selector: selected label was dark on dark.
+- Onboarding pre-filled DOB `1990-01-15` and blood type `O+` (a wrong blood type could be saved unknowingly); now nothing is pre-filled and "not sure" is explicit (not sent).
+- Contacts card layout (long visibility switch squeezed names); empty states for chart medications/encounters; safety sidebar idle hint.
+
+Design: per-role accent/glow/lattice and a hero strip on every web portal page, 6-box OTP share-code input, audit log as stacked cards on mobile, Flutter onboarding and legal/consent redesigned on the lattice with glass cards.
+
+Verified signed in in a real browser: doctor (dashboard, patients, redeem, chart, e-prescribe with a live penicillin allergy block), pharmacist, admin (all six pages at 390 px, no overflow), ER Sunlight console, web patient portal (contacts add + reorder persisted, Smart Vision upload end to end), Flutter patient home, history, assistant (Calm-Crisis sent **0** assistant requests), scanner, contacts (shares order with web), offline card + Sunlight toggle, legal, onboarding, pharmacist scan.
+
+### Still not done (be honest)
+- Flutter ER scan/profile, face enrolment and the AI-down sheet were not driven in a browser (covered by widget tests only). Camera-based screens cannot run headless.
+- Web: doctor dashboard bento animation polish, patient prescription detail and pickup-QR restyle, and the Arabic severity labels in the safety sidebar were not re-checked in Arabic RTL at 390 px; Next.js dev showed a hot-reload hydration artifact (not reproducible on a fresh production build).
+- Web idle-lock re-auth is unit-tested with mocked Firebase, not exercised against the emulator.
+- Flutter History/empty states are still visually sparse.
+- Emulator-only note: Flutter web sends a persisted session's first auth call to the real Google endpoint if reloaded while signed in (`useAuthEmulator` must run before any auth call). Production is unaffected.
+- Hotline `08008880700` confirmed by the product owner.
 
 ### Verification
-All builds ✅ · `contracts:check` ✅ · compiled backend boots, no ERR_MODULE_NOT_FOUND ✅ · lint/typecheck ✅ · tests: contracts 3, ui-tokens 6, backend 109, web 57 ✅ · `stitch:sync` 0 pending ✅ · Flutter analyze 0 issues, 77 tests ✅, `build web --release` ✅.
+Builds (tokens, contracts, backend, web-admin) ✅ · `contracts:check` ✅ · compiled backend boots, 0 `ERR_MODULE_NOT_FOUND` ✅ · lint/typecheck 0 errors ✅ · tests: contracts 3, ui-tokens 6, backend 109, web 65 ✅ · `stitch:sync` 0 pending ✅ · Flutter analyze 0 issues, 83 tests ✅, `build web --release` ✅.
