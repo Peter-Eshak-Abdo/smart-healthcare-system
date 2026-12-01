@@ -54,6 +54,7 @@ export function authRoutes(deps: AppDeps): Router {
           public_key_spki_b64: string;
           key_algorithm: 'ES256';
           biometric_bound: boolean;
+          fcm_token?: string;
         };
 
         const spki = validateP256Spki(body.public_key_spki_b64);
@@ -78,6 +79,12 @@ export function authRoutes(deps: AppDeps): Router {
             public_key_spki_b64: spki.toString('base64'),
             key_algorithm: body.key_algorithm,
             biometric_bound: body.biometric_bound,
+            // Keep a previously registered push token when the client does not resend it.
+            ...(body.fcm_token
+              ? { fcm_token: body.fcm_token }
+              : snap.exists && snap.data()?.fcm_token
+                ? { fcm_token: String(snap.data()?.fcm_token) }
+                : {}),
             revoked_at: null,
             registered_at: snap.exists ? String(snap.data()?.registered_at ?? nowIso) : nowIso,
             updated_at: nowIso,

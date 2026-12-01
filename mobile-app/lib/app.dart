@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -184,7 +184,12 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
       title: 'SmartHealth',
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        // material_ui ships its own MaterialLocalizations type (flutter_localizations' delegates
+        // no longer satisfy it), covering Material, Cupertino and widgets strings.
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       theme: AppTheme.build(themeMode, largeFont: largeFont),
       routerConfig: router,
       builder: (BuildContext ctx, Widget? child) {

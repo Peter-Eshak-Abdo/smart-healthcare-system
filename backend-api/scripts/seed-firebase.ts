@@ -16,6 +16,7 @@ import {
 import { writeAuditLog } from '../src/security/audit.js';
 import { aad, createFieldCipher } from '../src/security/crypto/field-cipher.js';
 import { createKeyring } from '../src/security/crypto/keyring.js';
+import { assertSeedAllowed, keyFingerprint } from '../src/shared/seed-guard.js';
 
 const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD || 'SmartHealth@2026!';
 
@@ -54,6 +55,18 @@ async function ensureAuthUser(
 
 async function seed() {
   const env = loadEnv();
+  // Issue #31: never seed a real project with the wrong keys/environment by accident.
+  const fingerprint = keyFingerprint(env);
+  assertSeedAllowed({
+    appEnv: env.APP_ENV,
+    projectId: env.FIREBASE_PROJECT_ID,
+    emulatorHost: process.env.FIREBASE_AUTH_EMULATOR_HOST,
+    targetEnv: process.env.SEED_TARGET_ENV,
+    confirmProject: process.env.SEED_CONFIRM_PROJECT,
+    expectFingerprint: process.env.SEED_EXPECT_KEY_FINGERPRINT,
+    fingerprint,
+  });
+  console.log(`Seeding project ${env.FIREBASE_PROJECT_ID} (APP_ENV=${env.APP_ENV}, key fingerprint ${fingerprint})`);
   const fb = createFirebaseBundle(env);
   if (!fb.db || !fb.auth) {
     throw new Error('Firebase credentials required to run seed:firebase.');

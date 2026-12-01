@@ -284,3 +284,28 @@ Design source: Google Stitch "SmartHealth Platform System" (`stitch.config.json`
 | Flutter `pub get`, `gen-l10n`, `analyze --fatal-warnings` | ✅ 0 issues |
 | Flutter `test` | ✅ 29/29 |
 | `flutter build web --release` | ✅ |
+
+## CI repair + open-issue sweep — 2026-12-01 (branch `fix/ci-and-open-issues`, PR #34)
+
+### CI (main was red after PR #33)
+- **Error:** `@smarthealth/ui-tokens` had no `lint` script, so `npm run lint --workspaces` failed. It now has `lint` (token validation + Stitch drift check), `typecheck`, `test` (node:test, 6 tests) and `build` (`dist/tokens.json` + `tokens.css`). Contrast rules are shared with `web-admin`'s `tokens:contrast`.
+- **Warning:** `actions/checkout@v4` / `actions/setup-node@v4` ran on the deprecated Node 20, now v7.
+- ui-tokens builds before contracts in the root build and in every workflow; CI also runs `npm run test:scripts`.
+
+### Issues
+| # | Result |
+|---|---|
+| #19 | `requireFacilityMembership` (403 `RBAC_FORBIDDEN` / `facility_membership_required`) on pharmacy verify and doctor encounter creation, checked before any DB access. |
+| #20 | `POST /v1/pharmacy/face-verifications` (docs/03 §8.5): 1:1 cosine match against the patient's own templates, `rx:face:<id>` bound to rx + pharmacist, 300 s TTL, 409 `BIO_CONSENT_REQUIRED` when the patient has no template. |
+| #21 | Pickup token `jti` is single-use (atomic `SET NX` with the token's TTL; reuse gives 401 `pickup_token_reused`). |
+| #22 | FCM push adapter (tokens from `devices.fcm_token`, new optional field on device registration) + SMS adapter (`SMS_PROVIDER=twilio` or `webhook`); the OTP is read from Redis, never stored in the outbox. Env vars documented in docs/00-INDEX.md and env.example. Without an SMS provider the OTP path fails loudly instead of silently "sending". |
+| #23 | The 10 list routes now return the contract's `{data, page:{next_cursor, has_more}}` with signed opaque cursors (`shared/page-window.ts`). Web types updated. |
+| #24 | `npm run cleanup:legacy-allergies -w backend-api` (dry run by default, `--apply` needs `SEED_CONFIRM_PROJECT`). **Not run** against production; needs a human. |
+| #25 | Release builds no longer fall back to localhost; `scripts/check-release-defines.mjs` rejects empty/local/malformed defines; non-blocking macOS CI job (`flutter-apple`). Codesigning and the `FLUTTER_DART_DEFINES_JSON` secret remain manual. |
+| #29 | Stale `smarthealth.apk` untracked and `*.apk/*.aab/*.ipa` ignored. Building/publishing the APK still needs the prod defines and a free machine. |
+| #30 | Migrated to `material_ui` (37 files, `GlobalMaterialLocalizations.delegates` from material_ui). CI stays pinned to Flutter 3.47.5. |
+| #31 | `assertSeedAllowed` guard (a real project needs `SEED_CONFIRM_PROJECT`; optional `SEED_TARGET_ENV`, `SEED_EXPECT_KEY_FINGERPRINT`) and a key fingerprint logged at API boot and by the seed. Aligning Render's keys still needs dashboard access. |
+| #26, #27 | Dashboard-only (Render/Vercel env, Firebase Storage). Exact steps commented on the issues. |
+
+### Verification
+`build` (ui-tokens, contracts, backend-api, web-admin) ✅ · `lint`/`typecheck --workspaces` ✅ · `test --workspaces` ✅ (contracts 3 · ui-tokens 6 · backend 97 · web 14) · `test:scripts` 5 ✅ · `contracts:check` ✅ · compiled backend imports cleanly · Flutter `analyze --fatal-warnings` 0 issues, `test` 31 ✅, `build web --release` ✅.

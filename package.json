@@ -27,7 +27,8 @@
     "keys:dev": "npm run keys:dev -w backend-api",
     "seed:firebase": "npm run seed:firebase -w backend-api",
     "dev:backend": "npm run dev -w backend-api",
-    "dev:web": "npm run dev -w web-admin"
+    "dev:web": "npm run dev -w web-admin",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\""
   },
   "dependencies": {
     "firebase": "^13.4.0"

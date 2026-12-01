@@ -76,6 +76,8 @@ export const RegisterDeviceRequestSchema = z
     public_key_spki_b64: z.string().trim().min(32).max(2048),
     key_algorithm: z.literal('ES256'),
     biometric_bound: z.boolean(),
+    /** FCM registration token; lets the backend deliver push notifications to this device. */
+    fcm_token: z.string().trim().min(20).max(4096).optional(),
   })
   .strict();
 

@@ -295,6 +295,10 @@ All errors use RFC 9457 Problem Details with an extra `code` field (see `03 §2.
 | `EMERGENCY_PHONE_NUMBER` (default `123`, verify with MoH) | ai-service, mobile | No |
 | `NEXT_PUBLIC_API_BASE_URL` | web | No |
 | `API_BASE_URL` (dart-define) | mobile | No |
+| `FCM_ENABLED` (default `true`; `false` disables push) | backend (push via the Firebase Admin credentials; tokens come from `devices.fcm_token`) | No |
+| `SMS_PROVIDER` (`none` default \| `twilio` \| `webhook`) | backend | No |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | backend (when `SMS_PROVIDER=twilio`) | **Yes** (token) |
+| `SMS_WEBHOOK_URL`, `SMS_WEBHOOK_TOKEN` | backend (when `SMS_PROVIDER=webhook`; receives `POST {to, message}`) | No / **Yes** (token) |
 
 ---
 

@@ -27,7 +27,12 @@ class PlatformServices {
           defaultTargetPlatform == TargetPlatform.windows ||
           defaultTargetPlatform == TargetPlatform.macOS);
 
-  static String defaultApiBaseUrl() {
+  /// Local-development fallback for `API_BASE_URL`. Release builds never fall back to localhost
+  /// (on a real phone `localhost`/`10.0.2.2` cannot work): they return '' so requests fail with the
+  /// friendly "can't reach the server" error instead of silently targeting the wrong host.
+  /// Release pipelines must pass `--dart-define(-from-file)` (checked by scripts/check-release-defines.mjs).
+  static String defaultApiBaseUrl({bool? releaseMode}) {
+    if (releaseMode ?? kReleaseMode) return '';
     if (kIsWeb) return 'http://localhost:4000';
     if (defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:4000';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +18,12 @@ Widget _host(Widget child) => ProviderScope(
   child: MaterialApp.router(
     locale: const Locale('ar'),
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        // material_ui ships its own MaterialLocalizations type (flutter_localizations' delegates
+        // no longer satisfy it), covering Material, Cupertino and widgets strings.
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     routerConfig: GoRouter(
       routes: <RouteBase>[
         GoRoute(
