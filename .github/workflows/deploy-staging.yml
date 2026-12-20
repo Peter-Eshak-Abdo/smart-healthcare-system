@@ -7,6 +7,7 @@ on:
 
 jobs:
   verify-and-deploy:
+    name: Verify & Deploy Staging
     runs-on: ubuntu-latest
     environment: staging
     steps:
@@ -17,21 +18,29 @@ jobs:
           cache: "npm"
       - run: npm ci
       - run: npm run contracts:check
+      - run: npm run tokens:contrast
       - run: npm run build -w @smarthealth/ui-tokens
       - run: npm run build -w @smarthealth/contracts
       - run: npm run build -w backend-api
       - run: npm run build -w web-admin
       - name: Deploy Firestore Rules & Indexes (Staging)
-        if: env.FIREBASE_SERVICE_ACCOUNT_STAGING != '' && env.FIREBASE_PROJECT_ID_STAGING != ''
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STAGING }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID_STAGING }}
         run: |
-          echo "$FIREBASE_SERVICE_ACCOUNT" > /tmp/firebase-sa.json
-          GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json npx --yes firebase-tools deploy --only firestore:rules,firestore:indexes --project "$FIREBASE_PROJECT_ID"
-          rm -f /tmp/firebase-sa.json
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$FIREBASE_PROJECT_ID" ]; then
+            echo "::notice::FIREBASE_SERVICE_ACCOUNT_STAGING or FIREBASE_PROJECT_ID_STAGING not set; skipping staging Firebase deploy."
+            exit 0
+          fi
+          echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
+          trap 'rm -f "$RUNNER_TEMP/firebase-sa.json"' EXIT
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json" npx --yes firebase-tools deploy --only firestore:rules,firestore:indexes --project "$FIREBASE_PROJECT_ID" --non-interactive
       - name: Trigger Render Staging Deploy
-        if: env.RENDER_DEPLOY_HOOK_STAGING != ''
         env:
           RENDER_DEPLOY_HOOK_STAGING: ${{ secrets.RENDER_DEPLOY_HOOK_STAGING }}
-        run: curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_STAGING"
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_STAGING" ]; then
+            echo "::notice::RENDER_DEPLOY_HOOK_STAGING not set; skipping Render staging deploy hook."
+            exit 0
+          fi
+          curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_STAGING"

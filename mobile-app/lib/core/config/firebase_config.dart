@@ -42,6 +42,8 @@ class FirebaseConfig {
       clean(const String.fromEnvironment('FIREBASE_AUTH_EMULATOR_HOST'));
 
   static bool _initialized = false;
+  static bool _emulatorConfigured = false;
+  static Future<void>? _initFuture;
 
   static bool get isInitialized => _initialized;
 
@@ -63,34 +65,49 @@ class FirebaseConfig {
     );
   }
 
-  static Future<void> initializeSafely() async {
-    if (_initialized || Firebase.apps.isNotEmpty) {
-      _initialized = true;
+  /// Ensures `useAuthEmulator` is attached strictly BEFORE any persisted auth state / token call
+  /// (critical on Flutter Web reloads where IndexedDB holds a cached emulator session).
+  static Future<void> _configureAuthEmulatorIfNeeded() async {
+    if (_emulatorConfigured || !authEmulatorHost.contains(':')) return;
+    final List<String> parts = authEmulatorHost.split(':');
+    final String host = parts.first.trim();
+    final int port = int.tryParse(parts.last.trim()) ?? 9099;
+    if (host.isEmpty) return;
+    await FirebaseAuth.instance.useAuthEmulator(host, port);
+    _emulatorConfigured = true;
+  }
+
+  static Future<void> initializeSafely() {
+    return _initFuture ??= _doInitialize();
+  }
+
+  static Future<void> _doInitialize() async {
+    if (_initialized && (!authEmulatorHost.contains(':') || _emulatorConfigured)) {
       return;
     }
     try {
-      final FirebaseOptions? opts = _explicitOptions;
-      if (opts != null) {
-        await Firebase.initializeApp(options: opts);
-      } else {
-        await Firebase.initializeApp();
+      if (Firebase.apps.isEmpty) {
+        final FirebaseOptions? opts = _explicitOptions;
+        if (opts != null) {
+          await Firebase.initializeApp(options: opts);
+        } else {
+          await Firebase.initializeApp();
+        }
       }
-      if (authEmulatorHost.contains(':')) {
-        final List<String> parts = authEmulatorHost.split(':');
-        await FirebaseAuth.instance.useAuthEmulator(
-          parts.first,
-          int.tryParse(parts.last) ?? 9099,
-        );
-      }
+      // Always attach Auth emulator before reading currentUser or refreshing persisted tokens.
+      await _configureAuthEmulatorIfNeeded();
       _initialized = true;
     } catch (_) {
       // Allows widget tests and offline emergency card access without native Firebase config.
       _initialized = false;
+      _initFuture = null;
     }
   }
 
   static bool get isSignedIn {
-    if (!_initialized && Firebase.apps.isEmpty) return false;
+    if (!_initialized || (authEmulatorHost.contains(':') && !_emulatorConfigured)) {
+      return false;
+    }
     try {
       return FirebaseAuth.instance.currentUser != null;
     } catch (_) {
@@ -99,6 +116,7 @@ class FirebaseConfig {
   }
 
   static Future<String?> currentIdToken({bool forceRefresh = false}) async {
+    await initializeSafely();
     if (!_initialized && Firebase.apps.isEmpty) return null;
     try {
       return await FirebaseAuth.instance.currentUser?.getIdToken(forceRefresh);
@@ -124,6 +142,7 @@ class FirebaseConfig {
   static Future<void> signOut() async {
     if (!_initialized && Firebase.apps.isEmpty) return;
     try {
+      await _configureAuthEmulatorIfNeeded();
       await FirebaseAuth.instance.signOut();
     } catch (_) {}
   }

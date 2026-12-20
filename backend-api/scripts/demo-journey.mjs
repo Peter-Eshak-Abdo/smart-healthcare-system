@@ -42,13 +42,17 @@ function apiKey() {
   if (!m) throw new Error('Set FIREBASE_WEB_API_KEY');
   return m[1].trim().replace(/[,;]+$/, '').replace(/^["']|["']$/g, '');
 }
-const KEY = apiKey();
+const EMU = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '';
+const KEY = EMU ? 'fake-api-key' : apiKey();
+const IDT = EMU
+  ? `http://${EMU}/identitytoolkit.googleapis.com/v1`
+  : 'https://identitytoolkit.googleapis.com/v1';
 
 const log = (icon, msg) => console.log(`${icon}  ${msg}`);
 const uuid = () => crypto.randomUUID();
 
 async function signIn(email) {
-  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${KEY}`, {
+  const r = await fetch(`${IDT}/accounts:signInWithPassword?key=${KEY}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password: PASSWORD, returnSecureToken: true }),

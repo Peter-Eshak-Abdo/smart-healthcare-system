@@ -29,7 +29,7 @@ jobs:
       - run: npm run build
 
   contracts:
-    name: OpenAPI & Security Rules Check
+    name: OpenAPI & Design Tokens Check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -41,6 +41,7 @@ jobs:
       - run: npm run contracts:openapi
       - run: npm run contracts:check
       - run: git diff --exit-code packages/contracts/openapi/smarthealth.v1.yaml
+      - run: npm run tokens:contrast
 
   flutter:
     name: Flutter 6-Platform (analyze, test, web build)
@@ -53,21 +54,16 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          # Pinned to the version the team develops/tests with. Floating "stable" pulled in a
-          # newer SDK that deprecates package:flutter/material.dart (29 infos -> red CI).
           flutter-version: 3.47.5
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
-      # Warnings/errors fail the build; SDK deprecation *infos* are tracked separately.
       - run: flutter analyze --fatal-warnings --no-fatal-infos
       - run: flutter test
       - run: flutter build web --release
 
   flutter-apple:
     name: Flutter iOS/macOS (no-codesign build)
-    # Needs a macOS runner (issue #25). Runs on main and on demand only, and is non-blocking until it has
-    # been proven on a real runner; codesigning/provisioning stays a manual release step.
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     continue-on-error: true

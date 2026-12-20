@@ -51,10 +51,13 @@ export default function DoctorDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div
+        className="sh-portal-hero sh-bento-enter flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6"
+        style={{ animationDelay: '0ms' }}
+      >
         <div>
           <h1 className="text-2xl font-bold text-foreground">{tDoc('welcome')}</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             {isEn
               ? 'Active patient grants, daily prescriptions, and quick chart search'
               : 'الأذون النشطة، روشتات اليوم، والوصول السريع لملفات المرضى'}
@@ -62,46 +65,64 @@ export default function DoctorDashboardPage() {
         </div>
         <Link
           href={`${prefix}/doctor/access/redeem` as never}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-sm"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition hover:opacity-95 active:scale-[0.98]"
         >
-          <KeyRound className="h-4 w-4" />
+          <KeyRound className="h-4 w-4 shrink-0" />
           <span>{tDoc('redeemCta')}</span>
         </Link>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className="sh-glass rounded-2xl p-5">
+        <div
+          className="sh-glass sh-bento-enter rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-primary/40"
+          style={{ animationDelay: '60ms' }}
+        >
           <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>{tDoc('activeGrants')}</span>
-            <Users className="h-4 w-4 text-primary" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-subtle text-primary">
+              <Users className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
-          <p className="clinical-num mt-2 text-3xl font-extrabold text-foreground">
+          <p className="clinical-num mt-3 text-3xl font-extrabold text-foreground">
             {patientsQuery.data?.data.length ?? 0}
           </p>
         </div>
 
-        <div className="sh-glass rounded-2xl p-5">
+        <div
+          className="sh-glass sh-bento-enter rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-ai/40"
+          style={{ animationDelay: '120ms' }}
+        >
           <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>{tDoc('rxToday')}</span>
-            <FileText className="h-4 w-4 text-primary" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ai-surface text-ai">
+              <FileText className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
-          <p className="clinical-num mt-2 text-3xl font-extrabold text-foreground">
+          <p className="clinical-num mt-3 text-3xl font-extrabold text-foreground">
             {issuedTodayCount}
           </p>
         </div>
 
-        <div className="sh-glass rounded-2xl p-5">
+        <div
+          className="sh-glass sh-bento-enter rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-warning/40"
+          style={{ animationDelay: '180ms' }}
+        >
           <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>{tDoc('expiringSoon')}</span>
-            <Clock className="h-4 w-4 text-warning" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-warning-surface text-warning">
+              <Clock className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
-          <p className="clinical-num mt-2 text-3xl font-extrabold text-foreground">
+          <p className="clinical-num mt-3 text-3xl font-extrabold text-foreground">
             {expiringSoon.length}
           </p>
         </div>
       </section>
 
-      <section className="sh-glass rounded-2xl p-5">
+      <section
+        className="sh-glass sh-bento-enter rounded-2xl p-5"
+        style={{ animationDelay: '240ms' }}
+      >
         <div className="relative">
           <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
           <input
@@ -109,7 +130,7 @@ export default function DoctorDashboardPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={tDoc('searchPlaceholder')}
-            className="w-full rounded-xl border border-border bg-background py-2.5 pe-4 ps-10 text-sm outline-none focus:ring-2 focus:ring-ring"
+            className="sh-field sh-field-focus w-full py-2.5 pe-4 ps-10 text-sm text-foreground"
           />
         </div>
 
@@ -120,7 +141,7 @@ export default function DoctorDashboardPage() {
         )}
 
         {expiringSoon.length > 0 && (
-          <div className="mt-4 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-warning dark:text-warning">
+          <div className="mt-4 rounded-xl border border-warning/40 bg-warning-surface p-3 text-xs text-warning">
             <div className="flex items-center gap-2 font-bold">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>
@@ -145,20 +166,21 @@ export default function DoctorDashboardPage() {
               }
             />
           ) : (
-            (patientsQuery.data?.data ?? []).map((p) => (
+            (patientsQuery.data?.data ?? []).map((p, idx) => (
               <Link
                 key={p.patient_id}
                 href={`${prefix}/doctor/patients/${p.patient_id}` as never}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-4 transition hover:border-primary/40 hover:bg-accent/30"
+                style={{ animationDelay: `${Math.min(idx * 40, 280)}ms` }}
+                className="sh-bento-enter flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/80 p-4 transition hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent/30"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="font-bold text-foreground">{p.full_name}</p>
                   <p className="clinical-num mt-0.5 font-mono text-xs text-muted-foreground">
                     <bdi>{p.mrn}</bdi> · {p.age} · {p.sex}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <ShieldAlert className="h-3.5 w-3.5 text-primary" />
+                  <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-primary" />
                   <span>{formatCairoDateTime(p.grant.expires_at, locale)}</span>
                 </div>
               </Link>

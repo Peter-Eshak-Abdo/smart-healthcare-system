@@ -19,6 +19,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
 import 'home_bento.dart';
 import '../../../core/widgets/sh_motion.dart';
+import '../../../core/widgets/sh_surfaces.dart';
 import '../../../core/widgets/countdown_ring.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -566,7 +567,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
               title: l10n.patientRxTitle,
               child: Column(
                 children: <Widget>[
-                  if (_prescriptions.isEmpty) _Muted(l10n.patientNoRx),
+                  if (_prescriptions.isEmpty)
+                    ShEmptyState(
+                      icon: Icons.receipt_long_outlined,
+                      title: _ar ? 'مفيش روشتات حالياً' : 'No prescriptions yet',
+                      subtitle: l10n.patientNoRx,
+                      compact: true,
+                    ),
                   for (final Json rx in _prescriptions)
                     _RxCard(
                       rx: rx,
@@ -585,7 +592,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
               title: l10n.patientDoctorsTitle,
               child: Column(
                 children: <Widget>[
-                  if (_grants.isEmpty) _Muted(l10n.patientNoDoctors),
+                  if (_grants.isEmpty)
+                    ShEmptyState(
+                      icon: Icons.medical_services_outlined,
+                      title: _ar ? 'مفيش دكاترة بصلاحية حالياً' : 'No active doctor grants',
+                      subtitle: l10n.patientNoDoctors,
+                      compact: true,
+                    ),
                   for (final Json g in _grants)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -614,7 +627,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
               title: l10n.patientAccessLogTitle,
               child: Column(
                 children: <Widget>[
-                  if (_accessLog.isEmpty) _Muted(l10n.patientNoAccessLog),
+                  if (_accessLog.isEmpty)
+                    ShEmptyState(
+                      icon: Icons.verified_user_outlined,
+                      title: _ar ? 'ملفك في أمان' : 'Your record is untouched',
+                      subtitle: l10n.patientNoAccessLog,
+                      compact: true,
+                    ),
                   for (final Json e in _accessLog.take(8))
                     ListTile(
                       dense: true,

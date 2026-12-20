@@ -10,7 +10,7 @@ const ROLES = [
   {
     email: 'mona.patient@smarthealth.eg',
     home: '/patient',
-    pages: ['/patient', '/patient/prescriptions', '/patient/history', '/patient/access', '/patient/contacts', '/patient/assistant'],
+    pages: ['/patient', '/patient/prescriptions', '/patient/history', '/patient/access', '/patient/contacts', '/patient/assistant', '/patient/scanner'],
     forbidden: '/admin',
   },
   {
@@ -75,11 +75,15 @@ for (const role of ROLES) {
     await page.waitForURL(new RegExp(`${role.home}$`));
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 
-    for (const width of [1280, 390]) {
-      await page.setViewportSize({ width, height: 860 });
+    for (const vp of [
+      { width: 1440, height: 900 },
+      { width: 768, height: 1024 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(vp);
       for (const p of role.pages) await audit(page, p, problems);
     }
-    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     // English locale renders LTR on the home page.
     await page.goto(`/en${role.home}`);

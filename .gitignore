@@ -13,16 +13,10 @@ node_modules/
 *firebase-adminsdk*.json
 service-account*.json
 
-# AI models & large artifacts
-ai-service/models/*.onnx
-ai-service/models/*.pt
-ai-service/.venv/
-ai-service/__pycache__/
+# Build & cache directories
+.firebase/
 **/__pycache__/
 *.pyc
-.mypy_cache/
-.pytest_cache/
-.ruff_cache/
 
 # Next.js / Web
 web-admin/.next/

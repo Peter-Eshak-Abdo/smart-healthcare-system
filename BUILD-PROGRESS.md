@@ -391,3 +391,66 @@ Verified signed in in a real browser: doctor (dashboard, patients, redeem, chart
 
 ### Verification
 Builds (tokens, contracts, backend, web-admin) ✅ · `contracts:check` ✅ · compiled backend boots, 0 `ERR_MODULE_NOT_FOUND` ✅ · lint/typecheck 0 errors ✅ · tests: contracts 3, ui-tokens 6, backend 109, web 65 ✅ · `stitch:sync` 0 pending ✅ · Flutter analyze 0 issues, 83 tests ✅, `build web --release` ✅.
+
+
+---
+
+## Final Master Delivery — 2026-12-20
+
+Completed all 7 delivery phases cleanly across repo hygiene, real Egyptian drug & synthetic scale dataset, Google Stitch sync, Web Admin UI/UX polish, Flutter multi-platform polish + Android release APK build, live E2E multi-viewport QA, and production Firebase Hosting deployment.
+
+### Phase 1 — Repo Deep Cleanup & GitHub Polish
+- Deleted obsolete stray directory `smart-healthcare-systemai-service/` and obsolete `.agents/rules/50-ai-python.md`.
+- Removed tracked `.firebase/` cache (`git rm -r --cached .firebase`) and added `.firebase/` to `.gitignore`.
+- Cleaned Python/`ai-service` references from `README.md`, `.gitignore`, `.pre-commit-config.yaml`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.agents/rules/15-boundaries.md`, and `.agents/workflows/verify-stage.md`.
+- Upgraded root `README.md` (Mermaid architecture diagram, CI/license/stack badges, live Vercel/Render/Firebase/APK URLs, quick-start, 5-role demo walkthrough).
+- Added `LICENSE` (MIT), `SECURITY.md`, `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`.
+- Fixed broken step-level `env.*` conditionals in `.github/workflows/{deploy-prod,deploy-staging,nightly}.yml` and added Flutter Web Hosting + Storage rules deploy steps to `deploy-prod.yml`.
+
+### Phase 2 — Real Egyptian Drug Dataset & Synthetic Scale Seeding
+- **1,550 real Egyptian EDA-registered medications** in `egypt-drugs-dataset.json` & `drugs-dataset.json` + **35 DDI rules & 6 cross-reactivity rules** + **15 triage entries** (1,600 docs in hybrid BM25 index).
+- Verified `npm run ai:index -w backend-api`, `npm run seed:dry-run` (**9,432 / 20,000 Spark daily writes = 47.2%**; **1,000 AES-256-GCM National ID round-trips**; **400 Ed25519 Rx signatures verified**).
+- Added emulator support (`FIREBASE_AUTH_EMULATOR_HOST`) to `backend-api/scripts/demo-journey.mjs`.
+- Verified `docs/DEMO-ACCOUNTS.md` covers all 20 interactive demo accounts across all 5 roles.
+
+### Phase 3 — Google Stitch Sync (`1437344202955287653`)
+- Verified all 30 screens + Design System live in Stitch via `StitchMCP`.
+- Mapped screen `09` (`Smart Vision Scanner`) to the real web and Flutter screens in `stitch.config.json`.
+- `npm run stitch:sync -- --accept`: **Up to date — 0 pending changes (30 screens, tokens `c4f1afaf`)**.
+- `npm run tokens:contrast`: **20/20 WCAG contrast checks passed** across Light, Dark, Emergency Tier E, and Sunlight AAA.
+
+### Phase 4 — Web Admin UI/UX Polish (`web-admin/`)
+- Added `.sh-bento-enter` staggered entrance animations and upgraded Doctor Dashboard hero/KPI/card polish.
+- Added localized Arabic/English severity pill badges (`ممنوع` / `خطير` / `متوسط` / `بسيط` / `معلومة`) to `SafetyAlertBanner` with zero clipping/overflow at `390px` and `1440px` RTL.
+- Redesigned Patient Prescriptions (`/patient/prescriptions`) with `RxAuthenticitySeal`, live 10-minute `CountdownRing` + expired blur/regenerate state, and real AI Egyptian Arabic Explainer wired to `GET /v1/patients/me/prescriptions/:prescriptionId/explain`.
+- **Critical production bug fixed:** Chromium 158's `Element.prototype.scrollIntoView()` returns a `Promise`; `useEffect(() => endRef.current?.scrollIntoView(...))` returned that `Promise` as React's cleanup function and crashed `/patient/assistant` with `TypeError: i is not a function`. Wrapped in a block body so it returns `void`.
+- **Layout bug fixed:** Fixed `4px` horizontal overflow on `/patient/assistant` at `390px` (`min-w-0 flex-1` on input row).
+
+### Phase 5 — Flutter Multi-Platform Polish (`mobile-app/`)
+- Fixed **Flutter Web emulator reload auth order** in `FirebaseConfig` (single `_initFuture` guard + `_emulatorConfigured` tracking so `useAuthEmulator` always runs strictly before any `currentUser` or `getIdToken` call).
+- Added reusable `ShEmptyState` and `ShSkeletonCard` in `sh_surfaces.dart`.
+- Upgraded `PatientHistoryScreen` (timeline header, count pill, skeleton loading, rich empty state, enhanced encounter cards), `EmergencyContactsScreen`, and `PatientHomeScreen` empty states.
+- Built **Android release APK** (`app-release.apk`, **79.7 MB**) with clean prod defines and staged to `mobile-app/build/web/downloads/smarthealth.apk` (gitignored, fixes #29).
+- Note on **Windows desktop build** (`flutter build windows --release`): host VS 2019 Build Tools lacks `atlstr.h` (C++ ATL component required by `flutter_secure_storage_windows`) and has a stale JDK 25 path in `jni`; noted for host toolchain setup.
+
+### Phase 6 — Live End-to-End Multi-Viewport QA
+Stack: Firebase Auth (`:9099`) + Firestore (`:8080`) emulators (`firebase-tools@14.27.0`), `backend-api` (`:4000`, seeded + `demo-journey.mjs`), `web-admin` production build (`:3000`), Chromium 158.
+
+| Suite | Result |
+|---|---|
+| `node e2e/auth-api.e2e.mjs` | **17/17 passed** |
+| `node e2e/live-roles.e2e.mjs` (Patient → Doctor → Pharmacist → Paramedic → Admin) | **57/57 passed** |
+| Playwright `auth-flow.spec.ts` | **9/9 passed** |
+| Playwright `patient-journey.spec.ts` (record, Rx + step-up QR, history, contacts, AI + `123`) | **5/5 passed** |
+| Playwright `portals-audit.spec.ts` (all 5 roles × `1440×900`, `768×1024`, `390×844`, RTL/LTR, RBAC) | **5/5 passed** (0 console errors, 0 raw keys, 0 overflow) |
+| Playwright `status-pages.spec.ts` | **5/5 passed** |
+| Deep live checks (Rx AI Explainer, Calm-Crisis `tel:08008880700` with 0 API calls, Doctor `@390px` RTL) | **Passed** (`Total errors: 0`) |
+
+### Phase 7 — Final Verification Gate & Release
+- `npm run build` (`ui-tokens` → `contracts` → `backend-api` → `web-admin`) ✅
+- `npm run contracts:openapi && npm run contracts:check` ✅
+- `npm run lint` (0 errors) & `npm run typecheck` (0 errors) ✅
+- Tests: `ui-tokens` 6/6 · `contracts` 3/3 · `backend-api` 113/113 · `web-admin` 65/65 · `test:scripts` 5/5 ✅
+- `npm run stitch:sync` (`0 pending changes`) & `npm run tokens:contrast` (20/20 WCAG checks passed) ✅
+- `node backend-api/dist/main.js` smoke test: `/health` & `/v1/health` HTTP 200 (0 `ERR_MODULE_NOT_FOUND`) ✅
+- Flutter: `gen-l10n` · `analyze --fatal-warnings --no-fatal-infos` (0 issues) · `test` (83/83) · `build web --release` · `build apk --release` (79.7 MB) ✅

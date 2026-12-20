@@ -7,20 +7,35 @@ on:
 
 jobs:
   audit-and-dast:
+    name: Audit Chain & OWASP ZAP
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Check SHA-256 Audit Chain Integrity
-        if: env.STAGING_API_URL != '' && env.ADMIN_SERVICE_TOKEN != ''
         env:
           STAGING_API_URL: ${{ secrets.STAGING_API_URL }}
           ADMIN_SERVICE_TOKEN: ${{ secrets.ADMIN_SERVICE_TOKEN }}
         run: |
+          if [ -z "$STAGING_API_URL" ] || [ -z "$ADMIN_SERVICE_TOKEN" ]; then
+            echo "::notice::STAGING_API_URL or ADMIN_SERVICE_TOKEN not set; skipping audit-chain check."
+            exit 0
+          fi
           curl -fsSL "$STAGING_API_URL/v1/admin/audit-integrity" \
             -H "Authorization: Bearer $ADMIN_SERVICE_TOKEN" \
             -H "X-Client: ci/1.0.0" | grep -q '"status":"ok"'
+      - name: Prepare OWASP ZAP Target
+        id: zap
+        env:
+          STAGING_WEB_URL: ${{ secrets.STAGING_WEB_URL }}
+        run: |
+          if [ -n "$STAGING_WEB_URL" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::STAGING_WEB_URL not set; skipping OWASP ZAP baseline scan."
+          fi
       - name: OWASP ZAP Baseline (Staging Web)
-        if: env.STAGING_WEB_URL != ''
+        if: steps.zap.outputs.enabled == 'true'
         uses: zaproxy/action-baseline@v0.12.0
         with:
           target: ${{ secrets.STAGING_WEB_URL }}

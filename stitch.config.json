@@ -338,9 +338,13 @@
     "09": {
       "name": "Smart Vision Scanner",
       "src": "09._smart_vision_scanner",
-      "web": [],
-      "mobile": [],
-      "status": "no-existing-screen"
+      "web": [
+        "web-admin/app/[locale]/(patient)/patient/scanner/page.tsx",
+        "web-admin/app/[locale]/(patient)/patient/scanner/VisionResult.tsx"
+      ],
+      "mobile": [
+        "mobile-app/lib/features/patient/presentation/smart_vision_screen.dart"
+      ]
     },
     "10": {
       "name": "Emergency Contacts & Privacy",

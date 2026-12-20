@@ -297,9 +297,17 @@ class _EmergencyContactsScreenState extends ConsumerState<EmergencyContactsScree
         ),
         const SizedBox(height: 12),
         if (_error != null) ShProblemCard(error: _error!, onRetry: _load),
-        if (_loading) const Center(child: CircularProgressIndicator()),
+        if (_loading) ...const <Widget>[
+          ShSkeletonCard(height: 108),
+          ShSkeletonCard(height: 108),
+        ],
         if (!_loading && _contacts.isEmpty && _error == null)
-          ShGlassCard(child: Text(l10n.contactNone, style: TextStyle(color: colors.mutedForeground))),
+          ShEmptyState(
+            icon: Icons.contact_phone_outlined,
+            title: ar ? 'مفيش أرقام طوارئ لسه' : 'No emergency contacts yet',
+            subtitle: l10n.contactNone,
+            compact: true,
+          ),
         if (_contacts.isNotEmpty)
           ReorderableListView.builder(
             key: const Key('contacts-list'),

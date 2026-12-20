@@ -52,6 +52,7 @@ test('prescriptions: statuses, details and a pickup QR behind step-up', async ({
 test('history and who-opened-my-record are populated', async ({ page }) => {
   await login(page);
   await page.goto('/patient/history');
+  await expect(page.getByTestId('visit').first()).toBeVisible();
   expect(await page.getByTestId('visit').count()).toBeGreaterThanOrEqual(2);
   await expect(page.getByTestId('history-page')).toContainText('I10');
 

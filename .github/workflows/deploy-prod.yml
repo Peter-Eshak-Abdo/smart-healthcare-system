@@ -8,6 +8,7 @@ on:
 
 jobs:
   release-gate:
+    name: Verify & Deploy Production
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -16,25 +17,67 @@ jobs:
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.5
+          cache: true
       - run: npm ci
       - run: npm run build -w @smarthealth/ui-tokens
       - run: npm run build -w @smarthealth/contracts
       - run: npm run lint --workspaces
       - run: npm run typecheck --workspaces
       - run: npm run test --workspaces
+      - run: npm run test:scripts
       - run: npm run contracts:check
+      - run: npm run tokens:contrast
       - run: npm run build
-      - name: Deploy Firestore Rules & Indexes (Production)
-        if: env.FIREBASE_SERVICE_ACCOUNT_PROD != '' && env.FIREBASE_PROJECT_ID_PROD != ''
+      - name: Build Flutter Web (Production)
+        env:
+          FLUTTER_DART_DEFINES_JSON: ${{ secrets.FLUTTER_DART_DEFINES_JSON }}
+        working-directory: mobile-app
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          flutter analyze --fatal-warnings --no-fatal-infos
+          flutter test
+          if [ -n "$FLUTTER_DART_DEFINES_JSON" ]; then
+            echo "$FLUTTER_DART_DEFINES_JSON" > "$RUNNER_TEMP/defines.json"
+            node ../scripts/check-release-defines.mjs "$RUNNER_TEMP/defines.json"
+            flutter build web --release --dart-define-from-file="$RUNNER_TEMP/defines.json"
+            rm -f "$RUNNER_TEMP/defines.json"
+          else
+            echo "::warning::FLUTTER_DART_DEFINES_JSON secret is not set; skipping production Flutter Web Hosting deploy."
+            flutter build web --release
+          fi
+      - name: Deploy Firebase (Firestore Rules, Indexes, Storage Rules & Hosting)
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PROD }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID_PROD }}
+          HAS_FLUTTER_DEFINES: ${{ secrets.FLUTTER_DART_DEFINES_JSON != '' }}
         run: |
-          echo "$FIREBASE_SERVICE_ACCOUNT" > /tmp/firebase-sa.json
-          GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json npx --yes firebase-tools deploy --only firestore:rules,firestore:indexes --project "$FIREBASE_PROJECT_ID"
-          rm -f /tmp/firebase-sa.json
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$FIREBASE_PROJECT_ID" ]; then
+            echo "::notice::FIREBASE_SERVICE_ACCOUNT_PROD or FIREBASE_PROJECT_ID_PROD not set; skipping Firebase deploy."
+            exit 0
+          fi
+          echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
+          trap 'rm -f "$RUNNER_TEMP/firebase-sa.json"' EXIT
+          TARGETS="firestore:rules,firestore:indexes"
+          if GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json" npx --yes firebase-tools deploy --only storage --project "$FIREBASE_PROJECT_ID" --non-interactive; then
+            echo "Storage rules deployed."
+          else
+            echo "::warning::Storage rules deploy failed (verify Firebase Storage is enabled in console)."
+          fi
+          if [ "$HAS_FLUTTER_DEFINES" = "true" ]; then
+            TARGETS="${TARGETS},hosting"
+          fi
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json" npx --yes firebase-tools deploy --only "$TARGETS" --project "$FIREBASE_PROJECT_ID" --non-interactive
       - name: Trigger Render Production Deploy
-        if: env.RENDER_DEPLOY_HOOK_PROD != ''
         env:
           RENDER_DEPLOY_HOOK_PROD: ${{ secrets.RENDER_DEPLOY_HOOK_PROD }}
-        run: curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_PROD"
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_PROD" ]; then
+            echo "::notice::RENDER_DEPLOY_HOOK_PROD not set; skipping Render deploy hook."
+            exit 0
+          fi
+          curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_PROD"

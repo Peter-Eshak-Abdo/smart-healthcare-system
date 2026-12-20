@@ -42,7 +42,9 @@ export default function PatientAssistantPage() {
   const [pickSpecialty, setPickSpecialty] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [messages, busy]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages, busy]);
 
   const deliver = async (q: string) => {
     setBusy(true);
@@ -158,7 +160,7 @@ export default function PatientAssistantPage() {
                       : 'idle'
             }
           />
-          <div>
+          <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold text-foreground">{t('title')}</h1>
             <p className="text-sm text-muted-foreground">{t('intro')}</p>
           </div>
@@ -256,20 +258,20 @@ export default function PatientAssistantPage() {
 
       {error ? <ProblemAlert error={error} onRetry={pending ? () => void deliver(pending) : undefined} /> : null}
 
-      <form onSubmit={send} className="flex gap-2">
+      <form onSubmit={send} className="flex min-w-0 gap-2">
         <input
           id="assistant-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={t('placeholder')}
           maxLength={2000}
-          className="flex-1 rounded-2xl border border-input bg-card px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
+          className="min-w-0 flex-1 rounded-2xl border border-input bg-card px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
         />
         <button
           type="submit"
           disabled={busy || !text.trim()}
           data-testid="assistant-send"
-          className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50 sm:px-5"
         >
           <Send className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
           {t('send')}

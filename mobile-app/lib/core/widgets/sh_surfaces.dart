@@ -178,3 +178,144 @@ class ShCanvas extends StatelessWidget {
     );
   }
 }
+
+/// Polished empty state with glassy icon halo, Egyptian Arabic / English guidance, and optional CTA.
+class ShEmptyState extends StatelessWidget {
+  const ShEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.action,
+    this.compact = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget? action;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final ShColors colors = context.shColors;
+    final double iconSize = compact ? 22 : 30;
+    final double haloSize = compact ? 44 : 68;
+    final Widget body = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          width: haloSize,
+          height: haloSize,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: colors.primary.withValues(alpha: 0.12),
+            border: Border.all(color: colors.primary.withValues(alpha: 0.25)),
+          ),
+          child: Icon(icon, size: iconSize, color: colors.primary),
+        ),
+        SizedBox(height: compact ? 10 : 14),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: compact ? 13.5 : 15,
+            fontWeight: FontWeight.w700,
+            color: colors.foreground,
+          ),
+        ),
+        if (subtitle != null && subtitle!.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 6),
+          Text(
+            subtitle!,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: compact ? 12 : 13,
+              height: 1.5,
+              color: colors.mutedForeground,
+            ),
+          ),
+        ],
+        if (action != null) ...<Widget>[
+          SizedBox(height: compact ? 12 : 16),
+          action!,
+        ],
+      ],
+    );
+    return ShGlassCard(
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: compact ? 14 : 20,
+        vertical: compact ? 16 : 26,
+      ),
+      child: Center(child: body),
+    );
+  }
+}
+
+/// Subtle loading placeholder card matching ShGlassCard dimensions.
+class ShSkeletonCard extends StatelessWidget {
+  const ShSkeletonCard({super.key, this.height = 104});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final ShColors colors = context.shColors;
+    final Color bar = colors.foreground.withValues(alpha: 0.08);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ShGlassCard(
+        padding: const EdgeInsetsDirectional.all(16),
+        child: SizedBox(
+          height: height - 32,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(color: bar, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        FractionallySizedBox(
+                          widthFactor: 0.58,
+                          child: Container(
+                            height: 12,
+                            decoration: BoxDecoration(color: bar, borderRadius: BorderRadius.circular(6)),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        FractionallySizedBox(
+                          widthFactor: 0.36,
+                          child: Container(
+                            height: 10,
+                            decoration: BoxDecoration(color: bar, borderRadius: BorderRadius.circular(6)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              FractionallySizedBox(
+                widthFactor: 0.85,
+                child: Container(
+                  height: 10,
+                  decoration: BoxDecoration(color: bar, borderRadius: BorderRadius.circular(6)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

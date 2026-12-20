@@ -5,10 +5,10 @@ import '../../../core/providers/app_providers.dart';
 import '../../../core/security/confirm_identity.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/problem_card.dart';
-import '../../../l10n/app_localizations.dart';
-import '../data/patient_repository.dart';
 import '../../../core/widgets/sh_motion.dart';
 import '../../../core/widgets/sh_surfaces.dart';
+import '../../../l10n/app_localizations.dart';
+import '../data/patient_repository.dart';
 
 class PatientHistoryScreen extends ConsumerStatefulWidget {
   const PatientHistoryScreen({super.key});
@@ -22,6 +22,7 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
   String _filter = 'all';
   List<Map<String, Object?>> _items = const <Map<String, Object?>>[];
   bool _loading = true;
+  Object? _error;
 
   PatientRepository get _repo => PatientRepository(
         api: ref.read(apiClientProvider),
@@ -33,8 +34,6 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
     super.initState();
     _load();
   }
-
-  Object? _error;
 
   Future<void> _load() async {
     setState(() {
@@ -71,7 +70,12 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
     }
   }
 
-  Widget _encounterCard(BuildContext context, Map<String, Object?> item, AppLocalizations l10n) {
+  Widget _encounterCard(
+    BuildContext context,
+    Map<String, Object?> item,
+    AppLocalizations l10n,
+    int index,
+  ) {
     final ShColors colors = context.shColors;
     final bool ar = Localizations.localeOf(context).languageCode != 'en';
     final String id = item['id']?.toString() ?? '';
@@ -85,28 +89,67 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
         ? (item['diagnoses']! as List<Object?>).map(m).toList()
         : const <Map<String, Object?>>[];
     final int rxCount = item['prescription_ids'] is List ? (item['prescription_ids']! as List<Object?>).length : 0;
-    final Widget card = Card(
-      margin: const EdgeInsetsDirectional.only(bottom: 12),
-      child: Padding(
+
+    final Widget card = Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 12),
+      child: ShGlassCard(
         padding: const EdgeInsetsDirectional.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(Icons.event_note_outlined, color: colors.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(m(item['doctor'])['name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: (restricted ? colors.warning : colors.primary).withValues(alpha: 0.14),
+                  ),
+                  child: Icon(
+                    restricted ? Icons.lock_outline : Icons.medical_information_outlined,
+                    size: 20,
+                    color: restricted ? colors.warning : colors.primary,
+                  ),
                 ),
-                Text(when, style: TextStyle(color: colors.mutedForeground)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        m(item['doctor'])['name']?.toString() ?? '',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      if ((m(item['facility'])['name']?.toString() ?? '').isNotEmpty)
+                        Text(
+                          m(item['facility'])['name']?.toString() ?? '',
+                          style: TextStyle(color: colors.mutedForeground, fontSize: 12),
+                        ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: colors.foreground.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    when,
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      color: colors.mutedForeground,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 2),
-            Text(m(item['facility'])['name']?.toString() ?? '', style: TextStyle(color: colors.mutedForeground, fontSize: 12.5)),
             if (restricted)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: 10),
                 child: ShStatusPill(
                   label: ar ? 'زيارة مقيّدة — مخفية' : 'Restricted visit — hidden',
                   icon: Icons.lock_outline,
@@ -114,7 +157,7 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
                 ),
               ),
             if (diagnoses.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
@@ -130,13 +173,19 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
             ],
             if (rxCount > 0)
               Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text('${l10n.historyRxCount}: $rxCount', style: TextStyle(color: colors.mutedForeground, fontSize: 12.5)),
+                padding: const EdgeInsets.only(top: 8),
+                child: ShStatusPill(
+                  label: '${l10n.historyRxCount}: $rxCount',
+                  icon: Icons.receipt_long_outlined,
+                  tone: ShPillTone.info,
+                ),
               ),
-            if (id.isNotEmpty)
+            if (id.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 4),
+              const Divider(height: 16),
               SwitchListTile(
                 contentPadding: EdgeInsetsDirectional.zero,
-                title: Text(l10n.patientRestrictedToggle),
+                title: Text(l10n.patientRestrictedToggle, style: const TextStyle(fontSize: 13)),
                 value: restricted,
                 onChanged: (bool next) async {
                   try {
@@ -147,37 +196,44 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
                   }
                 },
               ),
+            ],
           ],
         ),
       ),
     );
+
     return ShStaggerIn(
-      index: 0,
+      index: index.clamp(0, 6),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             SizedBox(
-              width: 32,
+              width: 30,
               child: Column(
                 children: <Widget>[
                   Container(
-                    width: 16,
-                    height: 16,
-                    margin: const EdgeInsets.only(top: 18),
+                    width: 14,
+                    height: 14,
+                    margin: const EdgeInsets.only(top: 22),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: restricted ? colors.warning : colors.primary,
                       border: Border.all(color: colors.background, width: 3),
                       boxShadow: <BoxShadow>[
                         BoxShadow(
-                          color: (restricted ? colors.warning : colors.primary).withValues(alpha: 0.5),
+                          color: (restricted ? colors.warning : colors.primary).withValues(alpha: 0.45),
                           blurRadius: 8,
                         ),
                       ],
                     ),
                   ),
-                  Expanded(child: Container(width: 2, color: colors.border)),
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      color: colors.border.withValues(alpha: 0.8),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -191,6 +247,8 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final ShColors colors = context.shColors;
+    final bool ar = Localizations.localeOf(context).languageCode != 'en';
     final List<MapEntry<String, String>> filters = <MapEntry<String, String>>[
       MapEntry<String, String>('all', l10n.patientHistoryAll),
       MapEntry<String, String>('visits', l10n.patientHistoryVisits),
@@ -200,9 +258,27 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
 
     return Column(
       children: <Widget>[
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 4),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  ar ? 'الخط الزمني الطبي' : 'Medical Timeline',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+              if (!_loading && _error == null)
+                ShStatusPill(
+                  label: ar ? '${_items.length} سجل' : '${_items.length} items',
+                  icon: Icons.timeline_rounded,
+                ),
+            ],
+          ),
+        ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsetsDirectional.all(12),
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: filters
                 .map(
@@ -223,24 +299,46 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
         ),
         Expanded(
           child: _loading
-              ? const Center(child: CircularProgressIndicator())
+              ? ListView(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 100),
+                  children: const <Widget>[
+                    ShSkeletonCard(height: 126),
+                    ShSkeletonCard(height: 126),
+                    ShSkeletonCard(height: 112),
+                  ],
+                )
               : RefreshIndicator(
                   onRefresh: _load,
                   child: ListView(
                     key: const Key('history-list'),
-                    padding: const EdgeInsetsDirectional.all(12),
+                    padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 100),
                     children: <Widget>[
                       if (_error != null) ShProblemCard(error: _error!, onRetry: _load),
                       if (_error == null && _items.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            l10n.historyEmpty,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: context.shColors.mutedForeground),
+                          padding: const EdgeInsets.only(top: 24),
+                          child: ShEmptyState(
+                            icon: Icons.history_edu_outlined,
+                            title: ar ? 'لسه مفيش زيارات في الفلتر ده' : 'No records in this filter yet',
+                            subtitle: l10n.historyEmpty,
+                            action: OutlinedButton.icon(
+                              onPressed: _load,
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              label: Text(ar ? 'تحديث' : 'Refresh'),
+                            ),
                           ),
                         ),
-                      for (final Map<String, Object?> item in _items) _encounterCard(context, item, l10n),
+                      for (int i = 0; i < _items.length; i++)
+                        _encounterCard(context, _items[i], l10n, i),
+                      if (_items.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Text(
+                            ar ? 'كل زياراتك محمية ومشفّرة ومحدش يفتحها من غير إذنك.' : 'All visits are encrypted and access-controlled.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 12, color: colors.mutedForeground),
+                          ),
+                        ),
                     ],
                   ),
                 ),
