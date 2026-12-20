@@ -33,6 +33,8 @@ web-admin/test-results/
 # Backend
 backend-api/dist/
 backend-api/coverage/
+backend-api/scripts/seed/generated/
+backend-api/scripts/seed/source/
 
 # Contracts build
 packages/contracts/dist/

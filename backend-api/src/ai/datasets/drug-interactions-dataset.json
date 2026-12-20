@@ -9,8 +9,12 @@
       "mechanism_ar": "الإيبوبروفين مع الوارفارين يضاعف خطر النزيف المعوي والداخلي بشكل خطير.",
       "management_en": "Avoid concurrent use. Prefer Paracetamol (<=2g/day) for pain/fever and monitor INR.",
       "management_ar": "ممنوع الجمع بينهما. البديل الآمن للألم هو باراسيتامول بجرعة محدودة مع متابعة سيولة الدم (INR).",
-      "alternatives_en": ["Paracetamol (Panadol/Abimol)"],
-      "alternatives_ar": ["باراسيتامول (بنادول أو أبيمول)"]
+      "alternatives_en": [
+        "Paracetamol (Panadol/Abimol)"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول (بنادول أو أبيمول)"
+      ]
     },
     {
       "rule_id": "DDI-WARF-DICLO-01",
@@ -21,8 +25,12 @@
       "mechanism_ar": "ديكلوفيناك مع وارفارين يرفع احتمالية النزيف الحاد بشكل خطير جداً.",
       "management_en": "Contraindicated. Substitute with Paracetamol and consult prescribing physician.",
       "management_ar": "تداخل خطير ممنوع. استبدل المسكن بباراسيتامول بعد مراجعة الطبيب.",
-      "alternatives_en": ["Paracetamol"],
-      "alternatives_ar": ["باراسيتامول"]
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
     },
     {
       "rule_id": "DDI-WARF-ASP-01",
@@ -30,11 +38,15 @@
       "ingredient_b": "ING-ASPIRIN",
       "severity": "major",
       "mechanism_en": "Dual anticoagulant + antiplatelet therapy significantly increases bleeding risk unless specifically indicated.",
-      "mechanism_ar": "الجمع بين الوارفارين والأسبرين يزيد احتمالية النزيف بشكل ملحوظ.",
+      "mechanism_ar": "الجمع بين الوارفارين (ماريفان) والأسبرين (أسبوسيد) يزيد احتمالية النزيف بشكل ملحوظ.",
       "management_en": "Use only under explicit cardiologist supervision with PPI gastroprotection and frequent INR checks.",
       "management_ar": "لا يستخدم سوياً إلا بأمر طبيب القلب مع حماية للمعدة ومتابعة دقيقة لتحليل INR.",
-      "alternatives_en": ["Consult cardiologist before dual therapy"],
-      "alternatives_ar": ["مراجعة طبيب القلب قبل الجمع بينهما"]
+      "alternatives_en": [
+        "Consult cardiologist before dual therapy"
+      ],
+      "alternatives_ar": [
+        "مراجعة طبيب القلب قبل الجمع بينهما"
+      ]
     },
     {
       "rule_id": "DDI-WARF-METRO-01",
@@ -45,8 +57,56 @@
       "mechanism_ar": "الميترونيدازول (فلاجيل) يبطئ تكسير الوارفارين في الكبد مما يرفع السيولة (INR) وخطر النزيف.",
       "management_en": "Monitor INR within 3 days and reduce warfarin dose if needed, or select alternative antibiotic.",
       "management_ar": "يجب متابعة تحليل INR خلال 3 أيام وتعديل جرعة الوارفارين أو اختيار بديل.",
-      "alternatives_en": ["Consult physician for alternative antimicrobial"],
-      "alternatives_ar": ["استشارة الطبيب لاختيار مضاد حيوي بديل"]
+      "alternatives_en": [
+        "Consult physician for alternative antimicrobial"
+      ],
+      "alternatives_ar": [
+        "استشارة الطبيب لاختيار مضاد حيوي بديل"
+      ]
+    },
+    {
+      "rule_id": "DDI-WARF-CIPRO-01",
+      "ingredient_a": "ING-WARFARIN",
+      "ingredient_b": "ING-CIPROFLOXACIN",
+      "severity": "major",
+      "mechanism_en": "Ciprofloxacin alters gut flora and inhibits hepatic metabolism, raising INR and hemorrhage risk.",
+      "mechanism_ar": "سيبروفلوكساسين يرفع سيولة الدم مع الوارفارين ويزيد خطر النزيف.",
+      "management_en": "Monitor INR closely within 2-4 days or pick an alternative antibiotic.",
+      "management_ar": "راقب تحليل INR خلال أيام أو استخدم مضاداً حيوياً بديلاً.",
+      "alternatives_en": [
+        "Amoxicillin-Clavulanate (if no allergy)"
+      ],
+      "alternatives_ar": [
+        "أموكسيسيلين-كلافولانيك (إذا لا توجد حساسية)"
+      ]
+    },
+    {
+      "rule_id": "DDI-WARF-AZITH-01",
+      "ingredient_a": "ING-WARFARIN",
+      "ingredient_b": "ING-AZITHROMYCIN",
+      "severity": "moderate",
+      "mechanism_en": "Azithromycin may potentiate warfarin anticoagulation and raise INR.",
+      "mechanism_ar": "أزيثروميسين قد يزيد من مفعول الوارفارين ويرفع INR.",
+      "management_en": "Check INR 3-5 days after starting azithromycin.",
+      "management_ar": "تابع تحليل INR بعد 3 إلى 5 أيام من بدء الدواء.",
+      "alternatives_en": [],
+      "alternatives_ar": []
+    },
+    {
+      "rule_id": "DDI-WARF-KETOP-01",
+      "ingredient_a": "ING-WARFARIN",
+      "ingredient_b": "ING-KETOPROFEN",
+      "severity": "contraindicated",
+      "mechanism_en": "Ketoprofen + Warfarin dramatically raises severe GI bleeding risk.",
+      "mechanism_ar": "كيتوبروفين مع وارفارين يرفع خطر النزيف المعوي الحاد بشكل خطير.",
+      "management_en": "Avoid combination; use Paracetamol for pain.",
+      "management_ar": "تجنب الجمع بينهما واستبدل المسكن بباراسيتامول.",
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
     },
     {
       "rule_id": "DDI-CLOP-OMEP-01",
@@ -57,8 +117,40 @@
       "mechanism_ar": "أوميبرازول يقلل تحويل كلوبيدوجريل (بلافكس) لصورته الفعالة، مما يقلل حماية القلب من الجلطات.",
       "management_en": "Replace Omeprazole with Pantoprazole (Controloc) which has minimal CYP2C19 inhibition.",
       "management_ar": "استبدل أوميبرازول بدواء بانتوبرازول (كونترولوك) لأنه لا يتعارض مع البلافكس.",
-      "alternatives_en": ["Pantoprazole (Controloc 40)"],
-      "alternatives_ar": ["بانتوبرازول (كونترولوك 40)"]
+      "alternatives_en": [
+        "Pantoprazole (Controloc 40)"
+      ],
+      "alternatives_ar": [
+        "بانتوبرازول (كونترولوك 40)"
+      ]
+    },
+    {
+      "rule_id": "DDI-CLOP-ESOMEP-01",
+      "ingredient_a": "ING-CLOPIDOGREL",
+      "ingredient_b": "ING-ESOMEPRAZOLE",
+      "severity": "major",
+      "mechanism_en": "Esomeprazole inhibits CYP2C19, diminishing Clopidogrel antiplatelet protection.",
+      "mechanism_ar": "إيزوميبرازول (نيكسيوم) يقلل فعالية كلوبيدوجريل (بلافكس) في الوقاية من الجلطات.",
+      "management_en": "Switch to Pantoprazole (Controloc 40mg).",
+      "management_ar": "استبدله ببانتوبرازول (كونترولوك 40 مجم).",
+      "alternatives_en": [
+        "Pantoprazole (Controloc 40)"
+      ],
+      "alternatives_ar": [
+        "بانتوبرازول (كونترولوك 40)"
+      ]
+    },
+    {
+      "rule_id": "DDI-CLOP-ASP-01",
+      "ingredient_a": "ING-CLOPIDOGREL",
+      "ingredient_b": "ING-ASPIRIN",
+      "severity": "moderate",
+      "mechanism_en": "Dual antiplatelet therapy increases GI bleeding risk; indicated post-stent/ACS with gastroprotection.",
+      "mechanism_ar": "الجمع بين بلافكس وأسبوسيد يزيد خطر النزيف المعوي إلا إذا كان بأمر طبيب القلب بعد دعامة.",
+      "management_en": "Add Pantoprazole 40mg daily if dual antiplatelet therapy is clinically required.",
+      "management_ar": "أضف حماية للمعدة (بانتوبرازول) عند الجمع بأمر طبيب القلب.",
+      "alternatives_en": [],
+      "alternatives_ar": []
     },
     {
       "rule_id": "DDI-NSAID-NSAID-01",
@@ -69,20 +161,72 @@
       "mechanism_ar": "تناول مسكنين من نفس العيلة (إيبوبروفين + ديكلوفيناك) يضاعف خطر قرحة المعدة وإجهاد الكلى بدون فائدة إضافية.",
       "management_en": "Keep only one NSAID or switch one to Paracetamol.",
       "management_ar": "اكتفِ بمسكن واحد فقط أو استبدل أحدهما بباراسيتامول.",
-      "alternatives_en": ["Paracetamol 500mg"],
-      "alternatives_ar": ["باراسيتامول 500 مجم"]
+      "alternatives_en": [
+        "Paracetamol 500mg"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول 500 مجم"
+      ]
     },
     {
       "rule_id": "DDI-NSAID-ASP-01",
       "ingredient_a": "ING-IBUPROFEN",
       "ingredient_b": "ING-ASPIRIN",
       "severity": "moderate",
-      "mechanism_en": "Ibuprofen can competitively block Aspirin's cardioprotective antiplatelet binding and increase GI bleeding.",
+      "mechanism_en": "Ibuprofen can competitively block Aspirin cardioprotective binding and increase GI bleeding.",
       "mechanism_ar": "الإيبوبروفين قد يقلل من مفعول الأسبرين الوقائي للقلب ويزيد تهيج المعدة.",
       "management_en": "Use Paracetamol instead of Ibuprofen, or space Ibuprofen at least 2 hours after Aspirin.",
       "management_ar": "يفضل استخدام باراسيتامول كمسكن بدلاً من إيبوبروفين.",
-      "alternatives_en": ["Paracetamol"],
-      "alternatives_ar": ["باراسيتامول"]
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
+    },
+    {
+      "rule_id": "DDI-NSAID-ENOX-01",
+      "ingredient_a": "ING-ENOXAPARIN",
+      "ingredient_b": "ING-DICLOFENAC",
+      "severity": "major",
+      "mechanism_en": "Enoxaparin (Clexane) + NSAID significantly elevates major bleeding risk.",
+      "mechanism_ar": "حقن السيولة كليكسان مع ديكلوفيناك (كتافلام) يرفع خطر النزيف بشكل كبير.",
+      "management_en": "Avoid concurrent NSAIDs; use Paracetamol for pain.",
+      "management_ar": "تجنب المسكنات غير الستيرويدية واستخدم باراسيتامول.",
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
+    },
+    {
+      "rule_id": "DDI-RIVAR-ASP-01",
+      "ingredient_a": "ING-RIVAROXABAN",
+      "ingredient_b": "ING-ASPIRIN",
+      "severity": "major",
+      "mechanism_en": "Rivaroxaban (Xarelto) + Aspirin increases risk of clinically relevant bleeding.",
+      "mechanism_ar": "ريفاروكسابان (زيرالتو) مع الأسبرين يزيد خطورة النزيف.",
+      "management_en": "Monitor closely and add PPI gastroprotection when indicated.",
+      "management_ar": "تابع النزيف بدقة مع حماية للمعدة بأمر طبيب القلب.",
+      "alternatives_en": [],
+      "alternatives_ar": []
+    },
+    {
+      "rule_id": "DDI-APIX-NSAID-01",
+      "ingredient_a": "ING-APIXABAN",
+      "ingredient_b": "ING-IBUPROFEN",
+      "severity": "major",
+      "mechanism_en": "Apixaban (Eliquis) + Ibuprofen raises GI and systemic bleeding risk.",
+      "mechanism_ar": "أبيكسابان (إليكويس) مع إيبوبروفين يرفع خطر النزيف الهضمي.",
+      "management_en": "Switch pain relief to Paracetamol.",
+      "management_ar": "استبدل المسكن بباراسيتامول.",
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
     },
     {
       "rule_id": "DDI-AZITH-CIPRO-01",
@@ -93,8 +237,24 @@
       "mechanism_ar": "الجمع بين أزيثروميسين وسيبروفلوكساسين يزيد خطر اضطراب كهرباء وضربات القلب (QT prolongation).",
       "management_en": "Avoid combination unless strictly indicated; monitor ECG.",
       "management_ar": "تجنب الجمع بينهما إلا للضرورة القصوى مع متابعة رسم القلب.",
-      "alternatives_en": ["Amoxicillin-Clavulanate (if appropriate)"],
-      "alternatives_ar": ["أموكسيسيلين-كلافولانيك حسب التشخيص"]
+      "alternatives_en": [
+        "Amoxicillin-Clavulanate (if appropriate)"
+      ],
+      "alternatives_ar": [
+        "أموكسيسيلين-كلافولانيك حسب التشخيص"
+      ]
+    },
+    {
+      "rule_id": "DDI-AZITH-LEVO-01",
+      "ingredient_a": "ING-AZITHROMYCIN",
+      "ingredient_b": "ING-LEVOFLOXACIN",
+      "severity": "major",
+      "mechanism_en": "Additive QT prolongation risk with dual macrolide + fluoroquinolone therapy.",
+      "mechanism_ar": "زيادة خطورة اضطراب ضربات القلب عند الجمع بين أزيثروميسين وليفوفلوكساسين.",
+      "management_en": "Use monotherapy or choose a non-QT-prolonging agent.",
+      "management_ar": "اكتفِ بمضاد حيوي واحد مناسب أو بديل لا يؤثر على كهربية القلب.",
+      "alternatives_en": [],
+      "alternatives_ar": []
     },
     {
       "rule_id": "DDI-FURO-NSAID-01",
@@ -105,8 +265,28 @@
       "mechanism_ar": "المسكنات تقلل من كفاءة مدر البول (لازكس) وقد تزيد الضغط على الكلى.",
       "management_en": "Prefer Paracetamol; if NSAID required, monitor blood pressure and renal function.",
       "management_ar": "يفضل باراسيتامول للألم بدلاً من المسكنات.",
-      "alternatives_en": ["Paracetamol"],
-      "alternatives_ar": ["باراسيتامول"]
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
+    },
+    {
+      "rule_id": "DDI-FURO-DICLO-01",
+      "ingredient_a": "ING-FUROSEMIDE",
+      "ingredient_b": "ING-DICLOFENAC",
+      "severity": "moderate",
+      "mechanism_en": "Diclofenac reduces diuretic efficacy of Furosemide and increases nephrotoxicity risk.",
+      "mechanism_ar": "ديكلوفيناك يقلل كفاءة اللازكس ويرفع إجهاد الكلى.",
+      "management_en": "Prefer Paracetamol and monitor renal function.",
+      "management_ar": "استبدله بباراسيتامول وتابع وظائف الكلى.",
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
     },
     {
       "rule_id": "DDI-ACEI-NSAID-01",
@@ -117,8 +297,232 @@
       "mechanism_ar": "الديكلوفيناك يقلل من فعالية دواء الضغط (كابتوبريل) ويزيد الحمل على الكلى.",
       "management_en": "Monitor BP and renal function; prefer Paracetamol for pain.",
       "management_ar": "استبدل المسكن بباراسيتامول وتابع ضغط الدم.",
-      "alternatives_en": ["Paracetamol"],
-      "alternatives_ar": ["باراسيتامول"]
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
+    },
+    {
+      "rule_id": "DDI-RAMI-NSAID-01",
+      "ingredient_a": "ING-RAMIPRIL",
+      "ingredient_b": "ING-IBUPROFEN",
+      "severity": "moderate",
+      "mechanism_en": "Ibuprofen reduces Ramipril antihypertensive response and may precipitate acute kidney injury.",
+      "mechanism_ar": "إيبوبروفين يقلل فعالية راميبريل (تريتاس) ويرهق الكلى.",
+      "management_en": "Prefer Paracetamol for routine analgesia.",
+      "management_ar": "يفضل باراسيتامول كمسكن آمن لمرضى الضغط.",
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
+    },
+    {
+      "rule_id": "DDI-LISIN-NSAID-01",
+      "ingredient_a": "ING-LISINOPRIL",
+      "ingredient_b": "ING-IBUPROFEN",
+      "severity": "moderate",
+      "mechanism_en": "NSAIDs blunt ACE inhibitor BP control and increase renal risk.",
+      "mechanism_ar": "المسكنات تقلل مفعول ليزينوبريل وتزيد إجهاد الكلى.",
+      "management_en": "Switch to Paracetamol and monitor BP.",
+      "management_ar": "استبدل المسكن بباراسيتامول وتابع الضغط.",
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
+    },
+    {
+      "rule_id": "DDI-AMLO-SIMVA-01",
+      "ingredient_a": "ING-AMLODIPINE",
+      "ingredient_b": "ING-SIMVASTATIN",
+      "severity": "major",
+      "mechanism_en": "Amlodipine increases Simvastatin levels, elevating myopathy and rhabdomyolysis risk.",
+      "mechanism_ar": "أملوديبين يرفع تركيز سيمفاستاتين في الدم مما يزيد خطر آلام وتكسير العضلات.",
+      "management_en": "Cap Simvastatin at 20mg/day or switch to Atorvastatin / Rosuvastatin.",
+      "management_ar": "لا تتجاوز 20 مجم سيمفاستاتين أو استبدله بأتورفاستاتين أو روزوفاستاتين.",
+      "alternatives_en": [
+        "Atorvastatin (Lipitor/Ator)"
+      ],
+      "alternatives_ar": [
+        "أتورفاستاتين (ليبيتور/أتور)"
+      ]
+    },
+    {
+      "rule_id": "DDI-CLARITH-ATOR-01",
+      "ingredient_a": "ING-CLARITHROMYCIN",
+      "ingredient_b": "ING-ATORVASTATIN",
+      "severity": "major",
+      "mechanism_en": "Clarithromycin strongly inhibits CYP3A4, sharply raising Atorvastatin toxicity and rhabdomyolysis risk.",
+      "mechanism_ar": "كلاريثروميسين يرفع تركيز أتورفاستاتين في الدم ويزيد خطر التهاب العضلات الشديد.",
+      "management_en": "Hold statin temporarily during short clarithromycin course or switch to Azithromycin.",
+      "management_ar": "يفضل استبدال المضاد الحيوي بأزيثروميسين أو إيقاف الستاتين مؤقتاً بأمر الطبيب.",
+      "alternatives_en": [
+        "Azithromycin"
+      ],
+      "alternatives_ar": [
+        "أزيثروميسين"
+      ]
+    },
+    {
+      "rule_id": "DDI-CLARITH-SIMVA-01",
+      "ingredient_a": "ING-CLARITHROMYCIN",
+      "ingredient_b": "ING-SIMVASTATIN",
+      "severity": "contraindicated",
+      "mechanism_en": "Strong CYP3A4 inhibition causes severe Simvastatin accumulation and rhabdomyolysis.",
+      "mechanism_ar": "ممنوع الجمع بين كلاريثروميسين وسيمفاستاتين لخطر تكسير العضلات الحاد.",
+      "management_en": "Suspend Simvastatin or choose a non-interacting antibiotic.",
+      "management_ar": "أوقف سيمفاستاتين مؤقتاً أو اختر مضاداً حيوياً بديلاً.",
+      "alternatives_en": [
+        "Azithromycin"
+      ],
+      "alternatives_ar": [
+        "أزيثروميسين"
+      ]
+    },
+    {
+      "rule_id": "DDI-BISO-VERAP-01",
+      "ingredient_a": "ING-BISOPROLOL",
+      "ingredient_b": "ING-VERAPAMIL",
+      "severity": "major",
+      "mechanism_en": "Combined beta-blocker + non-dihydropyridine CCB causes severe bradycardia or AV heart block.",
+      "mechanism_ar": "الجمع بين بيزوبرولول (كونكور) وفيراباميل قد يسبب بطء شديد في ضربات القلب.",
+      "management_en": "Avoid concurrent use unless under intensive cardiology monitoring.",
+      "management_ar": "تجنب الجمع بينهما إلا تحت إشراف مباشر لطبيب القلب.",
+      "alternatives_en": [
+        "Amlodipine (if CCB needed)"
+      ],
+      "alternatives_ar": [
+        "أملوديبين كبديل أكثر أماناً مع كونكور"
+      ]
+    },
+    {
+      "rule_id": "DDI-ACEI-SPIRONO-01",
+      "ingredient_a": "ING-RAMIPRIL",
+      "ingredient_b": "ING-SPIRONOLACTONE",
+      "severity": "moderate",
+      "mechanism_en": "Additive potassium retention risks severe hyperkalemia.",
+      "mechanism_ar": "يزيد خطر ارتفاع البوتاسيوم في الدم عند الجمع بين راميبريل وسبيرونولاكتون (ألداكتون).",
+      "management_en": "Monitor serum potassium and creatinine regularly.",
+      "management_ar": "تابع تحليل البوتاسيوم ووظائف الكلى بانتظام.",
+      "alternatives_en": [],
+      "alternatives_ar": []
+    },
+    {
+      "rule_id": "DDI-METRO-SIMVA-01",
+      "ingredient_a": "ING-METRONIDAZOLE",
+      "ingredient_b": "ING-FLUCONAZOLE",
+      "severity": "moderate",
+      "mechanism_en": "Additive risk of QT interval prolongation.",
+      "mechanism_ar": "زيادة طفيفة في احتمالية اضطراب كهرباء القلب عند الجمع بين فلاجيل وفلوكونازول.",
+      "management_en": "Monitor cardiac rhythm in high-risk patients.",
+      "management_ar": "استخدم بحذر لدى مرضى اضطراب ضربات القلب.",
+      "alternatives_en": [],
+      "alternatives_ar": []
+    },
+    {
+      "rule_id": "DDI-GLIM-CIPRO-01",
+      "ingredient_a": "ING-GLIMEPIRIDE",
+      "ingredient_b": "ING-CIPROFLOXACIN",
+      "severity": "major",
+      "mechanism_en": "Fluoroquinolones stimulate insulin release and can precipitate severe hypoglycemia with sulfonylureas.",
+      "mechanism_ar": "سيبروفلوكساسين مع جليمبيريد (أماريل) قد يسبب هبوطاً حاداً ومفاجئاً في سكر الدم.",
+      "management_en": "Monitor blood glucose frequently and educate patient on hypoglycemia signs.",
+      "management_ar": "قِس السكر بانتظام خلال فترة المضاد الحيوي أو اختر بديلاً.",
+      "alternatives_en": [
+        "Amoxicillin-Clavulanate (if appropriate)"
+      ],
+      "alternatives_ar": [
+        "أموكسيسيلين-كلافولانيك حسب الحالة"
+      ]
+    },
+    {
+      "rule_id": "DDI-SSRI-TRAM-01",
+      "ingredient_a": "ING-ESCITALOPRAM",
+      "ingredient_b": "ING-TRAMADOL",
+      "severity": "major",
+      "mechanism_en": "Serotonin syndrome and lowered seizure threshold risk.",
+      "mechanism_ar": "خطر متلازمة السيروتونين والتشنجات عند الجمع بين إيسيتالوبرام وترامادول.",
+      "management_en": "Avoid combination; select non-serotonergic analgesia.",
+      "management_ar": "تجنب الجمع بينهما واختر مسكناً بديلاً آمناً.",
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
+    },
+    {
+      "rule_id": "DDI-SILD-NITRO-01",
+      "ingredient_a": "ING-SILDENAFIL",
+      "ingredient_b": "ING-ISOSORBIDE",
+      "severity": "contraindicated",
+      "mechanism_en": "Life-threatening synergistic hypotension from nitrates + PDE5 inhibitors.",
+      "mechanism_ar": "ممنوع تماماً: الجمع بين سيلدينافيل (فياجرا) وأدوية النيترات للقلب يسبب هبوطاً قاتلاً في ضغط الدم.",
+      "management_en": "Strictly contraindicated within 24-48 hours.",
+      "management_ar": "ممنوع منعاً باتاً خلال 24-48 ساعة.",
+      "alternatives_en": [],
+      "alternatives_ar": []
+    },
+    {
+      "rule_id": "DDI-LEVOTH-IRON-01",
+      "ingredient_a": "ING-LEVOTHYROXINE",
+      "ingredient_b": "ING-FERROUS",
+      "severity": "moderate",
+      "mechanism_en": "Iron chelates levothyroxine in the gut and substantially decreases absorption.",
+      "mechanism_ar": "الحديد يمنع امتصاص دواء الغدة الدرقية (إلتروكسين/يوثيروكس).",
+      "management_en": "Separate administration by at least 4 hours.",
+      "management_ar": "افصل بينهما بـ 4 ساعات على الأقل.",
+      "alternatives_en": [],
+      "alternatives_ar": []
+    },
+    {
+      "rule_id": "DDI-CIPRO-CALCIUM-01",
+      "ingredient_a": "ING-CIPROFLOXACIN",
+      "ingredient_b": "ING-CALCIUM",
+      "severity": "moderate",
+      "mechanism_en": "Calcium drastically reduces Ciprofloxacin absorption via chelation.",
+      "mechanism_ar": "الكالسيوم يقلل امتصاص المضاد الحيوي سيبروفلوكساسين بشكل كبير.",
+      "management_en": "Take Ciprofloxacin 2 hours before or 6 hours after calcium.",
+      "management_ar": "افصل بينهما بساعتين قبل أو 6 ساعات بعد.",
+      "alternatives_en": [],
+      "alternatives_ar": []
+    },
+    {
+      "rule_id": "DDI-DEXA-NSAID-01",
+      "ingredient_a": "ING-DEXAMETHASONE",
+      "ingredient_b": "ING-DICLOFENAC",
+      "severity": "major",
+      "mechanism_en": "Systemic corticosteroids + NSAIDs sharply increase peptic ulcer and GI bleeding risk.",
+      "mechanism_ar": "الكورتيزون (ديكساميثازون) مع ديكلوفيناك يرفع خطر قرحة ونزيف المعدة بشدة.",
+      "management_en": "Add PPI gastroprotection or substitute NSAID with Paracetamol.",
+      "management_ar": "أضف حماية للمعدة أو استبدل المسكن بباراسيتامول.",
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
+    },
+    {
+      "rule_id": "DDI-PRED-NSAID-01",
+      "ingredient_a": "ING-PREDNISOLONE",
+      "ingredient_b": "ING-IBUPROFEN",
+      "severity": "major",
+      "mechanism_en": "Additive GI mucosal injury and ulceration risk.",
+      "mechanism_ar": "الكورتيزون مع بروفين يرفع خطر تقرحات ونزيف المعدة.",
+      "management_en": "Prefer Paracetamol or co-prescribe PPI.",
+      "management_ar": "استخدم باراسيتامول أو أضف واقي معدة.",
+      "alternatives_en": [
+        "Paracetamol"
+      ],
+      "alternatives_ar": [
+        "باراسيتامول"
+      ]
     }
   ],
   "cross_reactivity_rules": [
@@ -148,6 +552,33 @@
       "severity_if_mild": "major",
       "note_en": "Patients with Aspirin allergy often cross-react with other NSAIDs (Ibuprofen, Diclofenac).",
       "note_ar": "مرضى حساسية الأسبرين قد يتحسسون من المسكنات الأخرى (بروفين، كتافلام، فولتارين)."
+    },
+    {
+      "rule_id": "ALG-CROSS-NSAID-ASP",
+      "allergen_class": "CLS-NSAIDS",
+      "target_class": "CLS-ANTIPLATELETS",
+      "severity_if_severe": "major",
+      "severity_if_mild": "moderate",
+      "note_en": "NSAID hypersensitivity may cross-react with Aspirin (antiplatelet dose).",
+      "note_ar": "حساسية المسكنات (NSAIDs) قد تتقاطع مع الأسبرين بجرعة السيولة."
+    },
+    {
+      "rule_id": "ALG-CROSS-SULFA-LOOP",
+      "allergen_class": "CLS-SULFONAMIDES",
+      "target_class": "CLS-LOOP-DIURETICS",
+      "severity_if_severe": "moderate",
+      "severity_if_mild": "minor",
+      "note_en": "Weak structural similarity between sulfonamide antibiotics and loop diuretics (furosemide). Monitor closely.",
+      "note_ar": "تشابه كيميائي ضعيف بين مضادات السلفا وبعض مدرات البول (لازكس) — راقب المريض."
+    },
+    {
+      "rule_id": "ALG-CROSS-SULFA-SU",
+      "allergen_class": "CLS-SULFONAMIDES",
+      "target_class": "CLS-SULFONYLUREAS",
+      "severity_if_severe": "moderate",
+      "severity_if_mild": "minor",
+      "note_en": "Non-arylamine sulfonylureas carry low cross-reactivity risk with sulfonamide antibiotics; monitor on first dose.",
+      "note_ar": "خطر حساسية متقاطعة منخفض بين السلفا وأدوية السكر (سلفونيل يوريا) — يتابع عند أول جرعة."
     }
   ]
 }

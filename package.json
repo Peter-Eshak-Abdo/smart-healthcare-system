@@ -26,6 +26,12 @@
     "i18n:sync": "node scripts/i18n-sync.mjs",
     "keys:dev": "npm run keys:dev -w backend-api",
     "seed:firebase": "npm run seed:firebase -w backend-api",
+    "seed:drugs": "npm run seed:drugs -w backend-api",
+    "seed:generate": "npm run seed:generate -w backend-api",
+    "seed:dry-run": "npm run seed:dry-run -w backend-api",
+    "seed:lite": "npm run seed:lite -w backend-api",
+    "seed:full": "npm run seed:full -w backend-api",
+    "ai:index": "npm run ai:index -w backend-api",
     "dev:backend": "npm run dev -w backend-api",
     "dev:web": "npm run dev -w web-admin",
     "test:scripts": "node --test \"scripts/**/*.test.mjs\""

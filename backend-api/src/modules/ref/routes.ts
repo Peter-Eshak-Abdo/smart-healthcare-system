@@ -3,18 +3,51 @@ import {
   RefSearchQuerySchema,
 } from '@smarthealth/contracts';
 import { Router } from 'express';
+import { getEgyptDrugCatalog, getKnowledgeBase, type DrugDatasetEntry } from '../../ai/rag/retriever.js';
 import type { AppDeps } from '../../app-deps.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
-import {
-  COLLECTIONS,
-  type DrugReferenceDoc,
-} from '../../firebase/firestore-types.js';
+import { COLLECTIONS } from '../../firebase/firestore-types.js';
 import { requirePermission } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
+
+function mapDrugToDto(d: DrugDatasetEntry) {
+  const meta = getEgyptDrugCatalog().get(d.id);
+  const form = meta?.dosageForm ?? 'tablet';
+  const route =
+    form === 'inhaler'
+      ? 'inhalation'
+      : form === 'cream'
+        ? 'topical'
+        : form === 'drops'
+          ? 'ophthalmic'
+          : form === 'injection'
+            ? 'parenteral'
+            : form === 'suppository'
+              ? 'rectal'
+              : 'oral';
+
+  return {
+    id: d.id,
+    code: meta?.atcCode ?? d.code,
+    brand_name: meta?.brandNameEn ?? d.brand_names_en[0] ?? d.generic_name,
+    generic_name: meta?.genericNameEn ?? d.generic_name,
+    strength: meta?.strength ?? 'Standard',
+    dosage_form: form,
+    route,
+    base_unit: form === 'inhaler' ? 'inhaler' : form === 'capsule' ? 'capsule' : 'tablet',
+    is_controlled: Boolean(meta?.isControlled),
+    ingredients: d.active_ingredients.map((code) => ({
+      code,
+      name: code.replace(/^ING-/, '').toLowerCase().replace(/-/g, ' '),
+      strength: meta?.strength ?? null,
+    })),
+  };
+}
 
 export function refRoutes(deps: AppDeps): Router {
   const router = Router();
 
+  // Zero-Firestore-read drug search backed by the in-memory real Egyptian drug dataset (1,550+ SKUs).
   router.get(
     '/ref/drugs',
     requirePermission('drug_catalog:read'),
@@ -26,58 +59,24 @@ export function refRoutes(deps: AppDeps): Router {
           equivalent_to?: string;
           limit: number;
         };
-        const db = requireDb(deps);
-        const snap = await db
-          .collection(COLLECTIONS.drugReference)
-          .where('is_active', '==', true)
-          .limit(200)
-          .get();
-
-        const allDrugs = snap.docs.map((d) => d.data() as DrugReferenceDoc);
-        let filtered = allDrugs;
+        const kb = getKnowledgeBase();
+        let matches: DrugDatasetEntry[] = [];
 
         if (query.equivalent_to) {
-          const target = allDrugs.find((d) => d.id === query.equivalent_to);
-          filtered = target
-            ? allDrugs.filter(
-                (d) =>
-                  d.id !== target.id &&
-                  d.active_ingredient.toLowerCase() === target.active_ingredient.toLowerCase() &&
-                  d.strength.toLowerCase() === target.strength.toLowerCase(),
-              )
-            : [];
+          const target = kb.findDrugByQuery(query.equivalent_to);
+          if (target) {
+            const targetIngs = [...target.active_ingredients].sort().join('|');
+            matches = kb.drugs.filter(
+              (d) =>
+                d.id !== target.id &&
+                [...d.active_ingredients].sort().join('|') === targetIngs,
+            );
+          }
         } else if (query.query) {
-          const needle = query.query.trim().toLowerCase();
-          filtered = allDrugs.filter(
-            (d) =>
-              d.brand_name.toLowerCase().includes(needle) ||
-              d.generic_name.toLowerCase().includes(needle) ||
-              d.active_ingredient.toLowerCase().includes(needle),
-          );
+          matches = kb.searchDrugs(query.query, query.limit);
         }
 
-        const data = filtered
-          .sort((a, b) => a.brand_name.localeCompare(b.brand_name))
-          .slice(0, query.limit)
-          .map((d) => ({
-            id: d.id,
-            code: d.atc_code ?? d.id,
-            brand_name: d.brand_name,
-            generic_name: d.generic_name,
-            strength: d.strength,
-            dosage_form: d.dosage_form,
-            route: 'oral',
-            base_unit: d.base_unit,
-            is_controlled: d.is_controlled,
-            ingredients: [
-              {
-                code: d.active_ingredient.toUpperCase(),
-                name: d.active_ingredient,
-                strength: d.strength,
-              },
-            ],
-          }));
-
+        const data = matches.slice(0, query.limit).map(mapDrugToDto);
         res.status(200).json({ data });
       } catch (err) {
         next(err);

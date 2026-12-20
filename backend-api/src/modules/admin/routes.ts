@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { Query } from 'firebase-admin/firestore';
 import {
   AdminAddFacilityMemberRequestSchema,
   AdminAuditQuerySchema,
@@ -49,10 +50,12 @@ export function adminRoutes(deps: AppDeps): Router {
         };
         const paging = readPageParams(res.locals.validated!.query, deps.keyring.blindIndexKey);
         const db = requireDb(deps);
-        const snap = await db.collection(COLLECTIONS.users).limit(200).get();
+        let q: Query = db.collection(COLLECTIONS.users);
+        if (query.role) q = q.where('role', '==', query.role);
+        if (query.status) q = q.where('status', '==', query.status);
+        const scanLimit = query.query ? Math.max(windowSize(paging), 500) : windowSize(paging);
+        const snap = await q.limit(scanLimit).get();
         let users = snap.docs.map((d) => d.data() as UserDoc);
-        if (query.role) users = users.filter((u) => u.role === query.role);
-        if (query.status) users = users.filter((u) => u.status === query.status);
         if (query.query) {
           const needle = query.query.toLowerCase();
           users = users.filter(
@@ -335,10 +338,17 @@ export function adminRoutes(deps: AppDeps): Router {
     },
   );
 
-  router.get('/admin/facilities', requirePermission('facility:manage'), async (_req, res, next) => {
+  router.get('/admin/facilities', requirePermission('facility:manage'), async (req, res, next) => {
     try {
       const db = requireDb(deps);
-      const snap = await db.collection(COLLECTIONS.facilities).limit(200).get();
+      const facType = typeof req.query.type === 'string' ? req.query.type.trim() : '';
+      const rawLimit = Number(req.query.limit ?? 200);
+      const limit = Number.isInteger(rawLimit) && rawLimit >= 1 && rawLimit <= 500 ? rawLimit : 200;
+      let q: Query = db.collection(COLLECTIONS.facilities);
+      if (['hospital', 'clinic', 'pharmacy', 'ambulance_service'].includes(facType)) {
+        q = q.where('type', '==', facType);
+      }
+      const snap = await q.limit(limit).get();
       res.status(200).json({ data: snap.docs.map((d) => d.data() as FacilityDoc) });
     } catch (err) {
       next(err);

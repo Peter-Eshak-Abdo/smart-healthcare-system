@@ -131,6 +131,17 @@ export class HybridRagKnowledgeBase {
   readonly documents: RagDocument[];
   private readonly idf: Map<string, number>;
   private readonly avgDocLen: number;
+  private readonly drugByIdNorm: Map<string, DrugDatasetEntry>;
+  private readonly drugByCodeNorm: Map<string, DrugDatasetEntry>;
+  private readonly drugSearchIndex: Array<{
+    drug: DrugDatasetEntry;
+    genericNorm: string;
+    genericArNorm: string;
+    brandsEnNorm: string[];
+    brandsArNorm: string[];
+    ingredientsNorm: string[];
+    searchBlob: string;
+  }>;
 
   constructor(opts?: {
     drugs?: DrugDatasetEntry[];
@@ -258,6 +269,22 @@ export class HybridRagKnowledgeBase {
     for (const [tok, freq] of df.entries()) {
       this.idf.set(tok, Math.log(1 + (docs.length - freq + 0.5) / (freq + 0.5)));
     }
+
+    this.drugByIdNorm = new Map<string, DrugDatasetEntry>();
+    this.drugByCodeNorm = new Map<string, DrugDatasetEntry>();
+    this.drugSearchIndex = this.drugs.map((d) => {
+      const idNorm = normalizeText(d.id);
+      const codeNorm = normalizeText(d.code);
+      this.drugByIdNorm.set(idNorm, d);
+      this.drugByCodeNorm.set(codeNorm, d);
+      const genericNorm = normalizeText(d.generic_name);
+      const genericArNorm = normalizeText(d.generic_name_ar);
+      const brandsEnNorm = d.brand_names_en.map(normalizeText);
+      const brandsArNorm = d.brand_names_ar.map(normalizeText);
+      const ingredientsNorm = d.active_ingredients.map(normalizeText);
+      const searchBlob = [genericNorm, genericArNorm, ...brandsEnNorm, ...brandsArNorm, ...ingredientsNorm].join(' ');
+      return { drug: d, genericNorm, genericArNorm, brandsEnNorm, brandsArNorm, ingredientsNorm, searchBlob };
+    });
   }
 
   private bm25Score(queryTokens: string[], doc: RagDocument): number {
@@ -327,23 +354,107 @@ export class HybridRagKnowledgeBase {
   findDrugByQuery(nameOrId: string): DrugDatasetEntry | undefined {
     const norm = normalizeText(nameOrId);
     if (!norm) return undefined;
-    return this.drugs.find(
-      (d) =>
-        normalizeText(d.id) === norm ||
-        normalizeText(d.code) === norm ||
-        normalizeText(d.generic_name).includes(norm) ||
-        normalizeText(d.generic_name_ar).includes(norm) ||
-        d.brand_names_en.some((b) => normalizeText(b).includes(norm) || norm.includes(normalizeText(b))) ||
-        d.brand_names_ar.some((b) => normalizeText(b).includes(norm) || norm.includes(normalizeText(b))),
+    // 1. O(1) exact ID or code match
+    const exact = this.drugByIdNorm.get(norm) ?? this.drugByCodeNorm.get(norm);
+    if (exact) return exact;
+    // 2. Exact brand / generic match
+    const exactName = this.drugSearchIndex.find(
+      (entry) =>
+        entry.genericNorm === norm ||
+        entry.genericArNorm === norm ||
+        entry.brandsEnNorm.includes(norm) ||
+        entry.brandsArNorm.includes(norm),
     );
+    if (exactName) return exactName.drug;
+    // 3. Prefix match (preferring shorter brand name)
+    const prefixHit = this.drugSearchIndex.find(
+      (entry) =>
+        entry.brandsEnNorm.some((b) => b.startsWith(norm)) ||
+        entry.brandsArNorm.some((b) => b.startsWith(norm)) ||
+        entry.genericNorm.startsWith(norm),
+    );
+    if (prefixHit) return prefixHit.drug;
+    // 4. Substring fallback
+    return this.drugSearchIndex.find(
+      (entry) =>
+        entry.genericNorm.includes(norm) ||
+        entry.genericArNorm.includes(norm) ||
+        entry.brandsEnNorm.some((b) => b.includes(norm) || norm.includes(b)) ||
+        entry.brandsArNorm.some((b) => b.includes(norm) || norm.includes(b)),
+    )?.drug;
+  }
+
+  searchDrugs(query: string, limit = 20): DrugDatasetEntry[] {
+    const norm = normalizeText(query);
+    if (!norm) return this.drugs.slice(0, limit);
+    const tokens = norm.split(' ').filter(Boolean);
+    const scored: Array<{ drug: DrugDatasetEntry; score: number }> = [];
+    for (const entry of this.drugSearchIndex) {
+      let score = 0;
+      if (entry.brandsEnNorm.some((b) => b === norm) || entry.brandsArNorm.some((b) => b === norm)) score = 100;
+      else if (entry.brandsEnNorm.some((b) => b.startsWith(norm)) || entry.brandsArNorm.some((b) => b.startsWith(norm))) score = 80;
+      else if (entry.genericNorm.startsWith(norm) || entry.genericArNorm.startsWith(norm)) score = 60;
+      else if (entry.searchBlob.includes(norm)) score = 40;
+      else if (tokens.length > 1 && tokens.every((t) => entry.searchBlob.includes(t))) score = 25;
+      if (score > 0) {
+        // Boost curated core medications slightly for clean top results
+        if (!entry.drug.id.startsWith('drug-eg-')) score += 5;
+        scored.push({ drug: entry.drug, score });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score || (a.drug.brand_names_en[0] ?? '').localeCompare(b.drug.brand_names_en[0] ?? ''));
+    return scored.slice(0, limit).map((s) => s.drug);
   }
 }
 
+export interface EgyptDrugCatalogItem {
+  id: string;
+  code: string;
+  brandNameEn: string;
+  brandNameAr: string;
+  activeIngredients: string[];
+  genericNameEn: string;
+  genericNameAr: string;
+  drugClass: string;
+  drugClasses: string[];
+  allergyCrossClasses: string[];
+  dosageForm: string;
+  strength: string;
+  packSize: string;
+  priceEgp: number;
+  manufacturer: string;
+  atcCode: string | null;
+  requiresPrescription: boolean;
+  isControlled: boolean;
+  pregnancyCategory: string;
+  standardDosageAr: string;
+  standardDosageEn: string;
+  timingInstructionAr: string;
+  timingInstructionEn: string;
+  availableAtChains: string[];
+}
+
 let sharedKnowledgeBase: HybridRagKnowledgeBase | null = null;
+let sharedEgyptCatalog: Map<string, EgyptDrugCatalogItem> | null = null;
 
 export function getKnowledgeBase(): HybridRagKnowledgeBase {
   if (!sharedKnowledgeBase) {
     sharedKnowledgeBase = new HybridRagKnowledgeBase();
   }
   return sharedKnowledgeBase;
+}
+
+export function getEgyptDrugCatalog(): Map<string, EgyptDrugCatalogItem> {
+  if (!sharedEgyptCatalog) {
+    const map = new Map<string, EgyptDrugCatalogItem>();
+    const p = path.join(DATASETS_DIR, 'egypt-drugs-dataset.json');
+    if (fs.existsSync(p)) {
+      const items = JSON.parse(fs.readFileSync(p, 'utf8')) as EgyptDrugCatalogItem[];
+      for (const item of items) {
+        map.set(item.id, item);
+      }
+    }
+    sharedEgyptCatalog = map;
+  }
+  return sharedEgyptCatalog;
 }
