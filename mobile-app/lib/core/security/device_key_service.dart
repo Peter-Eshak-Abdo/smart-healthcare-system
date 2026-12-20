@@ -14,7 +14,11 @@ import 'package:pointycastle/export.dart';
 /// pickup codes — impossible in the app.
 class DeviceKeyService {
   DeviceKeyService({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+      : _storage = storage ??
+            const FlutterSecureStorage(
+              aOptions: AndroidOptions(encryptedSharedPreferences: true),
+              iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+            );
 
   static const String _privKeySlot = 'sh.device.p256.d_hex.v2';
   static const String _deviceIdSlot = 'sh.device.id.v2';

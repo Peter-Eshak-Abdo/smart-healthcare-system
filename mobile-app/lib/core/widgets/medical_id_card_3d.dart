@@ -323,12 +323,16 @@ class _Front extends StatelessWidget {
                                   color: colors.primaryForeground,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  a,
-                                  style: ShFonts.bodyStyle(
-                                    color: colors.primaryForeground,
-                                    size: 12,
-                                    weight: FontWeight.w700,
+                                Flexible(
+                                  child: Text(
+                                    a,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: ShFonts.bodyStyle(
+                                      color: colors.primaryForeground,
+                                      size: 12,
+                                      weight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],

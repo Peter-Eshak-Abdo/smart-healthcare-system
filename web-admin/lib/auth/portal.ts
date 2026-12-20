@@ -44,8 +44,16 @@ export function resolvePortalHome(
 /** Only allow same-origin relative `next` targets (no open redirects). */
 export function safeNextPath(next: string | null | undefined): string | null {
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return null;
-  if (/^\/(en\/)?(login|register|pending-approval|mfa)/.test(next)) return null;
+  if (/[\r\n\0]/.test(next)) return null;
+  if (/^\/(en\/)?(login|register|pending-approval|mfa)(?:\/|\?|$)/.test(next)) return null;
   return next;
+}
+
+/** True when `candidate` is strictly equal to `portalHome` or a child path (prevents /er matching /error). */
+export function isPathWithinPortal(candidate: string, portalHome: string): boolean {
+  const pathOnly = candidate.split(/[?#]/, 1)[0] ?? '';
+  const base = portalHome.replace(/\/$/, '');
+  return pathOnly === base || pathOnly.startsWith(`${base}/`);
 }
 
 const FIREBASE_CODE_TO_KEY: Record<string, string> = {

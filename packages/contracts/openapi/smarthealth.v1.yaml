@@ -375,6 +375,18 @@ paths:
                     enum:
                       - ok
                       - degraded
+                  crypto:
+                    type: object
+                    properties:
+                      ok:
+                        type: boolean
+                      missing:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - ok
+                    additionalProperties: false
                 required:
                   - db
                   - redis
@@ -10256,6 +10268,9 @@ paths:
                   pickup_token:
                     type: string
                   expires_at:
+                    type: string
+                    format: date-time
+                  server_now:
                     type: string
                     format: date-time
                   qr_payload:

@@ -9,7 +9,7 @@ import type {
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AlertOctagon, Camera, Clock, Droplets, IdCard, Phone, QrCode, ShieldAlert } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { useThemeMode } from '@/components/providers/AppProviders';
@@ -33,7 +33,7 @@ export default function ErConsolePage() {
   const locale = useLocale() as 'ar' | 'en';
   const isEn = locale === 'en';
   const tEr = useTranslations('er');
-  const { setTheme } = useThemeMode();
+  const { theme, setTheme } = useThemeMode();
 
   const [mode, setMode] = useState<'face' | 'card' | 'national_id'>('face');
   const [reason, setReason] = useState<
@@ -48,11 +48,21 @@ export default function ErConsolePage() {
   >([]);
   const [showContacts, setShowContacts] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const initialThemeRef = useRef(theme);
 
   useEffect(() => {
+    const previous = initialThemeRef.current;
     setTheme('emergency');
-    return () => setTheme('light');
+    return () => setTheme(previous === 'emergency' ? 'dark' : previous);
   }, [setTheme]);
+
+  useEffect(() => {
+    if (!sessionId) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [sessionId]);
 
   const profileQuery = useQuery({
     queryKey: ['er-profile', sessionId],
@@ -358,16 +368,46 @@ export default function ErConsolePage() {
               <div className="space-y-4 lg:col-span-7">
                 <div className="rounded-2xl border-2 border-destructive bg-card p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-lg font-extrabold text-destructive">
+                    <div className="flex flex-wrap items-center gap-2 text-lg font-extrabold text-destructive">
                       <Droplets className="h-6 w-6" />
-                      <span className="clinical-num">{profileQuery.data.blood_type.value}</span>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        ({profileQuery.data.blood_type.verified ? 'Verified' : 'Self-reported'})
-                      </span>
+                      <span className="clinical-num"><bdi>{profileQuery.data.blood_type.value}</bdi></span>
+                      {profileQuery.data.blood_type.verified ? (
+                        <span className="rounded-full border border-success/50 bg-success-surface px-2 py-0.5 text-xs font-semibold text-success">
+                          {isEn ? 'Verified' : 'مؤكدة طبياً'}
+                        </span>
+                      ) : (
+                        <span
+                          className="rounded-full border border-warning/60 bg-warning-surface px-2.5 py-0.5 text-xs font-bold text-warning"
+                          role="alert"
+                        >
+                          {isEn
+                            ? 'Patient-reported — verify before transfusion'
+                            : 'من كلام المريض — اتأكد قبل نقل الدم'}
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Clock className="h-4 w-4" />
                       <span>{formatCairoDateTime(profileQuery.data.session.expires_at, locale)}</span>
+                      {(() => {
+                        const remSec = Math.max(
+                          0,
+                          Math.floor(
+                            (new Date(profileQuery.data.session.expires_at).getTime() - nowMs) / 1000,
+                          ),
+                        );
+                        const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
+                        const ss = String(remSec % 60).padStart(2, '0');
+                        return (
+                          <span
+                            className={`clinical-num rounded-full px-2 py-0.5 font-mono font-bold ${
+                              remSec < 300 ? 'bg-destructive/20 text-destructive' : 'bg-muted text-foreground'
+                            }`}
+                          >
+                            <bdi>{`${mm}:${ss}`}</bdi>
+                          </span>
+                        );
+                      })()}
                     </div>
                   </div>
 
@@ -462,9 +502,8 @@ export default function ErConsolePage() {
                           <a
                             href={`tel:${c.phone}`}
                             className="clinical-num font-mono font-bold text-primary"
-                            dir="ltr"
                           >
-                            {c.phone}
+                            <bdi>{c.phone}</bdi>
                           </a>
                         </div>
                       ))}

@@ -23,7 +23,8 @@ export function securityHeadersMiddleware(): RequestHandler[] {
       hsts: { maxAge: 31_536_000, includeSubDomains: true },
     }),
     (_req, res, next) => {
-      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Cache-Control', 'no-store, private');
+      res.setHeader('Pragma', 'no-cache');
       next();
     },
   ];

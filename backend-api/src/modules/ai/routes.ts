@@ -110,7 +110,7 @@ export function aiRoutes(deps: AppDeps): Router {
         const { locale } = res.locals.validated!.query as { locale: 'ar' | 'en' };
         const db = requireDb(deps);
 
-        await requireDoctorGrant(db, auth.userId, patientId);
+        await requireDoctorGrant(db, patientId, auth.userId);
         await consumeAiQuota({ db, env: deps.env, userId: auth.userId, bucket: 'doctor', locale });
 
         const patSnap = await db.collection(COLLECTIONS.patients).doc(patientId).get();
@@ -214,9 +214,8 @@ export function aiRoutes(deps: AppDeps): Router {
         if (rx.patient_id !== auth.userId) throw new AppError('RESOURCE_NOT_FOUND');
 
         const itemsSnap = await db
-          .collection(COLLECTIONS.prescriptions)
-          .doc(prescriptionId)
-          .collection('items')
+          .collection(COLLECTIONS.prescriptionItems)
+          .where('prescription_id', '==', prescriptionId)
           .get();
 
         const items = await Promise.all(
@@ -284,6 +283,8 @@ export function aiRoutes(deps: AppDeps): Router {
         res.status(200).json(out);
       } catch (err) {
         next(err);
+      } finally {
+        req.file?.buffer.fill(0);
       }
     },
   );
@@ -318,6 +319,8 @@ export function aiRoutes(deps: AppDeps): Router {
         res.status(200).json(out);
       } catch (err) {
         next(err);
+      } finally {
+        req.file?.buffer.fill(0);
       }
     },
   );
@@ -371,6 +374,8 @@ export function aiRoutes(deps: AppDeps): Router {
         res.status(200).json(out);
       } catch (err) {
         next(err);
+      } finally {
+        req.file?.buffer.fill(0);
       }
     },
   );
@@ -432,16 +437,24 @@ export function aiRoutes(deps: AppDeps): Router {
       try {
         const db = requireDb(deps);
         const rxSnap = await db.collection(COLLECTIONS.prescriptions).limit(200).get();
-        const samples = rxSnap.docs.map((d) => {
-          const rx = d.data() as PrescriptionDoc;
-          return {
-            id: rx.id,
-            patient_id: rx.patient_id,
-            doctor_id: rx.doctor_id,
-            created_at: rx.issued_at ?? new Date().toISOString(),
-            drug_ids: [],
-          };
-        });
+        const samples = await Promise.all(
+          rxSnap.docs.map(async (d) => {
+            const rx = d.data() as PrescriptionDoc;
+            const itemsSnap = await db
+              .collection(COLLECTIONS.prescriptionItems)
+              .where('prescription_id', '==', rx.id)
+              .get();
+            const drugIds = itemsSnap.docs.map((item) => String(item.data().drug_id ?? '')).filter(Boolean);
+            return {
+              id: rx.id,
+              patient_id: rx.patient_id,
+              doctor_id: rx.doctor_id,
+              created_at: rx.issued_at ?? new Date().toISOString(),
+              drug_ids: drugIds,
+              signature_valid: Boolean(rx.signature_b64 && rx.signature_kid),
+            };
+          }),
+        );
         const alerts = detectPrescriptionFraud(samples);
         res.status(200).json({ alerts, tokens_used: 0 });
       } catch (err) {

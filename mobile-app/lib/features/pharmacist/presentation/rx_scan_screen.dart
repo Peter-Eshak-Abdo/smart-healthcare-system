@@ -90,6 +90,58 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
     }
   }
 
+  Future<void> _verifyByPaperCode(String rxNumber, String paperCode) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _tamperBlocked = false;
+      _error = null;
+    });
+    try {
+      final String? pharmacyId = await _activeFacilityId();
+      if (pharmacyId == null) return;
+      final Map<String, Object?> res = await ref
+          .read(apiClientProvider)
+          .postJson(
+            '/v1/pharmacy/prescriptions/verify',
+            body: <String, Object?>{
+              'mode': 'rx_code',
+              'rx_number': rxNumber.toUpperCase(),
+              'verification_code': paperCode.toUpperCase(),
+              'pharmacy_id': pharmacyId,
+              'presence': <String, Object?>{
+                'method': 'sms_otp',
+                'otp_request_id': null,
+              },
+            },
+          );
+      final String? otpReqId = res['otp_request_id']?.toString();
+      if (otpReqId != null && mounted) {
+        final bool ar = Localizations.localeOf(context).languageCode == 'ar';
+        setState(() {
+          _error = ar
+              ? 'تم إرسال كود تحقق على رقم المريض المسجل.'
+              : 'An SMS verification code was sent to the patient.';
+        });
+        return;
+      }
+      final String vid = res['verification_id']?.toString() ?? '';
+      final Object? rx = res['prescription'];
+      final String rxId = rx is Map<Object?, Object?> ? (rx['id']?.toString() ?? '') : '';
+      if (mounted && rxId.isNotEmpty) {
+        await context.push('/rx/dispense/$rxId?vid=$vid');
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _tamperBlocked = e.isSignatureInvalid;
+        _error = e.message;
+      });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -226,7 +278,15 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
                       ),
                       onPressed: _busy
                           ? null
-                          : () => _verifyPickupToken(_rxCtrl.text.trim()),
+                          : () {
+                              final String rxInput = _rxCtrl.text.trim();
+                              final String paperCode = _codeCtrl.text.trim();
+                              if (rxInput.startsWith('SH1.')) {
+                                _verifyPickupToken(rxInput);
+                              } else if (rxInput.isNotEmpty && paperCode.isNotEmpty) {
+                                _verifyByPaperCode(rxInput, paperCode);
+                              }
+                            },
                       icon: const Icon(Icons.verified_outlined),
                       label: Text(l10n.rxDispenseBtn),
                     ),

@@ -8,7 +8,7 @@ import { LlmRouter } from '../llm-router.js';
 import { getKnowledgeBase } from '../rag/retriever.js';
 import { recordAiTelemetry } from '../telemetry.js';
 
-const MAX_VISION_BYTES = 1_572_864; // 1.5 MB
+export const MAX_VISION_BYTES = 1_572_864; // 1.5 MB
 
 function assertImageWithinLimit(buf: Buffer): string {
   if (buf.length === 0) {

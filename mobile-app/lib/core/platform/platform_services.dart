@@ -4,6 +4,8 @@ import 'package:screen_brightness/screen_brightness.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../security/security_guards.dart';
+
 /// Cross-platform hardware capability & safe native wrapper layer across
 /// Android, iOS, Web, Windows, macOS, and Linux.
 class PlatformServices {
@@ -79,7 +81,15 @@ class PlatformServices {
   static Future<bool> openExternalUri(String rawUri) async {
     try {
       final Uri uri = Uri.parse(rawUri);
-      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+      // SEC-07 / SEC-12: Strictly allow only https: and tel: schemes.
+      if (!SecurityGuards.isAllowedExternalUri(uri)) return false;
+      final LaunchMode mode = uri.scheme.toLowerCase() == 'https' &&
+              !kIsWeb &&
+              (defaultTargetPlatform == TargetPlatform.android ||
+                  defaultTargetPlatform == TargetPlatform.iOS)
+          ? LaunchMode.inAppBrowserView
+          : LaunchMode.externalApplication;
+      return await launchUrl(uri, mode: mode);
     } catch (_) {
       return false;
     }

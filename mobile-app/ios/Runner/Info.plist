@@ -26,6 +26,14 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>SmartHealth needs camera access to scan prescription QR codes, emergency cards, lab reports, and perform biometric verification.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>SmartHealth uses Face ID to confirm your identity before generating pickup codes, sharing records, or deleting biometric data.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SmartHealth needs photo library access when you upload a lab report, paper prescription, or medicine box image for scanning.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>SmartHealth uses the microphone only when you actively dictate clinical notes.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

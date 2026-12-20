@@ -526,7 +526,7 @@ export function patientRoutes(deps: AppDeps): Router {
           prescriberLicense: rx.prescriber_license,
           items: canonicalItems,
         });
-        res.status(201).json(token);
+        res.status(201).json({ ...token, server_now: new Date().toISOString() });
       } catch (err) {
         next(err);
       }

@@ -45,9 +45,36 @@ export default function PharmacyVerifyPage() {
   const [otpTargetHint, setOtpTargetHint] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState('');
   const [tamperBlocked, setTamperBlocked] = useState(false);
+  const [fraudReported, setFraudReported] = useState(false);
+  const [fraudReportError, setFraudReportError] = useState<string | null>(null);
   const [online, setOnline] = useState(true);
   const [localCheckResult, setLocalCheckResult] = useState<'valid' | 'expired' | 'unverifiable' | null>(null);
   const [error, setError] = useState<unknown>(null);
+
+  const reportFraudMutation = useMutation({
+    mutationFn: () =>
+      apiFetch('/v1/pharmacy/prescriptions/report-fraud', {
+        method: 'POST',
+        locale,
+        body: {
+          ...(rxNumber.trim() ? { rx_number: rxNumber.trim().toUpperCase() } : {}),
+          ...(selectedPharmacyId ? { pharmacy_id: selectedPharmacyId } : {}),
+          reason: 'Ed25519 signature verification failed at pharmacy counter',
+          failure_type: 'signature_invalid',
+        },
+      }),
+    onSuccess: () => {
+      setFraudReported(true);
+      setFraudReportError(null);
+    },
+    onError: () => {
+      setFraudReportError(
+        locale === 'ar'
+          ? 'مقدرناش نبعت البلاغ دلوقتي — حاول تاني.'
+          : 'Could not submit fraud report right now.',
+      );
+    },
+  });
 
   useEffect(() => {
     const firstFacility = meQuery.data?.practitioner?.facilities[0]?.id;
@@ -189,13 +216,32 @@ export default function PharmacyVerifyPage() {
           role="alert"
           className="rounded-2xl border-2 border-destructive bg-destructive/15 p-6 text-destructive shadow-sm"
         >
-          <div className="flex items-center gap-3">
-            <ShieldAlert className="h-8 w-8 shrink-0" />
-            <div>
-              <h2 className="text-lg font-extrabold">{tPh('doNotDispense')}</h2>
-              <p className="mt-1 text-sm">{tPh('doNotDispenseBody')}</p>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <ShieldAlert className="h-8 w-8 shrink-0" />
+              <div>
+                <h2 className="text-lg font-extrabold">{tPh('doNotDispense')}</h2>
+                <p className="mt-1 text-sm">{tPh('doNotDispenseBody')}</p>
+              </div>
             </div>
+            <button
+              type="button"
+              disabled={fraudReported || reportFraudMutation.isPending}
+              onClick={() => reportFraudMutation.mutate()}
+              className="rounded-xl bg-destructive px-4 py-2 text-xs font-bold text-destructive-foreground disabled:opacity-60"
+            >
+              {fraudReported
+                ? locale === 'ar'
+                  ? 'تم الإبلاغ للأدمن'
+                  : 'Reported to Admin'
+                : locale === 'ar'
+                  ? 'إبلاغ عن روشتة مشبوهة'
+                  : 'Report Suspected Forgery'}
+            </button>
           </div>
+          {fraudReportError ? (
+            <p className="mt-2 text-xs font-semibold text-destructive">{fraudReportError}</p>
+          ) : null}
         </div>
       )}
 

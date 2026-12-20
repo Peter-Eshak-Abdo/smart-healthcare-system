@@ -562,6 +562,14 @@ export function emergencyRoutes(deps: AppDeps): Router {
             priority: c.priority,
           }));
 
+        await writeAuditLog(db, auth, {
+          action: 'EMERGENCY_CONTACTS_READ',
+          resourceType: 'emergency_contacts',
+          resourceId: session.id,
+          patientId: session.patient_id,
+          metadata: { count: contacts.length },
+        });
+
         res.status(200).json({ data: contacts });
       } catch (err) {
         next(err);
@@ -578,12 +586,31 @@ export function emergencyRoutes(deps: AppDeps): Router {
         const auth = res.locals.auth!;
         const { sessionId } = res.locals.validated!.params as { sessionId: string };
         const session = await requireActiveSession(sessionId, auth.userId);
-        const newExpires = new Date(Date.now() + 60 * 60_000).toISOString();
         const db = requireDb(deps);
-        await db.collection(COLLECTIONS.emergencySessions).doc(session.id).update({
+        const ref = db.collection(COLLECTIONS.emergencySessions).doc(session.id);
+        const currentSnap = await ref.get();
+        const extendedCount = Number(currentSnap.data()?.extended_count ?? 0);
+        if (extendedCount >= 1) {
+          throw new AppError('CONFLICT_VERSION', {
+            statusOverride: 409,
+            detail: 'max_one_extension_reached',
+          });
+        }
+        const currentExpMs = Math.max(Date.now(), new Date(session.expires_at).getTime());
+        const newExpires = new Date(currentExpMs + 30 * 60_000).toISOString();
+        await ref.update({
           expires_at: newExpires,
+          extended_count: extendedCount + 1,
+          extended_at: new Date().toISOString(),
         });
-        res.status(200).json({ expires_at: newExpires });
+        await writeAuditLog(db, auth, {
+          action: 'EMERGENCY_SESSION_EXTENDED',
+          resourceType: 'emergency_session',
+          resourceId: session.id,
+          patientId: session.patient_id,
+          metadata: { extended_count: extendedCount + 1, minutes: 30 },
+        });
+        res.status(200).json({ expires_at: newExpires, server_now: new Date().toISOString() });
       } catch (err) {
         next(err);
       }

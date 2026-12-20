@@ -23,6 +23,7 @@ const cspDirectives = [
   `connect-src 'self' ${apiOrigin} ${authEmulatorOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com`.replace(/\s+/g, ' '),
   "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
   "frame-ancestors 'none'",
+  "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
 ].join('; ');
@@ -44,7 +45,7 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(self), microphone=(), geolocation=()',
+            value: 'camera=(self), microphone=(self), geolocation=()',
           },
           { key: 'X-Frame-Options', value: 'DENY' },
           {
@@ -54,8 +55,18 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/:locale/(doctor|pharmacy|er|admin|print)/:path*',
-        headers: [{ key: 'Cache-Control', value: 'no-store' }],
+        source: '/:locale/(patient|doctor|pharmacy|er|admin|print)/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'no-store, private' },
+          { key: 'Pragma', value: 'no-cache' },
+        ],
+      },
+      {
+        source: '/(patient|doctor|pharmacy|er|admin|print)/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'no-store, private' },
+          { key: 'Pragma', value: 'no-cache' },
+        ],
       },
     ];
   },

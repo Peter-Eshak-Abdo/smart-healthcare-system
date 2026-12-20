@@ -113,11 +113,34 @@ export const IssuePrescriptionItemInputSchema = z
     'frequency_interval_hours is required strictly when frequency is every_x_hours',
   );
 
+const REPEATED_CHAR_RE = /(.)\1{4,}/u;
+
+export function isMeaningfulJustification(text: string): boolean {
+  const trimmed = text.trim();
+  if (trimmed.length < 15) return false;
+  if (REPEATED_CHAR_RE.test(trimmed)) return false;
+  const distinctWords = new Set(
+    trimmed
+      .split(/\s+/)
+      .map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase())
+      .filter((w) => w.length >= 2),
+  );
+  return distinctWords.size >= 3;
+}
+
 export const AlertOverrideInputSchema = z
   .object({
     alert_key: z.string().trim().min(2).max(128),
     reason_code: OverrideReasonCodeSchema,
-    justification: z.string().trim().min(15).max(1000),
+    justification: z
+      .string()
+      .trim()
+      .min(15)
+      .max(1000)
+      .refine(
+        isMeaningfulJustification,
+        'justification must contain at least 3 distinct meaningful words without repeated characters',
+      ),
   })
   .strict();
 
@@ -270,6 +293,7 @@ export const PickupTokenResponseSchema = z
   .object({
     pickup_token: z.string().startsWith('SH1.'),
     expires_at: TimestampSchema,
+    server_now: TimestampSchema.optional(),
     qr_payload: z.string().startsWith('SH1.'),
   })
   .strict();

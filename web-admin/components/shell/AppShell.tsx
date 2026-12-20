@@ -44,7 +44,7 @@ export function AppShell({
   const router = useRouter();
   const queryClient = useQueryClient();
   const clearDrafts = useRxBuilderStore((s) => s.clearAllDrafts);
-  const { theme, setTheme } = useThemeMode();
+  const { theme, setTheme, fontScale, setFontScale, reduceMotion, setReduceMotion } = useThemeMode();
 
   const tApp = useTranslations('app');
   const tCommon = useTranslations('nav.common');
@@ -227,7 +227,38 @@ export function AppShell({
                 >
                   ER
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme('sunlight')}
+                  aria-label={locale === 'ar' ? 'وضع الشمس عالي التباين' : 'Sunlight high-contrast theme'}
+                  className={`rounded-lg px-2 py-1 text-xs font-semibold ${theme === 'sunlight' ? 'bg-foreground text-background' : 'text-muted-foreground'}`}
+                >
+                  ☀
+                </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setFontScale(fontScale === '1' ? '1.15' : fontScale === '1.15' ? '1.3' : '1')}
+                aria-label={locale === 'ar' ? 'حجم الخط' : 'Font size'}
+                className="hidden sm:inline-flex items-center rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-bold text-foreground hover:bg-muted"
+              >
+                <bdi>{`${fontScale}×`}</bdi>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setReduceMotion(!reduceMotion)}
+                aria-pressed={reduceMotion}
+                aria-label={locale === 'ar' ? 'تقليل الحركة' : 'Reduce motion'}
+                className={`hidden sm:inline-flex items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${
+                  reduceMotion
+                    ? 'border-primary bg-primary/15 text-primary'
+                    : 'border-border bg-card text-muted-foreground hover:bg-muted'
+                }`}
+              >
+                {locale === 'ar' ? 'ثابت' : 'Still'}
+              </button>
 
               <button
                 type="button"

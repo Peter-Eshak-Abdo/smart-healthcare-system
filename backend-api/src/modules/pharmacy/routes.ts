@@ -1,10 +1,11 @@
-import { createHash, randomInt, randomUUID } from 'node:crypto';
+import { createHash, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   AcquireLeaseRequestSchema,
   DispenseRequestSchema,
   IdParamSchema,
   PharmacyHistoryQuerySchema,
   PharmacyPrescriptionQuerySchema,
+  ReportForgedRxRequestSchema,
   VerifyPrescriptionRequestSchema,
 } from '@smarthealth/contracts';
 import argon2 from 'argon2';
@@ -102,9 +103,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
 
           const codeOk = await argon2.verify(rxDoc.paper_code_hash, body.verification_code);
           if (!codeOk) {
-            await deps.rateLimit
-              .consume('rx_verify_fail', auth.userId, 1)
-              .catch(() => undefined);
+            await deps.rateLimit.consume('rx_verify_fail', auth.userId, 1);
             throw new AppError('PICKUP_TOKEN_INVALID', { detail: 'paper_code_mismatch' });
           }
 
@@ -129,7 +128,13 @@ export function pharmacyRoutes(deps: AppDeps): Router {
             }
             const stored = await deps.redis.get(`rx:otp:${body.presence.otp_request_id}`);
             const parsed = stored ? (JSON.parse(stored) as { otp: string; rxId: string }) : null;
-            if (!parsed || parsed.rxId !== rxDoc.id || parsed.otp !== body.presence.otp_code) {
+            const providedOtp = body.presence.otp_code ?? '';
+            const otpMatch =
+              parsed !== null &&
+              parsed.rxId === rxDoc.id &&
+              parsed.otp.length === providedOtp.length &&
+              timingSafeEqual(Buffer.from(parsed.otp, 'utf8'), Buffer.from(providedOtp, 'utf8'));
+            if (!otpMatch) {
               throw new AppError('PICKUP_TOKEN_INVALID', { detail: 'sms_otp_invalid' });
             }
             await deps.redis.del(`rx:otp:${body.presence.otp_request_id}`);
@@ -300,6 +305,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
           verification_id: verificationId,
           result,
           valid_until: validUntil,
+          server_now: new Date().toISOString(),
           prescription: detail,
           patient_for_pharmacy: {
             full_name: rxDoc.patient_name,
@@ -349,18 +355,34 @@ export function pharmacyRoutes(deps: AppDeps): Router {
         const ctxSnap = await db.collection(COLLECTIONS.verifySessions).doc(verification_id).get();
         if (!ctxSnap.exists) throw new AppError('RBAC_FORBIDDEN');
         const ctx = ctxSnap.data() as VerifyContextDoc;
-        if (ctx.prescription_id !== id || ctx.pharmacist_id !== auth.userId) {
+        if (
+          ctx.prescription_id !== id ||
+          ctx.pharmacist_id !== auth.userId ||
+          new Date(ctx.expires_at).getTime() <= Date.now()
+        ) {
           throw new AppError('RBAC_FORBIDDEN');
         }
 
         const detail = await loadPrescriptionDetail(db, deps, id, 'pharmacist');
+        const allergySnap = await db
+          .collection(COLLECTIONS.medicalRecords)
+          .where('patient_id', '==', detail.patient.id)
+          .where('kind', '==', 'allergy')
+          .get();
+        const allergies = allergySnap.docs
+          .map((d) => d.data() as MedicalRecordDoc)
+          .filter((r) => r.status !== 'refuted')
+          .map((r) => ({
+            name: r.allergen_code ?? 'Allergy',
+            severity: r.severity ?? 'moderate',
+          }));
         res.status(200).json({
           prescription: detail,
           patient_for_pharmacy: {
             full_name: detail.patient.full_name,
             age: detail.patient.age,
             sex: detail.patient.sex,
-            allergies: [],
+            allergies,
           },
         });
       } catch (err) {
@@ -383,10 +405,17 @@ export function pharmacyRoutes(deps: AppDeps): Router {
         const ctxSnap = await db.collection(COLLECTIONS.verifySessions).doc(body.verification_id).get();
         if (!ctxSnap.exists) throw new AppError('RBAC_FORBIDDEN');
         const ctx = ctxSnap.data() as VerifyContextDoc;
+        if (
+          ctx.prescription_id !== id ||
+          ctx.pharmacist_id !== auth.userId ||
+          new Date(ctx.expires_at).getTime() <= Date.now()
+        ) {
+          throw new AppError('RBAC_FORBIDDEN');
+        }
 
         const leaseRef = db.collection(COLLECTIONS.dispenseLeases).doc(id);
         const now = Date.now();
-        const expiresAt = new Date(now + 10 * 60_000).toISOString();
+        const expiresAt = new Date(now + 5 * 60_000).toISOString();
         const leaseId = randomUUID();
 
         await db.runTransaction(async (tx) => {
@@ -422,10 +451,72 @@ export function pharmacyRoutes(deps: AppDeps): Router {
     validate({ params: IdParamSchema }),
     async (_req, res, next) => {
       try {
+        const auth = res.locals.auth!;
         const { id } = res.locals.validated!.params as { id: string };
         const db = requireDb(deps);
-        await db.collection(COLLECTIONS.dispenseLeases).doc(id).delete();
+        const ref = db.collection(COLLECTIONS.dispenseLeases).doc(id);
+        const snap = await ref.get();
+        if (snap.exists) {
+          const existing = snap.data() as { pharmacist_id?: string };
+          if (existing.pharmacist_id && existing.pharmacist_id !== auth.userId) {
+            throw new AppError('RBAC_FORBIDDEN');
+          }
+          await ref.delete();
+        }
         res.status(204).end();
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  router.post(
+    '/pharmacy/prescriptions/report-fraud',
+    requirePermission('prescription:verify'),
+    validate({ body: ReportForgedRxRequestSchema }),
+    async (_req, res, next) => {
+      try {
+        const auth = res.locals.auth!;
+        const body = res.locals.validated!.body as {
+          rx_number?: string;
+          prescription_id?: string;
+          pharmacy_id?: string;
+          reason: string;
+          failure_type: string;
+        };
+        const db = requireDb(deps);
+        const flagId = randomUUID();
+        const reportedAt = new Date().toISOString();
+
+        await db.collection(COLLECTIONS.securityFlags).doc(flagId).set({
+          id: flagId,
+          user_id: auth.userId,
+          flag_type: body.failure_type,
+          details: {
+            rx_number: body.rx_number ?? null,
+            prescription_id: body.prescription_id ?? null,
+            pharmacy_id: body.pharmacy_id ?? null,
+            reason: body.reason,
+            reported_by_role: auth.role,
+          },
+          created_at: reportedAt,
+          resolved_at: null,
+        });
+
+        await writeAuditLog(db, auth, {
+          action: 'RX_FRAUD_REPORTED',
+          resourceType: 'prescription',
+          resourceId: body.prescription_id ?? body.rx_number ?? flagId,
+          outcome: 'success',
+          reason: body.reason,
+          metadata: { flag_id: flagId, failure_type: body.failure_type },
+        });
+
+        res.status(201).json({
+          flag_id: flagId,
+          reported: true,
+          reported_at: reportedAt,
+        });
       } catch (err) {
         next(err);
       }

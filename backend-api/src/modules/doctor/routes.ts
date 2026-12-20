@@ -84,9 +84,7 @@ export function doctorRoutes(deps: AppDeps): Router {
         }
 
         if (!matched) {
-          await deps.rateLimit
-            .consume('share_code_fail', auth.userId, 1)
-            .catch(() => undefined);
+          await deps.rateLimit.consume('share_code_fail', auth.userId, 1);
           throw new AppError('ACCESS_GRANT_REQUIRED', { detail: 'invalid_or_expired_share_code' });
         }
 

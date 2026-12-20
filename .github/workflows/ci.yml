@@ -29,6 +29,8 @@ jobs:
       - run: npm run test --workspaces
       - run: npm run test:scripts
       - run: npm run build
+      - run: node scripts/check-bundle-secrets.mjs
+      - run: npm audit --omit=dev --audit-level=high
 
   contracts:
     name: OpenAPI & Design Tokens Check

@@ -30,6 +30,7 @@ import {
 import { requirePermission, requireRecentAuth } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
 import { verifyAuditChain, writeAuditLog } from '../../security/audit.js';
+import { toCsvRow } from '../../shared/csv.js';
 import { AppError } from '../../shared/errors.js';
 import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 
@@ -184,6 +185,9 @@ export function adminRoutes(deps: AppDeps): Router {
           status: 'suspended' | 'active' | 'deactivated';
           reason: string;
         };
+        if (id === auth.userId && body.status !== 'active') {
+          throw new AppError('RBAC_FORBIDDEN', { detail: 'cannot_suspend_self' });
+        }
         const db = requireDb(deps);
         const ref = db.collection(COLLECTIONS.users).doc(id);
         const snap = await ref.get();
@@ -225,6 +229,9 @@ export function adminRoutes(deps: AppDeps): Router {
         const auth = res.locals.auth!;
         const { id } = res.locals.validated!.params as { id: string };
         const body = res.locals.validated!.body as { role: UserDoc['role']; reason: string };
+        if (id === auth.userId) {
+          throw new AppError('RBAC_FORBIDDEN', { detail: 'cannot_change_own_role' });
+        }
         const db = requireDb(deps);
         const approvalId = randomUUID();
         await db.collection(COLLECTIONS.pendingApprovals).doc(approvalId).set({
@@ -274,17 +281,34 @@ export function adminRoutes(deps: AppDeps): Router {
           throw new AppError('RBAC_FORBIDDEN', { detail: 'two_person_rule_requires_second_admin' });
         }
         if (!ap.executed) {
-          await db.collection(COLLECTIONS.users).doc(ap.target_user_id).update({
+          const targetRef = db.collection(COLLECTIONS.users).doc(ap.target_user_id);
+          const targetSnap = await targetRef.get();
+          const prevEpoch = targetSnap.exists
+            ? Number((targetSnap.data() as UserDoc).session_epoch ?? 0)
+            : 0;
+          const nextEpoch = prevEpoch + 1;
+          await targetRef.update({
             role: ap.new_role,
+            session_epoch: nextEpoch,
             updated_at: new Date().toISOString(),
           });
-          await deps.firebaseAdmin.setCustomClaims(ap.target_user_id, { role: ap.new_role });
+          await deps.firebaseAdmin.setCustomClaims(ap.target_user_id, {
+            role: ap.new_role,
+            session_epoch: nextEpoch,
+          });
+          await deps.firebaseAdmin.signOutUserGlobal(ap.target_user_id);
           await ref.update({
             approved_by: auth.userId,
             executed: true,
             approved_at: new Date().toISOString(),
           });
           await deps.authContext.invalidate(ap.target_user_id);
+          await writeAuditLog(db, auth, {
+            action: 'ROLE_CHANGE_APPROVED',
+            resourceType: 'user',
+            resourceId: ap.target_user_id,
+            metadata: { approval_id: id, new_role: ap.new_role },
+          });
         }
         res.status(200).json({ id, approved: true, executed: true });
       } catch (err) {
@@ -317,7 +341,23 @@ export function adminRoutes(deps: AppDeps): Router {
           license_status_changed_at: nowIso,
           ...(body.license_expires_at ? { license_expires_at: body.license_expires_at } : {}),
         });
-        await deps.firebaseAdmin.setCustomClaims(id, { licenseStatus: body.license_status });
+        const shouldRevoke =
+          body.license_status === 'suspended' || body.license_status === 'revoked';
+        if (shouldRevoke) {
+          const userRef = db.collection(COLLECTIONS.users).doc(id);
+          const userSnap = await userRef.get();
+          const nextEpoch = userSnap.exists
+            ? Number((userSnap.data() as UserDoc).session_epoch ?? 0) + 1
+            : 1;
+          await userRef.update({ session_epoch: nextEpoch, updated_at: nowIso });
+          await deps.firebaseAdmin.setCustomClaims(id, {
+            licenseStatus: body.license_status,
+            session_epoch: nextEpoch,
+          });
+          await deps.firebaseAdmin.signOutUserGlobal(id);
+        } else {
+          await deps.firebaseAdmin.setCustomClaims(id, { licenseStatus: body.license_status });
+        }
         await deps.authContext.invalidate(id);
 
         await writeAuditLog(db, auth, {
@@ -498,14 +538,29 @@ export function adminRoutes(deps: AppDeps): Router {
         .orderBy('seq', 'desc')
         .limit(1000)
         .get();
-      const lines = ['seq,id,occurred_at,actor_id,actor_role,action,resource_type,outcome'];
+      const lines = [toCsvRow(['seq', 'id', 'occurred_at', 'actor_id', 'actor_role', 'action', 'resource_type', 'outcome'])];
       for (const d of snap.docs) {
         const r = d.data() as SystemLogDoc;
         lines.push(
-          [r.seq, r.id, r.occurred_at, r.actor_id ?? '', r.actor_role ?? '', r.action, r.resource_type, r.outcome].join(','),
+          toCsvRow([
+            r.seq,
+            r.id,
+            r.occurred_at,
+            r.actor_id ?? '',
+            r.actor_role ?? '',
+            r.action,
+            r.resource_type,
+            r.outcome,
+          ]),
         );
       }
+      await writeAuditLog(db, res.locals.auth ?? null, {
+        action: 'AUDIT_LOG_EXPORTED',
+        resourceType: 'system_logs',
+        metadata: { row_count: snap.size },
+      });
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="smarthealth-audit.csv"');
       res.status(200).send(lines.join('\n'));
     } catch (err) {
       next(err);

@@ -24,6 +24,8 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
   Map<String, Object?>? _profile;
   List<Map<String, Object?>> _contacts = const <Map<String, Object?>>[];
   bool _loading = true;
+  bool _extendedOnce = false;
+  String? _actionError;
 
   @override
   void initState() {
@@ -67,20 +69,50 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
   }
 
   Future<void> _extend() async {
-    await ref
-        .read(apiClientProvider)
-        .postJson(
-          '/v1/emergency/sessions/${widget.sessionId}/extend',
-          body: const <String, Object?>{'reason': 'Ongoing ER care'},
-        );
-    await _load();
+    if (_extendedOnce) return;
+    try {
+      await ref
+          .read(apiClientProvider)
+          .postJson(
+            '/v1/emergency/sessions/${widget.sessionId}/extend',
+            body: const <String, Object?>{'reason': 'Ongoing ER care'},
+          );
+      if (mounted) {
+        setState(() {
+          _extendedOnce = true;
+          _actionError = null;
+        });
+      }
+      await _load();
+    } catch (_) {
+      if (mounted) {
+        final bool ar = Localizations.localeOf(context).languageCode == 'ar';
+        setState(() {
+          _extendedOnce = true;
+          _actionError = ar
+              ? 'مسموح بتمديد الجلسة مرة واحدة بس (+30 دقيقة).'
+              : 'Emergency session can only be extended once (+30 minutes).';
+        });
+      }
+    }
   }
 
   Future<void> _close() async {
-    await ref
-        .read(apiClientProvider)
-        .postJson('/v1/emergency/sessions/${widget.sessionId}/close');
-    if (mounted) context.pop();
+    try {
+      await ref
+          .read(apiClientProvider)
+          .postJson('/v1/emergency/sessions/${widget.sessionId}/close');
+      if (mounted) context.pop();
+    } catch (_) {
+      if (mounted) {
+        final bool ar = Localizations.localeOf(context).languageCode == 'ar';
+        setState(() {
+          _actionError = ar
+              ? 'مقدرناش نقفل الجلسة دلوقتي — حاول تاني.'
+              : 'Could not close session right now. Please try again.';
+        });
+      }
+    }
   }
 
   @override
@@ -98,6 +130,8 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
     final String bt = btRaw is Map<Object?, Object?>
         ? (btRaw['value']?.toString() ?? 'unknown')
         : 'unknown';
+    final bool btVerified = btRaw is Map<Object?, Object?> && btRaw['verified'] == true;
+    final bool ar = Localizations.localeOf(context).languageCode == 'ar';
 
     final Object? allergiesRaw = _profile?['allergies'];
     final List<String> allergies = allergiesRaw is List
@@ -119,8 +153,23 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
               : ListView(
                   padding: const EdgeInsetsDirectional.all(16),
                   children: <Widget>[
-                    _ErBanner(bloodType: bt, allergies: allergies),
+                    _ErBanner(bloodType: bt, bloodTypeVerified: btVerified, allergies: allergies),
                     const SizedBox(height: 14),
+                    if (_actionError != null) ...<Widget>[
+                      Container(
+                        padding: const EdgeInsetsDirectional.all(12),
+                        decoration: BoxDecoration(
+                          color: colors.warningSurface,
+                          borderRadius: BorderRadius.circular(ShRadii.md),
+                          border: Border.all(color: colors.warning),
+                        ),
+                        child: Text(
+                          _actionError!,
+                          style: ShFonts.bodyStyle(color: colors.foreground, size: 14, weight: FontWeight.w600),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     MedicalIdCard3D(
                       fullName: name,
                       mrn: 'SH-••••$mrnLast4',
@@ -129,24 +178,40 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
                       emergencyMode: true,
                     ),
                     const SizedBox(height: 16),
-                    // One-tap call-family buttons, 64 px tall for gloved hands.
-                    for (final Map<String, Object?> c in _contacts)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(bottom: 10),
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(64),
-                            backgroundColor: colors.success,
-                            foregroundColor: colors.primaryForeground,
-                            textStyle: ShFonts.displayStyle(size: 18, weight: FontWeight.w800),
-                          ),
-                          onPressed: () => launchUrl(
-                            Uri(scheme: 'tel', path: c['phone']?.toString() ?? ''),
-                          ),
-                          icon: const Icon(Icons.call, size: 26),
-                          label: Text(c['full_name']?.toString() ?? ''),
+                    // One-tap call-family buttons, 64 px tall for gloved hands (or explicit empty state, EC-16).
+                    if (_contacts.isEmpty)
+                      Container(
+                        padding: const EdgeInsetsDirectional.all(14),
+                        decoration: BoxDecoration(
+                          color: colors.card,
+                          borderRadius: BorderRadius.circular(ShRadii.md),
+                          border: Border.all(color: colors.border),
                         ),
-                      ),
+                        child: Text(
+                          ar
+                              ? 'المريض مسجلش جهات طوارئ مسموح بالتواصل معاها.'
+                              : 'No shared emergency contacts available for this patient.',
+                          style: ShFonts.bodyStyle(color: colors.mutedForeground, size: 14),
+                        ),
+                      )
+                    else
+                      for (final Map<String, Object?> c in _contacts)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(bottom: 10),
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size.fromHeight(64),
+                              backgroundColor: colors.success,
+                              foregroundColor: colors.primaryForeground,
+                              textStyle: ShFonts.displayStyle(size: 18, weight: FontWeight.w800),
+                            ),
+                            onPressed: () => launchUrl(
+                              Uri(scheme: 'tel', path: c['phone']?.toString() ?? ''),
+                            ),
+                            icon: const Icon(Icons.call, size: 26),
+                            label: Text(c['full_name']?.toString() ?? ''),
+                          ),
+                        ),
                     const SizedBox(height: 16),
                     Row(
                       children: <Widget>[
@@ -155,7 +220,7 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size.fromHeight(64),
                             ),
-                            onPressed: _extend,
+                            onPressed: _extendedOnce ? null : _extend,
                             child: Text(l10n.erExtendSession),
                           ),
                         ),
@@ -185,9 +250,14 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
 /// Top-of-screen tactical banner: blood type in giant type and, when the patient has recorded
 /// allergies, an unmistakable anaphylaxis warning. Colour is never the only signal (icon + text).
 class _ErBanner extends StatelessWidget {
-  const _ErBanner({required this.bloodType, required this.allergies});
+  const _ErBanner({
+    required this.bloodType,
+    required this.bloodTypeVerified,
+    required this.allergies,
+  });
 
   final String bloodType;
+  final bool bloodTypeVerified;
   final List<String> allergies;
 
   @override
@@ -224,13 +294,43 @@ class _ErBanner extends StatelessWidget {
               ),
               const SizedBox(width: 16),
               Expanded(
-                child: Text(
-                  ar ? 'فصيلة الدم (من بيانات المريض)' : 'Blood type (patient-reported)',
-                  style: ShFonts.bodyStyle(
-                    color: c.foreground,
-                    size: 18,
-                    weight: FontWeight.w700,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      bloodTypeVerified
+                          ? (ar ? 'فصيلة الدم (مؤكدة طبياً)' : 'Blood type (clinician verified)')
+                          : (ar
+                              ? 'فصيلة الدم — من كلام المريض'
+                              : 'Blood type — patient-reported'),
+                      style: ShFonts.bodyStyle(
+                        color: c.foreground,
+                        size: 17,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                    if (!bloodTypeVerified) ...<Widget>[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: c.warningSurface,
+                          borderRadius: BorderRadius.circular(ShRadii.sm),
+                          border: Border.all(color: c.warning),
+                        ),
+                        child: Text(
+                          ar
+                              ? 'اتأكد من الفصيلة قبل نقل الدم'
+                              : 'Verify blood type before transfusion',
+                          style: ShFonts.bodyStyle(
+                            color: c.foreground,
+                            size: 13,
+                            weight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],

@@ -18,6 +18,8 @@ import { SafetyAlertBanner } from '@/components/prescription/SafetyAlertBanner';
 import { RxAuthenticitySeal } from '@/components/three/RxAuthenticitySeal';
 import { apiFetch } from '@/lib/api/client';
 import { isApiErrorCode } from '@/lib/api/errors';
+import { reauthWithPassword, reauthWithTotp } from '@/lib/auth/reauth';
+import type { MultiFactorResolver } from 'firebase/auth';
 import { detectMotionTier } from '@/lib/motion/tier';
 import { getFirebaseIdToken, syncFirebaseSessionCookie } from '@/lib/firebase/client';
 import { useRxBuilderStore, type DraftRxItem } from '@/stores/rx-builder.store';
@@ -86,7 +88,11 @@ export function RxBuilder({
   const [overrideTargetKey, setOverrideTargetKey] = useState<string | null>(null);
   const [issuedRx, setIssuedRx] = useState<PrescriptionDetail | null>(null);
   const [reauthOpen, setReauthOpen] = useState(false);
+  const [reauthPassword, setReauthPassword] = useState('');
   const [reauthCode, setReauthCode] = useState('');
+  const [reauthResolver, setReauthResolver] = useState<MultiFactorResolver | null>(null);
+  const [reauthError, setReauthError] = useState<string | null>(null);
+  const [reauthBusy, setReauthBusy] = useState(false);
 
   useEffect(() => {
     const id = window.setTimeout(() => setDebouncedQuery(drugQuery.trim()), 250);
@@ -204,12 +210,45 @@ export function RxBuilder({
     (!isUnavailable || draft.manualReviewAttested);
 
   const handleReauthSubmit = async () => {
-    const refreshedToken = await getFirebaseIdToken(true);
-    if (refreshedToken) {
-      await syncFirebaseSessionCookie(refreshedToken);
-      setReauthOpen(false);
-      setReauthCode('');
-      issueMutation.mutate();
+    setReauthError(null);
+    setReauthBusy(true);
+    try {
+      if (reauthResolver) {
+        if (!/^\d{6}$/.test(reauthCode.trim())) {
+          setReauthError(locale === 'ar' ? 'ادخل كود التحقق المكون من 6 أرقام.' : 'Enter the 6-digit verification code.');
+          return;
+        }
+        await reauthWithTotp(reauthResolver, reauthCode);
+        setReauthResolver(null);
+      } else {
+        if (!reauthPassword.trim()) {
+          setReauthError(locale === 'ar' ? 'ادخل كلمة المرور لتأكيد هويتك.' : 'Enter your password to confirm.');
+          return;
+        }
+        const res = await reauthWithPassword(reauthPassword);
+        if (res.status === 'mfa') {
+          setReauthResolver(res.resolver);
+          setReauthPassword('');
+          return;
+        }
+      }
+      const refreshedToken = await getFirebaseIdToken(true);
+      if (refreshedToken) {
+        await syncFirebaseSessionCookie(refreshedToken);
+        setReauthOpen(false);
+        setReauthPassword('');
+        setReauthCode('');
+        setReauthResolver(null);
+        issueMutation.mutate();
+      }
+    } catch {
+      setReauthError(
+        locale === 'ar'
+          ? 'فشل التحقق — راجع كلمة المرور أو كود التحقق وحاول تاني.'
+          : 'Verification failed — check your password or 2FA code.',
+      );
+    } finally {
+      setReauthBusy(false);
     }
   };
 
@@ -533,26 +572,53 @@ export function RxBuilder({
           <div className="w-full max-w-sm sh-glass rounded-2xl p-6 shadow-xl">
             <h2 className="text-base font-bold text-foreground">{tAuth('reauthTitle')}</h2>
             <p className="mt-1 text-xs text-muted-foreground">{tAuth('reauthBody')}</p>
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              value={reauthCode}
-              onChange={(e) => setReauthCode(e.target.value)}
-              className="clinical-num mt-3 w-full rounded-xl border border-input bg-background px-3 py-2 text-center font-mono text-lg"
-            />
+            {reauthResolver ? (
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                autoComplete="one-time-code"
+                placeholder="000000"
+                aria-label={tAuth('mfaCode')}
+                value={reauthCode}
+                onChange={(e) => setReauthCode(e.target.value)}
+                className="clinical-num mt-3 w-full rounded-xl border border-input bg-background px-3 py-2 text-center font-mono text-lg"
+              />
+            ) : (
+              <input
+                type="password"
+                autoComplete="current-password"
+                placeholder={tAuth('password')}
+                aria-label={tAuth('password')}
+                value={reauthPassword}
+                onChange={(e) => setReauthPassword(e.target.value)}
+                className="mt-3 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+              />
+            )}
+            {reauthError ? (
+              <p className="mt-2 text-xs font-medium text-destructive" role="alert">
+                {reauthError}
+              </p>
+            ) : null}
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setReauthOpen(false)}
+                onClick={() => {
+                  setReauthOpen(false);
+                  setReauthResolver(null);
+                  setReauthPassword('');
+                  setReauthCode('');
+                  setReauthError(null);
+                }}
                 className="rounded-xl border border-border px-3 py-1.5 text-xs"
               >
                 {tCommon('cancel')}
               </button>
               <button
                 type="button"
+                disabled={reauthBusy}
                 onClick={() => void handleReauthSubmit()}
-                className="rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground"
+                className="rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
               >
                 {tAuth('mfaVerifyBtn')}
               </button>

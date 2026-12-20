@@ -61,7 +61,7 @@ export function MedicalIdCard3D({
           <div>
             <p className="flex items-center gap-1 text-xs uppercase tracking-wider text-brand-cyan"><ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden="true" />SmartHealth Medical ID</p>
             <h3 className="mt-1 text-lg font-bold">{fullName}</h3>
-            <p className="clinical-num mt-0.5 font-mono text-xs opacity-90">{mrn}</p>
+            <p className="clinical-num mt-0.5 font-mono text-xs opacity-90"><bdi>{mrn}</bdi></p>
           </div>
           <div className="flex items-center gap-2 rounded-xl bg-card px-3 py-1.5 text-card-foreground">
             <QrCode className="h-4 w-4 text-primary" aria-hidden="true" />

@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/platform/temp_file_cleaner.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/security/security_guards.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/problem_card.dart';
 import '../../../core/widgets/sh_surfaces.dart';
@@ -61,7 +65,21 @@ class _SmartVisionScreenState extends ConsumerState<SmartVisionScreen> {
     if (file == null) return;
     setState(() => _busy = true);
     try {
-      final List<int> bytes = await file.readAsBytes();
+      final Uint8List bytes = await file.readAsBytes();
+      final ({bool valid, String? mimeType, String? reason}) check =
+          SecurityGuards.validateVisionImage(bytes: bytes, fileName: file.name);
+      if (!check.valid) {
+        if (mounted) {
+          setState(() {
+            _error = StateError(
+              check.reason == 'file_too_large'
+                  ? (locale == 'ar' ? 'الصورة أكبر من 1.5 ميجا — جرّب صورة أصغر.' : 'Image exceeds 1.5 MB limit.')
+                  : (locale == 'ar' ? 'ملف غير مدعوم — اختار صورة JPG أو PNG أو WebP.' : 'Unsupported image file.'),
+            );
+          });
+        }
+        return;
+      }
       final PatientRepository repo = _repo;
       final Map<String, Object?> out = switch (_mode) {
         VisionMode.lab => await repo.analyzeLabReport(imageBytes: bytes, locale: locale),
@@ -72,6 +90,7 @@ class _SmartVisionScreenState extends ConsumerState<SmartVisionScreen> {
     } catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
+      await deleteTempFileSafely(file.path);
       if (mounted) setState(() => _busy = false);
     }
   }

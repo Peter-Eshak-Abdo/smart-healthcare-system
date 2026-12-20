@@ -197,3 +197,23 @@ export const PharmacyHistoryItemSchema = z
   .strict();
 
 export const PharmacyHistoryResponseSchema = createPageResponseSchema(PharmacyHistoryItemSchema);
+
+export const ReportForgedRxRequestSchema = z
+  .object({
+    rx_number: RxNumberSchema.optional(),
+    prescription_id: DocIdSchema.optional(),
+    pharmacy_id: DocIdSchema.optional(),
+    reason: z.string().trim().min(5).max(500),
+    failure_type: z
+      .enum(['signature_invalid', 'tampered_qr', 'suspected_forgery', 'duplicate_attempt', 'other'])
+      .default('suspected_forgery'),
+  })
+  .strict();
+
+export const ReportForgedRxResponseSchema = z
+  .object({
+    flag_id: UuidSchema,
+    reported: z.literal(true),
+    reported_at: TimestampSchema,
+  })
+  .strict();

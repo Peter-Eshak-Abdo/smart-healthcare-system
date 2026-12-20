@@ -1,5 +1,6 @@
 'use client';
 
+import { isMeaningfulJustification } from '@smarthealth/contracts';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { OverrideDraft } from '@/stores/rx-builder.store';
@@ -33,8 +34,14 @@ export function OverrideDialog({
   const [acknowledged, setAcknowledged] = useState(false);
 
   const trimmed = justification.trim();
-  const wordCount = trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length;
-  const isValid = trimmed.length >= 15 && wordCount >= 3 && acknowledged;
+  const distinctWordCount = new Set(
+    trimmed
+      .split(/\s+/)
+      .map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase())
+      .filter((w) => w.length >= 2),
+  ).size;
+  const hasMeaningfulText = isMeaningfulJustification(trimmed);
+  const isValid = hasMeaningfulText && acknowledged;
 
   return (
     <div
@@ -80,8 +87,13 @@ export function OverrideDialog({
             className="mt-1 w-full rounded-xl border border-input bg-card p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
           <p className="clinical-num mt-1 text-xs text-muted-foreground">
-            {trimmed.length}/15 chars · {wordCount}/3 words
+            {trimmed.length}/15 chars · {distinctWordCount}/3 distinct words
           </p>
+          {trimmed.length >= 15 && !hasMeaningfulText && (
+            <p className="mt-1 text-xs font-medium text-destructive" role="alert">
+              Please enter a real clinical justification (no repeated characters, at least 3 distinct words).
+            </p>
+          )}
         </div>
 
         <label className="mt-4 flex items-start gap-2 text-xs text-foreground cursor-pointer">

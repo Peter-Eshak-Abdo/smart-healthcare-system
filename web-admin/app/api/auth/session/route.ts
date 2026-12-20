@@ -14,7 +14,11 @@ export async function POST(request: Request) {
   }
 
   const auth = getFirebaseServerAuth();
-  if (auth) {
+  if (!auth) {
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json({ error: 'Server auth verification unavailable' }, { status: 503 });
+    }
+  } else {
     try {
       await auth.verifyIdToken(body.data.idToken, true);
     } catch {

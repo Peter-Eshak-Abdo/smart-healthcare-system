@@ -5,6 +5,13 @@ export const ReadyResponseSchema = z
     db: z.enum(['ok', 'down']),
     redis: z.enum(['ok', 'down']),
     ai: z.enum(['ok', 'degraded']),
+    crypto: z
+      .object({
+        ok: z.boolean(),
+        missing: z.array(z.string()).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

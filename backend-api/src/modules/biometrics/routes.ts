@@ -201,9 +201,32 @@ export function biometricRoutes(
         });
       } catch (err) {
         if (err instanceof AppError && err.code.startsWith('BIO_')) {
-          await deps.rateLimit
-            .consume('biometric_enroll_fail', res.locals.auth?.userId ?? req.ip ?? 'anon', 1)
-            .catch(() => undefined);
+          if (err.code === 'BIO_LIVENESS_FAILED') {
+            const db = deps.db;
+            if (db) {
+              const flagId = randomUUID();
+              await db.collection(COLLECTIONS.securityFlags).doc(flagId).set({
+                id: flagId,
+                user_id: res.locals.auth?.userId ?? 'unknown',
+                flag_type: 'bio_spoof_suspected',
+                details: { source: 'face_enrollment', error_code: 'BIO_LIVENESS_FAILED' },
+                created_at: new Date().toISOString(),
+                resolved_at: null,
+              });
+              await writeAuditLog(db, res.locals.auth ?? null, {
+                action: 'BIO_LIVENESS_FAILED',
+                resourceType: 'biometric_template',
+                resourceId: flagId,
+                outcome: 'denied',
+                reason: 'liveness_failed',
+              });
+            }
+          }
+          await deps.rateLimit.consume(
+            'biometric_enroll_fail',
+            res.locals.auth?.userId ?? req.ip ?? 'anon',
+            1,
+          );
         }
         next(err);
       } finally {

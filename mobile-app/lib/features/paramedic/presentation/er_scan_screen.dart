@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/platform/platform_services.dart';
+import '../../../core/platform/temp_file_cleaner.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/haptic_service.dart';
 import '../../../core/theme/sh_colors.dart';
@@ -33,6 +34,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
   List<Map<String, Object?>> _candidates = const <Map<String, Object?>>[];
   bool _unregisteredFallback = false;
   bool _busy = false;
+  int _faceFailures = 0;
 
   /// Last failure, rendered as a friendly actionable card.
   Object? _error;
@@ -79,8 +81,9 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
       _candidates = const <Map<String, Object?>>[];
       _unregisteredFallback = false;
     });
+    XFile? shot;
     try {
-      final XFile shot = await cam.takePicture();
+      shot = await cam.takePicture();
       final Uint8List raw = await shot.readAsBytes();
       final Uint8List jpg = await PlatformServices.compressJpegSafely(
         raw,
@@ -102,10 +105,23 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
             formData: fd,
             idempotencyKey: 'er-${DateTime.now().microsecondsSinceEpoch}',
           );
+      _faceFailures = 0;
       _handleIdentifyResponse(res);
     } catch (e) {
-      if (mounted) setState(() => _error = e);
+      _faceFailures += 1;
+      if (mounted) {
+        setState(() {
+          _error = e;
+          // EC-12: After 3 failed face attempts, automatically offer QR / National ID fallback.
+          if (_faceFailures >= 3 && _mode == 'face') {
+            _mode = 'card';
+          }
+        });
+      }
     } finally {
+      if (shot != null) {
+        await deleteTempFileSafely(shot.path);
+      }
       if (mounted) setState(() => _busy = false);
     }
   }

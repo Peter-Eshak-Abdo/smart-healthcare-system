@@ -142,9 +142,11 @@ export const AdminFacilityInputSchema = z
   })
   .strict();
 
-export const AdminFacilityPatchSchema = AdminFacilityInputSchema.partial().extend({
-  is_active: z.boolean().optional(),
-});
+export const AdminFacilityPatchSchema = AdminFacilityInputSchema.partial()
+  .extend({
+    is_active: z.boolean().optional(),
+  })
+  .strict();
 
 export const AdminFacilityDtoSchema = z
   .object({

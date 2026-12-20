@@ -454,3 +454,66 @@ Stack: Firebase Auth (`:9099`) + Firestore (`:8080`) emulators (`firebase-tools@
 - `npm run stitch:sync` (`0 pending changes`) & `npm run tokens:contrast` (20/20 WCAG checks passed) ✅
 - `node backend-api/dist/main.js` smoke test: `/health` & `/v1/health` HTTP 200 (0 `ERR_MODULE_NOT_FOUND`) ✅
 - Flutter: `gen-l10n` · `analyze --fatal-warnings --no-fatal-infos` (0 issues) · `test` (83/83) · `build web --release` · `build apk --release` (79.7 MB) ✅
+
+
+---
+
+## 150-Point Enterprise Hardening, Edge-Case & User-Story Pass — 2026-12-20
+
+Full audit and targeted hardening across `packages/contracts`, `backend-api`, `firebase/`, `web-admin`, and 6-platform `mobile-app` (Android, iOS, Web, Windows, macOS, Linux). Full traceability matrix: [`docs/QUALITY-SECURITY-MATRIX-150.md`](docs/QUALITY-SECURITY-MATRIX-150.md).
+
+### Key Vulnerabilities & Bugs Fixed
+- **Backend & Contracts:**
+  - `packages/contracts/src/schemas/prescriptions.ts`: added `isMeaningfulJustification` rejecting repeated characters & `< 3` distinct words (`EC-20`), plus `server_now` on `PickupTokenResponseSchema` (`EC-08`).
+  - `packages/contracts/src/schemas/{admin,pharmacy,system}.ts`: `.strict()` on `AdminFacilityPatchSchema` (`SEC-35`), added `ReportForgedRxRequestSchema` / `ReportForgedRxResponseSchema` (`US-30`, `EC-29`), aligned `ReadyResponseSchema` with `crypto` readiness.
+  - `backend-api/src/middleware/idempotency.ts`: fixed NX race condition by checking `redis.set(..., 'NX')` return value (`EC-24`, `SEC-39`).
+  - `backend-api/src/middleware/security-headers.ts`: added `Cache-Control: no-store, private` + `Pragma: no-cache` (`SEC-31`).
+  - `backend-api/src/modules/pharmacy/routes.ts`: `crypto.timingSafeEqual` on SMS OTP (`SEC-43`), added `POST /v1/pharmacy/prescriptions/report-fraud` (`US-30`, `EC-29`), fixed `GET /pharmacy/prescriptions/:id` expiry check + real allergies (`US-25`), fixed lease TTL 10m → 5m + ownership/expiry checks, stopped swallowing `rx_verify_fail` `429` (`SEC-32`).
+  - `backend-api/src/modules/doctor/routes.ts`: stopped swallowing `share_code_fail` `429` (`SEC-32`).
+  - `backend-api/src/modules/emergency/routes.ts`: fixed extend from +60m unlimited → single +30m extension with `EMERGENCY_SESSION_EXTENDED` audit (`US-36`, `EC-15`), added `EMERGENCY_CONTACTS_READ` audit (`US-35`).
+  - `backend-api/src/modules/admin/routes.ts`: blocked self-suspension & self-role-change (`EC-47`), revoked sessions/bumped `session_epoch` on license `suspended`/`revoked` & role approval (`EC-01`, `SEC-40`), formula-safe RFC 4180 CSV export via `shared/csv.ts` + `AUDIT_LOG_EXPORTED` log (`SEC-20`).
+  - `backend-api/src/modules/ai/routes.ts`: fixed swapped `requireDoctorGrant(db, patientId, auth.userId)` args (`SEC-34`), fixed `prescription_items` collection query (`US-11`), zeroed vision buffers in `finally` (`SEC-10`, `SEC-47`), wired real `drug_ids` + `signature_valid` into fraud alerts (`EC-48`).
+  - `backend-api/src/modules/assistant/routes.ts`: passed `knownNames` into PII scrubber (`SEC-46`).
+  - `backend-api/src/modules/biometrics/routes.ts` & `ai/biometrics/face-engine.ts`: stopped swallowing `biometric_enroll_fail` `429`, logged `BIO_LIVENESS_FAILED` + `security_flags` (`EC-10`), refused missing `BIOMETRIC_TRANSFORM_SECRET` in production (`SEC-37`).
+- **Firebase & CI:**
+  - `firebase/storage.rules`: blocked suspended/deactivated users from reading avatars (`SEC-33`).
+  - `firebase.json`: added `Strict-Transport-Security`, `Permissions-Policy`, and `Content-Security-Policy` to Hosting headers (`SEC-21`, `SEC-25`).
+  - `scripts/check-bundle-secrets.mjs` & `.github/workflows/ci.yml`: added client-bundle secret scan (`SEC-26`) and `npm audit --omit=dev --audit-level=high` (`SEC-50`).
+- **Web Admin (Next.js 16):**
+  - `web-admin/components/prescription/RxBuilder.tsx`: fixed critical bug where `reauthCode` was ignored — now verifies password + TOTP via `reauthWithPassword`/`reauthWithTotp` (`US-20`, `EC-19`).
+  - `web-admin/components/prescription/OverrideDialog.tsx`: rejects lazy/repetitive justifications (`EC-20`).
+  - `web-admin/app/api/auth/session/route.ts`: fails closed (`503`) in production if Firebase Admin auth is unavailable (`SEC-23`).
+  - `web-admin/next.config.ts` & `vercel.json`: added `object-src 'none'`, `microphone=(self)`, and `Cache-Control: no-store, private` covering `patient` portal (`SEC-21`, `SEC-25`, `SEC-31`).
+  - `web-admin/app/[locale]/print/layout.tsx`: added server-side `requireRole` guard (`SEC-29`).
+  - `web-admin/lib/auth/portal.ts` & `session-client.ts`: added `isPathWithinPortal` preventing `/er` matching `/error` (`SEC-28`).
+  - `web-admin/lib/crypto/jwks.ts`: hardened `kty`/`crv`/32-byte length & base64url error handling (`SEC-30`).
+  - `web-admin/app/[locale]/(pharmacist)/pharmacy/page.tsx`: added 1-click "Report Suspected Forgery" button (`US-30`, `EC-29`).
+  - `web-admin/app/[locale]/(er)/er/page.tsx`: amber unverified blood-type warning badge (`EC-26`), live `MM:SS` timer (`US-38`), `<bdi>` isolation (`EC-44`), theme restore on unmount.
+  - `web-admin/app/[locale]/(auth)/mfa/enroll/page.tsx`: renders TOTP QR image via `qrcode` (`EC-06`).
+  - `web-admin/components/providers/AppProviders.tsx` & `AppShell.tsx`: persisted Sunlight theme, Font Scale (`1`/`1.15`/`1.3`), and Reduce Motion toggles (`US-50`, `EC-45`).
+  - `web-admin/lib/security/csv.ts`: RFC 4180 formula-safe CSV helper (`SEC-20`).
+- **6-Platform Flutter (`mobile-app/`):**
+  - Android: `network_security_config.xml`, `data_extraction_rules.xml`, `fullBackupContent="false"`, `MainActivity.kt` `FLAG_SECURE` (`SEC-01`, `SEC-02`).
+  - iOS / macOS: camera/FaceID/photo/mic usage descriptions in `Info.plist`; `com.apple.security.network.client` in `macos/Runner/Release.entitlements` (`SEC-19`).
+  - `core/security/security_guards.dart`: URI scheme allowlist (`SEC-07`, `SEC-12`), Vision magic-byte/ext/1.5 MB validator (`SEC-16`), clipboard auto-clear (`SEC-08`), Ed25519 JWKS verifier (`SEC-30`).
+  - `core/security/{encrypted_storage,device_key_service,step_up_service}.dart` & `sign_out_button.dart`: `encryptedSharedPreferences: true`, `first_unlock_this_device`, full logout scrub (`SEC-03`, `SEC-04`, `SEC-15`).
+  - `core/platform/temp_file_cleaner_{io,stub}.dart`, `er_scan_screen.dart`, `smart_vision_screen.dart`: `try/finally` temp image cleanup (`SEC-10`), 3-attempt QR fallback (`EC-12`).
+  - `er_profile_screen.dart`: amber unverified blood-type badge (`EC-26`), empty contacts state (`EC-16`), single-extension UI guard (`EC-15`).
+  - `rx_scan_screen.dart`: fixed paper backup code submission (`EC-31`, `US-23`).
+  - `core/widgets/medical_id_card_3d.dart`: fixed `96px` horizontal overflow at `1.3x` font scale on `390px` phone (`EC-45`).
+  - `main.dart`: gated `FlutterError.presentError`/`debugPrint` behind `!kReleaseMode` (`SEC-09`).
+
+### Final Verification Scorecard
+
+| Gate | Result |
+|---|---|
+| `npm run build` (`ui-tokens` → `contracts` → `backend-api` → `web-admin`) | ✅ PASS |
+| `npm run contracts:openapi && npm run contracts:check` | ✅ PASS |
+| `npm run lint` (all 4 workspaces) | ✅ 0 errors, 0 warnings |
+| `npm run typecheck` (all 4 workspaces) | ✅ 0 errors |
+| `npm run test` + `npm run test:scripts` | ✅ contracts `3/3` · ui-tokens `6/6` · backend `121/121` · web `68/68` · scripts `5/5` |
+| `npm run tokens:contrast` | ✅ `20/20` passed (AA + AAA Emergency/Sunlight) |
+| `node scripts/check-bundle-secrets.mjs` | ✅ 0 leaks |
+| `node backend-api/dist/main.js` smoke test | ✅ alive, 0 `ERR_MODULE_NOT_FOUND` |
+| `npm audit --omit=dev` | ✅ 0 vulnerabilities |
+| Flutter `pub get`, `gen-l10n`, `analyze --fatal-warnings`, `test`, `build web --release` | ✅ 0 issues · `87/87` tests · built `build/web` |

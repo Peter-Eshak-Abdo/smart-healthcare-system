@@ -83,6 +83,10 @@ export function analyzeFaceBiometric(
   input: FaceAnalyzeInput,
 ): InternalFaceAnalyzeResponse {
   const t0 = Date.now();
+  const isProd = process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production';
+  if (isProd && !env.BIOMETRIC_TRANSFORM_SECRET) {
+    throw new Error('BIOMETRIC_TRANSFORM_SECRET is required in production');
+  }
   const secret = env.BIOMETRIC_TRANSFORM_SECRET ?? 'smarthealth-dev-biometric-secret-v1';
   const keyVersion = env.BIOMETRIC_TRANSFORM_KEY_VERSION ?? 1;
 

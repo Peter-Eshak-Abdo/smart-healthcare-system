@@ -233,6 +233,7 @@ export function assistantRoutes(deps: AppDeps): Router {
               allergies,
               conditions,
               activeMedications,
+              knownNames: [auth.fullName].filter(Boolean),
             },
           });
 

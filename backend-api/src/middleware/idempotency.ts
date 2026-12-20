@@ -68,13 +68,30 @@ export function idempotencyMiddleware(
         return;
       }
 
-      await redis.set(
+      const acquired = await redis.set(
         redisKey,
         JSON.stringify({ state: 'in_progress', bodyHash } satisfies StoredIdempotencyRecord),
         'EX',
         60,
         'NX',
       );
+      if (acquired === null || acquired === false) {
+        const current = await redis.get(redisKey);
+        if (current) {
+          const rec = JSON.parse(current) as StoredIdempotencyRecord;
+          if (rec.bodyHash !== bodyHash) {
+            next(new AppError('IDEMPOTENCY_KEY_CONFLICT'));
+            return;
+          }
+          if (rec.state === 'done') {
+            res.setHeader('Idempotency-Replayed', 'true');
+            res.status(rec.status ?? 200).json(rec.body);
+            return;
+          }
+        }
+        next(new AppError('IDEMPOTENCY_KEY_CONFLICT', { detail: 'in_progress' }));
+        return;
+      }
       res.locals.idempotencyKey = key;
 
       const origJson = res.json.bind(res);

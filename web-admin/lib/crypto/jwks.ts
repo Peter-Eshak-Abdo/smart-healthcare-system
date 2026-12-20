@@ -86,7 +86,16 @@ export async function verifyPickupTokenSignatureLocally(
   if (!jwk) {
     return keys.length === 0 ? { status: 'unverifiable' } : { status: 'invalid' };
   }
-  if (fromBase64Url(jwk.x).every((b) => b === 0)) {
+  if (jwk.kty !== 'OKP' || jwk.crv !== 'Ed25519' || typeof jwk.x !== 'string') {
+    return { status: 'invalid' };
+  }
+  let xBytes: Uint8Array;
+  try {
+    xBytes = fromBase64Url(jwk.x);
+  } catch {
+    return { status: 'invalid' };
+  }
+  if (xBytes.length !== 32 || xBytes.every((b) => b === 0)) {
     return { status: 'invalid' };
   }
 

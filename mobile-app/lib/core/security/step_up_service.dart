@@ -31,6 +31,11 @@ class StepUpService {
   final LocalAuthentication _localAuth;
   final Map<String, (String, DateTime)> _cache = <String, (String, DateTime)>{};
 
+  /// SEC-15: Purge cached step-up tokens on sign-out.
+  void clear() {
+    _cache.clear();
+  }
+
   /// Returns a step-up token for [purpose], asking the user to confirm their identity if needed.
   /// [confirmPassword] shows a password dialog and returns false if the user cancels.
   Future<String> obtain({

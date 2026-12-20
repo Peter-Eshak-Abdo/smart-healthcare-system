@@ -89,6 +89,11 @@ export default function PatientOverviewPage() {
             <bdi className="font-bold">
               {c?.blood_type.value && c.blood_type.value !== 'unknown' ? c.blood_type.value : t('overview.unknownBlood')}
             </bdi>
+            {c?.blood_type.value && c.blood_type.value !== 'unknown' && c.blood_type.source !== 'clinician_confirmed' ? (
+              <span className="rounded-full border border-warning/60 bg-warning-surface px-2 py-0.5 text-[11px] font-semibold text-warning">
+                {t.has('overview.unverifiedBlood') ? t('overview.unverifiedBlood') : 'من كلام المريض — غير مؤكدة'}
+              </span>
+            ) : null}
           </span>
         </div>
       </section>
@@ -144,7 +149,7 @@ export default function PatientOverviewPage() {
                         <div className="min-w-0 flex-1">
                           <bdi className="block font-semibold text-foreground">{m.drug.display}</bdi>
                           <p className="text-xs text-muted-foreground">
-                            {dose}
+                            <bdi>{dose}</bdi>
                             {freq ? ` · ${t.has(`frequency.${freq}` as never) ? t(`frequency.${freq}` as never) : freq}` : ''}
                             {m.until ? ` · ${t('overview.until')} ${f.date(m.until)}` : ''}
                           </p>

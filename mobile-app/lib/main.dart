@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
@@ -14,12 +13,16 @@ Future<void> main() async {
   ShFonts.enabled = true;
 
   FlutterError.onError = (details) {
-    FlutterError.presentError(details);
-    debugPrint('[FlutterError] ${details.exception.runtimeType}');
+    if (!kReleaseMode) {
+      FlutterError.presentError(details);
+      debugPrint('[FlutterError] ${details.exception.runtimeType}');
+    }
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
-    debugPrint('[PlatformError] ${error.runtimeType}');
+    if (!kReleaseMode) {
+      debugPrint('[PlatformError] ${error.runtimeType}');
+    }
     return true;
   };
 

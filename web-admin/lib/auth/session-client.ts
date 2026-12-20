@@ -4,7 +4,13 @@ import type { MeResponse } from '@smarthealth/contracts';
 import type { User } from 'firebase/auth';
 import { apiFetch } from '@/lib/api/client';
 import { ApiRequestError } from '@/lib/api/errors';
-import { AuthFlowError, resolvePortalHome, safeNextPath, type WebLocale } from '@/lib/auth/portal';
+import {
+  AuthFlowError,
+  isPathWithinPortal,
+  resolvePortalHome,
+  safeNextPath,
+  type WebLocale,
+} from '@/lib/auth/portal';
 import { signOutFirebaseBrowser, syncFirebaseSessionCookie } from '@/lib/firebase/client';
 
 /**
@@ -45,7 +51,7 @@ export async function completeSignIn(
 
   const home = resolvePortalHome(me, locale);
   const nextPath = safeNextPath(next);
-  // Only honour `next` when it points inside the account's own portal.
-  const destination = nextPath && nextPath.startsWith(home) ? nextPath : home;
+  // Only honour `next` when it points strictly inside the account's own portal.
+  const destination = nextPath && isPathWithinPortal(nextPath, home) ? nextPath : home;
   return { me, destination };
 }

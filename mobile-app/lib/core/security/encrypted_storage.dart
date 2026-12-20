@@ -8,7 +8,11 @@ import 'package:hive_ce/hive.dart';
 /// Encryption key lives strictly inside Keychain / Android Keystore via FlutterSecureStorage.
 class EncryptedStorage {
   EncryptedStorage({FlutterSecureStorage? secureStorage})
-      : _secureStorage = secureStorage ?? const FlutterSecureStorage();
+      : _secureStorage = secureStorage ??
+            const FlutterSecureStorage(
+              aOptions: AndroidOptions(encryptedSharedPreferences: true),
+              iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+            );
 
   static const _hiveKeySlot = 'sh.hive.aes256.key_b64';
   static const _emergencyBoxName = 'sh_emergency_cache_enc';
@@ -87,5 +91,6 @@ class EncryptedStorage {
       _box = null;
     }
     await Hive.deleteBoxFromDisk(_emergencyBoxName).catchError((_) {});
+    await _secureStorage.delete(key: _hiveKeySlot).catchError((_) {});
   }
 }

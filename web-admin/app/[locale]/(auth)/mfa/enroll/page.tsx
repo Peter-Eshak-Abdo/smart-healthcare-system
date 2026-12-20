@@ -9,6 +9,7 @@ import {
 import { QrCode, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+import QRCode from 'qrcode';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
@@ -37,6 +38,7 @@ export default function MfaEnrollPage() {
 
   const [totpSecret, setTotpSecret] = useState<TotpSecret | null>(null);
   const [qrUri, setQrUri] = useState<string | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -52,7 +54,13 @@ export default function MfaEnrollPage() {
       .then((secret) => {
         if (!active) return;
         setTotpSecret(secret);
-        setQrUri(secret.generateQrCodeUrl(user.email ?? 'staff@smarthealth.eg', 'SmartHealth'));
+        const uri = secret.generateQrCodeUrl(user.email ?? 'staff@smarthealth.eg', 'SmartHealth');
+        setQrUri(uri);
+        void QRCode.toDataURL(uri, { width: 200, margin: 1 })
+          .then((url) => {
+            if (active) setQrDataUrl(url);
+          })
+          .catch(() => undefined);
       })
       .catch((err) => {
         if (active) setError(err);
@@ -101,11 +109,20 @@ export default function MfaEnrollPage() {
         )}
 
         {totpSecret && (
-          <div className="mt-4 space-y-2 rounded-xl border border-border bg-background p-4 text-center">
+          <div className="mt-4 space-y-3 rounded-xl border border-border bg-background p-4 text-center">
+            {qrDataUrl ? (
+              <img
+                src={qrDataUrl}
+                alt={tAuth('mfaEnrollTitle')}
+                width={200}
+                height={200}
+                className="mx-auto rounded-lg bg-white p-2"
+              />
+            ) : null}
             <p className="clinical-num break-all font-mono text-xs text-foreground" dir="ltr">
               {totpSecret.secretKey}
             </p>
-            {qrUri && (
+            {qrUri && !qrDataUrl && (
               <p className="clinical-num break-all font-mono text-[10px] text-muted-foreground" dir="ltr">
                 {qrUri}
               </p>
