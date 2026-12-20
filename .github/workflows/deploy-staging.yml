@@ -17,6 +17,8 @@ jobs:
           node-version-file: ".nvmrc"
           cache: "npm"
       - run: npm ci
+      # Work around npm/cli#4828 when package-lock.json is regenerated on Windows.
+      - run: npm install --no-save @rollup/rollup-linux-x64-gnu@4.68.8 lightningcss-linux-x64-gnu@1.33.0 @tailwindcss/oxide-linux-x64-gnu@4.3.5
       - run: npm run contracts:check
       - run: npm run tokens:contrast
       - run: npm run build -w @smarthealth/ui-tokens
