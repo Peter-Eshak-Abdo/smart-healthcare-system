@@ -34,6 +34,6 @@ export const MobileConfigResponseSchema = z
       })
       .strict(),
     emergency_phone: z.string(),
-    feature_flags: z.record(z.boolean()),
+    feature_flags: z.record(z.string(), z.boolean()),
   })
   .strict();

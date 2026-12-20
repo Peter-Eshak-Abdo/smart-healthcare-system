@@ -267,7 +267,7 @@ export const AdminSecurityFlagDtoSchema = z
     id: DocIdSchema,
     user_id: DocIdSchema,
     flag_type: z.string(),
-    details: z.record(z.unknown()),
+    details: z.record(z.string(), z.unknown()),
     created_at: TimestampSchema,
     resolved_at: TimestampSchema.nullable(),
   })

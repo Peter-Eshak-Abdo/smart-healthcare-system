@@ -736,6 +736,7 @@ paths:
                       - suspended
                       - revoked
                       - expired
+                      - null
                   mrn:
                     type:
                       - string
@@ -10042,6 +10043,7 @@ paths:
                             - desensitisation_protocol
                             - monitored_setting
                             - other
+                            - null
                         justification:
                           type:
                             - string
@@ -10920,6 +10922,7 @@ paths:
                             - desensitisation_protocol
                             - monitored_setting
                             - other
+                            - null
                         justification:
                           type:
                             - string
@@ -11426,6 +11429,7 @@ paths:
                             - desensitisation_protocol
                             - monitored_setting
                             - other
+                            - null
                         justification:
                           type:
                             - string
@@ -12018,6 +12022,7 @@ paths:
                                 - desensitisation_protocol
                                 - monitored_setting
                                 - other
+                                - null
                             justification:
                               type:
                                 - string
@@ -12608,6 +12613,7 @@ paths:
                                 - desensitisation_protocol
                                 - monitored_setting
                                 - other
+                                - null
                             justification:
                               type:
                                 - string
@@ -13383,6 +13389,7 @@ paths:
                   - next_steps
                   - provider
                   - image_hash
+                additionalProperties: {}
         '401':
           description: RFC 9457 Problem Details error
           content:
@@ -13726,6 +13733,7 @@ paths:
                             - 'null'
                       required:
                         - raw_name
+                      additionalProperties: {}
                   notes:
                     type: string
                   provider:
@@ -13742,6 +13750,7 @@ paths:
                   - notes
                   - provider
                   - image_hash
+                additionalProperties: {}
         '401':
           description: RFC 9457 Problem Details error
           content:
@@ -16359,6 +16368,7 @@ paths:
                             - soon
                             - routine
                             - self_care
+                            - null
                         red_flag:
                           type: boolean
                         created_at:

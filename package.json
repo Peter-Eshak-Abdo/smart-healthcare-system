@@ -37,6 +37,16 @@
     "test:scripts": "node --test \"scripts/**/*.test.mjs\""
   },
   "dependencies": {
-    "firebase": "^13.4.0"
+    "firebase": "^13.5.1"
+  },
+  "overrides": {
+    "@firebase/app": "0.16.8",
+    "minimatch": "11.0.19",
+    "cross-spawn": "7.1.2",
+    "websocket-driver": "0.8.3",
+    "@grpc/grpc-js": "1.14.7",
+    "uuid": "11.1.1",
+    "tinypool": "2.1.2",
+    "@vitest/mocker": "5.1.2"
   }
 }

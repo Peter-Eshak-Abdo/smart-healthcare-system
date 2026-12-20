@@ -115,7 +115,7 @@ export const AdminAiMetricsResponseSchema = z
     total_tokens_used_today: z.number().int().nonnegative(),
     estimated_tokens_saved_today: z.number().int().nonnegative(),
     zero_token_requests_today: z.number().int().nonnegative(),
-    providers: z.record(z.number().int().nonnegative()),
+    providers: z.record(z.string(), z.number().int().nonnegative()),
   })
   .strict();
 
