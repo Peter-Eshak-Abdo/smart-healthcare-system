@@ -2,64 +2,64 @@
 
 All **20 core interactive demo accounts** below are provisioned in **Firebase Auth** with verified Custom Claims when you run the Spark-safe seeder (`seed:lite` or `seed:full`). All remaining entities (`1,000` patients, `300–500` doctors, `100` pharmacies, `10` ambulance stations) live in Firestore without polluting Firebase Auth.
 
-> **Default Demo Password:** `SmartHealth@2026!`  
-> *(Override via `SEED_DEMO_PASSWORD` before running the seeder.)*  
+> **Default Demo Password:** `SmartHealth@2026!`
+> _(Override via `SEED_DEMO_PASSWORD` before running the seeder.)_
 > **Zero Real PII:** Every name, 14-digit Egyptian National ID, phone number, email, and clinical record is 100% synthetic.
 
 ---
 
-## 1. Patients (5 Demo Accounts)
+## 1. Patients (5 Demo Accounts) "https://smart-healthcare-system-cce19.web.app"
 
-| # | Name (AR) | Email | MRN | Key Demo Scenario |
-|---|-----------|-------|-----|-------------------|
-| 1 | منى محمد حسن | `mona.patient@smarthealth.eg` | `SH-EG000102` | `O+` · Severe Penicillin allergy (`CLS-PENICILLINS`) — triggers **Augmentin 1g** contraindicated alert |
-| 2 | أحمد محمود الشافعي | `ahmed.patient@smarthealth.eg` | `SH-EG000204` | `A+` · AFib on **Warfarin (Marevan 5mg)** + NSAID allergy — triggers **Aspocid/Ibuprofen** DDI alerts |
-| 3 | فاطمة علي عبدالرحمن | `fatma.patient@smarthealth.eg` | `SH-EG000306` | `B+` · Type 2 Diabetes on **Glucophage 1000mg** & **Lipitor 20mg** |
-| 4 | عمر حسن المنصوري | `omar.patient@smarthealth.eg` | `SH-EG000408` | `AB+` · Hypertension + Asthma on **Norvasc 5mg** & **Ventolin Inhaler** |
-| 5 | مريم يوسف صادق | `mariam.patient@smarthealth.eg` | `SH-EG000510` | `O-` · Clean baseline profile + face template enabled |
+| #   | Name (AR)           | Email                           | MRN           | Key Demo Scenario                                                                                      |
+| --- | ------------------- | ------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
+| 1   | منى محمد حسن        | `mona.patient@smarthealth.eg`   | `SH-EG000102` | `O+` · Severe Penicillin allergy (`CLS-PENICILLINS`) — triggers **Augmentin 1g** contraindicated alert |
+| 2   | أحمد محمود الشافعي  | `ahmed.patient@smarthealth.eg`  | `SH-EG000204` | `A+` · AFib on **Warfarin (Marevan 5mg)** + NSAID allergy — triggers **Aspocid/Ibuprofen** DDI alerts  |
+| 3   | فاطمة علي عبدالرحمن | `fatma.patient@smarthealth.eg`  | `SH-EG000306` | `B+` · Type 2 Diabetes on **Glucophage 1000mg** & **Lipitor 20mg**                                     |
+| 4   | عمر حسن المنصوري    | `omar.patient@smarthealth.eg`   | `SH-EG000408` | `AB+` · Hypertension + Asthma on **Norvasc 5mg** & **Ventolin Inhaler**                                |
+| 5   | مريم يوسف صادق      | `mariam.patient@smarthealth.eg` | `SH-EG000510` | `O-` · Clean baseline profile + face template enabled                                                  |
 
 ---
 
 ## 2. Doctors (5 Demo Accounts — All `verified`)
 
-| # | Name (AR) | Email | Specialty | License | Facility |
-|---|-----------|-------|-----------|---------|----------|
-| 1 | د. كريم أحمد سامي | `karim.doctor@smarthealth.eg` | باطنة عامة (Internal Medicine) | `EG-MD-90421` | عيادة المعادي التخصصية |
-| 2 | د. نادية محمد المنصوري | `nadia.cardio@smarthealth.eg` | قلب وأوعية دموية (Cardiology) | `EG-MD-90422` | مستشفى جامعة قناة السويس التخصصي |
-| 3 | د. شريف خالد الشافعي | `sherif.peds@smarthealth.eg` | أطفال (Pediatrics) | `EG-MD-90423` | مستشفى الإسماعيلية العام |
-| 4 | د. هبة طارق الخطيب | `heba.neuro@smarthealth.eg` | مخ وأعصاب (Neurology) | `EG-MD-90424` | مستشفى القصر العيني التعليمي |
-| 5 | د. يوسف إبراهيم فهمي | `youssef.ortho@smarthealth.eg` | عظام ومفاصل (Orthopedics) | `EG-MD-90425` | مستشفى عين شمس التخصصي |
+| #   | Name (AR)              | Email                          | Specialty                      | License       | Facility                         |
+| --- | ---------------------- | ------------------------------ | ------------------------------ | ------------- | -------------------------------- |
+| 1   | د. كريم أحمد سامي      | `karim.doctor@smarthealth.eg`  | باطنة عامة (Internal Medicine) | `EG-MD-90421` | عيادة المعادي التخصصية           |
+| 2   | د. نادية محمد المنصوري | `nadia.cardio@smarthealth.eg`  | قلب وأوعية دموية (Cardiology)  | `EG-MD-90422` | مستشفى جامعة قناة السويس التخصصي |
+| 3   | د. شريف خالد الشافعي   | `sherif.peds@smarthealth.eg`   | أطفال (Pediatrics)             | `EG-MD-90423` | مستشفى الإسماعيلية العام         |
+| 4   | د. هبة طارق الخطيب     | `heba.neuro@smarthealth.eg`    | مخ وأعصاب (Neurology)          | `EG-MD-90424` | مستشفى القصر العيني التعليمي     |
+| 5   | د. يوسف إبراهيم فهمي   | `youssef.ortho@smarthealth.eg` | عظام ومفاصل (Orthopedics)      | `EG-MD-90425` | مستشفى عين شمس التخصصي           |
 
 ---
 
 ## 3. Pharmacists (5 Demo Accounts — All `verified`)
 
-| # | Name (AR) | Email | Chain / Branch | License |
-|---|-----------|-------|----------------|---------|
-| 1 | د. سلمى إبراهيم حسين | `salma.pharmacist@smarthealth.eg` | صيدلية الأمل المركزي — التحرير (El-Ezaby) | `EG-PH-40001` |
-| 2 | د. عمرو مصطفى الجندي | `amr.pharmacist@smarthealth.eg` | صيدليات العزبي — الشيخ زايد الإسماعيلية | `EG-PH-40002` |
-| 3 | د. رانيا عادل صادق | `rania.pharmacist@smarthealth.eg` | صيدليات سيف — المعادي | `EG-PH-40003` |
-| 4 | د. خالد سمير رشدي | `khaled.pharmacist@smarthealth.eg` | صيدليات رشدي — سموحة | `EG-PH-40004` |
-| 5 | د. دينا هشام كامل | `dina.pharmacist@smarthealth.eg` | صيدليات مصر — الدقي | `EG-PH-40005` |
+| #   | Name (AR)            | Email                              | Chain / Branch                            | License       |
+| --- | -------------------- | ---------------------------------- | ----------------------------------------- | ------------- |
+| 1   | د. سلمى إبراهيم حسين | `salma.pharmacist@smarthealth.eg`  | صيدلية الأمل المركزي — التحرير (El-Ezaby) | `EG-PH-40001` |
+| 2   | د. عمرو مصطفى الجندي | `amr.pharmacist@smarthealth.eg`    | صيدليات العزبي — الشيخ زايد الإسماعيلية   | `EG-PH-40002` |
+| 3   | د. رانيا عادل صادق   | `rania.pharmacist@smarthealth.eg`  | صيدليات سيف — المعادي                     | `EG-PH-40003` |
+| 4   | د. خالد سمير رشدي    | `khaled.pharmacist@smarthealth.eg` | صيدليات رشدي — سموحة                      | `EG-PH-40004` |
+| 5   | د. دينا هشام كامل    | `dina.pharmacist@smarthealth.eg`   | صيدليات مصر — الدقي                       | `EG-PH-40005` |
 
 ---
 
 ## 4. Paramedics / ER (3 Demo Accounts — All `verified`)
 
-| # | Name (AR) | Email | Unit Code | Station |
-|---|-----------|-------|-----------|---------|
-| 1 | أ. طارق محمود (إسعاف) | `tarek.paramedic@smarthealth.eg` | `AMB-ISM-01` | إسعاف الإسماعيلية الرئيسي |
-| 2 | أ. مصطفى سعيد (طوارئ قناة السويس) | `mostafa.ems@smarthealth.eg` | `AMB-ISM-02` | طوارئ مستشفى جامعة قناة السويس |
-| 3 | أ. سارة علي (إسعاف القاهرة) | `sara.ems@smarthealth.eg` | `AMB-ISM-03` | طوارئ مستشفى الإسماعيلية العام |
+| #   | Name (AR)                         | Email                            | Unit Code    | Station                        |
+| --- | --------------------------------- | -------------------------------- | ------------ | ------------------------------ |
+| 1   | أ. طارق محمود (إسعاف)             | `tarek.paramedic@smarthealth.eg` | `AMB-ISM-01` | إسعاف الإسماعيلية الرئيسي      |
+| 2   | أ. مصطفى سعيد (طوارئ قناة السويس) | `mostafa.ems@smarthealth.eg`     | `AMB-ISM-02` | طوارئ مستشفى جامعة قناة السويس |
+| 3   | أ. سارة علي (إسعاف القاهرة)       | `sara.ems@smarthealth.eg`        | `AMB-ISM-03` | طوارئ مستشفى الإسماعيلية العام |
 
 ---
 
 ## 5. System Admins (2 Demo Accounts)
 
-| # | Name (AR) | Email | Role |
-|---|-----------|-------|------|
-| 1 | مسؤول النظام الرئيسي | `admin@smarthealth.eg` | `admin` |
-| 2 | م. عمر الشناوي (مشرف الأمان) | `security.admin@smarthealth.eg` | `admin` |
+| #   | Name (AR)                    | Email                           | Role    |
+| --- | ---------------------------- | ------------------------------- | ------- |
+| 1   | مسؤول النظام الرئيسي         | `admin@smarthealth.eg`          | `admin` |
+| 2   | م. عمر الشناوي (مشرف الأمان) | `security.admin@smarthealth.eg` | `admin` |
 
 ---
 
