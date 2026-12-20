@@ -24,7 +24,7 @@ jobs:
           cache: true
       - run: npm ci
       # Work around npm/cli#4828 when package-lock.json is regenerated on Windows.
-      - run: npm install --no-save @rollup/rollup-linux-x64-gnu@4.68.8
+      - run: npm install --no-save @rollup/rollup-linux-x64-gnu@4.68.8 lightningcss-linux-x64-gnu@1.33.0 @tailwindcss/oxide-linux-x64-gnu@4.3.5
       - run: npm run build -w @smarthealth/ui-tokens
       - run: npm run build -w @smarthealth/contracts
       - run: npm run lint --workspaces
