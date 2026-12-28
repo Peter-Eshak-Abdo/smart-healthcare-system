@@ -88,6 +88,12 @@ export const EnvSchema = z
     FACE_MATCH_ACCEPT: z.coerce.number().default(0.5),
     FACE_MATCH_POSSIBLE: z.coerce.number().default(0.4),
     FACE_MATCH_MARGIN: z.coerce.number().default(0.08),
+    // Requires a second factor (aal2) for every staff API call. Off by default because the demo
+    // accounts have no TOTP enrolled; turn it on wherever real patient data is used.
+    STAFF_MFA_REQUIRED: z
+      .string()
+      .optional()
+      .transform((v) => v === 'true'),
     // Notification delivery (issue #22). Push uses the Firebase Admin credentials above (FCM).
     FCM_ENABLED: z
       .string()

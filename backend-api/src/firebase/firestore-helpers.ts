@@ -21,17 +21,26 @@ export async function getActiveDoctorGrant(
     .where('patient_id', '==', patientId)
     .where('doctor_id', '==', doctorId)
     .where('status', '==', 'active')
-    .limit(5)
     .get();
 
-  const nowIso = new Date().toISOString();
-  for (const doc of snap.docs) {
-    const grant = doc.data() as AccessGrantDoc;
-    if (grant.expires_at > nowIso) {
-      return grant;
-    }
-  }
-  return null;
+  return pickBestGrant(snap.docs.map((d) => d.data() as AccessGrantDoc));
+}
+
+/**
+ * Chooses among a doctor's grants for one patient: unexpired only, `read_write` before `read_only`,
+ * then the one that lasts longest. Expired grants keep `status: active` in Firestore, so looking at
+ * just the first few rows could hide a valid grant or let a read-only one shadow a read-write one.
+ */
+export function pickBestGrant(
+  grants: AccessGrantDoc[],
+  nowIso: string = new Date().toISOString(),
+): AccessGrantDoc | null {
+  const rank = (g: AccessGrantDoc): number => (g.scope === 'read_write' ? 1 : 0);
+  return (
+    grants
+      .filter((g) => g.status === 'active' && g.expires_at > nowIso)
+      .sort((a, b) => rank(b) - rank(a) || b.expires_at.localeCompare(a.expires_at))[0] ?? null
+  );
 }
 
 export async function requireDoctorGrant(

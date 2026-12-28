@@ -68,7 +68,12 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   app.use('/v1', publicAuthRoutes(deps));
 
   // 7. Authentication -> AuthContext validation
-  app.use('/v1', authenticateMiddleware(deps.verifyJwt, deps.authContext));
+  app.use(
+    '/v1',
+    authenticateMiddleware(deps.verifyJwt, deps.authContext, {
+      staffMfaRequired: deps.env.STAFF_MFA_REQUIRED,
+    }),
+  );
 
   // 8. Global per-user rate limiter
   app.use('/v1', deps.rateLimit.middleware('global_user'));

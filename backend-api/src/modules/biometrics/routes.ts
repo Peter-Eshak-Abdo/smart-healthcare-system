@@ -7,7 +7,7 @@ import {
 import { Router } from 'express';
 import multer from 'multer';
 import type { AppDeps } from '../../app-deps.js';
-import { matchFaceTemplates } from '../../firebase/biometric-match.js';
+import { eraseFaceTemplates, matchFaceTemplates } from '../../firebase/biometric-match.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
 import { COLLECTIONS, type ConsentDoc } from '../../firebase/firestore-types.js';
 import { mapFaceAnalysisFailure } from '../../integrations/ai-client.js';
@@ -84,6 +84,7 @@ export function biometricRoutes(
       const files = (Array.isArray(req.files) ? req.files : []) as Express.Multer.File[];
       try {
         const auth = res.locals.auth!;
+        await deps.rateLimit.assertNotBlocked('biometric_enroll_fail', auth.userId);
         const body = BiometricFaceEnrollBodySchema.parse(req.body);
         const signalsRaw =
           typeof body.client_signals === 'string'
@@ -172,7 +173,17 @@ export function biometricRoutes(
 
         const templateId = randomUUID();
         const enrolledAt = new Date().toISOString();
-        await db.collection(COLLECTIONS.biometricTemplates).doc(templateId).set({
+        const previous = await db
+          .collection(COLLECTIONS.biometricTemplates)
+          .where('patient_id', '==', auth.userId)
+          .where('status', '==', 'active')
+          .get();
+        const batch = db.batch();
+        // Re-enrolling replaces the old template: a stale one would keep matching (and stay stored).
+        for (const doc of previous.docs) {
+          batch.update(doc.ref, { status: 'deleted', deleted_at: enrolledAt, transformed_vector: [] });
+        }
+        batch.set(db.collection(COLLECTIONS.biometricTemplates).doc(templateId), {
           id: templateId,
           patient_id: auth.userId,
           status: 'active',
@@ -184,6 +195,7 @@ export function biometricRoutes(
           enrolled_at: enrolledAt,
           deleted_at: null,
         });
+        await batch.commit();
 
         await writeAuditLog(db, auth, {
           action: 'FACE_ENROLLED',
@@ -245,18 +257,20 @@ export function biometricRoutes(
       try {
         const auth = res.locals.auth!;
         const db = requireDb(deps);
-        const snap = await db
-          .collection(COLLECTIONS.biometricTemplates)
-          .where('patient_id', '==', auth.userId)
-          .where('status', '==', 'active')
-          .get();
-
         const nowIso = new Date().toISOString();
-        const batch = db.batch();
-        for (const doc of snap.docs) {
-          batch.update(doc.ref, { status: 'deleted', deleted_at: nowIso });
-        }
-        await batch.commit();
+        await eraseFaceTemplates(db, auth.userId, nowIso);
+        // Withdraw the consent too, otherwise a new template could be enrolled without asking again.
+        const consentId = `${auth.userId}_biometric_face`;
+        await db.collection(COLLECTIONS.consents).doc(consentId).set(
+          {
+            id: consentId,
+            patient_id: auth.userId,
+            type: 'biometric_face',
+            granted: false,
+            recorded_at: nowIso,
+          },
+          { merge: true },
+        );
 
         await writeAuditLog(db, auth, {
           action: 'FACE_TEMPLATES_DELETED',

@@ -15,6 +15,7 @@ import {
 } from '@smarthealth/contracts';
 import { Router } from 'express';
 import type { AppDeps } from '../../app-deps.js';
+import { eraseFaceTemplates } from '../../firebase/biometric-match.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
@@ -31,7 +32,7 @@ import { requirePermission, requireStepUp } from '../../middleware/authorize.js'
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
-import { isMinorPatient } from '../../shared/egyptian-id.js';
+import { isMinorPatient, validateEgyptianNationalId } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
 import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 import { issuePickupToken, type CanonicalRxItem } from '../prescriptions/signing.js';
@@ -42,6 +43,19 @@ import { allergenName } from '../../ai/clinical/allergen-names.js';
 
 export function patientRoutes(deps: AppDeps): Router {
   const router = Router();
+
+  const auditContactChange = (
+    auth: NonNullable<Express.Locals['auth']>,
+    contactId: string,
+    change: 'created' | 'updated' | 'deleted',
+  ): Promise<void> =>
+    writeAuditLog(requireDb(deps), auth, {
+      action: 'EMERGENCY_CONTACT_CHANGED',
+      resourceType: 'emergency_contact',
+      resourceId: contactId,
+      patientId: auth.userId,
+      metadata: { change },
+    });
 
   router.post(
     '/patients/me/onboarding',
@@ -58,6 +72,12 @@ export function patientRoutes(deps: AppDeps): Router {
           blood_type?: PatientDoc['blood_type'];
           consents: Array<{ type: ConsentDoc['type']; version: string }>;
         };
+        if (body.id_document_type === 'national_id') {
+          body.id_document_number = validateEgyptianNationalId(
+            body.id_document_number,
+            body.date_of_birth,
+          );
+        }
         const db = requireDb(deps);
         const existingSnap = await db.collection(COLLECTIONS.patients).doc(auth.userId).get();
         if (existingSnap.exists) {
@@ -69,15 +89,6 @@ export function patientRoutes(deps: AppDeps): Router {
         const bidx = deps.fieldCipher
           .blindIndex(`${body.id_document_type}:${body.id_document_number}`, 'id_document')
           .toString('hex');
-
-        const dupSnap = await db
-          .collection(COLLECTIONS.patients)
-          .where('id_document_blind_index', '==', bidx)
-          .limit(1)
-          .get();
-        if (!dupSnap.empty) {
-          throw new AppError('CONFLICT_VERSION', { statusOverride: 409, detail: 'duplicate_national_id' });
-        }
 
         const patientDoc: PatientDoc = {
           id: auth.userId,
@@ -97,24 +108,34 @@ export function patientRoutes(deps: AppDeps): Router {
           created_at: nowIso,
         };
 
-        const batch = db.batch();
-        batch.set(db.collection(COLLECTIONS.patients).doc(auth.userId), patientDoc);
-        batch.update(db.collection(COLLECTIONS.users).doc(auth.userId), {
-          status: 'active',
-          updated_at: nowIso,
+        await db.runTransaction(async (tx) => {
+          // Checked in the same transaction as the write, so two sign-ups with one ID cannot both win.
+          const dupSnap = await tx.get(
+            db.collection(COLLECTIONS.patients).where('id_document_blind_index', '==', bidx).limit(1),
+          );
+          if (!dupSnap.empty) {
+            throw new AppError('CONFLICT_VERSION', {
+              statusOverride: 409,
+              detail: 'duplicate_national_id',
+            });
+          }
+          tx.set(db.collection(COLLECTIONS.patients).doc(auth.userId), patientDoc);
+          tx.update(db.collection(COLLECTIONS.users).doc(auth.userId), {
+            status: 'active',
+            updated_at: nowIso,
+          });
+          for (const c of body.consents) {
+            const cid = `${auth.userId}_${c.type}`;
+            tx.set(db.collection(COLLECTIONS.consents).doc(cid), {
+              id: cid,
+              patient_id: auth.userId,
+              type: c.type,
+              version: c.version,
+              granted: true,
+              recorded_at: nowIso,
+            } satisfies ConsentDoc);
+          }
         });
-        for (const c of body.consents) {
-          const cid = `${auth.userId}_${c.type}`;
-          batch.set(db.collection(COLLECTIONS.consents).doc(cid), {
-            id: cid,
-            patient_id: auth.userId,
-            type: c.type,
-            version: c.version,
-            granted: true,
-            recorded_at: nowIso,
-          } satisfies ConsentDoc);
-        }
-        await batch.commit();
         await deps.firebaseAdmin.setCustomClaims(auth.userId, { role: 'patient', status: 'active' });
         await deps.authContext.invalidate(auth.userId);
 
@@ -163,6 +184,10 @@ export function patientRoutes(deps: AppDeps): Router {
           granted: body.granted,
           recorded_at: nowIso,
         } satisfies ConsentDoc);
+        // Withdrawing the face consent must stop matching at once, not only block future enrolment.
+        if (body.type === 'biometric_face' && !body.granted) {
+          await eraseFaceTemplates(db, auth.userId, nowIso);
+        }
 
         await writeAuditLog(db, auth, {
           action: 'CONSENT_UPDATED',
@@ -201,9 +226,22 @@ export function patientRoutes(deps: AppDeps): Router {
         const auth = res.locals.auth!;
         const { value } = res.locals.validated!.body as { value: PatientDoc['blood_type'] };
         const db = requireDb(deps);
-        await db.collection(COLLECTIONS.patients).doc(auth.userId).update({
-          blood_type: value,
-          blood_type_source: 'patient_reported',
+        const patRef = db.collection(COLLECTIONS.patients).doc(auth.userId);
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(patRef);
+          if (!snap.exists) throw new AppError('RESOURCE_NOT_FOUND');
+          // US-04-AC3: only a doctor can change a clinician-confirmed blood type.
+          if ((snap.data() as PatientDoc).blood_type_source === 'clinician_confirmed') {
+            throw new AppError('RBAC_FORBIDDEN', { detail: 'blood_type_clinician_confirmed' });
+          }
+          tx.update(patRef, { blood_type: value, blood_type_source: 'patient_reported' });
+        });
+        await writeAuditLog(db, auth, {
+          action: 'CRITICAL_INFO_UPDATED',
+          resourceType: 'patient',
+          resourceId: auth.userId,
+          patientId: auth.userId,
+          metadata: { field: 'blood_type', source: 'patient_reported' },
         });
         res.status(200).json({ value, source: 'patient_reported' });
       } catch (err) {
@@ -251,6 +289,13 @@ export function patientRoutes(deps: AppDeps): Router {
           updated_at: nowIso,
         };
         await db.collection(COLLECTIONS.medicalRecords).doc(id).set(doc);
+        await writeAuditLog(db, auth, {
+          action: 'ALLERGY_ADDED',
+          resourceType: 'medical_record',
+          resourceId: id,
+          patientId: auth.userId,
+          metadata: { allergen_type: body.allergen_type, severity: body.severity },
+        });
         res.status(201).json({
           id,
           allergen_type: body.allergen_type,
@@ -280,10 +325,21 @@ export function patientRoutes(deps: AppDeps): Router {
         const db = requireDb(deps);
         const ref = db.collection(COLLECTIONS.medicalRecords).doc(id);
         const snap = await ref.get();
-        if (!snap.exists || (snap.data() as MedicalRecordDoc).patient_id !== auth.userId) {
+        const record = snap.exists ? (snap.data() as MedicalRecordDoc) : null;
+        if (!record || record.patient_id !== auth.userId || record.kind !== 'allergy') {
           throw new AppError('RESOURCE_NOT_FOUND');
         }
+        // Prescribing and emergency checks rely on confirmed allergies, so only a doctor can refute one.
+        if (record.source === 'clinician_confirmed') {
+          throw new AppError('RBAC_FORBIDDEN', { detail: 'allergy_clinician_confirmed' });
+        }
         await ref.update({ status: 'resolved', updated_at: new Date().toISOString() });
+        await writeAuditLog(db, auth, {
+          action: 'ALLERGY_REMOVED',
+          resourceType: 'medical_record',
+          resourceId: id,
+          patientId: auth.userId,
+        });
         res.status(204).end();
       } catch (err) {
         next(err);
@@ -402,6 +458,13 @@ export function patientRoutes(deps: AppDeps): Router {
           throw new AppError('RESOURCE_NOT_FOUND');
         }
         await ref.update({ visibility });
+        await writeAuditLog(db, auth, {
+          action: 'ENCOUNTER_VISIBILITY_CHANGED',
+          resourceType: 'encounter',
+          resourceId: encounterId,
+          patientId: auth.userId,
+          metadata: { visibility },
+        });
         res.status(200).json({ id: encounterId, visibility });
       } catch (err) {
         next(err);
@@ -601,6 +664,7 @@ export function patientRoutes(deps: AppDeps): Router {
           updated_at: updatedAt,
         };
         await db.collection(COLLECTIONS.emergencyContacts).doc(id).set(doc);
+        await auditContactChange(auth, id, 'created');
         res.status(201).json({ id, ...body, updated_at: updatedAt });
       } catch (err) {
         next(err);
@@ -648,6 +712,7 @@ export function patientRoutes(deps: AppDeps): Router {
           updates.share_with_emergency = body.share_with_emergency;
         }
         await ref.update(updates);
+        await auditContactChange(auth, id, 'updated');
         res.status(200).json({ id, updated: true });
       } catch (err) {
         next(err);
@@ -670,6 +735,7 @@ export function patientRoutes(deps: AppDeps): Router {
           throw new AppError('RESOURCE_NOT_FOUND');
         }
         await ref.delete();
+        await auditContactChange(auth, id, 'deleted');
         res.status(204).end();
       } catch (err) {
         next(err);

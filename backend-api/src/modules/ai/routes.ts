@@ -126,7 +126,7 @@ export function aiRoutes(deps: AppDeps): Router {
           .filter((r) => r.visibility !== 'restricted');
 
         const allergies = records
-          .filter((r) => r.kind === 'allergy' && r.status !== 'refuted')
+          .filter((r) => r.kind === 'allergy' && r.status !== 'refuted' && r.status !== 'resolved')
           .map((r) => ({
             name: r.allergen_code ?? 'Allergy',
             severity: r.severity ?? 'moderate',
@@ -183,6 +183,7 @@ export function aiRoutes(deps: AppDeps): Router {
           action: 'PATIENT_RECORD_READ',
           resourceType: 'patient_ai_summary',
           resourceId: patientId,
+          patientId,
         });
 
         res.status(200).json({
@@ -354,7 +355,7 @@ export function aiRoutes(deps: AppDeps): Router {
             .get();
           const records = recSnap.docs.map((d) => d.data() as MedicalRecordDoc);
           patientAllergies = records
-            .filter((r) => r.kind === 'allergy' && r.status !== 'refuted')
+            .filter((r) => r.kind === 'allergy' && r.status !== 'refuted' && r.status !== 'resolved')
             .map((r) => ({ allergen_code: r.allergen_code ?? null }));
           activeMedications = records
             .filter((r) => r.kind === 'medication' && r.status !== 'refuted' && (!r.until || r.until > new Date().toISOString().slice(0, 10)))

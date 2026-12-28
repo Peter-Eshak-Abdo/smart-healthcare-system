@@ -30,7 +30,7 @@ import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import type { Ed25519KeyPair } from '../../security/crypto/keyring.js';
-import { calculateAge } from '../../shared/egyptian-id.js';
+import { calculateAge, requireEgyptianNationalId } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
 import { loadCriticalInfo } from '../patients/shared.js';
 
@@ -233,6 +233,20 @@ export function emergencyRoutes(deps: AppDeps): Router {
     };
   }
 
+  /** Unsuccessful lookups are audited too: repeated misses are how someone fishing for records shows up. */
+  const auditFailedIdentify = (
+    auth: NonNullable<Express.Locals['auth']>,
+    method: EmergencySessionDoc['method'],
+    result: 'no_match' | 'invalid_card',
+    reasonCode: string,
+  ): Promise<void> =>
+    writeAuditLog(requireDb(deps), auth, {
+      action: 'EMERGENCY_IDENTIFY_FAILED',
+      resourceType: 'emergency_identify',
+      outcome: 'denied',
+      metadata: { method, result, reason_code: reasonCode },
+    });
+
   router.post(
     '/emergency/identify',
     requirePermission('emergency:identify'),
@@ -408,6 +422,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
           deps.keyring.emergencyCardPublicKeys,
         );
         if (!verified) {
+          await auditFailedIdentify(auth, 'emergency_card_qr', 'invalid_card', body.reason_code);
           throw new AppError('VALIDATION_FAILED', { statusOverride: 422, detail: 'invalid_emergency_card' });
         }
 
@@ -418,6 +433,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
           .limit(1)
           .get();
         if (snap.empty) {
+          await auditFailedIdentify(auth, 'emergency_card_qr', 'no_match', body.reason_code);
           res.status(200).json({
             result: 'no_match' as const,
             fallbacks: ['national_id_search'] as const,
@@ -454,8 +470,13 @@ export function emergencyRoutes(deps: AppDeps): Router {
           reason_code: string;
           incident_ref?: string;
         };
+        // A typo must read as "check the number", never as "this patient is not registered".
+        const documentNumber =
+          body.id_document_type === 'national_id'
+            ? requireEgyptianNationalId(body.id_document_number).value
+            : body.id_document_number;
         const bidx = deps.fieldCipher
-          .blindIndex(`${body.id_document_type}:${body.id_document_number}`, 'id_document')
+          .blindIndex(`${body.id_document_type}:${documentNumber}`, 'id_document')
           .toString('hex');
 
         const db = requireDb(deps);
@@ -465,6 +486,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
           .limit(1)
           .get();
         if (snap.empty) {
+          await auditFailedIdentify(auth, 'manual_search', 'no_match', body.reason_code);
           res.status(200).json({
             result: 'no_match' as const,
             fallbacks: ['emergency_card_qr'] as const,
@@ -588,27 +610,28 @@ export function emergencyRoutes(deps: AppDeps): Router {
         const session = await requireActiveSession(sessionId, auth.userId);
         const db = requireDb(deps);
         const ref = db.collection(COLLECTIONS.emergencySessions).doc(session.id);
-        const currentSnap = await ref.get();
-        const extendedCount = Number(currentSnap.data()?.extended_count ?? 0);
-        if (extendedCount >= 1) {
-          throw new AppError('CONFLICT_VERSION', {
-            statusOverride: 409,
-            detail: 'max_one_extension_reached',
-          });
-        }
         const currentExpMs = Math.max(Date.now(), new Date(session.expires_at).getTime());
         const newExpires = new Date(currentExpMs + 30 * 60_000).toISOString();
-        await ref.update({
-          expires_at: newExpires,
-          extended_count: extendedCount + 1,
-          extended_at: new Date().toISOString(),
+        await db.runTransaction(async (tx) => {
+          const current = (await tx.get(ref)).data();
+          if (Number(current?.extended_count ?? 0) >= 1) {
+            throw new AppError('CONFLICT_VERSION', {
+              statusOverride: 409,
+              detail: 'max_one_extension_reached',
+            });
+          }
+          tx.update(ref, {
+            expires_at: newExpires,
+            extended_count: 1,
+            extended_at: new Date().toISOString(),
+          });
         });
         await writeAuditLog(db, auth, {
           action: 'EMERGENCY_SESSION_EXTENDED',
           resourceType: 'emergency_session',
           resourceId: session.id,
           patientId: session.patient_id,
-          metadata: { extended_count: extendedCount + 1, minutes: 30 },
+          metadata: { extended_count: 1, minutes: 30 },
         });
         res.status(200).json({ expires_at: newExpires, server_now: new Date().toISOString() });
       } catch (err) {
@@ -629,6 +652,13 @@ export function emergencyRoutes(deps: AppDeps): Router {
         const db = requireDb(deps);
         await db.collection(COLLECTIONS.emergencySessions).doc(session.id).update({
           closed_at: new Date().toISOString(),
+        });
+        await writeAuditLog(db, auth, {
+          action: 'EMERGENCY_SESSION_CLOSED',
+          resourceType: 'emergency_session',
+          resourceId: session.id,
+          patientId: session.patient_id,
+          patientMrnLast4: session.patient_mrn_last4,
         });
         res.status(204).end();
       } catch (err) {

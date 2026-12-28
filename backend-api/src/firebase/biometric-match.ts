@@ -1,4 +1,9 @@
-import type { Firestore } from 'firebase-admin/firestore';
+import {
+  FieldPath,
+  type Firestore,
+  type QueryDocumentSnapshot,
+  type QuerySnapshot,
+} from 'firebase-admin/firestore';
 import { COLLECTIONS, type BiometricTemplateDoc } from './firestore-types.js';
 
 export function cosineSimilarity(a: number[], b: number[]): number {
@@ -17,6 +22,8 @@ export function cosineSimilarity(a: number[], b: number[]): number {
   return denom === 0 ? 0 : dot / denom;
 }
 
+const MATCH_PAGE_SIZE = 500;
+
 export interface FaceCandidateMatch {
   patient_id: string;
   score: number;
@@ -34,25 +41,60 @@ export async function matchFaceTemplates(
     limit?: number;
   },
 ): Promise<FaceCandidateMatch[]> {
-  const snap = await db
+  const base = db
     .collection(COLLECTIONS.biometricTemplates)
     .where('status', '==', 'active')
     .where('key_version', '==', opts.keyVersion)
-    .limit(500)
-    .get();
+    .orderBy(FieldPath.documentId());
 
+  // Read every template in pages. A fixed limit silently made later patients unidentifiable and,
+  // worse, could report a lookalike as the best match because the real patient was never compared.
   const bestByPatient = new Map<string, number>();
-  for (const doc of snap.docs) {
-    const t = doc.data() as BiometricTemplateDoc;
-    const score = cosineSimilarity(vector, t.transformed_vector ?? []);
-    const prev = bestByPatient.get(t.patient_id);
-    if (prev === undefined || score > prev) {
-      bestByPatient.set(t.patient_id, score);
+  let cursor: QueryDocumentSnapshot | null = null;
+  for (;;) {
+    const page: QuerySnapshot = await (cursor ? base.startAfter(cursor) : base)
+      .limit(MATCH_PAGE_SIZE)
+      .get();
+    for (const doc of page.docs) {
+      const t = doc.data() as BiometricTemplateDoc;
+      const score = cosineSimilarity(vector, t.transformed_vector ?? []);
+      const prev = bestByPatient.get(t.patient_id);
+      if (prev === undefined || score > prev) {
+        bestByPatient.set(t.patient_id, score);
+      }
     }
+    if (page.size < MATCH_PAGE_SIZE) break;
+    cursor = page.docs[page.docs.length - 1]!;
   }
 
   return [...bestByPatient.entries()]
     .map(([patient_id, score]) => ({ patient_id, score }))
     .sort((a, b) => b.score - a.score)
     .slice(0, opts.limit ?? 5);
+}
+
+/**
+ * Erases every stored face vector of a patient (consent withdrawal, Law 151/2020). A tombstone without
+ * biometric data stays so the audit trail can still show that a template existed.
+ */
+export async function eraseFaceTemplates(
+  db: Firestore,
+  patientId: string,
+  nowIso: string = new Date().toISOString(),
+): Promise<number> {
+  const snap = await db
+    .collection(COLLECTIONS.biometricTemplates)
+    .where('patient_id', '==', patientId)
+    .get();
+  const batch = db.batch();
+  for (const doc of snap.docs) {
+    const existing = doc.data() as BiometricTemplateDoc;
+    batch.update(doc.ref, {
+      status: 'deleted',
+      deleted_at: existing.deleted_at ?? nowIso,
+      transformed_vector: [],
+    });
+  }
+  await batch.commit();
+  return snap.size;
 }

@@ -21,7 +21,13 @@ if (!crypto.ok) {
 const outboxHandle = deps.db
   ? startOutboxWorker(
       deps.db,
-      createNotifier({ logger: deps.logger, env, db: deps.db, redis: deps.redis }),
+      createNotifier({
+        logger: deps.logger,
+        env,
+        db: deps.db,
+        redis: deps.redis,
+        fieldCipher: deps.fieldCipher,
+      }),
       deps.logger,
     )
   : null;

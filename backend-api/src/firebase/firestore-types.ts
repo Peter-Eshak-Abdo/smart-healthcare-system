@@ -73,7 +73,9 @@ export interface UserDoc {
   session_epoch: number;
   full_name: string;
   email: string | null;
+  /** Legacy plain-text value; new accounts store `phone_enc` only. */
   phone: string | null;
+  phone_enc?: string | null;
   preferred_locale: 'ar' | 'en';
   created_at: string;
   updated_at: string;
@@ -369,6 +371,8 @@ export interface SystemLogDoc {
   user_agent: string | null;
   metadata: Record<string, unknown>;
   prev_hash: string;
+  /** Hash input version; absent on entries written before v2. */
+  hash_v?: 2;
   entry_hash: string;
 }
 

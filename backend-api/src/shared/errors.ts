@@ -246,6 +246,25 @@ export function toAppError(err: unknown): AppError {
       })),
     });
   }
+  // Bad uploads and malformed JSON are the client's mistake; they used to surface as 500.
+  const { name, code, type } = (typeof err === 'object' && err !== null ? err : {}) as {
+    name?: string;
+    code?: string;
+    type?: string;
+  };
+  if (name === 'MulterError') {
+    const tooLarge = code === 'LIMIT_FILE_SIZE';
+    return new AppError('VALIDATION_FAILED', {
+      statusOverride: tooLarge ? 413 : 422,
+      detail: tooLarge ? 'file_too_large' : 'invalid_upload',
+    });
+  }
+  if (type === 'entity.too.large') {
+    return new AppError('VALIDATION_FAILED', { statusOverride: 413, detail: 'body_too_large' });
+  }
+  if (type === 'entity.parse.failed') {
+    return new AppError('VALIDATION_FAILED', { statusOverride: 400, detail: 'malformed_json' });
+  }
   const fsMapped = mapFirestoreError(err);
   if (fsMapped) {
     return fsMapped;

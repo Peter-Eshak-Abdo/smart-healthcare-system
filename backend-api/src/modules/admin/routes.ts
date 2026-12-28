@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Query } from 'firebase-admin/firestore';
+import { FieldValue, type Query } from 'firebase-admin/firestore';
 import {
   AdminAddFacilityMemberRequestSchema,
   AdminAuditQuerySchema,
@@ -36,6 +36,19 @@ import { readPageParams, toPage, windowSize } from '../../shared/page-window.js'
 
 export function adminRoutes(deps: AppDeps): Router {
   const router = Router();
+
+  const auditFacility = (
+    auth: NonNullable<Express.Locals['auth']>,
+    facilityId: string,
+    action: string,
+    metadata: Record<string, unknown> = {},
+  ): Promise<void> =>
+    writeAuditLog(requireDb(deps), auth, {
+      action,
+      resourceType: 'facility',
+      resourceId: facilityId,
+      metadata,
+    });
 
   router.get(
     '/admin/users',
@@ -280,28 +293,24 @@ export function adminRoutes(deps: AppDeps): Router {
         if (ap.requested_by === auth.userId) {
           throw new AppError('RBAC_FORBIDDEN', { detail: 'two_person_rule_requires_second_admin' });
         }
-        if (!ap.executed) {
+        // Claimed in a transaction so a double click or two admins cannot run one approval twice.
+        const nextEpoch = await db.runTransaction(async (tx) => {
           const targetRef = db.collection(COLLECTIONS.users).doc(ap.target_user_id);
-          const targetSnap = await targetRef.get();
-          const prevEpoch = targetSnap.exists
-            ? Number((targetSnap.data() as UserDoc).session_epoch ?? 0)
-            : 0;
-          const nextEpoch = prevEpoch + 1;
-          await targetRef.update({
-            role: ap.new_role,
-            session_epoch: nextEpoch,
-            updated_at: new Date().toISOString(),
-          });
+          const [fresh, targetSnap] = [await tx.get(ref), await tx.get(targetRef)];
+          if (fresh.data()?.executed === true) return null;
+          if (!targetSnap.exists) throw new AppError('RESOURCE_NOT_FOUND');
+          const epoch = Number((targetSnap.data() as UserDoc).session_epoch ?? 0) + 1;
+          const nowIso = new Date().toISOString();
+          tx.update(targetRef, { role: ap.new_role, session_epoch: epoch, updated_at: nowIso });
+          tx.update(ref, { approved_by: auth.userId, executed: true, approved_at: nowIso });
+          return epoch;
+        });
+        if (nextEpoch !== null) {
           await deps.firebaseAdmin.setCustomClaims(ap.target_user_id, {
             role: ap.new_role,
             session_epoch: nextEpoch,
           });
           await deps.firebaseAdmin.signOutUserGlobal(ap.target_user_id);
-          await ref.update({
-            approved_by: auth.userId,
-            executed: true,
-            approved_at: new Date().toISOString(),
-          });
           await deps.authContext.invalidate(ap.target_user_id);
           await writeAuditLog(db, auth, {
             action: 'ROLE_CHANGE_APPROVED',
@@ -421,6 +430,7 @@ export function adminRoutes(deps: AppDeps): Router {
           created_at: new Date().toISOString(),
         };
         await db.collection(COLLECTIONS.facilities).doc(id).set(doc);
+        await auditFacility(res.locals.auth!, id, 'FACILITY_CREATED');
         res.status(201).json(doc);
       } catch (err) {
         next(err);
@@ -441,6 +451,7 @@ export function adminRoutes(deps: AppDeps): Router {
         const snap = await ref.get();
         if (!snap.exists) throw new AppError('RESOURCE_NOT_FOUND');
         await ref.update(body);
+        await auditFacility(res.locals.auth!, id, 'FACILITY_UPDATED', { fields: Object.keys(body) });
         const updated = (await ref.get()).data() as FacilityDoc;
         res.status(200).json(updated);
       } catch (err) {
@@ -459,15 +470,18 @@ export function adminRoutes(deps: AppDeps): Router {
         const { practitioner_id } = res.locals.validated!.body as { practitioner_id: string };
         const db = requireDb(deps);
         const ref = db.collection(COLLECTIONS.practitioners).doc(practitioner_id);
-        const snap = await ref.get();
-        if (!snap.exists) throw new AppError('RESOURCE_NOT_FOUND');
+        const [snap, facilitySnap] = await Promise.all([
+          ref.get(),
+          db.collection(COLLECTIONS.facilities).doc(id).get(),
+        ]);
+        if (!snap.exists || !facilitySnap.exists) throw new AppError('RESOURCE_NOT_FOUND');
         const pr = snap.data() as PractitionerDoc;
-        const facilityIds = [...new Set([...(pr.facility_ids ?? []), id])];
         await ref.update({
-          facility_ids: facilityIds,
+          facility_ids: FieldValue.arrayUnion(id),
           active_facility_id: pr.active_facility_id ?? id,
         });
         await deps.authContext.invalidate(practitioner_id);
+        await auditFacility(res.locals.auth!, id, 'FACILITY_MEMBER_ADDED', { practitioner_id });
         res.status(200).json({ facility_id: id, practitioner_id, added: true });
       } catch (err) {
         next(err);
@@ -630,11 +644,23 @@ export function adminRoutes(deps: AppDeps): Router {
         };
         const db = requireDb(deps);
         const reviewedAt = new Date().toISOString();
-        await db.collection(COLLECTIONS.emergencySessions).doc(id).update({
+        const sessionRef = db.collection(COLLECTIONS.emergencySessions).doc(id);
+        const sessionSnap = await sessionRef.get();
+        if (!sessionSnap.exists) throw new AppError('RESOURCE_NOT_FOUND');
+        const session = sessionSnap.data() as EmergencySessionDoc;
+        await sessionRef.update({
           review_status: body.outcome,
           review_note: body.note,
           reviewed_by: auth.userId,
           reviewed_at: reviewedAt,
+        });
+        await writeAuditLog(db, auth, {
+          action: 'EMERGENCY_SESSION_REVIEWED',
+          resourceType: 'emergency_session',
+          resourceId: id,
+          patientId: session.patient_id,
+          patientMrnLast4: session.patient_mrn_last4,
+          metadata: { outcome: body.outcome },
         });
         res.status(200).json({ id, review_status: body.outcome, reviewed_at: reviewedAt });
       } catch (err) {
@@ -657,40 +683,42 @@ export function adminRoutes(deps: AppDeps): Router {
     '/admin/drug-requests/:id/resolve',
     requirePermission('drug_catalog:manage'),
     validate({ params: IdParamSchema, body: AdminResolveDrugRequestSchema }),
-    async (_req, res, next) => {
-      try {
-        const { id } = res.locals.validated!.params as { id: string };
-        const body = res.locals.validated!.body as { action: 'added' | 'rejected' };
-        res.status(200).json({ id, status: body.action });
-      } catch (err) {
-        next(err);
-      }
+    (_req, _res, next) => {
+      // No drug-request queue exists yet. Say so instead of confirming a change that is not stored.
+      next(new AppError('FEATURE_NOT_IMPLEMENTED', { detail: 'drug_requests_not_available' }));
     },
   );
 
   router.get('/admin/metrics', requirePermission('audit:read'), async (_req, res, next) => {
     try {
       const db = requireDb(deps);
-      const [patSnap, rxSnap, bioSnap] = await Promise.all([
-        db.collection(COLLECTIONS.patients).get(),
-        db.collection(COLLECTIONS.prescriptions).get(),
+      const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+      const [patAgg, rxSnap, bioAgg, flagSnap] = await Promise.all([
+        db.collection(COLLECTIONS.patients).count().get(),
+        db.collection(COLLECTIONS.prescriptions).where('issued_at', '>=', since).get(),
+        // Re-enrolment retires the old template, so active templates equal enrolled patients.
+        db.collection(COLLECTIONS.biometricTemplates).where('status', '==', 'active').count().get(),
         db
-          .collection(COLLECTIONS.biometricTemplates)
-          .where('status', '==', 'active')
+          .collection(COLLECTIONS.systemLogs)
+          .where('action', '==', 'ASSISTANT_RED_FLAG')
+          .where('occurred_at', '>=', since)
+          .count()
           .get(),
       ]);
+      const patientCount = patAgg.data().count;
       const rxs = rxSnap.docs.map((d) => d.data() as PrescriptionDoc);
       const dispensedCount = rxs.filter((r) => r.status === 'dispensed').length;
-      const enrolledPatients = new Set(bioSnap.docs.map((d) => String(d.data().patient_id))).size;
 
       res.status(200).json({
-        active_patients: patSnap.size,
+        active_patients: patientCount,
         rx_issued_7d: rxs.length,
         dispense_rate: rxs.length > 0 ? Number((dispensedCount / rxs.length).toFixed(3)) : 0,
         override_rate_by_doctor: [],
         face_enrolment_coverage:
-          patSnap.size > 0 ? Number((enrolledPatients / patSnap.size).toFixed(3)) : 0,
-        ai_red_flags_7d: 0,
+          patientCount > 0
+            ? Number(Math.min(1, bioAgg.data().count / patientCount).toFixed(3))
+            : 0,
+        ai_red_flags_7d: flagSnap.data().count,
       });
     } catch (err) {
       next(err);

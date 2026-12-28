@@ -101,7 +101,7 @@ export async function runClinicalSafetyCheck(
   }
 
   const allergies = records
-    .filter((r) => r.kind === 'allergy' && r.status !== 'refuted')
+    .filter((r) => r.kind === 'allergy' && r.status !== 'refuted' && r.status !== 'resolved')
     .map((r) => ({
       allergen_type: r.allergen_type ?? ('other' as const),
       allergen_code: r.allergen_code ?? null,

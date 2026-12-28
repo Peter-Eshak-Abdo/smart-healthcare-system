@@ -104,14 +104,13 @@ export async function registerAccount(
     throw new AppError('INTERNAL_ERROR', { detail: 'firebase_not_configured' });
   }
 
-  // Patients store an encrypted national ID: refuse up-front (before creating any Firebase user)
-  // when the server has no encryption key, with a clear 503 instead of an opaque 500.
-  if (body.role === 'patient') {
-    const crypto = cryptoReadiness(deps.keyring);
-    if (!crypto.ok) {
-      deps.logger.error({ missing: crypto.missing }, 'patient sign-up blocked: encryption keys missing');
-      throw new AppError('INTERNAL_ERROR', { statusOverride: 503, detail: 'encryption_not_configured' });
-    }
+  // Every account stores an encrypted phone number, and patients an encrypted national ID: refuse
+  // up-front (before creating any Firebase user) when the server has no encryption key, with a clear
+  // 503 instead of an opaque 500.
+  const crypto = cryptoReadiness(deps.keyring);
+  if (!crypto.ok) {
+    deps.logger.error({ missing: crypto.missing }, 'sign-up blocked: encryption keys missing');
+    throw new AppError('INTERNAL_ERROR', { statusOverride: 503, detail: 'encryption_not_configured' });
   }
 
   const phone = normalizePhone(body.phone);
@@ -180,65 +179,81 @@ export async function registerAccount(
       ...(facility ? { facilityId: facility.id } : {}),
     });
 
-    const batch = db.batch();
-    batch.set(db.collection(COLLECTIONS.users).doc(uid), {
-      id: uid,
-      role: body.role,
-      status: 'active',
-      session_epoch: 0,
-      full_name: body.full_name,
-      email: body.email,
-      phone,
-      preferred_locale: body.preferred_locale,
-      created_at: nowIso,
-      updated_at: nowIso,
-    } satisfies UserDoc);
+    await db.runTransaction(async (tx) => {
+      if (idBlindIndex) {
+        // Re-check in the writing transaction: the early check above cannot stop two parallel sign-ups.
+        const dup = await tx.get(
+          db
+            .collection(COLLECTIONS.patients)
+            .where('id_document_blind_index', '==', idBlindIndex)
+            .limit(1),
+        );
+        if (body.role === 'patient' && !dup.empty) {
+          throw new AppError('CONFLICT_VERSION', {
+            detail: 'duplicate_national_id',
+            errors: [{ path: 'national_id', code: 'custom', message: 'duplicate_national_id' }],
+          });
+        }
+      }
+      tx.set(db.collection(COLLECTIONS.users).doc(uid), {
+        id: uid,
+        role: body.role,
+        status: 'active',
+        session_epoch: 0,
+        full_name: body.full_name,
+        email: body.email,
+        phone: null,
+        phone_enc: deps.fieldCipher.encrypt(phone, aad('users', 'phone_enc', uid)),
+        preferred_locale: body.preferred_locale,
+        created_at: nowIso,
+        updated_at: nowIso,
+      } satisfies UserDoc);
 
-    if (body.role === 'patient' && body.national_id && idBlindIndex && mrn) {
-      batch.set(db.collection(COLLECTIONS.patients).doc(uid), {
-        id: uid,
-        mrn,
-        mrn_last4: mrn.slice(-4),
-        id_document_type: 'national_id',
-        id_document_blind_index: idBlindIndex,
-        id_document_number_enc: deps.fieldCipher.encrypt(
-          body.national_id,
-          aad('patients', 'id_document_number_enc', uid),
-        ),
-        date_of_birth: body.date_of_birth,
-        sex: body.sex,
-        blood_type: body.blood_type ?? 'unknown',
-        blood_type_source: 'patient_reported',
-        blood_type_confirmed_at: null,
-        created_at: nowIso,
-      } satisfies PatientDoc);
-      const cid = `${uid}_terms_of_service`;
-      batch.set(db.collection(COLLECTIONS.consents).doc(cid), {
-        id: cid,
-        patient_id: uid,
-        type: 'terms_of_service',
-        version: TERMS_VERSION,
-        granted: true,
-        recorded_at: nowIso,
-      } satisfies ConsentDoc);
-    } else if (isPractitionerRole(body.role) && licenseStatus) {
-      const expires = new Date();
-      expires.setUTCFullYear(expires.getUTCFullYear() + 1);
-      batch.set(db.collection(COLLECTIONS.practitioners).doc(uid), {
-        id: uid,
-        practitioner_type: body.role,
-        license_number: body.license_number ?? '',
-        license_authority: null,
-        license_status: licenseStatus,
-        license_expires_at: expires.toISOString().slice(0, 10),
-        license_status_changed_at: nowIso,
-        specialty_code: body.specialty_code ?? null,
-        facility_ids: facility ? [facility.id] : [],
-        active_facility_id: facility?.id ?? null,
-        created_at: nowIso,
-      } satisfies PractitionerDoc);
-    }
-    await batch.commit();
+      if (body.role === 'patient' && body.national_id && idBlindIndex && mrn) {
+        tx.set(db.collection(COLLECTIONS.patients).doc(uid), {
+          id: uid,
+          mrn,
+          mrn_last4: mrn.slice(-4),
+          id_document_type: 'national_id',
+          id_document_blind_index: idBlindIndex,
+          id_document_number_enc: deps.fieldCipher.encrypt(
+            body.national_id,
+            aad('patients', 'id_document_number_enc', uid),
+          ),
+          date_of_birth: body.date_of_birth,
+          sex: body.sex,
+          blood_type: body.blood_type ?? 'unknown',
+          blood_type_source: 'patient_reported',
+          blood_type_confirmed_at: null,
+          created_at: nowIso,
+        } satisfies PatientDoc);
+        const cid = `${uid}_terms_of_service`;
+        tx.set(db.collection(COLLECTIONS.consents).doc(cid), {
+          id: cid,
+          patient_id: uid,
+          type: 'terms_of_service',
+          version: TERMS_VERSION,
+          granted: true,
+          recorded_at: nowIso,
+        } satisfies ConsentDoc);
+      } else if (isPractitionerRole(body.role) && licenseStatus) {
+        const expires = new Date();
+        expires.setUTCFullYear(expires.getUTCFullYear() + 1);
+        tx.set(db.collection(COLLECTIONS.practitioners).doc(uid), {
+          id: uid,
+          practitioner_type: body.role,
+          license_number: body.license_number ?? '',
+          license_authority: null,
+          license_status: licenseStatus,
+          license_expires_at: expires.toISOString().slice(0, 10),
+          license_status_changed_at: nowIso,
+          specialty_code: body.specialty_code ?? null,
+          facility_ids: facility ? [facility.id] : [],
+          active_facility_id: facility?.id ?? null,
+          created_at: nowIso,
+        } satisfies PractitionerDoc);
+      }
+    });
   } catch (err) {
     // Roll back the Auth user so the email can be used again after fixing the problem.
     await fbAuth.deleteUser(uid).catch(() => undefined);

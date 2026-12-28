@@ -16,6 +16,7 @@ export interface AuditEntry {
 }
 
 const GENESIS_HASH = '0'.repeat(64);
+const VERIFY_PAGE_SIZE = 1000;
 
 function computeAuditHash(payload: Omit<SystemLogDoc, 'entry_hash'>): string {
   const material = JSON.stringify({
@@ -30,6 +31,19 @@ function computeAuditHash(payload: Omit<SystemLogDoc, 'entry_hash'>): string {
     reason: payload.reason,
     prev_hash: payload.prev_hash,
     metadata: payload.metadata,
+    // v2 also covers who acted and from where; v1 rows (no `hash_v`) keep verifying as written.
+    ...(payload.hash_v === 2
+      ? {
+          hash_v: 2,
+          id: payload.id,
+          actor_name: payload.actor_name,
+          actor_role: payload.actor_role,
+          patient_mrn_last4: payload.patient_mrn_last4,
+          request_id: payload.request_id,
+          ip: payload.ip,
+          user_agent: payload.user_agent,
+        }
+      : {}),
   });
   return createHash('sha256').update(material, 'utf8').digest('hex');
 }
@@ -78,6 +92,7 @@ export async function writeAuditLog(
       user_agent: ctx?.userAgent ?? null,
       metadata: entry.metadata ?? {},
       prev_hash: prevHash,
+      hash_v: 2,
     };
 
     const entryHash = computeAuditHash(baseDoc);
@@ -100,42 +115,52 @@ export async function verifyAuditChain(db: Firestore): Promise<{
   broken_at_event_id: string | null;
 }> {
   const verifiedAt = new Date().toISOString();
-  const snap = await db
-    .collection(COLLECTIONS.systemLogs)
-    .orderBy('seq', 'asc')
-    .limit(5000)
-    .get();
-
-  let expectedPrev = GENESIS_HASH;
-  let lastEventId: string | null = null;
-
-  for (const doc of snap.docs) {
-    const row = doc.data() as SystemLogDoc;
-    lastEventId = row.id;
-    if (row.prev_hash !== expectedPrev) {
-      return {
-        verified_at: verifiedAt,
-        last_event_id: lastEventId,
-        status: 'broken',
-        broken_at_event_id: row.id,
-      };
-    }
-    const { entry_hash, ...rest } = row;
-    if (computeAuditHash(rest) !== entry_hash) {
-      return {
-        verified_at: verifiedAt,
-        last_event_id: lastEventId,
-        status: 'broken',
-        broken_at_event_id: row.id,
-      };
-    }
-    expectedPrev = entry_hash;
-  }
-
-  return {
+  const result = (status: 'ok' | 'broken', lastEventId: string | null, brokenAt: string | null) => ({
     verified_at: verifiedAt,
     last_event_id: lastEventId,
-    status: 'ok',
-    broken_at_event_id: null,
-  };
+    status,
+    broken_at_event_id: brokenAt,
+  });
+
+  // Read the head first: entries appended while we walk the chain are newer than it, never older.
+  const headSnap = await db.collection(COLLECTIONS.auditMeta).doc('chain_head').get();
+  const headSeq = headSnap.exists ? Number(headSnap.data()?.seq ?? 0) : 0;
+  const headHash = headSnap.exists ? String(headSnap.data()?.last_hash ?? GENESIS_HASH) : null;
+
+  let expectedPrev = GENESIS_HASH;
+  let expectedSeq = 1;
+  let lastEventId: string | null = null;
+  let hashAtHead: string | null = headSeq === 0 ? GENESIS_HASH : null;
+
+  for (;;) {
+    const snap = await db
+      .collection(COLLECTIONS.systemLogs)
+      .where('seq', '>=', expectedSeq)
+      .orderBy('seq', 'asc')
+      .limit(VERIFY_PAGE_SIZE)
+      .get();
+
+    for (const doc of snap.docs) {
+      const row = doc.data() as SystemLogDoc;
+      const { entry_hash, ...rest } = row;
+      lastEventId = row.id;
+      if (
+        row.seq !== expectedSeq ||
+        row.prev_hash !== expectedPrev ||
+        computeAuditHash(rest) !== entry_hash
+      ) {
+        return result('broken', lastEventId, row.id);
+      }
+      expectedPrev = entry_hash;
+      if (row.seq === headSeq) hashAtHead = entry_hash;
+      expectedSeq += 1;
+    }
+    if (snap.size < VERIFY_PAGE_SIZE) break;
+  }
+
+  // Deleting the newest entries leaves a chain that is valid but shorter than the recorded head.
+  if (headHash !== null && hashAtHead !== headHash) {
+    return result('broken', lastEventId, lastEventId);
+  }
+  return result('ok', lastEventId, null);
 }

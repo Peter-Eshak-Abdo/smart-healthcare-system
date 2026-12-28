@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizeNationalId } from '../egyptian-id.js';
 import {
   AccountStatusSchema,
   BloodTypeSchema,
@@ -25,7 +26,12 @@ export const RegisterAccountRequestSchema = z
     confirm_password: z.string().min(8).max(128),
     full_name: z.string().trim().min(2).max(120),
     /** Egyptian 14-digit National ID. Required for patients, optional for clinical staff. */
-    national_id: z.string().trim().regex(/^\d{14}$/, 'national_id_must_be_14_digits').optional(),
+    national_id: z
+      .string()
+      .max(64)
+      .transform(normalizeNationalId)
+      .pipe(z.string().regex(/^\d{14}$/, 'national_id_must_be_14_digits'))
+      .optional(),
     date_of_birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     sex: SexSchema,
     preferred_locale: z.enum(['ar', 'en']).default('ar'),

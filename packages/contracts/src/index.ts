@@ -1,4 +1,5 @@
 export * from './errors.js';
+export * from './egyptian-id.js';
 export * from './schemas/common.js';
 export * from './schemas/auth.js';
 export * from './schemas/me.js';

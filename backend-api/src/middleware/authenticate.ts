@@ -10,7 +10,7 @@ const PENDING_PATIENT_ROUTES: Array<{ method: string; pathPrefix: string }> = [
   { method: 'POST', pathPrefix: '/patients/me/consents' },
 ];
 
-/** Routes a clinician whose licence is not (yet) verified may still call, so clients can show status. */
+/** Routes staff may call before their licence is verified or MFA is done, so clients can show status. */
 const UNLICENSED_STAFF_ROUTES: Array<{ method: string; pathPrefix: string }> = [
   { method: 'GET', pathPrefix: '/me' },
   { method: 'POST', pathPrefix: '/auth/logout' },
@@ -31,6 +31,7 @@ function isPendingAllowedRoute(req: Request): boolean {
 export function authenticateMiddleware(
   verifyJwt: AccessTokenVerifier,
   authContext: AuthContextService,
+  opts: { staffMfaRequired?: boolean } = {},
 ): RequestHandler {
   return async (req, res, next) => {
     try {
@@ -70,6 +71,15 @@ export function authenticateMiddleware(
         !matchesRoute(req, UNLICENSED_STAFF_ROUTES)
       ) {
         throw new AppError('LICENSE_NOT_VALID');
+      }
+
+      if (
+        opts.staffMfaRequired &&
+        ctx.role !== 'patient' &&
+        claims.aal !== 'aal2' &&
+        !matchesRoute(req, UNLICENSED_STAFF_ROUTES)
+      ) {
+        throw new AppError('AUTH_MFA_REQUIRED');
       }
 
       res.locals.auth = {
