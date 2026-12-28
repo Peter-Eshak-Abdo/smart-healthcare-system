@@ -30,26 +30,23 @@ export const InternalFaceAnalyzeResponseSchema = z
     quality: z
       .object({
         score: z.number(),
-        blur: z.number(),
+        /** Variance of the Laplacian; higher is sharper. */
+        sharpness: z.number(),
         brightness: z.number(),
-        yaw: z.number(),
-        pitch: z.number(),
+        head_turn: z.number(),
         passed: z.boolean(),
         hints: z.array(z.string()),
       })
       .strict(),
+    /**
+     * `active` checks a random pose challenge. `passive` captures are NOT checked (`evaluated: false`):
+     * there is no presentation-attack model, so callers must not treat them as proof of a live person.
+     */
     liveness: z
       .object({
         mode: z.enum(['active', 'passive']),
-        score: z.number(),
+        evaluated: z.boolean(),
         passed: z.boolean(),
-        checks: z
-          .object({
-            pad_model: z.number(),
-            challenge_completed: z.boolean().nullable().optional(),
-            frame_consistency: z.boolean().nullable().optional(),
-          })
-          .strict(),
       })
       .strict(),
     template: z
@@ -60,15 +57,7 @@ export const InternalFaceAnalyzeResponseSchema = z
       .nullable(),
     model_version: z.string(),
     transform_key_version: z.number().int(),
-    timings_ms: z
-      .object({
-        decode: z.number().int(),
-        detect: z.number().int(),
-        liveness: z.number().int(),
-        embed: z.number().int(),
-        total: z.number().int(),
-      })
-      .strict(),
+    duration_ms: z.number().int(),
   })
   .strict();
 
@@ -143,9 +132,6 @@ export interface FaceAnalyzeInput {
   challenge?: { challenge_id: string; sequence: string[]; issued_at?: string };
   frames: Buffer[];
   priority?: 'emergency' | 'general';
-  clientEmbedding?: number[];
-  clientLivenessScore?: number;
-  clientQualityScore?: number;
 }
 
 export interface ClinicalCheckInput {

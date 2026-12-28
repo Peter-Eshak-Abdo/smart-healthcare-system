@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +13,9 @@ import '../../../core/widgets/face_mesh_scanner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
 import '../../../core/widgets/sh_surfaces.dart';
+import '../../../core/network/uuid.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/platform/temp_file_cleaner.dart';
 
 class FaceEnrollmentScreen extends ConsumerStatefulWidget {
   const FaceEnrollmentScreen({super.key});
@@ -27,6 +29,8 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
   CameraController? _camera;
   bool _capturing = false;
   String? _status;
+  String? _instruction;
+  int _step = 0;
 
   @override
   void initState() {
@@ -55,7 +59,7 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
       setState(() => _camera = ctrl);
     } catch (_) {
       if (mounted) {
-        setState(() => _status = 'Camera unavailable on this device.');
+        setState(() => _status = AppLocalizations.of(context).platformCameraUnavailable);
       }
     }
   }
@@ -66,46 +70,76 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
     super.dispose();
   }
 
+  /// Photographs each requested pose after a short countdown: nobody can tap while looking away.
   Future<void> _captureAndEnroll() async {
     final CameraController? cam = _camera;
     if (cam == null || !cam.value.isInitialized || _capturing) return;
+    final AppLocalizations l10n = AppLocalizations.of(context);
     setState(() {
       _capturing = true;
       _status = null;
     });
 
     try {
-      final List<List<int>> frames = <List<int>>[];
-      for (int i = 0; i < 3; i++) {
-        final XFile raw = await cam.takePicture();
-        final Uint8List bytes = await raw.readAsBytes();
-        final Uint8List compressed = await PlatformServices.compressJpegSafely(
-          bytes,
-          quality: 82,
-        );
-        frames.add(compressed);
-      }
-
       final PatientRepository repo = PatientRepository(
         api: ref.read(apiClientProvider),
         encryptedStorage: ref.read(encryptedStorageProvider),
       );
+      await repo.giveFaceConsent();
+      final ({String id, List<String> poses}) challenge = await repo.startFaceChallenge();
+      final List<List<int>> frames = <List<int>>[];
+      for (final (int i, String pose) in challenge.poses.indexed) {
+        for (int left = 3; left > 0; left--) {
+          if (!mounted) return;
+          setState(() {
+            _step = i + 1;
+            _instruction = '${_poseText(pose, l10n)} · $left';
+          });
+          await Future<void>.delayed(const Duration(seconds: 1));
+        }
+        final XFile raw = await cam.takePicture();
+        frames.add(
+          await PlatformServices.compressJpegSafely(await raw.readAsBytes(), quality: 82),
+        );
+        await deleteTempFileSafely(raw.path);
+      }
+      if (mounted) setState(() => _instruction = l10n.patientFaceChecking);
       await repo.enrollFaceFrames(
+        challengeId: challenge.id,
         jpegFrames: frames,
-        idempotencyKey: 'enroll-${DateTime.now().microsecondsSinceEpoch}',
+        idempotencyKey: uuidV4(),
       );
       await HapticService.medium();
       if (mounted) context.pop();
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _status = _hintText(e, l10n) ?? describeAuthError(e, l10n));
     } catch (e) {
-      if (mounted) {
-        setState(
-          () => _status = describeAuthError(e, AppLocalizations.of(context)),
-        );
-      }
+      if (mounted) setState(() => _status = describeAuthError(e, l10n));
     } finally {
-      if (mounted) setState(() => _capturing = false);
+      if (mounted) {
+        setState(() {
+          _capturing = false;
+          _instruction = null;
+        });
+      }
     }
   }
+
+  String _poseText(String pose, AppLocalizations l10n) => switch (pose) {
+    'turn_left' => l10n.patientFacePoseLeft,
+    'turn_right' => l10n.patientFacePoseRight,
+    _ => l10n.patientFacePoseStraight,
+  };
+
+  /// The server says what was wrong with the photo; turn that into something the user can do.
+  String? _hintText(ApiException e, AppLocalizations l10n) => switch (e.message) {
+    'move_closer' => l10n.patientFaceHintCloser,
+    'more_light' => l10n.patientFaceHintLight,
+    'less_light' => l10n.patientFaceHintGlare,
+    'hold_still' => l10n.patientFaceHintStill,
+    'look_straight' => l10n.patientFacePoseStraight,
+    _ => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +168,7 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
                             ),
                           ),
                         FaceMeshScanner3D(
-                          hint: _status ?? l10n.patientFaceHint,
+                          hint: _instruction ?? _status ?? l10n.patientFaceHint,
                           phase: _capturing
                               ? ScanPhase.capturing
                               : _status != null
@@ -142,7 +176,7 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
                               : (_camera != null && _camera!.value.isInitialized)
                               ? ScanPhase.aligned
                               : ScanPhase.searching,
-                          livenessStep: _capturing ? 1 : 0,
+                          livenessStep: _step,
                         ),
                       ],
                     ),
@@ -168,6 +202,11 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
                       style: TextStyle(color: colors.danger, fontSize: 13),
                     ),
                   ),
+                Text(
+                  l10n.patientFaceConsent,
+                  style: TextStyle(color: colors.mutedForeground, fontSize: 13),
+                ),
+                const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(

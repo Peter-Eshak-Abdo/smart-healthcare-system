@@ -30,29 +30,36 @@ export function securityHeadersMiddleware(): RequestHandler[] {
   ];
 }
 
-export function corsMiddleware(env: AppEnv): RequestHandler {
+/** First-party browser origins, shared by CORS and WebAuthn. */
+export function createOriginCheck(env: AppEnv): (origin: string) => boolean {
   // WEB_ORIGIN may hold a comma-separated allowlist (web-admin + Flutter Web + previews).
-  const configured = (env.WEB_ORIGIN ?? '')
-    .split(',')
-    .map((o) => o.trim().replace(/\/$/, ''))
-    .filter(Boolean);
-  const isLocal = env.APP_ENV === 'local' || env.APP_ENV === 'test';
-  const allowedOrigins = new Set(configured);
+  const allowed = new Set(
+    (env.WEB_ORIGIN ?? '')
+      .split(',')
+      .map((o) => o.trim().replace(/\/$/, ''))
+      .filter(Boolean),
+  );
   // The project's own Firebase Hosting origins (Flutter Web build) are always first-party.
   if (env.FIREBASE_PROJECT_ID) {
-    allowedOrigins.add(`https://${env.FIREBASE_PROJECT_ID}.web.app`);
-    allowedOrigins.add(`https://${env.FIREBASE_PROJECT_ID}.firebaseapp.com`);
+    allowed.add(`https://${env.FIREBASE_PROJECT_ID}.web.app`);
+    allowed.add(`https://${env.FIREBASE_PROJECT_ID}.firebaseapp.com`);
   }
+  const isLocal = env.APP_ENV === 'local' || env.APP_ENV === 'test';
+  return (origin) => {
+    const normalized = origin.replace(/\/$/, '');
+    return (
+      allowed.has(normalized) ||
+      (isLocal && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalized))
+    );
+  };
+}
+
+export function corsMiddleware(env: AppEnv): RequestHandler {
+  const isAllowed = createOriginCheck(env);
   const corsHandler = cors({
     origin(origin, cb) {
       // Non-browser clients (mobile, curl, server components) send no Origin header.
-      if (!origin) return cb(null, true);
-      const normalized = origin.replace(/\/$/, '');
-      if (allowedOrigins.has(normalized)) return cb(null, true);
-      if (isLocal && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalized)) {
-        return cb(null, true);
-      }
-      return cb(null, false);
+      cb(null, !origin || isAllowed(origin));
     },
     credentials: false,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

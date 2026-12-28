@@ -5,6 +5,7 @@ import {
   Activity,
   ClipboardCheck,
   FileText,
+  Fingerprint,
   Globe,
   LogOut,
   Moon,
@@ -114,6 +115,7 @@ export function AppShell({
           { href: `${prefix}/patient/access`, label: tPortal('access'), icon: <ShieldCheck className="h-4 w-4" /> },
           { href: `${prefix}/patient/contacts`, label: tPortal('contacts'), icon: <Users className="h-4 w-4" /> },
           { href: `${prefix}/patient/assistant`, label: tPortal('assistant'), icon: <ShieldAlert className="h-4 w-4" /> },
+          { href: `${prefix}/patient/security`, label: tPortal('security'), icon: <Fingerprint className="h-4 w-4" /> },
           { href: `${prefix}/patient/scanner`, label: tPortal('scanner'), icon: <ScanLine className="h-4 w-4" /> },
         ]
       : portal === 'doctor'

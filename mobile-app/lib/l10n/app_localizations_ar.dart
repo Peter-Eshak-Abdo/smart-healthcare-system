@@ -112,7 +112,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get patientFaceEnrolCta => 'سجّل بصمة الوش';
 
   @override
-  String get patientFaceHint => 'حرّك راسك يمين بسيط';
+  String get patientFaceHint =>
+      'خلّي الموبايل في مستوى عينك، في نور كويس، ومن غير كمامة أو نضارة شمس';
 
   @override
   String get patientActiveRx => 'الروشتات الفعّالة';
@@ -1058,4 +1059,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get historyRxCount => 'عدد الروشتات';
+
+  @override
+  String get sexMale => 'ذكر';
+
+  @override
+  String get sexFemale => 'أنثى';
+
+  @override
+  String get patientFaceConsent =>
+      'لما تكمّل، أنت موافق إن SmartHealth تحفظ قالب محمي لوشك عشان فريق الطوارئ يتعرف عليك. تقدر تمسحه في أي وقت.';
+
+  @override
+  String get patientFacePoseStraight => 'بص للكاميرا على طول';
+
+  @override
+  String get patientFacePoseLeft => 'لِف راسك شمال';
+
+  @override
+  String get patientFacePoseRight => 'لِف راسك يمين';
+
+  @override
+  String get patientFaceChecking => 'بنراجع الصور…';
+
+  @override
+  String get patientFaceHintCloser => 'قرّب من الكاميرا.';
+
+  @override
+  String get patientFaceHintLight => 'الإضاءة ضعيفة. روح مكان نوره أحسن.';
+
+  @override
+  String get patientFaceHintGlare => 'النور قوي زيادة. ابعد عن النور المباشر.';
+
+  @override
+  String get patientFaceHintStill => 'الصورة مهزوزة. اثبت شوية.';
+
+  @override
+  String get erReasonUnconscious => 'فاقد الوعي';
+
+  @override
+  String get erReasonUnableToCommunicate => 'مش قادر يتواصل';
+
+  @override
+  String get erReasonAltered => 'وعيه مش طبيعي';
+
+  @override
+  String get erReasonLanguage => 'حاجز لغة';
+
+  @override
+  String get erReasonOther => 'سبب تاني';
 }

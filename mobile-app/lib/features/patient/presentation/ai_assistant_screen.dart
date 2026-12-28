@@ -1,4 +1,3 @@
-import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +13,7 @@ import '../../../core/widgets/ai_orb.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
 import 'assistant_fallbacks.dart';
+import '../../../core/network/uuid.dart';
 
 class _ChatEntry {
   const _ChatEntry({
@@ -54,15 +54,6 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   void dispose() {
     _inputCtrl.dispose();
     super.dispose();
-  }
-
-  static String _uuidV4() {
-    final Random r = Random.secure();
-    final List<int> b = List<int>.generate(16, (_) => r.nextInt(256));
-    b[6] = (b[6] & 0x0f) | 0x40;
-    b[8] = (b[8] & 0x3f) | 0x80;
-    final String h = b.map((int x) => x.toRadixString(16).padLeft(2, '0')).join();
-    return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
   }
 
   /// The assistant needs the patient's explicit consent once. Explain it, record it, continue.
@@ -137,7 +128,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       final Map<String, Object?> res = await _repo.sendAssistantMessage(
         sessionId: _sessionId!,
         text: text,
-        clientMessageId: _uuidV4(),
+        clientMessageId: uuidV4(),
       );
 
       final Object? triageRaw = res['triage'];

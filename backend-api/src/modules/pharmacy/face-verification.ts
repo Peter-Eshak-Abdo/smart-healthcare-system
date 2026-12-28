@@ -112,8 +112,19 @@ export function faceVerificationRoutes(deps: AppDeps): Router {
           throw mapFaceAnalysisFailure(analysis);
         }
 
-        const sameKey = templates.filter((t) => t.key_version === analysis.transform_key_version);
-        const { result } = decideFaceVerification(analysis.template.vector, sameKey, deps.env);
+        const comparable = templates.filter(
+          (t) =>
+            t.key_version === analysis.transform_key_version &&
+            t.model_version === analysis.model_version,
+        );
+        if (comparable.length === 0) {
+          // Enrolled with an older model: "no match" would wrongly suggest a different person.
+          throw new AppError('BIO_CONSENT_REQUIRED', {
+            statusOverride: 409,
+            detail: 'face_template_outdated_use_sms',
+          });
+        }
+        const { result } = decideFaceVerification(analysis.template.vector, comparable, deps.env);
 
         const verificationId = randomUUID();
         if (result === 'match') {
@@ -138,7 +149,7 @@ export function faceVerificationRoutes(deps: AppDeps): Router {
           resourceId: rx.id,
           patientId: rx.patient_id,
           outcome: result === 'match' ? 'success' : 'denied',
-          metadata: { result, liveness_passed: true },
+          metadata: { result, liveness: 'not_evaluated' },
         });
 
         res.status(200).json({

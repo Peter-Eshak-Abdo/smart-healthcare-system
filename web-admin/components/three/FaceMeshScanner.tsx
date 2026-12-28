@@ -1,78 +1,43 @@
 'use client';
 
-import { Camera, CameraOff } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Camera, CameraOff, Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { FaceMeshOverlay, type ScanPhase } from '@/components/three/FaceMeshOverlay';
+import { useCamera } from '@/lib/vision/camera';
+import { cn } from '@/lib/utils';
 
+/** Camera preview with one capture button. `facing` is the back camera when photographing someone else. */
 export function FaceMeshScanner({
   hint,
   onCaptureFrame,
   phase = 'searching',
   emergency = false,
+  facing = 'user',
+  busy = false,
 }: {
   hint: string;
-  onCaptureFrame?: (blob: Blob) => void;
+  onCaptureFrame: (blob: Blob) => void;
   phase?: ScanPhase;
   emergency?: boolean;
+  facing?: 'user' | 'environment';
+  busy?: boolean;
 }) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [cameraError, setCameraError] = useState(false);
+  const t = useTranslations('camera');
+  const { videoRef, status, capture } = useCamera(facing);
+  const unavailable = status === 'unavailable';
 
-  useEffect(() => {
-    let active = true;
-    let stream: MediaStream | null = null;
-
-    async function start() {
-      if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-        setCameraError(true);
-        return;
-      }
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false,
-        });
-        if (!active) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch {
-        setCameraError(true);
-      }
-    }
-
-    void start();
-    return () => {
-      active = false;
-      if (stream) {
-        stream.getTracks().forEach((t) => t.stop());
-      }
-    };
-  }, []);
-
-  const capture = () => {
-    if (!videoRef.current || !onCaptureFrame) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = videoRef.current.videoWidth || 640;
-    canvas.height = videoRef.current.videoHeight || 480;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob((blob) => {
-      if (blob) onCaptureFrame(blob);
-    }, 'image/jpeg', 0.9);
+  const shoot = async () => {
+    const blob = await capture();
+    if (blob) onCaptureFrame(blob);
   };
 
   return (
     <div className="relative flex flex-col items-center gap-3 sh-glass rounded-2xl p-4">
       <div className="relative h-56 w-56 overflow-hidden rounded-full border-2 border-primary bg-muted">
-        {cameraError ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-xs text-muted-foreground">
+        {unavailable ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-xs text-muted-foreground" role="status">
             <CameraOff className="h-6 w-6" aria-hidden="true" />
-            <span>Camera unavailable — use QR / ID fallback</span>
+            <span>{t('unavailable')}</span>
           </div>
         ) : (
           <video
@@ -80,20 +45,26 @@ export function FaceMeshScanner({
             autoPlay
             playsInline
             muted
-            className="h-full w-full object-cover"
+            className={cn('h-full w-full object-cover', facing === 'user' && '-scale-x-100')}
           />
         )}
-        <FaceMeshOverlay phase={cameraError ? 'failed' : phase} size={224} emergency={emergency} />
+        <FaceMeshOverlay phase={unavailable ? 'failed' : phase} size={224} emergency={emergency} />
       </div>
-      <p className="text-xs font-medium text-foreground">{hint}</p>
-      {!cameraError && onCaptureFrame ? (
+      <p className="text-center text-sm font-medium text-foreground">{hint}</p>
+      {!unavailable ? (
         <button
           type="button"
-          onClick={capture}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
+          data-testid="face-capture"
+          onClick={() => void shoot()}
+          disabled={busy || status !== 'ready'}
+          className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
         >
-          <Camera className="h-4 w-4" aria-hidden="true" />
-          <span>Capture Frame</span>
+          {busy ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Camera className="h-4 w-4" aria-hidden="true" />
+          )}
+          <span>{t('capture')}</span>
         </button>
       ) : null}
     </div>

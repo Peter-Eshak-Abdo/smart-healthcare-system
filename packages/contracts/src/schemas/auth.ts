@@ -131,6 +131,47 @@ export const DeviceIdParamSchema = z
   })
   .strict();
 
+/** WebAuthn JSON as produced by `navigator.credentials`; verified field by field on the server. */
+const WebAuthnCredentialJsonSchema = z
+  .object({
+    id: z.string().min(1).max(1400),
+    rawId: z.string().min(1).max(1400),
+    type: z.literal('public-key'),
+    response: z.record(z.string(), z.unknown()),
+  })
+  .passthrough();
+
+export const PasskeyOptionsResponseSchema = z
+  .object({ challenge_id: UuidSchema, options: z.record(z.string(), z.unknown()) })
+  .strict();
+
+export const PasskeyRegisterRequestSchema = z
+  .object({
+    challenge_id: UuidSchema,
+    label: z.string().trim().min(1).max(60),
+    credential: WebAuthnCredentialJsonSchema,
+  })
+  .strict();
+
+export const PasskeyDtoSchema = z
+  .object({
+    id: z.string(),
+    label: z.string(),
+    created_at: TimestampSchema,
+    last_used_at: TimestampSchema.nullable(),
+  })
+  .strict();
+
+export const PasskeysResponseSchema = z.object({ data: z.array(PasskeyDtoSchema) }).strict();
+
+export const PasskeyIdParamSchema = z.object({ passkeyId: z.string().min(1).max(1400) }).strict();
+
+export const PasskeyStepUpOptionsRequestSchema = z.object({ purpose: StepUpPurposeSchema }).strict();
+
+export const PasskeyStepUpVerifyRequestSchema = z
+  .object({ challenge_id: UuidSchema, credential: WebAuthnCredentialJsonSchema })
+  .strict();
+
 export type RegisterDeviceRequest = z.infer<typeof RegisterDeviceRequestSchema>;
 export type StepUpChallengeRequest = z.infer<typeof StepUpChallengeRequestSchema>;
 export type StepUpVerifyRequest = z.infer<typeof StepUpVerifyRequestSchema>;

@@ -61,6 +61,7 @@ export const COLLECTIONS = {
   aiCache: 'ai_cache',
   aiUsageMetrics: 'ai_usage_metrics',
   devices: 'devices',
+  passkeys: 'passkeys',
   consents: 'consents',
   systemLogs: 'system_logs',
   auditMeta: 'audit_meta',
@@ -79,6 +80,18 @@ export interface UserDoc {
   preferred_locale: 'ar' | 'en';
   created_at: string;
   updated_at: string;
+}
+
+/** WebAuthn credential. The id is the credential id; only the public key is ever known here. */
+export interface PasskeyDoc {
+  id: string;
+  user_id: string;
+  public_key_b64: string;
+  counter: number;
+  transports: string[];
+  label: string;
+  created_at: string;
+  last_used_at: string | null;
 }
 
 export interface PractitionerDoc {
@@ -264,8 +277,10 @@ export interface BiometricTemplateDoc {
   patient_id: string;
   status: 'active' | 'deleted';
   key_version: number;
+  /** Absent on templates from before the real face model; those never match. */
+  model_version?: string;
+  quality_score?: number;
   transformed_vector: number[];
-  liveness_score: number;
   enrolled_at: string;
   deleted_at: string | null;
 }

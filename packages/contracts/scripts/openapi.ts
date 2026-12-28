@@ -45,6 +45,13 @@ import {
 } from '../src/schemas/admin.js';
 import {
   DeviceIdParamSchema,
+  PasskeyDtoSchema,
+  PasskeyIdParamSchema,
+  PasskeyOptionsResponseSchema,
+  PasskeyRegisterRequestSchema,
+  PasskeysResponseSchema,
+  PasskeyStepUpOptionsRequestSchema,
+  PasskeyStepUpVerifyRequestSchema,
   RegisterAccountRequestSchema,
   RegisterAccountResponseSchema,
   RegisterDeviceRequestSchema,
@@ -58,6 +65,7 @@ import {
   BiometricChallengeQuerySchema,
   BiometricChallengeResponseSchema,
   BiometricEnrollResponseSchema,
+  BiometricFaceStatusSchema,
 } from '../src/schemas/biometric.js';
 import {
   AppRoleSchema,
@@ -316,6 +324,63 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     responses: { 200: { description: 'Step-up token', ...jsonBody(StepUpVerifyResponseSchema) }, 401: PROBLEM_RESPONSE, 410: PROBLEM_RESPONSE },
   });
   registry.registerPath({
+    method: 'get',
+    path: '/v1/auth/passkeys',
+    summary: 'List my passkeys (fingerprint, face or PIN of a device)',
+    tags: ['Auth'],
+    security: authSec,
+    responses: { 200: { description: 'Passkeys', ...jsonBody(PasskeysResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/auth/passkeys/options',
+    summary: 'WebAuthn creation options (needs a sign-in within the last 5 minutes)',
+    tags: ['Auth'],
+    security: authSec,
+    responses: { 200: { description: 'Options', ...jsonBody(PasskeyOptionsResponseSchema) }, 403: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/auth/passkeys',
+    summary: 'Verify and store a new passkey',
+    tags: ['Auth'],
+    security: authSec,
+    request: { body: jsonBody(PasskeyRegisterRequestSchema) },
+    responses: {
+      201: { description: 'Passkey stored', ...jsonBody(PasskeyDtoSchema) },
+      401: PROBLEM_RESPONSE,
+      403: PROBLEM_RESPONSE,
+      409: PROBLEM_RESPONSE,
+    },
+  });
+  registry.registerPath({
+    method: 'delete',
+    path: '/v1/auth/passkeys/{passkeyId}',
+    summary: 'Remove a passkey',
+    tags: ['Auth'],
+    security: authSec,
+    request: { params: PasskeyIdParamSchema },
+    responses: { 204: { description: 'Removed' }, 404: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/auth/step-up/passkey/options',
+    summary: 'WebAuthn request options for a step-up',
+    tags: ['Auth'],
+    security: authSec,
+    request: { body: jsonBody(PasskeyStepUpOptionsRequestSchema) },
+    responses: { 200: { description: 'Options', ...jsonBody(PasskeyOptionsResponseSchema) }, 404: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/auth/step-up/passkey/verify',
+    summary: 'Verify a passkey signature and obtain a step-up token',
+    tags: ['Auth'],
+    security: authSec,
+    request: { body: jsonBody(PasskeyStepUpVerifyRequestSchema) },
+    responses: { 200: { description: 'Step-up token', ...jsonBody(StepUpVerifyResponseSchema) }, 401: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
     method: 'post',
     path: '/v1/auth/logout-all',
     summary: 'Revoke all sessions across devices',
@@ -525,6 +590,14 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     security: authSec,
     request: { query: BiometricChallengeQuerySchema },
     responses: { 200: { description: 'Challenge', ...jsonBody(BiometricChallengeResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/me/biometrics/face',
+    summary: 'Whether my face is enrolled for emergency identification',
+    tags: ['Biometrics'],
+    security: authSec,
+    responses: { 200: { description: 'Status', ...jsonBody(BiometricFaceStatusSchema) } },
   });
   registry.registerPath({
     method: 'post',

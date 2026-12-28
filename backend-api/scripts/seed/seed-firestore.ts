@@ -663,8 +663,8 @@ async function main(): Promise<void> {
           patient_id: uid,
           status: 'active',
           key_version: bioVersion,
+          model_version: 'synthetic-seed',
           transformed_vector: transformed,
-          liveness_score: 0.96,
           enrolled_at: nowIso,
           deleted_at: null,
         };

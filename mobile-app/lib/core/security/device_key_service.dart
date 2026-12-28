@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pointycastle/export.dart';
+import '../network/uuid.dart';
 
 /// Device-bound P-256 step-up keypair (`SH-STEPUP-v1`), used to prove "it's really me, on this
 /// device" for sensitive actions (share code, pickup code). Only signs step-up challenges for the
@@ -37,19 +38,11 @@ class DeviceKeyService {
   static final RegExp _uuid =
       RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
 
-  String _uuidV4() {
-    final List<int> b = List<int>.generate(16, (_) => _rng.nextInt(256));
-    b[6] = (b[6] & 0x0f) | 0x40;
-    b[8] = (b[8] & 0x3f) | 0x80;
-    final String h = b.map((int x) => x.toRadixString(16).padLeft(2, '0')).join();
-    return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
-  }
-
   /// Stable per-install device id (UUID, as the API requires).
   Future<String> getOrCreateDeviceId() async {
     final String? existing = await _storage.read(key: _deviceIdSlot);
     if (existing != null && _uuid.hasMatch(existing)) return existing;
-    final String created = _uuidV4();
+    final String created = uuidV4();
     await _storage.write(key: _deviceIdSlot, value: created);
     return created;
   }

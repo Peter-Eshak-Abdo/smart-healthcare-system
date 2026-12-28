@@ -285,6 +285,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
         const db = requireDb(deps);
         const top = await matchFaceTemplates(db, analysis.template.vector, {
           keyVersion: analysis.transform_key_version,
+          modelVersion: analysis.model_version,
           limit: 5,
         });
 
@@ -297,7 +298,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
         await writeAuditLog(db, auth, {
           action: 'FACE_IDENTIFY_ATTEMPT',
           resourceType: 'emergency_identify',
-          metadata: { result: decision, liveness_passed: true },
+          metadata: { result: decision, liveness: 'not_evaluated' },
         });
 
         if (decision === 'no_match' || !first) {

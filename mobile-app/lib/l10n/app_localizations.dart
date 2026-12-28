@@ -299,7 +299,7 @@ abstract class AppLocalizations {
   /// No description provided for @patientFaceHint.
   ///
   /// In ar, this message translates to:
-  /// **'حرّك راسك يمين بسيط'**
+  /// **'خلّي الموبايل في مستوى عينك، في نور كويس، ومن غير كمامة أو نضارة شمس'**
   String get patientFaceHint;
 
   /// No description provided for @patientActiveRx.
@@ -2065,6 +2065,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدد الروشتات'**
   String get historyRxCount;
+
+  /// No description provided for @sexMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get sexMale;
+
+  /// No description provided for @sexFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنثى'**
+  String get sexFemale;
+
+  /// No description provided for @patientFaceConsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تكمّل، أنت موافق إن SmartHealth تحفظ قالب محمي لوشك عشان فريق الطوارئ يتعرف عليك. تقدر تمسحه في أي وقت.'**
+  String get patientFaceConsent;
+
+  /// No description provided for @patientFacePoseStraight.
+  ///
+  /// In ar, this message translates to:
+  /// **'بص للكاميرا على طول'**
+  String get patientFacePoseStraight;
+
+  /// No description provided for @patientFacePoseLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'لِف راسك شمال'**
+  String get patientFacePoseLeft;
+
+  /// No description provided for @patientFacePoseRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'لِف راسك يمين'**
+  String get patientFacePoseRight;
+
+  /// No description provided for @patientFaceChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنراجع الصور…'**
+  String get patientFaceChecking;
+
+  /// No description provided for @patientFaceHintCloser.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرّب من الكاميرا.'**
+  String get patientFaceHintCloser;
+
+  /// No description provided for @patientFaceHintLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإضاءة ضعيفة. روح مكان نوره أحسن.'**
+  String get patientFaceHintLight;
+
+  /// No description provided for @patientFaceHintGlare.
+  ///
+  /// In ar, this message translates to:
+  /// **'النور قوي زيادة. ابعد عن النور المباشر.'**
+  String get patientFaceHintGlare;
+
+  /// No description provided for @patientFaceHintStill.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة مهزوزة. اثبت شوية.'**
+  String get patientFaceHintStill;
+
+  /// No description provided for @erReasonUnconscious.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاقد الوعي'**
+  String get erReasonUnconscious;
+
+  /// No description provided for @erReasonUnableToCommunicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادر يتواصل'**
+  String get erReasonUnableToCommunicate;
+
+  /// No description provided for @erReasonAltered.
+  ///
+  /// In ar, this message translates to:
+  /// **'وعيه مش طبيعي'**
+  String get erReasonAltered;
+
+  /// No description provided for @erReasonLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجز لغة'**
+  String get erReasonLanguage;
+
+  /// No description provided for @erReasonOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب تاني'**
+  String get erReasonOther;
 }
 
 class _AppLocalizationsDelegate

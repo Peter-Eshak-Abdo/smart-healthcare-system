@@ -1,21 +1,36 @@
 'use client';
 
-import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import type { StepUpPurpose } from '@smarthealth/contracts';
+import { Fingerprint, Loader2, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { createContext, useCallback, useContext, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
-import { obtainStepUpToken } from '@/lib/auth/step-up';
+import { listPasskeys, passkeysAvailable, stepUpWithPasskey } from '@/lib/auth/passkeys';
+import { reauthenticateWithPassword } from '@/lib/auth/reauthenticate';
+import { obtainStepUpToken, StepUpCancelledError, type Presence } from '@/lib/auth/step-up';
 import { getFirebaseBrowserAuth } from '@/lib/firebase/client';
 
-type StepUpFn = () => Promise<string>;
-const StepUpContext = createContext<StepUpFn | null>(null);
+type StepUpFn = (purpose?: StepUpPurpose) => Promise<string>;
+interface StepUpContextValue {
+  stepUp: StepUpFn;
+  confirmPassword: () => Promise<void>;
+}
+const StepUpContext = createContext<StepUpContextValue | null>(null);
 
-/** `const stepUp = useStepUp(); const token = await stepUp();` — asks for the password, then signs. */
+/** `const stepUp = useStepUp(); const token = await stepUp();` — asks for a passkey or the password. */
 export function useStepUp(): StepUpFn {
-  const fn = useContext(StepUpContext);
-  if (!fn) throw new Error('useStepUp must be used inside <StepUpProvider>');
-  return fn;
+  return useStepUpContext().stepUp;
+}
+
+/** Asks for the password only, for actions that need a recent sign-in (adding a passkey). */
+export function useConfirmPassword(): () => Promise<void> {
+  return useStepUpContext().confirmPassword;
+}
+
+function useStepUpContext(): StepUpContextValue {
+  const value = useContext(StepUpContext);
+  if (!value) throw new Error('useStepUp must be used inside <StepUpProvider>');
+  return value;
 }
 
 export function StepUpProvider({ children }: { children: ReactNode }) {
@@ -24,35 +39,53 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const resolver = useRef<((ok: boolean) => void) | null>(null);
+  const [passkeyFor, setPasskeyFor] = useState<StepUpPurpose | null>(null);
+  const [passkeyFailed, setPasskeyFailed] = useState(false);
+  const resolver = useRef<((presence: Presence | null) => void) | null>(null);
 
-  const confirmPassword = useCallback(
-    () =>
-      new Promise<boolean>((resolve) => {
-        resolver.current = resolve;
-        setPassword('');
-        setError(null);
-        setOpen(true);
-      }),
-    [],
-  );
+  const confirmPresence = useCallback(async (purpose: StepUpPurpose | null) => {
+    // Only offer the fingerprint button when it can work; the password form is always there.
+    const usable =
+      purpose !== null &&
+      (await passkeysAvailable()) &&
+      (await listPasskeys().catch(() => [])).length > 0;
+    return new Promise<Presence | null>((resolve) => {
+      resolver.current = resolve;
+      setPassword('');
+      setError(null);
+      setPasskeyFailed(false);
+      setPasskeyFor(usable ? purpose : null);
+      setOpen(true);
+    });
+  }, []);
 
-  const close = (ok: boolean) => {
+  const close = (presence: Presence | null) => {
     setOpen(false);
-    resolver.current?.(ok);
+    resolver.current?.(presence);
     resolver.current = null;
+  };
+
+  const approveWithPasskey = async (purpose: StepUpPurpose) => {
+    setBusy(true);
+    setPasskeyFailed(false);
+    try {
+      close({ method: 'passkey', token: await stepUpWithPasskey(purpose) });
+    } catch {
+      // Cancelled, wrong finger or timed out: all look the same to the browser.
+      setPasskeyFailed(true);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const user = getFirebaseBrowserAuth()?.currentUser;
-    if (!user?.email || !password) return;
+    if (!password) return;
     setBusy(true);
     setError(null);
     try {
-      await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
-      await user.getIdToken(true); // fresh auth_time for "recent sign-in" checks
-      close(true);
+      await reauthenticateWithPassword(password);
+      close({ method: 'password' });
     } catch (err) {
       setError(err);
     } finally {
@@ -60,14 +93,19 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const stepUp = useCallback<StepUpFn>(async () => {
+  const stepUp = useCallback<StepUpFn>(async (purpose = 'pickup_token') => {
     const uid = getFirebaseBrowserAuth()?.currentUser?.uid;
     if (!uid) throw Object.assign(new Error('signed_out'), { code: 'auth/user-token-expired' });
-    return obtainStepUpToken(uid, confirmPassword);
-  }, [confirmPassword]);
+    return obtainStepUpToken(uid, () => confirmPresence(purpose), purpose);
+  }, [confirmPresence]);
+
+  const confirmPassword = useCallback(async () => {
+    if (!(await confirmPresence(null))) throw new StepUpCancelledError();
+  }, [confirmPresence]);
+  const value = useMemo(() => ({ stepUp, confirmPassword }), [stepUp, confirmPassword]);
 
   return (
-    <StepUpContext.Provider value={stepUp}>
+    <StepUpContext.Provider value={value}>
       {children}
       {open ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm" role="presentation">
@@ -87,6 +125,25 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
             </h2>
             <p className="mt-1 text-center text-sm text-muted-foreground">{t('body')}</p>
             {error ? <ProblemAlert error={error} className="mt-4" /> : null}
+            {passkeyFor ? (
+              <>
+                <button
+                  type="button"
+                  disabled={busy}
+                  data-testid="step-up-passkey"
+                  onClick={() => void approveWithPasskey(passkeyFor)}
+                  className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
+                >
+                  <Fingerprint className="h-5 w-5" aria-hidden="true" />
+                  {t('usePasskey')}
+                </button>
+                {passkeyFailed ? (
+                  <p role="alert" className="mt-2 text-center text-xs text-destructive">
+                    {t('passkeyFailed')}
+                  </p>
+                ) : null}
+              </>
+            ) : null}
             <label className="mt-4 block text-sm font-medium text-foreground" htmlFor="stepup-password">
               {t('password')}
             </label>
@@ -103,7 +160,7 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
             <div className="mt-5 flex gap-2">
               <button
                 type="button"
-                onClick={() => close(false)}
+                onClick={() => close(null)}
                 disabled={busy}
                 className="flex-1 rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
               >

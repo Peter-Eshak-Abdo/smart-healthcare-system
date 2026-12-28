@@ -15,6 +15,7 @@ import { accessRoutes } from './modules/access/routes.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { aiRoutes } from './modules/ai/routes.js';
 import { assistantRoutes } from './modules/assistant/routes.js';
+import { passkeyRoutes } from './modules/auth/passkeys.js';
 import { authRoutes, publicAuthRoutes } from './modules/auth/routes.js';
 import { biometricRoutes, type BiometricAnalyzerPort } from './modules/biometrics/routes.js';
 import { doctorRoutes } from './modules/doctor/routes.js';
@@ -76,8 +77,9 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   // 5. Client minimum version enforcement (426 Upgrade Required)
   app.use(clientVersionMiddleware(deps.env));
 
-  // 6. Auth IP rate limit bucket & public registration
-  app.use('/v1/auth', deps.rateLimit.middleware('auth_ip', (req) => req.ip ?? 'unknown'));
+  // 6. Public registration, limited per IP. Signed-in /auth routes use the per-user bucket instead:
+  //    a hospital shares one address, so a per-IP limit there would lock out its whole staff.
+  app.use('/v1/auth/register', deps.rateLimit.middleware('auth_ip', (req) => req.ip ?? 'unknown'));
   app.use('/v1', publicAuthRoutes(deps));
 
   // 7. Authentication -> AuthContext validation
@@ -95,6 +97,7 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   app.use(
     '/v1',
     authRoutes(deps),
+    passkeyRoutes(deps),
     meRoutes(deps),
     patientRoutes(deps),
     biometricRoutes(deps, opts.biometricAnalyzer),

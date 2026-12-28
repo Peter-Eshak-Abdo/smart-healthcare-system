@@ -112,7 +112,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patientFaceEnrolCta => 'Enroll Face ID';
 
   @override
-  String get patientFaceHint => 'Turn your head slightly';
+  String get patientFaceHint =>
+      'Hold the phone at eye level, in good light, with no mask or sunglasses';
 
   @override
   String get patientActiveRx => 'Active Prescriptions';
@@ -1074,4 +1075,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyRxCount => 'Prescriptions';
+
+  @override
+  String get sexMale => 'Male';
+
+  @override
+  String get sexFemale => 'Female';
+
+  @override
+  String get patientFaceConsent =>
+      'By continuing you agree that SmartHealth stores a protected face template so emergency staff can identify you. You can delete it at any time.';
+
+  @override
+  String get patientFacePoseStraight => 'Look straight at the camera';
+
+  @override
+  String get patientFacePoseLeft => 'Turn your head to the left';
+
+  @override
+  String get patientFacePoseRight => 'Turn your head to the right';
+
+  @override
+  String get patientFaceChecking => 'Checking your photos…';
+
+  @override
+  String get patientFaceHintCloser => 'Move closer to the camera.';
+
+  @override
+  String get patientFaceHintLight => 'Too dark. Find better light.';
+
+  @override
+  String get patientFaceHintGlare => 'Too bright. Move out of direct light.';
+
+  @override
+  String get patientFaceHintStill => 'The photo was blurred. Hold still.';
+
+  @override
+  String get erReasonUnconscious => 'Unconscious';
+
+  @override
+  String get erReasonUnableToCommunicate => 'Unable to communicate';
+
+  @override
+  String get erReasonAltered => 'Altered mental status';
+
+  @override
+  String get erReasonLanguage => 'Language barrier';
+
+  @override
+  String get erReasonOther => 'Other';
 }

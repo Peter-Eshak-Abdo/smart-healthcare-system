@@ -211,7 +211,7 @@
   },
   "er": {
     "title": "SmartHealth ER Console (High Contrast)",
-    "modeFace": "Face Biometrics (AI)",
+    "modeFace": "Face",
     "modeCard": "Emergency Card (QR)",
     "modeNationalId": "National ID",
     "reasonLabel": "Break-glass reason",
@@ -227,7 +227,39 @@
     "closedNotice": "Closed emergency profile scope: blood type, allergies, chronic conditions & active meds only.",
     "extendSession": "Extend Session",
     "closeSession": "Close Session",
-    "contactsTitle": "Emergency Contacts"
+    "contactsTitle": "Emergency Contacts",
+    "cameraHint": "Point the camera at the patient’s face. A sideways face is fine.",
+    "analysing": "Searching…",
+    "noMatchTitle": "No registered patient found",
+    "noMatchBody": "Nobody matches. Try the emergency card or National ID. If that fails, treat as an unidentified patient.",
+    "candidatesTitle": "Possible matches. Confirm with the patient’s ID or a relative.",
+    "sex": {
+      "male": "Male",
+      "female": "Female",
+      "unknown": "Sex unknown"
+    },
+    "years": "years",
+    "passport": "Passport",
+    "idLabel": "ID number",
+    "idError": {
+      "invalid_national_id": "The National ID must be 14 digits.",
+      "invalid_national_id_century": "Check the first digit: it must be 2 or 3.",
+      "invalid_national_id_date": "Digits 2 to 7 are not a real date of birth. Check the number.",
+      "invalid_national_id_governorate": "Digits 8 and 9 are not a governorate code. Check the number."
+    },
+    "idReads": "Reads as: {sex}, born {dob}, {governorate}",
+    "lowConfidence": "Low-confidence match. Verify identity before any invasive procedure.",
+    "verified": "Verified",
+    "unverifiedBlood": "Patient-reported. Cross-match before transfusion.",
+    "unknownBlood": "Blood type unknown",
+    "allergies": "Allergies",
+    "noAllergies": "No allergies recorded. This does not rule them out.",
+    "conditions": "Chronic conditions",
+    "medications": "Current medications",
+    "none": "None recorded",
+    "loading": "Loading the emergency profile…",
+    "extendReason": "Emergency care is still in progress",
+    "audited": "This access is logged and the patient is notified."
   },
   "admin": {
     "title": "Platform Governance & Audit Console",
@@ -489,7 +521,8 @@
       "access": "Doctors & access",
       "contacts": "Emergency contacts",
       "assistant": "AI assistant",
-      "scanner": "Smart scanner"
+      "scanner": "Smart scanner",
+      "security": "Security & Face ID"
     },
     "overview": {
       "critical": "My key medical information",
@@ -533,7 +566,9 @@
       "body": "To protect your record, enter your password before we continue.",
       "password": "Password",
       "confirm": "Confirm",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "usePasskey": "Use fingerprint or face",
+      "passkeyFailed": "That did not work. Try again or use your password."
     },
     "rx": {
       "title": "My prescriptions",
@@ -655,6 +690,48 @@
       "specialty": "Suggested specialty",
       "followUps": "Questions that may help",
       "disclaimer": "This information is for awareness only and is not a substitute for seeing a doctor."
+    },
+    "security": {
+      "passkeys": "Fingerprint or face unlock",
+      "passkeysHint": "Confirm sensitive actions with this device’s fingerprint, face or PIN instead of your password. Your fingerprint never leaves the device.",
+      "addPasskey": "Set up on this device",
+      "passkeyLabel": "This device",
+      "noPasskeys": "Not set up yet. Your password is used.",
+      "unsupported": "This browser or device has no fingerprint or face unlock. Your password is used instead.",
+      "addedOn": "Added {date}",
+      "lastUsed": "Last used {date}",
+      "remove": "Remove",
+      "passkeyAdded": "Done. You can now confirm with your fingerprint, face or PIN.",
+      "face": "Emergency Face ID",
+      "faceHint": "If you are unconscious, a paramedic can find your blood type, allergies and medicines from your face. We store a protected numeric template, never your photo.",
+      "enrolled": "Active since {date}",
+      "notEnrolled": "Not set up",
+      "reenrol": "Face recognition was upgraded. Please set it up again.",
+      "consent": "I agree to SmartHealth storing a face template so emergency staff can identify me. I can delete it at any time.",
+      "start": "Set up Emergency Face ID",
+      "again": "Set up again",
+      "deleteFace": "Delete my face data",
+      "deleted": "Your face data was deleted.",
+      "done": "Emergency Face ID is on.",
+      "getReady": "Hold the phone at eye level, in good light, with no mask or sunglasses.",
+      "pose": {
+        "look_straight": "Look straight at the camera",
+        "turn_left": "Turn your head to the left",
+        "turn_right": "Turn your head to the right"
+      },
+      "step": "Step {n} of 3",
+      "checking": "Checking your photos…",
+      "hint": {
+        "move_closer": "Move closer to the camera.",
+        "more_light": "Too dark. Find better light.",
+        "less_light": "Too bright. Move out of direct light.",
+        "hold_still": "The photo was blurred. Hold still.",
+        "look_straight": "Look straight at the camera."
+      }
     }
+  },
+  "camera": {
+    "unavailable": "Camera unavailable. Use the emergency card or National ID instead.",
+    "capture": "Take photo"
   }
 }

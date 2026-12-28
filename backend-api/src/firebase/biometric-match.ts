@@ -38,6 +38,8 @@ export async function matchFaceTemplates(
   vector: number[],
   opts: {
     keyVersion: number;
+    /** Vectors from another model are not comparable and are skipped. */
+    modelVersion?: string;
     limit?: number;
   },
 ): Promise<FaceCandidateMatch[]> {
@@ -57,6 +59,7 @@ export async function matchFaceTemplates(
       .get();
     for (const doc of page.docs) {
       const t = doc.data() as BiometricTemplateDoc;
+      if (opts.modelVersion !== undefined && t.model_version !== opts.modelVersion) continue;
       const score = cosineSimilarity(vector, t.transformed_vector ?? []);
       const prev = bestByPatient.get(t.patient_id);
       if (prev === undefined || score > prev) {

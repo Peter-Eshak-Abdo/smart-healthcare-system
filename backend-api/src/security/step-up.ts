@@ -33,6 +33,12 @@ export interface StepUpService {
     challengeId: string;
     signatureB64: string;
   }): Promise<{ step_up_token: string; expires_in: number; purpose: StepUpPurpose }>;
+  /** Issues a token once the caller has proven presence another way (a verified passkey). */
+  issueToken(input: {
+    userId: string;
+    deviceId: string;
+    purpose: StepUpPurpose;
+  }): Promise<{ step_up_token: string; expires_in: number; purpose: StepUpPurpose }>;
   verifyToken(token: string, expectedUserId: string, expectedPurpose: StepUpPurpose): Promise<void>;
 }
 
@@ -74,7 +80,20 @@ export function createStepUpService(
   signer: Signer,
   redis: StepUpRedis,
 ): StepUpService {
+  const issueToken: StepUpService['issueToken'] = async ({ userId, deviceId, purpose }) => ({
+    step_up_token: await signer.signStepUpJwt({
+      sub: userId,
+      did: deviceId,
+      pur: purpose,
+      jti: randomUUID(),
+    }),
+    expires_in: 300,
+    purpose,
+  });
+
   return {
+    issueToken,
+
     async createChallenge(input) {
       const challengeId = randomUUID();
       const nonceB64 = randomBytes(32).toString('base64');
@@ -126,18 +145,7 @@ export function createStepUpService(
         throw new AppError('AUTH_STEP_UP_INVALID', { detail: 'invalid_signature' });
       }
 
-      const token = await signer.signStepUpJwt({
-        sub: stored.userId,
-        did: stored.deviceId,
-        pur: stored.purpose,
-        jti: randomUUID(),
-      });
-
-      return {
-        step_up_token: token,
-        expires_in: 300,
-        purpose: stored.purpose,
-      };
+      return issueToken(stored);
     },
 
     async verifyToken(token, expectedUserId, expectedPurpose) {

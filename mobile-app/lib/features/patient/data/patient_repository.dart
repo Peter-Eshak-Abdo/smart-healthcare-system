@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/security/encrypted_storage.dart';
+import '../../../core/network/uuid.dart';
 
 class PatientRepository {
   PatientRepository({
@@ -235,7 +236,7 @@ class PatientRepository {
     return _api.postMultipart(
       '/v1/ai/vision/lab-report',
       formData: formData,
-      idempotencyKey: 'vision-${DateTime.now().microsecondsSinceEpoch}',
+      idempotencyKey: uuidV4(),
     );
   }
 
@@ -254,7 +255,7 @@ class PatientRepository {
     return _api.postMultipart(
       '/v1/ai/vision/prescription-ocr',
       formData: formData,
-      idempotencyKey: 'rxocr-${DateTime.now().microsecondsSinceEpoch}',
+      idempotencyKey: uuidV4(),
     );
   }
 
@@ -273,7 +274,7 @@ class PatientRepository {
     return _api.postMultipart(
       '/v1/ai/vision/medicine-box',
       formData: formData,
-      idempotencyKey: 'medbox-${DateTime.now().microsecondsSinceEpoch}',
+      idempotencyKey: uuidV4(),
     );
   }
 
@@ -286,29 +287,35 @@ class PatientRepository {
     );
   }
 
-  Future<Map<String, Object?>> enrollFaceFrames({
-    required List<List<int>> jpegFrames,
-    required String idempotencyKey,
-  }) async {
+  /// The poses to photograph, in order. The server checks each photo against its pose.
+  Future<({String id, List<String> poses})> startFaceChallenge() async {
     final Map<String, Object?> challenge = await _api.getJson(
       '/v1/biometric/challenge',
       query: const <String, Object?>{'purpose': 'enroll'},
     );
-    final FormData formData = FormData();
-    formData.fields.addAll(<MapEntry<String, String>>[
-      MapEntry<String, String>(
-        'challenge_id',
-        challenge['challenge_id']?.toString() ?? '',
-      ),
-      MapEntry<String, String>(
-        'challenge_token',
-        challenge['challenge_token']?.toString() ?? '',
-      ),
-      const MapEntry<String, String>(
-        'client_signals',
-        '{"frames_count":3,"blink_detected":true,"head_turn_detected":true}',
-      ),
-    ]);
+    final Object? sequence = challenge['sequence'];
+    return (
+      id: challenge['challenge_id']?.toString() ?? '',
+      poses: sequence is List<Object?>
+          ? sequence.map((Object? p) => p.toString()).toList()
+          : const <String>[],
+    );
+  }
+
+  Future<void> giveFaceConsent() async {
+    await _api.postJson(
+      '/v1/patients/me/consents',
+      body: const <String, Object?>{'type': 'biometric_face', 'version': '1.0', 'granted': true},
+    );
+  }
+
+  Future<Map<String, Object?>> enrollFaceFrames({
+    required String challengeId,
+    required List<List<int>> jpegFrames,
+    required String idempotencyKey,
+  }) async {
+    final FormData formData = FormData()
+      ..fields.add(MapEntry<String, String>('challenge_id', challengeId));
     for (int i = 0; i < jpegFrames.length; i++) {
       formData.files.add(
         MapEntry<String, MultipartFile>(

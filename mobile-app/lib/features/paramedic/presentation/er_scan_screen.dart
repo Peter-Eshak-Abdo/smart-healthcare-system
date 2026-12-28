@@ -18,6 +18,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/network/uuid.dart';
 
 class ErScanScreen extends ConsumerStatefulWidget {
   const ErScanScreen({super.key});
@@ -103,7 +104,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
           .postMultipart(
             '/v1/emergency/identify',
             formData: fd,
-            idempotencyKey: 'er-${DateTime.now().microsecondsSinceEpoch}',
+            idempotencyKey: uuidV4(),
           );
       _faceFailures = 0;
       _handleIdentifyResponse(res);
@@ -114,7 +115,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
           _error = e;
           // EC-12: After 3 failed face attempts, automatically offer QR / National ID fallback.
           if (_faceFailures >= 3 && _mode == 'face') {
-            _mode = 'card';
+            _mode = 'qr';
           }
         });
       }
@@ -221,6 +222,14 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
     _handleIdentifyResponse(res);
   }
 
+  String _reasonText(String reason, AppLocalizations l10n) => switch (reason) {
+    'unconscious' => l10n.erReasonUnconscious,
+    'unable_to_communicate' => l10n.erReasonUnableToCommunicate,
+    'altered_mental_status' => l10n.erReasonAltered,
+    'language_barrier' => l10n.erReasonLanguage,
+    _ => l10n.erReasonOther,
+  };
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -269,7 +278,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
                         .map(
                           (String r) => DropdownMenuItem<String>(
                             value: r,
-                            child: Text(r),
+                            child: Text(_reasonText(r, l10n)),
                           ),
                         )
                         .toList(),
@@ -327,6 +336,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
                 TextField(
                   controller: _nidCtrl,
                   textDirection: TextDirection.ltr,
+                  keyboardType: TextInputType.number,
                   decoration: InputDecoration(labelText: l10n.erModeId),
                 ),
                 const SizedBox(height: 12),
@@ -340,7 +350,9 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
                 for (final Map<String, Object?> c in _candidates)
                   Card(
                     child: ListTile(
-                      title: Text('${c['sex']} · ${c['age_band']}'),
+                      title: Text(
+                        '${c['sex'] == 'female' ? l10n.sexFemale : l10n.sexMale} · ${c['age_band']}',
+                      ),
                       trailing: FilledButton(
                         onPressed: () => _confirmCandidate(
                           c['candidate_token']?.toString() ?? '',
