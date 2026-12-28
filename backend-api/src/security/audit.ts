@@ -18,7 +18,7 @@ export interface AuditEntry {
 const GENESIS_HASH = '0'.repeat(64);
 const VERIFY_PAGE_SIZE = 1000;
 
-function computeAuditHash(payload: Omit<SystemLogDoc, 'entry_hash'>): string {
+export function computeAuditHash(payload: Omit<SystemLogDoc, 'entry_hash'>): string {
   const material = JSON.stringify({
     seq: payload.seq,
     occurred_at: payload.occurred_at,

@@ -31,6 +31,7 @@ import {
   type UserDoc,
 } from '../../src/firebase/firestore-types.js';
 import { buildCanonicalRxPayload, generatePaperCode } from '../../src/modules/prescriptions/signing.js';
+import { computeAuditHash } from '../../src/security/audit.js';
 import { aad, createFieldCipher } from '../../src/security/crypto/field-cipher.js';
 import { createKeyring } from '../../src/security/crypto/keyring.js';
 import { createSigner } from '../../src/security/crypto/signer.js';
@@ -101,23 +102,6 @@ function syntheticRawFaceVector(seed: number, dim = 128): number[] {
   const raw = Array.from({ length: dim }, (_, i) => Math.sin((seed + 1) * 0.73 + (i + 1) * 1.19));
   const norm = Math.sqrt(raw.reduce((s, v) => s + v * v, 0));
   return raw.map((v) => v / (norm || 1));
-}
-
-function computeAuditHash(payload: Omit<SystemLogDoc, 'entry_hash'>): string {
-  const material = JSON.stringify({
-    seq: payload.seq,
-    occurred_at: payload.occurred_at,
-    actor_id: payload.actor_id,
-    action: payload.action,
-    resource_type: payload.resource_type,
-    resource_id: payload.resource_id,
-    patient_id: payload.patient_id,
-    outcome: payload.outcome,
-    reason: payload.reason,
-    prev_hash: payload.prev_hash,
-    metadata: payload.metadata,
-  });
-  return createHash('sha256').update(material, 'utf8').digest('hex');
 }
 
 function getSafeEnvForDryRun(): AppEnv {

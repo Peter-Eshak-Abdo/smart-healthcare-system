@@ -1,4 +1,5 @@
 import express, { type Express } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { createAppDeps, type AppDeps } from './app-deps.js';
 import type { AppEnv } from './config/env.js';
 import { authenticateMiddleware } from './middleware/authenticate.js';
@@ -25,6 +26,7 @@ import { pharmacyRoutes } from './modules/pharmacy/routes.js';
 import { prescriptionRoutes } from './modules/prescriptions/routes.js';
 import { refRoutes } from './modules/ref/routes.js';
 import { systemRoutes } from './modules/system/routes.js';
+import { AppError } from './shared/errors.js';
 
 export interface BuildAppOptions {
   deps?: AppDeps;
@@ -54,7 +56,18 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   // 3. Helmet + HSTS + no-store + CORS allowlist
   app.use(...securityHeadersMiddleware());
   app.use(corsMiddleware(deps.env));
-  // 4. JSON body limit (1 MB)
+  // 4. Flood guard per IP, before any body parsing or token verification. It is deliberately generous
+  //    (a hospital shares one address); the per-user and per-action buckets below are the strict ones.
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: 1200,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      handler: (_req, _res, next) => next(new AppError('RATE_LIMITED', { detail: 'ip_flood_guard' })),
+    }),
+  );
+  //    JSON body limit (1 MB)
   app.use(express.json({ limit: '1mb', strict: true }));
 
   // Public system routes (liveness, readiness, JWKS, mobile config) before version/auth gates
