@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  DateSchema,
   DocIdSchema,
   LocalizedTextSchema,
 } from './common.js';
@@ -36,12 +37,21 @@ export const RefDrugDtoSchema = z
     base_unit: z.string(),
     is_controlled: z.boolean(),
     ingredients: z.array(RefDrugIngredientSchema),
+    brand_name_ar: z.string(),
+    pack_size: z.string().nullable(),
+    manufacturer: z.string().nullable(),
+    requires_prescription: z.boolean(),
+    /** Official retail price; null when no trustworthy price is known. */
+    price_egp: z.number().positive().nullable(),
+    /** False for medicines marked discontinued, cancelled or not yet released. */
+    on_market: z.boolean(),
   })
   .strict();
 
 export const RefDrugsResponseSchema = z
   .object({
     data: z.array(RefDrugDtoSchema),
+    prices_as_of: DateSchema,
   })
   .strict();
 

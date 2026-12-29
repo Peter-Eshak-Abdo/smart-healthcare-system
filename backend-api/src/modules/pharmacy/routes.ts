@@ -29,6 +29,9 @@ import { writeAuditLog } from '../../security/audit.js';
 import { requireFacilityMembership } from '../../security/facility-membership.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { toCanonicalJson } from '../../security/crypto/jcs.js';
+import { getEgyptDrugCatalog } from '../../ai/rag/retriever.js';
+import { scheduleDispensedItems } from '../medications/routes.js';
+import { isInterchangeable, isOnMarket, normalizeStrength } from '../ref/medicines.js';
 import { AppError } from '../../shared/errors.js';
 import { getRequestLocale } from '../../shared/request-context.js';
 import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
@@ -60,6 +63,20 @@ async function loadAllergiesForPharmacy(
     name: a.allergen?.name[locale] ?? a.free_text ?? 'Recorded allergy',
     severity: a.severity,
   }));
+}
+
+/** A swap keeps ingredients, strength and form; an unknown strength never counts as "the same". */
+function mayReplace(item: PrescriptionItemDoc, alt: DrugReferenceDoc): boolean {
+  const catalog = getEgyptDrugCatalog();
+  const [a, b] = [catalog.get(item.drug_id), catalog.get(alt.id)];
+  if (a && b) return isOnMarket(b) && isInterchangeable(a, b);
+  const strength = normalizeStrength(item.drug_strength);
+  return (
+    strength !== null &&
+    strength === normalizeStrength(alt.strength) &&
+    alt.generic_name.toLowerCase() === item.drug_generic_name.toLowerCase() &&
+    alt.dosage_form === item.drug_dosage_form
+  );
 }
 
 export function pharmacyRoutes(deps: AppDeps): Router {
@@ -634,11 +651,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
                 throw new AppError('VALIDATION_FAILED', { detail: 'substitution_not_allowed' });
               }
               const alt = subDrugs.get(reqItem.substituted_drug_id);
-              if (
-                !alt ||
-                alt.generic_name.toLowerCase() !== dbItem.drug_generic_name.toLowerCase() ||
-                alt.strength.toLowerCase() !== dbItem.drug_strength.toLowerCase()
-              ) {
+              if (!alt || !mayReplace(dbItem, alt)) {
                 throw new AppError('VALIDATION_FAILED', { detail: 'substitution_not_bioequivalent' });
               }
             }
@@ -725,6 +738,11 @@ export function pharmacyRoutes(deps: AppDeps): Router {
             items: outItems,
             dispensed_at: dispensedAt,
             version: nextVersion,
+            to_schedule: body.items.map((it) => {
+              const item = itemMap.get(it.prescription_item_id)!.data;
+              const given = it.substituted_drug_id ? subDrugs.get(it.substituted_drug_id) : undefined;
+              return { ...item, dispensed_name: given?.brand_name ?? item.drug_brand_name };
+            }),
           };
         });
 
@@ -748,6 +766,19 @@ export function pharmacyRoutes(deps: AppDeps): Router {
             status: dispenseResult.prescription_status,
           },
         });
+
+        // The medicine is already handed over: a reminder problem must not fail the dispensing.
+        await scheduleDispensedItems(
+          db,
+          deps.fieldCipher,
+          dispenseResult.patient_id,
+          dispenseResult.to_schedule,
+        ).catch((err: unknown) =>
+          deps.logger.error(
+            { err: err instanceof Error ? err.message : 'unknown' },
+            'Could not create medicine reminders',
+          ),
+        );
 
         res.status(201).json({
           dispensation_id: dispenseResult.dispensation_id,

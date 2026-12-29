@@ -14,12 +14,14 @@ import {
 import { accessRoutes } from './modules/access/routes.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { aiRoutes } from './modules/ai/routes.js';
+import { appointmentRoutes } from './modules/appointments/routes.js';
 import { assistantRoutes } from './modules/assistant/routes.js';
 import { passkeyRoutes } from './modules/auth/passkeys.js';
 import { authRoutes, publicAuthRoutes } from './modules/auth/routes.js';
 import { biometricRoutes, type BiometricAnalyzerPort } from './modules/biometrics/routes.js';
 import { doctorRoutes } from './modules/doctor/routes.js';
 import { emergencyRoutes } from './modules/emergency/routes.js';
+import { medicationRoutes } from './modules/medications/routes.js';
 import { meRoutes } from './modules/me/routes.js';
 import { patientRoutes } from './modules/patients/routes.js';
 import { faceVerificationRoutes } from './modules/pharmacy/face-verification.js';
@@ -104,6 +106,8 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
     accessRoutes(deps),
     doctorRoutes(deps),
     refRoutes(deps),
+    appointmentRoutes(deps),
+    medicationRoutes(deps),
     prescriptionRoutes(deps),
     pharmacyRoutes(deps),
     faceVerificationRoutes(deps),

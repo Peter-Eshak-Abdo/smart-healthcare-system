@@ -20,7 +20,8 @@
       "dashboard": "Dashboard",
       "patients": "Patients",
       "redeem": "Share Code",
-      "prescriptions": "Prescriptions"
+      "prescriptions": "Prescriptions",
+      "clinic": "Clinic"
     },
     "pharmacy": {
       "verify": "Verify & Dispense",
@@ -137,7 +138,45 @@
       "medications": "Current medications",
       "noAllergies": "No allergies recorded"
     },
-    "grantRevokedRedirect": "Access grant revoked by patient. Returned to patient search."
+    "grantRevokedRedirect": "Access grant revoked by patient. Returned to patient search.",
+    "clinic": {
+      "title": "Clinic list",
+      "day": "Day",
+      "empty": "No appointments on this day.",
+      "checkIn": "Arrived",
+      "start": "Start visit",
+      "complete": "Finish",
+      "noShow": "Did not come",
+      "cancel": "Cancel",
+      "openRecord": "Open record",
+      "noRecord": "The patient did not share the record. Ask for a share code.",
+      "waiting": "Waiting: {n}",
+      "number": "No. {n}",
+      "hours": "Working hours",
+      "accepting": "Accept online bookings",
+      "facility": "Clinic",
+      "slot": "Minutes per visit",
+      "fee": "Fee (EGP)",
+      "from": "From",
+      "to": "To",
+      "addWindow": "Add hours",
+      "remove": "Remove",
+      "closed": "Closed dates",
+      "addClosed": "Add a closed date",
+      "save": "Save hours",
+      "saved": "Saved.",
+      "conflicts": "{n, plural, one {1 existing booking is} other {# existing bookings are}} outside these hours. Contact the patients or cancel.",
+      "noFacility": "Your account has no clinic yet. Ask the administrator to add one.",
+      "days": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      }
+    }
   },
   "rx": {
     "builderTitle": "Dynamic E-Prescription Builder",
@@ -312,7 +351,12 @@
     "invalid_national_id_governorate": "Invalid governorate code in National ID.",
     "unknown_facility": "Unknown medical facility.",
     "PROFILE_NOT_FOUND": "This account is not registered yet. Please create an account first.",
-    "encryption_not_configured": "Sign-up is temporarily unavailable"
+    "encryption_not_configured": "Sign-up is temporarily unavailable",
+    "APPT_SLOT_TAKEN": "Someone else just booked this time. Choose another one.",
+    "APPT_PATIENT_CONFLICT": "You already have an appointment at this time.",
+    "APPT_NOT_AVAILABLE": "This time cannot be booked. Choose another one.",
+    "APPT_LIMIT_REACHED": "You already have 5 upcoming appointments. Cancel one to book another.",
+    "APPT_STATE_INVALID": "This is not possible at this stage of the appointment."
   },
   "patient": {
     "title": "Patient portal",
@@ -522,7 +566,9 @@
       "contacts": "Emergency contacts",
       "assistant": "AI assistant",
       "scanner": "Smart scanner",
-      "security": "Security & Face ID"
+      "security": "Security & Face ID",
+      "appointments": "Appointments",
+      "medicines": "My medicines"
     },
     "overview": {
       "critical": "My key medical information",
@@ -728,6 +774,83 @@
         "hold_still": "The photo was blurred. Hold still.",
         "look_straight": "Look straight at the camera."
       }
+    },
+    "appointments": {
+      "mine": "My appointments",
+      "none": "You have no upcoming appointments.",
+      "past": "Past appointments",
+      "book": "Book a doctor",
+      "search": "Doctor, clinic or specialty",
+      "specialty": "Specialty",
+      "governorate": "Governorate",
+      "all": "All",
+      "noDoctors": "No doctor matches this search.",
+      "fee": "{fee} EGP",
+      "choose": "Choose a time",
+      "noSlots": "No free times this week.",
+      "earlier": "Earlier",
+      "later": "Later",
+      "reason": "Reason for the visit (optional)",
+      "share": "Let this doctor open my medical record for 24 hours, starting when the visit starts.",
+      "confirm": "Confirm booking",
+      "back": "Back",
+      "booked": "Booked. We will remind you 2 hours before.",
+      "moved": "Your appointment was moved.",
+      "cancel": "Cancel",
+      "cancelConfirm": "Yes, cancel it",
+      "keep": "Keep it",
+      "move": "Change time",
+      "checkIn": "I have arrived",
+      "queue": "Your number is {n}",
+      "ahead": "{n, plural, =0 {You are next} one {1 person before you} other {# people before you}}",
+      "status": {
+        "booked": "Booked",
+        "checked_in": "Waiting",
+        "in_consultation": "With the doctor",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "no_show": "Missed"
+      }
+    },
+    "medicines": {
+      "today": "Today's doses",
+      "noDoses": "No doses today.",
+      "taken": "Taken",
+      "skip": "Skip",
+      "undo": "Undo",
+      "status": {
+        "due": "Due",
+        "taken": "Taken",
+        "skipped": "Skipped",
+        "missed": "Not recorded"
+      },
+      "mine": "My reminders",
+      "noSchedules": "No reminders yet. They are added by themselves when a pharmacy dispenses your prescription.",
+      "add": "Add a reminder",
+      "name": "Medicine",
+      "dose": "Dose",
+      "dosePlaceholder": "1 tablet after food",
+      "times": "Times",
+      "addTime": "Add a time",
+      "removeTime": "Remove {time}",
+      "until": "Until (optional)",
+      "save": "Save",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete",
+      "fromRx": "From your prescription",
+      "ends": "until {date}",
+      "prices": "Medicine prices and alternatives",
+      "search": "Medicine name in Arabic or English",
+      "noResults": "No medicine found with this name.",
+      "price": "{price} EGP",
+      "noPrice": "Price not known",
+      "offMarket": "Not on the market",
+      "needsRx": "Prescription only",
+      "alternatives": "Show alternatives",
+      "noAlternatives": "No product with the same ingredient, strength and form.",
+      "priceNote": "Official prices as of {date}. The price printed on the pack is the one that counts.",
+      "swapNote": "Alternatives have the same active ingredient, strength and form. Ask your pharmacist before changing."
     }
   },
   "camera": {

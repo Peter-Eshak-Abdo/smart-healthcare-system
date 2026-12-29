@@ -4,7 +4,7 @@ import type {
   EmergencyProfileResponseSchema,
   EmergencySessionContactsResponseSchema,
 } from '@smarthealth/contracts';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clock, Droplets, Phone, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -56,21 +56,30 @@ export function EmergencyProfile({ sessionId, onClosed }: { sessionId: string; o
   const t = useTranslations('er');
   const tSeverity = useTranslations('patientPortal.severity');
   const [showContacts, setShowContacts] = useState(false);
+  const qc = useQueryClient();
   const base = `/v1/emergency/sessions/${sessionId}`;
 
-  const profile = useQuery({ queryKey: ['er-profile', sessionId], queryFn: () => apiFetch<Profile>(`${base}/profile`) });
+  const profile = useQuery({ queryKey: ['er-profile', sessionId], queryFn: () => apiFetch<Profile>(`${base}/profile`), staleTime: Infinity });
   const contacts = useQuery({
     queryKey: ['er-contacts', sessionId],
     enabled: showContacts,
     queryFn: () => apiFetch<Contacts>(`${base}/contacts`),
   });
   const extend = useMutation({
-    mutationFn: () => apiFetch(`${base}/extend`, { method: 'POST', body: { reason: t('extendReason') } }),
-    onSuccess: () => void profile.refetch(),
+    mutationFn: () =>
+      apiFetch<{ expires_at: string }>(`${base}/extend`, { method: 'POST', body: { reason: t('extendReason') } }),
+    // Only the clock changes. Reading the whole profile again would add a second audit entry for nothing.
+    onSuccess: ({ expires_at }) =>
+      qc.setQueryData<Profile>(['er-profile', sessionId], (p) => p && { ...p, session: { ...p.session, expires_at } }),
   });
   const close = useMutation({
     mutationFn: () => apiFetch(`${base}/close`, { method: 'POST', body: {} }),
-    onSuccess: onClosed,
+    onSuccess: () => {
+      // The session is over, so the patient's data must not stay in this browser either.
+      qc.removeQueries({ queryKey: ['er-profile', sessionId] });
+      qc.removeQueries({ queryKey: ['er-contacts', sessionId] });
+      onClosed();
+    },
   });
 
   const actions = 'min-h-12 rounded-xl px-5 py-2.5 text-sm font-bold disabled:opacity-60';

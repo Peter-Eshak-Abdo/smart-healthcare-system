@@ -5,10 +5,12 @@
  *
  *   npx firebase-tools emulators:start --only auth,firestore --project demo-smarthealth
  *   npm run dev:emulator -w backend-api            # API on :4000
- *   npm run dev:emulator -w backend-api -- --seed  # seed demo accounts first, then serve
+ *   npm run dev:emulator -w backend-api -- --seed  # seed 5 demo accounts first, then serve
+ *   npm run dev:emulator -w backend-api -- --seed-lite  # all 20 accounts, 30 doctors, 50 patients
  *   npm run dev:emulator -w backend-api -- --dist  # serve the compiled dist/ build instead of src/
  */
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
 
 const PROJECT_ID = process.env.EMULATOR_PROJECT_ID ?? 'demo-smarthealth';
 
@@ -36,9 +38,20 @@ const env: Record<string, string> = {
 };
 for (const [k, v] of Object.entries(env)) process.env[k] = v;
 
-if (process.argv.includes('--seed')) {
+const seedSteps = process.argv.includes('--seed-lite')
+  ? [
+      // The generated people are not in git; the fixed seed makes them the same on every machine.
+      ...(existsSync('scripts/seed/generated/doctors.json')
+        ? []
+        : [['scripts/seed/generate-synthetic-egypt-data.ts', '--seed=2026', '--doctors=300']]),
+      ['scripts/seed/seed-firestore.ts', '--preset=lite'],
+    ]
+  : process.argv.includes('--seed')
+    ? [['scripts/seed-firebase.ts']]
+    : [];
+for (const seedArgs of seedSteps) {
   const { spawnSync } = await import('node:child_process');
-  const res = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/seed-firebase.ts'], {
+  const res = spawnSync(process.execPath, ['--import', 'tsx', ...seedArgs], {
     stdio: 'inherit',
     env: process.env,
   });

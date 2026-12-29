@@ -61,6 +61,22 @@ const COPY: Record<string, Record<Locale, { title: string; body: string }>> = {
     ar: { title: 'إذن وصول جديد', body: 'تم تفعيل إذن وصول لدكتور على حسابك.' },
     en: { title: 'New access grant', body: 'A doctor access grant was activated on your SmartHealth account.' },
   },
+  appointment_booked: {
+    ar: { title: 'الحجز اتأكد', body: 'ميعاد الكشف اتحجز. افتح سمارت هيلث للتفاصيل.' },
+    en: { title: 'Appointment booked', body: 'Your appointment is confirmed. Open SmartHealth for details.' },
+  },
+  appointment_reminder: {
+    ar: { title: 'ميعادك قرّب', body: 'عندك كشف قريب. افتح سمارت هيلث للتفاصيل.' },
+    en: { title: 'Upcoming appointment', body: 'You have an appointment soon. Open SmartHealth for details.' },
+  },
+  medication_reminder: {
+    ar: { title: 'ميعاد الدواء', body: 'جه ميعاد جرعتك. افتح سمارت هيلث عشان تشوفها وتسجلها.' },
+    en: { title: 'Medicine time', body: 'A dose is due. Open SmartHealth to see it and mark it.' },
+  },
+  appointment_cancelled_by_clinic: {
+    ar: { title: 'الحجز اتلغى', body: 'العيادة لغت ميعادك. افتح سمارت هيلث واحجز ميعاد تاني.' },
+    en: { title: 'Appointment cancelled', body: 'The clinic cancelled your appointment. Open SmartHealth to book another.' },
+  },
 };
 
 const FALLBACK_COPY: Record<Locale, { title: string; body: string }> = {

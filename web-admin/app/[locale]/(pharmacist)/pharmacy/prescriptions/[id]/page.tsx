@@ -44,7 +44,6 @@ export default function PharmacyDispenseDetailPage() {
   const [leaseExpiresAt, setLeaseExpiresAt] = useState<string | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [substitutions, setSubstitutions] = useState<Record<string, string>>({});
-  const [subQuery, setSubQuery] = useState<Record<string, string>>({});
   const [subOptions, setSubOptions] = useState<Record<string, RefDrug[]>>({});
   const [counselling, setCounselling] = useState(false);
   const [dispenseResult, setDispenseResult] = useState<DispenseRes | null>(null);
@@ -147,9 +146,9 @@ export default function PharmacyDispenseDetailPage() {
     onError: (err) => setError(err),
   });
 
-  const searchGenericAlternatives = async (itemId: string, genericName: string) => {
+  const searchGenericAlternatives = async (itemId: string, drugId: string) => {
     const res = await apiFetch<{ data: RefDrug[] }>(
-      `/v1/ref/drugs?q=${encodeURIComponent(genericName)}`,
+      `/v1/ref/drugs?equivalent_to=${encodeURIComponent(drugId)}`,
       { locale },
     );
     setSubOptions((prev) => ({ ...prev, [itemId]: res.data }));
@@ -350,26 +349,20 @@ export default function PharmacyDispenseDetailPage() {
                 {item.substitution_allowed && !item.drug.is_controlled && (
                   <div className="mt-3 border-t border-border/60 pt-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        value={subQuery[item.id] ?? ''}
-                        onChange={(e) =>
-                          setSubQuery((prev) => ({ ...prev, [item.id]: e.target.value }))
-                        }
-                        placeholder={isEn ? 'Substitute generic...' : 'بديل بنفس المادة الفعالة...'}
-                        className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs"
-                      />
                       <button
                         type="button"
                         onClick={() =>
-                          void searchGenericAlternatives(
-                            item.id,
-                            subQuery[item.id]?.trim() || item.drug.generic_name,
-                          )
+                          void searchGenericAlternatives(item.id, item.drug.id).catch(setError)
                         }
                         className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold hover:bg-accent"
                       >
                         {isEn ? 'Find Equivalent' : 'ابحث عن بديل'}
                       </button>
+                      {subOptions[item.id]?.length === 0 && (
+                        <span role="status" className="text-xs text-muted-foreground">
+                          {isEn ? 'No equivalent on the market' : 'مفيش بديل مطابق في السوق'}
+                        </span>
+                      )}
                       {(subOptions[item.id] ?? []).length > 0 && (
                         <select
                           value={substitutions[item.id] ?? ''}
@@ -381,7 +374,7 @@ export default function PharmacyDispenseDetailPage() {
                           <option value="">{isEn ? 'Original prescribed drug' : 'الدواء الأصلي'}</option>
                           {(subOptions[item.id] ?? []).map((alt) => (
                             <option key={alt.id} value={alt.id}>
-                              {alt.brand_name} ({alt.strength})
+                              {alt.brand_name} ({alt.strength}){alt.price_egp ? ` · ${alt.price_egp} EGP` : ''}
                             </option>
                           ))}
                         </select>

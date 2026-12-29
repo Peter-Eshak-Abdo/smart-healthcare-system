@@ -210,6 +210,26 @@ const TITLES: Record<ErrorCode, { en: string; ar: string }> = {
     en: 'Face is already enrolled under another account',
     ar: 'بصمة الوجه مسجلة بالفعل لحساب آخر',
   },
+  APPT_SLOT_TAKEN: {
+    en: 'Someone else just booked this time',
+    ar: 'حد تاني لسه حاجز الميعاد ده، اختار ميعاد غيره',
+  },
+  APPT_PATIENT_CONFLICT: {
+    en: 'You already have an appointment at this time',
+    ar: 'عندك حجز تاني في نفس الوقت',
+  },
+  APPT_NOT_AVAILABLE: {
+    en: 'This time is not available for booking',
+    ar: 'الميعاد ده مش متاح للحجز',
+  },
+  APPT_LIMIT_REACHED: {
+    en: 'You have reached the maximum number of upcoming appointments',
+    ar: 'وصلت لأقصى عدد حجوزات قادمة',
+  },
+  APPT_STATE_INVALID: {
+    en: 'This is not possible at the current stage of the appointment',
+    ar: 'مش ممكن تعمل كده في المرحلة الحالية من الحجز',
+  },
   AI_SERVICE_UNAVAILABLE: {
     en: 'AI clinical assistant service is temporarily unavailable',
     ar: 'خدمة المساعد الطبي غير متاحة مؤقتاً',

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import argon2 from 'argon2';
 import type { Firestore } from 'firebase-admin/firestore';
+import { demoClinicHours } from './clinic-hours.js';
 import { transformEmbedding } from '../../src/ai/biometrics/face-engine.js';
 import type {
   CrossReactivityDatasetRule,
@@ -359,7 +360,6 @@ async function main(): Promise<void> {
         pregnancy_category: d.pregnancyCategory,
         standard_dosage_ar: d.standardDosageAr,
         timing_instruction_ar: d.timingInstructionAr,
-        available_at_chains: d.availableAtChains,
         is_active: true,
       };
       ops.push({ collection: COLLECTIONS.drugReference, id: d.id, data: doc });
@@ -430,6 +430,20 @@ async function main(): Promise<void> {
       ops.push({ collection: COLLECTIONS.users, id: uid, data: { ...u } });
       ops.push({ collection: COLLECTIONS.practitioners, id: uid, data: { ...pr } });
       ops.push({ collection: COLLECTIONS.doctors, id: uid, data: { ...doc, uid } });
+      if (doc.licenseStatus === 'verified') {
+        const clinic = refData.clinics.find((c) => c.id === doc.facilityId);
+        const hours = demoClinicHours(
+          { id: uid, doctor_name: doc.fullNameAr, specialty_code: doc.specialtyCode, fee_egp: doc.consultationFeeEgp },
+          {
+            id: doc.facilityId,
+            name: clinic?.name ?? doc.hospitalNameAr,
+            address: clinic?.address ?? doc.clinicAddress,
+            governorate: clinic?.governorate ?? doc.governorate,
+          },
+          nowIso,
+        );
+        ops.push({ collection: COLLECTIONS.doctorSchedules, id: uid, data: { ...hours } });
+      }
     }
   }
 

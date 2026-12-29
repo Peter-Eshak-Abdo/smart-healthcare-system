@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 import type {
   AccountStatus,
+  AppointmentStatus,
+  DoctorScheduleInput,
   AlertSeverity,
   AllergenType,
   AllergySeverity,
@@ -63,6 +65,11 @@ export const COLLECTIONS = {
   devices: 'devices',
   passkeys: 'passkeys',
   consents: 'consents',
+  doctorSchedules: 'doctor_schedules',
+  appointments: 'appointments',
+  bookingLocks: 'booking_locks',
+  medicationSchedules: 'medication_schedules',
+  doseLogs: 'dose_logs',
   systemLogs: 'system_logs',
   auditMeta: 'audit_meta',
 } as const;
@@ -389,6 +396,75 @@ export interface SystemLogDoc {
   /** Hash input version; absent on entries written before v2. */
   hash_v?: 2;
   entry_hash: string;
+}
+
+/** Document id = the doctor's user id. Name, specialty and facility are copied so search is one query. */
+export interface DoctorScheduleDoc extends DoctorScheduleInput {
+  id: string;
+  doctor_name: string;
+  specialty_code: string | null;
+  facility_name: string;
+  facility_address: string | null;
+  governorate: string | null;
+  updated_at: string;
+}
+
+export interface AppointmentDoc {
+  id: string;
+  patient_id: string;
+  patient_name: string;
+  doctor_id: string;
+  doctor_name: string;
+  specialty_code: string | null;
+  facility_id: string;
+  facility_name: string;
+  facility_address: string | null;
+  fee_egp: number;
+  /** Cairo calendar day of `starts_at`. */
+  date: string;
+  starts_at: string;
+  ends_at: string;
+  /** When to send the reminder; null once it has been sent. */
+  reminder_at: string | null;
+  status: AppointmentStatus;
+  reason_enc: string | null;
+  share_record: boolean;
+  /** Order of arrival, given at check-in. */
+  queue_number: number | null;
+  cancelled_by: 'patient' | 'doctor' | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MedicationScheduleDoc {
+  id: string;
+  patient_id: string;
+  name_enc: string;
+  dose_enc: string;
+  /** `HH:MM`, Cairo clock, sorted. */
+  times: string[];
+  every_days: 1 | 7;
+  start_date: string;
+  end_date: string | null;
+  starts_at: string;
+  /** Exact end of a prescribed course; null for schedules the patient made. */
+  ends_at: string | null;
+  active: boolean;
+  /** Next reminder, null when none is left. */
+  next_due_at: string | null;
+  prescription_item_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DoseLogDoc {
+  id: string;
+  patient_id: string;
+  schedule_id: string;
+  date: string;
+  due_at: string;
+  status: 'taken' | 'skipped';
+  recorded_at: string;
 }
 
 export interface ConsentDoc {

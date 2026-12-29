@@ -8,6 +8,8 @@ export * from './schemas/access.js';
 export * from './schemas/biometric.js';
 export * from './schemas/doctor.js';
 export * from './schemas/ref.js';
+export * from './schemas/appointments.js';
+export * from './schemas/medications.js';
 export * from './schemas/admin.js';
 export * from './schemas/system.js';
 export * from './schemas/prescriptions.js';

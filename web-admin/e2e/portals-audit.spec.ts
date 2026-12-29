@@ -10,13 +10,13 @@ const ROLES = [
   {
     email: 'mona.patient@smarthealth.eg',
     home: '/patient',
-    pages: ['/patient', '/patient/prescriptions', '/patient/history', '/patient/access', '/patient/contacts', '/patient/assistant', '/patient/scanner'],
+    pages: ['/patient', '/patient/prescriptions', '/patient/appointments', '/patient/medicines', '/patient/security', '/patient/history', '/patient/access', '/patient/contacts', '/patient/assistant', '/patient/scanner'],
     forbidden: '/admin',
   },
   {
     email: 'karim.doctor@smarthealth.eg',
     home: '/doctor',
-    pages: ['/doctor', '/doctor/patients', '/doctor/access/redeem', '/doctor/prescriptions'],
+    pages: ['/doctor', '/doctor/clinic', '/doctor/patients', '/doctor/access/redeem', '/doctor/prescriptions'],
     forbidden: '/pharmacy',
   },
   {
@@ -65,25 +65,23 @@ async function audit(page: Page, path: string, problems: string[]) {
   if (overflow > 2) problems.push(`horizontal overflow ${overflow}px on ${path} @${page.viewportSize()?.width}`);
 }
 
-for (const role of ROLES) {
-  test(`UI audit: ${role.email}`, async ({ page }) => {
+const VIEWPORTS = {
+  desktop: { width: 1440, height: 900 },
+  tablet: { width: 768, height: 1024 },
+  mobile: { width: 390, height: 844 },
+};
+
+for (const role of ROLES) for (const [device, viewport] of Object.entries(VIEWPORTS)) {
+  test(`UI audit: ${role.email} (${device})`, async ({ page }) => {
     const problems = watch(page);
+    await page.setViewportSize(viewport);
     await page.goto('/login');
     await page.locator('#login-email').fill(role.email);
     await page.locator('#login-password').fill(DEMO_PASSWORD);
     await page.getByRole('button', { name: 'دخول', exact: true }).click();
     await page.waitForURL(new RegExp(`${role.home}$`));
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-
-    for (const vp of [
-      { width: 1440, height: 900 },
-      { width: 768, height: 1024 },
-      { width: 390, height: 844 },
-    ]) {
-      await page.setViewportSize(vp);
-      for (const p of role.pages) await audit(page, p, problems);
-    }
-    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const p of role.pages) await audit(page, p, problems);
 
     // English locale renders LTR on the home page.
     await page.goto(`/en${role.home}`);
