@@ -29,7 +29,7 @@ import { idempotencyMiddleware } from '../../middleware/idempotency.js';
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
-import type { Ed25519KeyPair } from '../../security/crypto/keyring.js';
+import type { Ed25519PublicKey } from '../../security/crypto/keyring.js';
 import { calculateAge, requireEgyptianNationalId } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
 import { loadCriticalInfo, safeDecrypt } from '../patients/shared.js';
@@ -61,7 +61,7 @@ export function ageBandOf(dob: string): string {
 
 export function verifyEmergencyCardPayload(
   qrPayload: string,
-  keys: Ed25519KeyPair[],
+  keys: Ed25519PublicKey[],
 ): { mrn: string; expired: boolean } | null {
   if (!qrPayload.startsWith('SHEC1.')) return null;
   const jws = qrPayload.slice(6);

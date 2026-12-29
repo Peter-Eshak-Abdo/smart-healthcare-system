@@ -1,5 +1,5 @@
 import { createHash, randomInt, randomUUID, verify as cryptoVerify } from 'node:crypto';
-import type { Ed25519KeyPair } from '../../security/crypto/keyring.js';
+import type { Ed25519KeyPair, Ed25519PublicKey } from '../../security/crypto/keyring.js';
 import { toCanonicalJson } from '../../security/crypto/jcs.js';
 import type { Signer } from '../../security/crypto/signer.js';
 
@@ -125,7 +125,7 @@ export function issuePickupToken(
 
 export function verifyPickupToken(
   token: string,
-  publicKeys: Ed25519KeyPair[],
+  publicKeys: Ed25519PublicKey[],
 ): PickupTokenClaims | null {
   if (!token.startsWith('SH1.')) return null;
   const jws = token.slice(4);
