@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Fingerprint, ScanFace, Trash2 } from 'lucide-react';
+import { Fingerprint, ScanFace, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
@@ -179,11 +179,35 @@ function EmergencyFace() {
   );
 }
 
+/** Withdrawing has to be as easy as agreeing, so one button takes back both AI consents. */
+function AiConsent() {
+  const t = useTranslations('patientPortal.security');
+  const stop = useMutation({
+    mutationFn: () =>
+      Promise.all(
+        ['ai_assistant', 'ai_vision'].map((type) =>
+          apiFetch('/v1/patients/me/consents', { method: 'POST', body: { type, version: '1.0', granted: false } }),
+        ),
+      ),
+  });
+  return (
+    <Section icon={Sparkles} title={t('ai')} testId="ai-consent">
+      <p className="mb-4 text-sm leading-7 text-muted-foreground">{t('aiHint')}</p>
+      {stop.error ? <ProblemAlert error={stop.error} className="mb-4" /> : null}
+      <button type="button" data-testid="ai-stop" className={DANGER} disabled={stop.isPending} onClick={() => stop.mutate()}>
+        {t('aiStop')}
+      </button>
+      <p role="status" className="mt-3 min-h-5 text-sm font-semibold text-success">{stop.isSuccess ? t('aiStopped') : null}</p>
+    </Section>
+  );
+}
+
 export default function PatientSecurityPage() {
   return (
     <div className="mx-auto grid max-w-5xl items-start gap-5 lg:grid-cols-2">
       <EmergencyFace />
       <Passkeys />
+      <AiConsent />
     </div>
   );
 }

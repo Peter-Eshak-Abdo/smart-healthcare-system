@@ -9,7 +9,7 @@ import {
 import { Router } from 'express';
 import multer from 'multer';
 import type { AppDeps } from '../../app-deps.js';
-import { requireAiConsent } from '../../ai/consent.js';
+import { mayUseAiProvider, requireAiConsent } from '../../ai/consent.js';
 import { explainPrescription } from '../../ai/clinical/prescription-explainer.js';
 import { summarizePatientHistory } from '../../ai/clinical/summarizer.js';
 import {
@@ -173,6 +173,7 @@ export function aiRoutes(deps: AppDeps): Router {
           conditions,
           medications,
           recentEncounters,
+          localOnly: !(await mayUseAiProvider(db, patientId)),
           db,
           role: auth.role,
         };
@@ -243,9 +244,18 @@ export function aiRoutes(deps: AppDeps): Router {
           }),
         );
 
+        const input = {
+          prescriptionId,
+          locale,
+          items,
+          db,
+          role: auth.role,
+          knownNames: [auth.fullName],
+          localOnly: !(await mayUseAiProvider(db, auth.userId)),
+        };
         const explanation = deps.aiClient.explainPrescription
-          ? await deps.aiClient.explainPrescription({ prescriptionId, locale, items, db, role: auth.role, knownNames: [auth.fullName] })
-          : await explainPrescription(deps.env, { prescriptionId, locale, items, db, role: auth.role, knownNames: [auth.fullName] });
+          ? await deps.aiClient.explainPrescription(input)
+          : await explainPrescription(deps.env, input);
 
         res.status(200).json({
           prescription_id: prescriptionId,
@@ -397,12 +407,15 @@ export function aiRoutes(deps: AppDeps): Router {
     async (_req, res, next) => {
       try {
         const auth = res.locals.auth!;
-        const { transcript, locale } = res.locals.validated!.body as {
+        const { patient_id, transcript, locale } = res.locals.validated!.body as {
+          patient_id: string;
           transcript: string;
           locale: 'ar' | 'en';
         };
+        const db = requireDb(deps);
+        await requireDoctorGrant(db, patient_id, auth.userId);
         await consumeAiQuota({
-          db: deps.db,
+          db,
           env: deps.env,
           userId: auth.userId,
           bucket: 'doctor',
@@ -411,7 +424,8 @@ export function aiRoutes(deps: AppDeps): Router {
         const out = await generateSoapFromTranscript(deps.env, {
           transcript,
           locale,
-          db: deps.db,
+          localOnly: !(await mayUseAiProvider(db, patient_id)),
+          db,
           role: auth.role,
         });
         res.status(200).json(out);

@@ -47,6 +47,8 @@ export async function generateSoapFromTranscript(
   input: {
     transcript: string;
     locale: 'ar' | 'en';
+    /** The patient has not agreed to an outside AI provider: send nothing. */
+    localOnly?: boolean;
     db?: Firestore | null;
     role?: string;
   },
@@ -55,7 +57,7 @@ export async function generateSoapFromTranscript(
   const safeTranscript = scrubPii(input.transcript).slice(0, 2500);
   const isAr = input.locale === 'ar';
 
-  const router = new LlmRouter(env);
+  const router = new LlmRouter(input.localOnly ? {} : env);
   const res = await router.generateStructured({
     tier: 'tier1',
     maxTokens: 350,

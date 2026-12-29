@@ -1283,7 +1283,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalUpdated.
   ///
   /// In ar, this message translates to:
-  /// **'آخر تحديث: 29 نوفمبر 2026'**
+  /// **'آخر تحديث: 29 ديسمبر 2026'**
   String get legalUpdated;
 
   /// No description provided for @legalDraftNote.
@@ -1505,7 +1505,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS3P.
   ///
   /// In ar, this message translates to:
-  /// **'انت بس. الطبيب بيشوف ملفك لما تدّيله كود مشاركة وانت اللي بتحدد المدة. الصيدلي بيشوف الروشتة اللي بيصرفها بس. المسعف في الطوارئ بيشوف «ملف الطوارئ» بس (فصيلة الدم والحساسيات والأمراض المزمنة وجهات الاتصال) وكل وصول بيتسجل وبيتبعتلك إشعار.'**
+  /// **'انت بس. الطبيب بيشوف ملفك لما تدّيله كود مشاركة أو لما يبدأ كشف انت حاجزه معاه، ولمدة محدودة. الصيدلي بيشوف الروشتة اللي بيصرفها بس. المسعف في الطوارئ بيشوف «ملف الطوارئ» بس (فصيلة الدم والحساسيات والأمراض المزمنة والأدوية الحالية وجهات الاتصال) وكل وصول بيتسجل وبيتبعتلك إشعار.'**
   String get legalPrivacyS3P;
 
   /// No description provided for @legalPrivacyS4H.
@@ -1529,7 +1529,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS5P.
   ///
   /// In ar, this message translates to:
-  /// **'بنشيل البيانات اللي بتعرّف شخصيتك قبل ما أي سؤال يروح لخدمة الذكاء الاصطناعي، والأعراض الخطيرة بتتعامل محلياً وبتحولك للطوارئ فوراً.'**
+  /// **'مفيش حاجة بتروح لخدمة ذكاء اصطناعي غير لما توافق. لو وافقت على المساعد، خدمة خارجية ممكن تكون برّه مصر بترد على أسئلتك وتشرح روشتاتك وتلخّص ملفك لدكتورك، بعد ما نشيل اسمك وأرقامك. صور الماسح الذكي ليها موافقة لوحدها لأن الصورة بتتبعت زي ما هي. تقدر تسحب الموافقتين في أي وقت من إعدادات الأمان. الأعراض الخطيرة بتتعامل عندنا وبتحولك للطوارئ فوراً.'**
   String get legalPrivacyS5P;
 
   /// No description provided for @legalPrivacyS6H.
@@ -1553,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS7P.
   ///
   /// In ar, this message translates to:
-  /// **'بنلتزم بقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020.'**
+  /// **'بنبني النظام على مبادئ قانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020. ده مشروع تخرج ومعندوش ترخيص من مركز حماية البيانات، فمتدخلش بيانات مرضى حقيقية.'**
   String get legalPrivacyS7P;
 
   /// No description provided for @legalPrivacyS8H.
@@ -1931,7 +1931,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantConsentBody.
   ///
   /// In ar, this message translates to:
-  /// **'المساعد بيدّيك معلومات عامة ومش بيشخّص ولا بيكتب علاج. بنشيل أي بيانات بتعرّف شخصيتك قبل ما السؤال يروح للذكاء الاصطناعي، ولو الأعراض خطيرة هيحوّلك للطوارئ فوراً (123).'**
+  /// **'المساعد بيدّيك معلومات عامة ومش بيشخّص ولا بيكتب علاج، ولو الأعراض خطيرة هيحوّلك للطوارئ فوراً (123). لو وافقت، خدمة ذكاء اصطناعي خارجية ممكن تكون برّه مصر هترد على أسئلتك وتشرح روشتاتك وتلخّص ملفك لدكتورك، بعد ما نشيل اسمك وأرقامك. تقدر توقف ده في أي وقت من إعدادات الأمان.'**
   String get assistantConsentBody;
 
   /// No description provided for @assistantConsentAccept.
@@ -2623,6 +2623,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مش ممكن تعمل كده في المرحلة دي من الحجز.'**
   String get errApptStateInvalid;
+
+  /// No description provided for @aiDataTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكاء الاصطناعي وبياناتي'**
+  String get aiDataTitle;
+
+  /// No description provided for @aiDataHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو وافقت على المساعد الذكي أو الماسح الذكي، أسئلتك وروشتاتك وصورك ممكن تروح لخدمة ذكاء اصطناعي خارجية. تقدر توقف ده في أي وقت. فحوصات الأمان ونصايح الطوارئ هتفضل شغالة.'**
+  String get aiDataHint;
+
+  /// No description provided for @aiDataStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف إرسال بياناتي للذكاء الاصطناعي'**
+  String get aiDataStop;
+
+  /// No description provided for @aiDataStopped.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام. مفيش حاجة هتتبعت تاني غير لما توافق من جديد.'**
+  String get aiDataStopped;
 }
 
 class _AppLocalizationsDelegate

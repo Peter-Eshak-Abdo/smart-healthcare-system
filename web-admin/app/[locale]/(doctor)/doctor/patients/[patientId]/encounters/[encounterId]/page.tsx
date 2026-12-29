@@ -50,7 +50,7 @@ export default function DoctorEncounterWorkspacePage() {
       }>('/v1/ai/scribe/soap', {
         method: 'POST',
         locale,
-        body: { transcript, locale },
+        body: { patient_id: params.patientId, transcript, locale },
       }),
     onSuccess: (soap) => {
       setError(null);

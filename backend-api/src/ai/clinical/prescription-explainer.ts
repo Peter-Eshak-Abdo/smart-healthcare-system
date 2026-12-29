@@ -27,6 +27,8 @@ export type PrescriptionExplanationOutput = z.infer<typeof PrescriptionExplanati
 };
 
 export interface ExplainPrescriptionInput {
+  /** The patient has not agreed to an outside AI provider: answer from the record, send nothing. */
+  localOnly?: boolean;
   prescriptionId?: string;
   locale: 'ar' | 'en';
   items: Array<{
@@ -174,7 +176,7 @@ export async function explainPrescription(
     };
   };
 
-  const router = new LlmRouter(env);
+  const router = new LlmRouter(input.localOnly ? {} : env);
   const res = await router.generateStructured({
     tier: 'tier1',
     maxTokens: 300,
@@ -216,7 +218,11 @@ export async function explainPrescription(
         provider: res.provider,
       }
     : { ...localExplanation(), provider: 'deterministic_fallback' };
-  await cache.set(cacheKey, out, { ttlSeconds: null, feature: 'rx_explain' });
+  // A local answer is a stand-in: keep it briefly after an outage, and never when consent is what is missing.
+  if (!input.localOnly) {
+    const ttlSeconds = out.provider === 'deterministic_fallback' ? 3600 : null;
+    await cache.set(cacheKey, out, { ttlSeconds, feature: 'rx_explain' });
+  }
 
   await recordAiTelemetry(input.db ?? null, {
     feature: 'rx_explain',

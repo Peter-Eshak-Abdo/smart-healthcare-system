@@ -22,6 +22,8 @@ export type PatientSummaryOutput = z.infer<typeof PatientSummarySchema> & {
 };
 
 export interface PatientHistoryInput {
+  /** The patient has not agreed to an outside AI provider: answer from the record, send nothing. */
+  localOnly?: boolean;
   patientId?: string;
   lastRecordUpdatedAt?: string;
   locale: 'ar' | 'en';
@@ -145,7 +147,7 @@ export async function summarizePatientHistory(
     };
   };
 
-  const router = new LlmRouter(env);
+  const router = new LlmRouter(input.localOnly ? {} : env);
 
   const res = await router.generateStructured({
     tier: 'tier1',
@@ -169,7 +171,11 @@ export async function summarizePatientHistory(
     clinical_takeaway: res.data.clinical_takeaway,
     provider: res.provider,
   };
-  await cache.set(cacheKey, out, { ttlSeconds: 7 * 86400, feature: 'patient_summary' });
+  // A local answer is a stand-in: keep it briefly after an outage, and never when consent is what is missing.
+  if (!input.localOnly) {
+    const ttlSeconds = out.provider === 'deterministic_fallback' ? 3600 : 7 * 86400;
+    await cache.set(cacheKey, out, { ttlSeconds, feature: 'patient_summary' });
+  }
 
   await recordAiTelemetry(input.db ?? null, {
     feature: 'patient_summary',

@@ -84,6 +84,7 @@ export const SmartSearchResponseSchema = z
 
 export const SoapScribeRequestSchema = z
   .object({
+    patient_id: DocIdSchema,
     transcript: z.string().trim().min(5).max(3000),
     locale: LocaleSchema.default('ar'),
   })

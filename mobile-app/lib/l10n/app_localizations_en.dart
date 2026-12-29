@@ -655,7 +655,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalBack => 'Back to sign-up';
 
   @override
-  String get legalUpdated => 'Last updated: 29 November 2026';
+  String get legalUpdated => 'Last updated: 29 December 2026';
 
   @override
   String get legalDraftNote =>
@@ -781,7 +781,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS3P =>
-      'Only you. A doctor sees your record when you give them a share code, for the period you choose. A pharmacist sees only the prescription being dispensed. A paramedic sees only your emergency profile (blood type, allergies, chronic conditions, emergency contacts); every such access is logged and you are notified.';
+      'Only you. A doctor sees your record when you give them a share code or start a visit you booked with them, for a limited time. A pharmacist sees only the prescription being dispensed. A paramedic sees only your emergency profile (blood type, allergies, chronic conditions, current medicines, emergency contacts); every such access is logged and you are notified.';
 
   @override
   String get legalPrivacyS4H => '4. How we protect it';
@@ -795,7 +795,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P =>
-      'Identifying details are removed before any question reaches an AI service, and dangerous symptoms are handled locally and routed to emergency help immediately.';
+      'Nothing goes to an AI service until you agree. Agree to the assistant and an outside service, which may be outside Egypt, answers your questions, explains your prescriptions and summarises your record for your doctor, after we remove your name and numbers. Scanner photos need a separate agreement because the photo is sent as it is. You can withdraw both at any time in your security settings. Dangerous symptoms are handled on our side and routed to emergency help immediately.';
 
   @override
   String get legalPrivacyS6H => '6. Your rights';
@@ -809,7 +809,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS7P =>
-      'We follow Egypt’s Personal Data Protection Law No. 151 of 2020.';
+      'We build to the principles of Egypt’s Personal Data Protection Law No. 151 of 2020. This is a graduation project: it does not hold a Data Protection Centre licence, so do not enter real patient data.';
 
   @override
   String get legalPrivacyS8H => '8. Contact';
@@ -1006,7 +1006,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantConsentBody =>
-      'The assistant gives general information — it does not diagnose or prescribe. Identifying details are removed before anything reaches the AI, and dangerous symptoms send you straight to emergency help (123).';
+      'The assistant gives general information. It does not diagnose or prescribe, and dangerous symptoms send you straight to emergency help (123). If you agree, an outside AI service, which may be outside Egypt, answers your questions, explains your prescriptions and summarises your record for your doctor. Your name and numbers are removed first. You can stop this at any time in your security settings.';
 
   @override
   String get assistantConsentAccept => 'I agree, start';
@@ -1385,4 +1385,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errApptStateInvalid =>
       'This is not possible at this stage of the appointment.';
+
+  @override
+  String get aiDataTitle => 'AI and my data';
+
+  @override
+  String get aiDataHint =>
+      'If you agreed to the AI assistant or the smart scanner, your questions, prescriptions and photos may go to an outside AI service. Stop this at any time. Safety checks and emergency advice keep working.';
+
+  @override
+  String get aiDataStop => 'Stop sending my data to AI';
+
+  @override
+  String get aiDataStopped =>
+      'Done. Nothing more is sent unless you agree again.';
 }

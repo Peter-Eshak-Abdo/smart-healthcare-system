@@ -153,6 +153,15 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
     }
   }
 
+  /// Withdrawing has to be as easy as agreeing, so one button takes back both AI consents.
+  Future<void> _stopAi(AppLocalizations l10n) => _guard(() async {
+        for (final String type in const <String>['ai_assistant', 'ai_vision']) {
+          await _repo.grantConsent(type, granted: false);
+        }
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.aiDataStopped)));
+      });
+
   Future<void> _generateShareCode() => _guard(() async {
         setState(() => _sharing = true);
         try {
@@ -651,6 +660,25 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                 trailing: TextButton(
                   onPressed: () => context.push('/p/face-enroll'),
                   child: Text(l10n.patientFaceEnrolCta),
+                ),
+              ),
+            ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(l10n.aiDataTitle, style: text.titleMedium),
+                    const SizedBox(height: 6),
+                    Text(l10n.aiDataHint, style: text.bodyMedium),
+                    const SizedBox(height: 10),
+                    OutlinedButton(
+                      key: const Key('ai-data-stop'),
+                      onPressed: () => _stopAi(l10n),
+                      child: Text(l10n.aiDataStop),
+                    ),
+                  ],
                 ),
               ),
             ),
