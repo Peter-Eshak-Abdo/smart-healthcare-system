@@ -1,4 +1,5 @@
 import { LocalizedTextSchema } from '@smarthealth/contracts';
+import type { Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { analyzeFaceBiometric } from '../ai/biometrics/face-engine.js';
 import {
@@ -163,6 +164,9 @@ export interface AssistantTriageInput {
     activeMedications?: string[];
     knownNames?: string[];
   };
+  /** Used for the shared cache and usage telemetry. */
+  db?: Firestore | null;
+  role?: string;
 }
 
 export interface AiClientPort {
@@ -194,6 +198,8 @@ export class AiClient implements AiClientPort {
       message: input.message,
       history: input.history,
       patientContext: input.patient_context,
+      db: input.db ?? null,
+      role: input.role ?? 'patient',
     });
   }
 

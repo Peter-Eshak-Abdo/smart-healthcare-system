@@ -1,37 +1,60 @@
 /**
- * Strips personally identifiable information (PII) before any text leaves
- * the backend boundary to external LLM providers (Gemini / Groq).
+ * Removes personal identifiers before any text leaves the backend for an external LLM.
+ *
+ * Works on what people really type: Arabic digits, phone numbers with spaces or dashes, and names
+ * written with or without hamza. Medical numbers (blood pressure, sugar readings) must survive.
  */
-const NATIONAL_ID_RE = /\b[23]\d{13}\b/g;
-const EGYPT_PHONE_RE = /(?:\+?20|0)?1[0125]\d{8}\b/g;
-const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+const SEP = '[\\s.\\-]?';
+const PHONE_RE = new RegExp(`(?<!\\d)(?:(?:\\+|00)?20${SEP}|0)?1[0125](?:${SEP}\\d){8}(?!\\d)`, 'g');
+const LANDLINE_RE = /(?<!\d)0(?:2|3|[4-9]\d)[\s-]?\d{7,8}(?!\d)/g;
+const ID_LIKE_RE = new RegExp(`(?<!\\d)[23](?:${SEP}\\d){13}(?!\\d)`, 'g');
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const IBAN_RE = /\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/g;
-const LONG_DIGITS_RE = /\b\d{9,}\b/g;
+const MRN_RE = /\b(?:SH-[0-9A-Z]{8}|RX-\d{4}-\d{4,})\b/gi;
+const LONG_DIGITS_RE = /(?<!\d)\d{9,}(?!\d)/g;
 
-export function scrubPii(input: string, knownNames: string[] = []): string {
-  let out = input
-    .replace(NATIONAL_ID_RE, '[NATIONAL_ID]')
-    .replace(EGYPT_PHONE_RE, '[PHONE]')
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+
+function toLatinDigits(input: string): string {
+  return input
+    .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)));
+}
+
+/** Century + YYMMDD: tells a spaced-out National ID apart from a list of sugar readings. */
+function looksLikeNationalId(text: string): boolean {
+  const d = text.replace(/\D/g, '');
+  const month = Number(d.slice(3, 5));
+  const day = Number(d.slice(5, 7));
+  return month >= 1 && month <= 12 && day >= 1 && day <= 31;
+}
+
+const NAME_LETTERS: Record<string, string> = { ا: '[اأإآ]', أ: '[اأإآ]', إ: '[اأإآ]', آ: '[اأإآ]', ه: '[هة]', ة: '[هة]', ي: '[يى]', ى: '[يى]' };
+
+function namePattern(name: string): RegExp {
+  const body = [...name]
+    .map((ch) => NAME_LETTERS[ch] ?? (/\s/.test(ch) ? '\\s+' : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    .join('');
+  return new RegExp(`(?<!\\p{L})${body}(?!\\p{L})`, 'giu');
+}
+
+export function scrubPii(input: string, knownNames: readonly string[] = []): string {
+  let out = toLatinDigits(input)
     .replace(EMAIL_RE, '[EMAIL]')
+    .replace(MRN_RE, '[RECORD_ID]')
+    .replace(ID_LIKE_RE, (m) => (looksLikeNationalId(m) ? '[NATIONAL_ID]' : m))
+    .replace(PHONE_RE, '[PHONE]')
+    .replace(LANDLINE_RE, '[PHONE]')
     .replace(IBAN_RE, '[IBAN]')
     .replace(LONG_DIGITS_RE, '[ID_NUMBER]');
 
-  for (const name of knownNames) {
-    const trimmed = name.trim();
-    if (trimmed.length >= 2) {
-      const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      out = out.replace(new RegExp(escaped, 'gi'), '[PATIENT]');
-    }
+  for (const full of knownNames) {
+    const name = full.trim().replace(/\s+/g, ' ');
+    if (name.length < 2) continue;
+    // The full name first, then each part: people sign with a first or family name alone.
+    const parts = name.split(' ').filter((p) => p.length >= 3);
+    for (const target of new Set([name, ...parts])) out = out.replace(namePattern(target), '[PATIENT]');
   }
   return out;
-}
-
-export function sanitizeHistory(
-  history: Array<{ role: 'user' | 'assistant'; text: string }>,
-  knownNames: string[] = [],
-): Array<{ role: 'user' | 'assistant'; text: string }> {
-  return history.slice(-8).map((turn) => ({
-    role: turn.role,
-    text: scrubPii(turn.text, knownNames),
-  }));
 }

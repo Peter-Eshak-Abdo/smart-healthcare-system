@@ -48,7 +48,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
     await page.getByTestId('er-id-submit').click();
     await expect(page.getByTestId('er-no-match')).toBeVisible();
 
-    await input.fill('29605120110129');
+    await input.fill('29605121234567');
     await page.getByTestId('er-id-submit').click();
     await expect(page.getByTestId('er-blood')).toContainText('O+');
     await expect(page.getByTestId('er-allergies')).toContainText(/بنسلين|Penicillin/i);

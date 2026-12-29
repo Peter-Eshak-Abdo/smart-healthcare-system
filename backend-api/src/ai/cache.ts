@@ -105,10 +105,15 @@ export class TwoTierAiCache {
 }
 
 let sharedCache: TwoTierAiCache | null = null;
+const cacheByDb = new WeakMap<Firestore, TwoTierAiCache>();
 
 export function getAiCache(db?: Firestore | null): TwoTierAiCache {
   if (db) {
-    return new TwoTierAiCache(db);
+    const existing = cacheByDb.get(db);
+    if (existing) return existing;
+    const created = new TwoTierAiCache(db);
+    cacheByDb.set(db, created);
+    return created;
   }
   if (!sharedCache) {
     sharedCache = new TwoTierAiCache(null);

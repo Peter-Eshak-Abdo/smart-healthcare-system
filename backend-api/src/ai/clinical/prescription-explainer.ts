@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { AppEnv } from '../../config/env.js';
 import { buildAiCacheKey, getAiCache } from '../cache.js';
 import { LlmRouter } from '../llm-router.js';
+import { scrubPii } from '../pii.js';
 import { getKnowledgeBase } from '../rag/retriever.js';
 import { recordAiTelemetry } from '../telemetry.js';
 
@@ -33,12 +34,25 @@ export interface ExplainPrescriptionInput {
     drug_name: string;
     dose?: string;
     frequency?: string;
+    frequency_interval_hours?: number | null;
     duration_days?: number;
     instructions?: string | null;
   }>;
   db?: Firestore | null;
   role?: string;
+  knownNames?: string[];
 }
+
+const FREQUENCY_LABELS: Record<string, { ar: string; en: string }> = {
+  once_daily: { ar: 'مرة في اليوم', en: 'once a day' },
+  twice_daily: { ar: 'مرتين في اليوم', en: 'twice a day' },
+  three_times_daily: { ar: '٣ مرات في اليوم', en: 'three times a day' },
+  four_times_daily: { ar: '٤ مرات في اليوم', en: 'four times a day' },
+  at_bedtime: { ar: 'قبل النوم', en: 'at bedtime' },
+  as_needed: { ar: 'عند اللزوم', en: 'when needed' },
+  once: { ar: 'مرة واحدة بس', en: 'one time only' },
+  weekly: { ar: 'مرة في الأسبوع', en: 'once a week' },
+};
 
 export async function explainPrescription(
   env: Partial<
@@ -101,6 +115,65 @@ export async function explainPrescription(
     .join('\n')
     .slice(0, 1100);
 
+  const scheduleOf = (x: ExplainPrescriptionInput['items'][number]): string => {
+    const days = x.duration_days ? (isAr ? `لمدة ${x.duration_days} يوم` : `for ${x.duration_days} days`) : null;
+    const frequency = x.frequency_interval_hours
+      ? isAr
+        ? `كل ${x.frequency_interval_hours} ساعات`
+        : `every ${x.frequency_interval_hours} hours`
+      : x.frequency
+        ? (FREQUENCY_LABELS[x.frequency]?.[isAr ? 'ar' : 'en'] ?? x.frequency) : null;
+    return (
+      [x.dose, frequency, days].filter(Boolean).join(' · ') ||
+      (isAr ? 'حسب الجرعة المحددة في الروشتة' : 'As directed on prescription')
+    );
+  };
+  const localExplanation = (): z.infer<typeof PrescriptionExplanationSchema> => {
+    if (isAr) {
+      return {
+        overall_summary: `دي طريقة استخدام الـ ${enrichedItems.length} أدوية المكتوبة في روشتتك بشكل مبسط وآمن:`,
+        items: enrichedItems.map((x) => ({
+          drug_name: x.drug_name,
+          purpose: x.kbDrug
+            ? `مادة فعالة: ${x.kbDrug.generic_name_ar}`
+            : 'علاج موصوف من الطبيب المختص',
+          timing_and_food:
+            x.kbDrug?.timing_instructions_ar ??
+            x.instructions ??
+            'اتبع تعليمات الطبيب أو الصيدلي بخصوص الأكل.',
+          simple_schedule:
+            scheduleOf(x),
+          warnings: x.kbDrug
+            ? [x.kbDrug.warnings_ar, ...x.kbDrug.side_effects_ar.slice(0, 2)]
+            : ['التزم بالجرعة المحددة ولا توقف الدواء فجأة بدون استشارة الطبيب.'],
+        })),
+        general_tips: [
+          'اشرب مية كفاية مع كل جرعة.',
+          'لو نسيت جرعة خدها أول ما تفتكر إلا لو قرب ميعاد الجرعة الجاية.',
+        ],
+      };
+    }
+
+    return {
+      overall_summary: `Here is a simple guide to taking the ${enrichedItems.length} medication(s) in your prescription:`,
+      items: enrichedItems.map((x) => ({
+        drug_name: x.drug_name,
+        purpose: x.kbDrug ? `Active ingredient: ${x.kbDrug.generic_name}` : 'Prescribed by your clinician',
+        timing_and_food:
+          x.kbDrug?.timing_instructions_en ?? x.instructions ?? 'Follow your doctor/pharmacist instructions.',
+        simple_schedule:
+          scheduleOf(x),
+        warnings: x.kbDrug
+          ? [x.kbDrug.warnings_en, ...x.kbDrug.side_effects_en.slice(0, 2)]
+          : ['Take exactly as prescribed and consult your doctor before stopping.'],
+      })),
+      general_tips: [
+        'Take tablets with a full glass of water.',
+        'Contact your doctor or pharmacist if you notice any unusual rash or swelling.',
+      ],
+    };
+  };
+
   const router = new LlmRouter(env);
   const res = await router.generateStructured({
     tier: 'tier1',
@@ -120,65 +193,29 @@ export async function explainPrescription(
             d: x.dose ?? '',
             f: x.frequency ?? '',
             days: x.duration_days ?? null,
-            note: x.instructions ?? '',
+            note: scrubPii(x.instructions ?? '', input.knownNames ?? []),
           })),
           rag: ragFacts,
         }),
       },
     ],
     schema: PrescriptionExplanationSchema,
-    fallback: () => {
-      if (isAr) {
-        return {
-          overall_summary: `دي طريقة استخدام الـ ${enrichedItems.length} أدوية المكتوبة في روشتتك بشكل مبسط وآمن:`,
-          items: enrichedItems.map((x) => ({
-            drug_name: x.drug_name,
-            purpose: x.kbDrug
-              ? `مادة فعالة: ${x.kbDrug.generic_name_ar}`
-              : 'علاج موصوف من الطبيب المختص',
-            timing_and_food:
-              x.kbDrug?.timing_instructions_ar ??
-              x.instructions ??
-              'اتبع تعليمات الطبيب أو الصيدلي بخصوص الأكل.',
-            simple_schedule:
-              [x.dose, x.frequency, x.duration_days ? `لمدة ${x.duration_days} يوم` : null]
-                .filter(Boolean)
-                .join(' · ') || 'حسب الجرعة المحددة في الروشتة',
-            warnings: x.kbDrug
-              ? [x.kbDrug.warnings_ar, ...x.kbDrug.side_effects_ar.slice(0, 2)]
-              : ['التزم بالجرعة المحددة ولا توقف الدواء فجأة بدون استشارة الطبيب.'],
-          })),
-          general_tips: [
-            'اشرب مية كفاية مع كل جرعة.',
-            'لو نسيت جرعة خدها أول ما تفتكر إلا لو قرب ميعاد الجرعة الجاية.',
-          ],
-        };
-      }
-
-      return {
-        overall_summary: `Here is a simple guide to taking the ${enrichedItems.length} medication(s) in your prescription:`,
-        items: enrichedItems.map((x) => ({
-          drug_name: x.drug_name,
-          purpose: x.kbDrug ? `Active ingredient: ${x.kbDrug.generic_name}` : 'Prescribed by your clinician',
-          timing_and_food:
-            x.kbDrug?.timing_instructions_en ?? x.instructions ?? 'Follow your doctor/pharmacist instructions.',
-          simple_schedule:
-            [x.dose, x.frequency, x.duration_days ? `for ${x.duration_days} days` : null]
-              .filter(Boolean)
-              .join(' · ') || 'As directed on prescription',
-          warnings: x.kbDrug
-            ? [x.kbDrug.warnings_en, ...x.kbDrug.side_effects_en.slice(0, 2)]
-            : ['Take exactly as prescribed and consult your doctor before stopping.'],
-        })),
-        general_tips: [
-          'Take tablets with a full glass of water.',
-          'Contact your doctor or pharmacist if you notice any unusual rash or swelling.',
-        ],
-      };
-    },
+    fallback: localExplanation,
   });
 
-  const out: PrescriptionExplanationOutput = { ...res.data, provider: res.provider };
+  // Name and schedule always come from the signed prescription, whatever the model wrote.
+  const complete = res.data.items.length === enrichedItems.length;
+  const out: PrescriptionExplanationOutput = complete
+    ? {
+        ...res.data,
+        items: res.data.items.map((item, i) => ({
+          ...item,
+          drug_name: enrichedItems[i]!.drug_name,
+          simple_schedule: scheduleOf(enrichedItems[i]!),
+        })),
+        provider: res.provider,
+      }
+    : { ...localExplanation(), provider: 'deterministic_fallback' };
   await cache.set(cacheKey, out, { ttlSeconds: null, feature: 'rx_explain' });
 
   await recordAiTelemetry(input.db ?? null, {

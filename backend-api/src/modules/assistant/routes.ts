@@ -228,12 +228,15 @@ export function assistantRoutes(deps: AppDeps): Router {
             patient_context: {
               age_band: ageBandOf(pat.date_of_birth),
               sex: pat.sex,
-              pregnant: null,
+              // ICD-10 chapter O and the pregnancy-supervision codes.
+              pregnant: conditions.some((c) => /^(O|Z3[3-6])/i.test(c)) ? true : null,
               allergies,
               conditions,
               activeMedications,
               knownNames: [auth.fullName].filter(Boolean),
             },
+            db,
+            role: auth.role,
           });
 
           replyLevel = aiTriage.triage.level;

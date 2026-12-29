@@ -229,6 +229,7 @@ export function aiRoutes(deps: AppDeps): Router {
               drug_name: drug ? `${drug.brand_name} (${drug.generic_name})` : it.drug_id,
               dose: it.dose,
               frequency: it.frequency,
+              frequency_interval_hours: it.frequency_interval_hours ?? null,
               duration_days: it.duration_days,
               instructions: it.instructions_enc
                 ? deps.fieldCipher.decrypt(
@@ -241,8 +242,8 @@ export function aiRoutes(deps: AppDeps): Router {
         );
 
         const explanation = deps.aiClient.explainPrescription
-          ? await deps.aiClient.explainPrescription({ prescriptionId, locale, items, db, role: auth.role })
-          : await explainPrescription(deps.env, { prescriptionId, locale, items, db, role: auth.role });
+          ? await deps.aiClient.explainPrescription({ prescriptionId, locale, items, db, role: auth.role, knownNames: [auth.fullName] })
+          : await explainPrescription(deps.env, { prescriptionId, locale, items, db, role: auth.role, knownNames: [auth.fullName] });
 
         res.status(200).json({
           prescription_id: prescriptionId,

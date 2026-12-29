@@ -106,16 +106,27 @@ const STOP_WORDS = new Set(
   (
     'في من على عن مع الى او ان انا انت هو هي ده دي دا دول كده بس مش لا ما مفيش عندي عندك عنده عندها عندنا حاسس حاسه ' +
     'بحس كان كانت يكون فيه فيها ليا ليه ايه ازاي امتى امبارح النهارده بقالي بقاله بقالها يوم يومين ايام اسبوع ' +
-    'جدا اوي قوي شويه كتير ممكن عايز عايزه عاوز عاوزه لو سمحت دكتور الدكتور يا ابني بنتي امي ابويا ' +
+    'ساعه الساعه ساعات كام اعرف جدا اوي قوي شويه كتير ممكن عايز عايزه عاوز عاوزه لو سمحت دكتور الدكتور يا ابني بنتي امي ابويا ' +
     'the and for with have has had am is are was my me you your of in on to it this that not very been since days day ' +
     'week feel feeling get got can could please doctor what should do does a an i'
   ).split(' '),
 );
 
+/** Everyday forms of words the knowledge base spells one way. */
+const SYNONYMS: Record<string, string> = {
+  بنهج: 'نهجان', بينهج: 'نهجان', بتنهج: 'نهجان', انام: 'نوم', بنام: 'نوم', بينام: 'نوم', سخن: 'سخونيه', سخنه: 'سخونيه',
+  ضرسي: 'ضرس', سناني: 'سنان', اسناني: 'سنان', ضهري: 'ضهر',
+};
+
 /** Light Arabic stem: drops the article, joined conjunctions and possessive endings (صدري/الصدر/بالصدر -> صدر). */
 function stem(token: string): string {
   if (!/[\u0600-\u06FF]/.test(token)) return token.length > 4 ? token.replace(/(ing|es|s)$/, '') : token;
   let t = token.replace(/^(وال|بال|فال|كال|لل|ال)(?=.{3,})/, '');
+  // "وقلق" -> "قلق", but not words that really start with و such as وجع، ورم، وش.
+  t = t.replace(/^و(?!ج|ر|ا|ق|ز|ش|ل|ض)(?=.{3,})/, '');
+  t = SYNONYMS[t] ?? t;
+  // "ركبتي" and "الركبة" are the same word.
+  t = t.replace(/(?<=.{2})ت(ي|ك|ه|ها|نا|هم)$/, 'ه');
   if (t.length > 4) t = t.replace(/(هم|ها|نا|ني|كم)$/, '');
   if (t.length > 3) t = t.replace(/[يهك]$/, '');
   return t;

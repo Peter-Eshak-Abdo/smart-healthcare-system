@@ -2,7 +2,9 @@ import { scrubPii } from './pii.js';
 
 export function estimateTokens(text: string): number {
   if (!text) return 0;
-  return Math.ceil(text.length / 4);
+  // Arabic uses about twice as many tokens per letter as English.
+  const arabic = text.match(/[\u0600-\u06FF]/g)?.length ?? 0;
+  return Math.ceil(arabic / 2 + (text.length - arabic) / 4);
 }
 
 /**
@@ -33,7 +35,7 @@ export function compressHistory(
     .filter((t) => t.role === 'user')
     .map((t) => t.text.slice(0, 55))
     .join('; ');
-  const compact = userSnippets.slice(0, 220);
+  const compact = userSnippets.slice(0, 110);
 
   return {
     rollingSummary: compact ? `Earlier context: ${compact}` : null,
