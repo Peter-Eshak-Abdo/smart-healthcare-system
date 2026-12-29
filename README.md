@@ -73,7 +73,7 @@ smart-healthcare-system/
 ├── stitch.config.json         # Google Stitch design-to-code sync configuration
 ├── packages/
 │   ├── ui-tokens/             # DTCG design tokens → CSS & Dart (4 themes, WCAG checked)
-│   └── contracts/             # Single source of truth: Zod schemas, OpenAPI v1, red-flags.yaml
+│   └── contracts/             # Single source of truth: Zod schemas, OpenAPI v1
 ├── backend-api/               # Express 5 + TypeScript + Integrated AI/RAG + Firebase Admin
 │   └── scripts/seed/          # Real Egyptian drugs builder, synthetic generator & Spark-safe seeder
 ├── web-admin/                 # Next.js 16 + Tailwind v4 + self-hosted Arabic/Latin fonts
@@ -88,8 +88,8 @@ smart-healthcare-system/
 
 ## Security Highlights
 
-- **Zero-Trust RBAC & Custom Claims:** Every backend route declares `requirePermission(...)`; patient-scoped unauthorized lookups return `404` to prevent enumeration.
-- **Tier-3 Field Encryption:** Sensitive fields (`*_enc`, including 14-digit National IDs, allergies, chronic diseases) are encrypted with **AES-256-GCM** using per-field AAD (`table|column|rowId`).
+- **Zero-Trust RBAC & Custom Claims:** Every backend route declares `requirePermission(...)`; a doctor also needs the patient's own permission, and revoking it ends all access at once.
+- **Tier-3 Field Encryption:** Sensitive fields (`*_enc`, including 14-digit National IDs, phone numbers, notes and free-text allergies) are encrypted with **AES-256-GCM** using per-field AAD (`table|column|rowId`).
 - **Cryptographically Signed E-Prescriptions & Emergency Cards:** Canonicalized (JCS) and signed with **Ed25519** (`SH1.` / `SHEC1.`). Signed rows are immutable; dispensing is atomic and lock-protected against race conditions (`409`).
 - **Tamper-Evident Audit Chain:** Sensitive reads and all mutations are logged into a SHA-256 hash-chained `system_logs` collection verified in the Admin Command Center and nightly CI.
 - **Deterministic Clinical Safety (0 LLM Tokens):** Drug-drug interactions, allergy cross-reactivity, and red-flag emergency triage (`123` / calm-crisis `08008880700`) never delegate safety decisions to an LLM.
@@ -102,7 +102,7 @@ smart-healthcare-system/
 ### Prerequisites
 - **Node.js 24 LTS** & **npm 10+**
 - **Flutter 3.47.x stable** & **Dart 3.13.x**
-- **Java 17+** (for local Firebase Auth + Firestore emulators)
+- **Java 21+** (for local Firebase Auth + Firestore emulators)
 
 ### 1. Install Dependencies
 ```powershell
@@ -145,7 +145,7 @@ Seeded local accounts (default password: `SmartHealth@2026!`, see [docs/DEMO-ACC
 | **Patient** | `mona.patient@smarthealth.eg` | `/patient` (Web & Flutter) | 3D Medical ID Card flip, dose tracker, E-Rx + AI Explainer + Pickup QR, AI Assistant (RAG + `123` Red Flag + Calm-Crisis `08008880700`), Smart Vision Scanner, Emergency Contacts reorder, Offline Emergency Card + Sunlight mode |
 | **Doctor** | `karim.doctor@smarthealth.eg` | `/doctor` (Web) | Redeem single-use patient share code, Patient Chart + AI Summary, E-Prescription Builder with live Penicillin allergy / DDI blocks (`Augmentin 1g`, `Marevan`/`Aspocid`), Ed25519 sign & issue, Idle-Lock Re-Auth |
 | **Pharmacist** | `salma.pharmacist@smarthealth.eg` | `/pharmacy` (Web & Flutter) | Verify Ed25519 seal (valid + cracked forged state), partial & complete dispensing, race-condition `409` lock protection |
-| **Paramedic / ER** | `tarek.paramedic@smarthealth.eg` | `/er` (Web Sunlight & Flutter) | QR / National ID emergency lookup, strictly closed Emergency Profile schema, break-glass audit trail, unregistered ER intake |
+| **Paramedic / ER** | `tarek.paramedic@smarthealth.eg` | `/er` (Web Sunlight & Flutter) | QR / National ID emergency lookup, strictly closed Emergency Profile schema, break-glass audit trail, steps for an unregistered patient |
 | **Admin** | `admin@smarthealth.eg` | `/admin` (Web Desktop & Mobile) | KPI Command Center + AI Token/Cache gauge, Users & License verification, Facilities, SHA-256 Immutable Audit Chain, Break-Glass Review, Security/Fraud Flags |
 
 ---
@@ -162,6 +162,21 @@ npm run stitch:sync
 npm run tokens:contrast
 cd mobile-app; flutter pub get; flutter gen-l10n; flutter analyze --fatal-warnings --no-fatal-infos; flutter test; flutter build web --release; cd ..
 ```
+
+**Browser tests** (servers running, in `web-admin`): `npx playwright test --workers=3`.
+
+## Documentation
+
+| Read | For |
+|---|---|
+| [ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System, data, AI and security as built |
+| [HANDOFF.md](./docs/HANDOFF.md) | Current state, tests, known limits, defence checklist |
+| [COMPLIANCE_AND_LICENSING.md](./docs/COMPLIANCE_AND_LICENSING.md) | Egyptian law, consent texts, data governance, licences |
+| [USER_STORIES_200.md](./docs/USER_STORIES_200.md) · [EDGE_CASES_200.md](./docs/EDGE_CASES_200.md) | What it does and what can go wrong, with evidence |
+| [DEMO-ACCOUNTS.md](./docs/DEMO-ACCOUNTS.md) | The 20 demo accounts |
+| [runbooks](./docs/runbooks) | Deploy, roll back, keys, backup, incidents |
+
+> Demonstration system with fictitious data. It has no licence to process real patient data.
 
 See [SECURITY.md](./SECURITY.md), [CONTRIBUTING.md](./CONTRIBUTING.md), and [req.md](./req.md) for more details.
 

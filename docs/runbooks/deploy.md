@@ -1,8 +1,23 @@
-# Deploy Runbook
+# Deploy
 
-1. Verify CI green on `main` / release tag (`pnpm -r lint`, `typecheck`, `test`, `contracts:check`, `ruff`, `mypy`, `pytest`, `flutter analyze`, `flutter test`).
-2. Push Supabase migrations (`supabase db push --db-url "$PROD_SUPABASE_DB_URL"`).
-3. Validate `docker compose -f infra/docker-compose.prod.yml config -q`.
-4. Confirm `ai-service` is attached **only** to `smarthealth_private` (`internal: true`) and has zero published host ports.
-5. Start/update services: `docker compose -f infra/docker-compose.prod.yml up -d --build`.
-6. Verify `/v1/health`, `/v1/ready`, TLS/HSTS headers via Caddy, and `/v1/admin/audit-integrity` status `ok`.
+What runs where: API on Render, web portal on Vercel, Flutter web and Firestore rules on Firebase.
+
+**Before**
+
+1. The verification gate in `CLAUDE.md` passes, and CI is green on the pull request.
+2. New settings from `env.example` exist in Render and Vercel. The API needs at least: `FIREBASE_*`, `KEK_K1`, `KEK_CURRENT_ID`,
+   `BLIND_INDEX_KEY`, `RX_SIGNING_*`, `EMERGENCY_CARD_SIGNING_*`, `BIOMETRIC_TRANSFORM_SECRET`, `WEB_ORIGIN`, Redis, `APP_ENV=production`.
+3. New queries have their index in `firebase/firestore.indexes.json`. **Indexes go first**: a missing index makes the query fail.
+
+**Deploy**
+
+1. Rules and indexes: `npx firebase-tools deploy --only firestore --project <id>` (or push a `v*` tag, which runs `deploy-prod.yml`).
+   Wait until the indexes are "Enabled" in the Firebase console.
+2. Merge to `main`. Render and Vercel build by themselves.
+
+**After**
+
+1. `GET /v1/ready` answers `200` with `db`, `redis` and `crypto` = `ok`.
+2. Sign in as one user of each role.
+3. Administrator → Audit: the chain is intact.
+4. If anything is wrong: `rollback.md`.

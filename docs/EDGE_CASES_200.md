@@ -25,10 +25,10 @@ Times are Cairo times. Error codes are listed in `00-INDEX.md` §7.
 | 5 | A valid ID belongs to nobody in the system | `no_match`; no session opens; the crew is told to treat the history as unknown | T `emergency-identify` |
 | 6 | Someone tries many IDs to fish for records | 20 searches an hour, then blocked for 10 minutes; every miss is audited | T `emergency-identify`, C (limit) |
 | 7 | An audit reviewer must see failed searches without learning the ID | The miss is logged without the number that was typed | T `emergency-identify` |
-| 8 | The patient has no ID, card or phone on them | Face scan in the mobile app; if that fails, unknown-patient intake | C |
+| 8 | The patient has no ID, card or phone on them | Face scan, on the web or in the app; if that fails, the app shows the steps for an unregistered patient (no temporary file is created) | C |
 | 9 | The card QR is forged or edited | The Ed25519 signature fails and the card is refused | T `stage4-emergency-assistant` |
 | 10 | The card QR is genuine but older than 30 days | The patient is still identified; the live profile is loaded, not the old card | C |
-| 11 | The card was signed with a retired key | Accepted while the old public key is still in the key list, refused after that | C |
+| 11 | The card was signed with a retired key | Accepted while the old public key is listed in the settings, refused after that | T `key-rotation` |
 | 12 | The QR is compressed so it fits on a small card | Both plain and deflated cards verify | T `stage4-emergency-assistant` |
 | 13 | A doctor or pharmacist calls the emergency endpoints | `403 RBAC_FORBIDDEN` | T `emergency-identify` |
 | 14 | One paramedic opens another's session by its id | Answered as "not found", so ids cannot be probed | C |
@@ -90,14 +90,14 @@ Times are Cairo times. Error codes are listed in `00-INDEX.md` §7.
 | 60 | "Nystatin" looks like a statin | Names are matched to ingredients, not by ending | T `ai-safety` |
 | 61 | An NSAID for a patient with kidney disease | Condition alert | T `ai-rag-engine` |
 | 62 | A current medicine cannot be mapped to an ingredient | The result says "partial" instead of "safe" | T `ai-safety` |
-| 63 | The safety check is unavailable | The doctor must attest a manual review before signing | C |
+| 63 | The safety check is unavailable, or its request fails | If the engine is down, the doctor must attest a manual review. If the request itself fails, signing is blocked with a retry; the screen never says "no alerts" | T `rx-check-failure` |
 | 64 | The doctor signs over a major alert | A reason and a typed explanation are required and stored with the prescription | T `security-hardening-150` |
 | 65 | The browser skips the safety check and calls the API directly | The server runs the check again when issuing | C |
 | 66 | The interaction table itself is incomplete | It covers 16 class rules and the seeded pairs, and needs a clinical pharmacist's review | GAP |
 | 67 | The dose is far above the usual maximum | Not checked; there is no dose-range table | GAP |
 | 68 | The patient is a child and needs weight-based dosing | Not calculated; the doctor decides | GAP |
 | 69 | The patient is pregnant | Recognised from ICD-10 codes for the assistant only; there is no pregnancy check at prescribing | GAP |
-| 70 | The patient withdraws access during the visit | Prescribing, editing and diagnosing stop at once | T `access-control` |
+| 70 | The patient withdraws access during the visit, and the doctor holds two permissions | Every permission of that doctor ends; prescribing, editing and diagnosing stop at once | T `revoke-access`, `access-control` |
 | 71 | A doctor runs a safety check on a stranger | `403`; the check itself needs access | T `access-control` |
 | 72 | The doctor double-clicks "Sign" | One idempotency key per draft, so one prescription | T `idempotency-and-errors`, `rx-store` |
 | 73 | The network drops after signing | The retry returns the first answer | T `idempotency-and-errors` |
@@ -254,7 +254,7 @@ Times are Cairo times. Error codes are listed in `00-INDEX.md` §7.
 | 194 | The answer to a payment-like action is lost | The same key returns the first answer for 24 hours | T `idempotency-and-errors` |
 | 195 | Redis is down | Limits continue in memory; steps that need a one-time code fail closed | C |
 | 196 | Several API servers run without Redis | One-time codes and limits would be per server. Production needs Redis | GAP |
-| 197 | The encryption key is missing at start | The service reports "not ready" and names the setting, never its value | T `crypto-readiness` |
+| 197 | The encryption key is missing at start, or one record was written with another key | The service reports "not ready" and names the setting, never its value. An unreadable allergy becomes a warning to the prescriber, not an error or silence | T `crypto-readiness`, `unreadable-records` |
 | 198 | An old mobile version calls the API | `426`, with a request to update | T `health` |
 | 199 | A push token is no longer valid | Removed after the first failure | T `notifier` |
 | 200 | The phone is 320 px wide, or text is enlarged to 130% | Layouts wrap. No sideways scrolling at 390, 768 or 1440 px on any portal; 320 px was not measured in the browser | B `portals-audit`, T `security_hardening_150_test` |

@@ -7,6 +7,9 @@
 > verbatim. If you need a new name, add it here first (PR to `docs/00-INDEX.md`,
 > reviewed by the Security Lead + Database Engineer), then use it.
 
+> **Read this first.** Sections 2–10 come from the original design (Supabase/PostgreSQL, a Python AI service). The system was built on Firestore with
+> the AI inside the API. **Section 11 lists the names used by the running code and wins over the rest**, together with `ARCHITECTURE.md`.
+
 ---
 
 ## 1. Document Map
@@ -26,6 +29,11 @@
 | R7 | `role-07-ui-ux.md` | UI/UX Designer | Web, Mobile |
 | A1 | `ANTIGRAVITY-RULES.md` | Tech Lead | Antigravity agent + everyone |
 | A2 | `ANTIGRAVITY-STAGES.md` | Tech Lead | Antigravity agent + everyone |
+| AR | `ARCHITECTURE.md` | Tech Lead | Everyone: the system as built |
+| HO | `HANDOFF.md` | Tech Lead | Everyone: state, tests, limits, defence |
+| CL | `COMPLIANCE_AND_LICENSING.md` | Security Lead | Everyone |
+| E2 | `EDGE_CASES_200.md` | QA | Everyone |
+| U2 | `USER_STORIES_200.md` | Tech Lead + UI/UX | Everyone |
 
 ### Suggested allocation of the 8 team members
 
@@ -336,3 +344,73 @@ All errors use RFC 9457 Problem Details with an extra `code` field (see `03 §2.
 | **Blind index** | `HMAC-SHA256(BLIND_INDEX_KEY, normalised_value)` used to search encrypted identifiers |
 | **AAL2** | Supabase Authenticator Assurance Level 2 (password + TOTP) |
 | **Grant** | Row in `app.access_grants` allowing a practitioner to read/write a patient's record |
+
+---
+
+## 11. Names in the running code
+
+**Permissions** (32, `backend-api/src/security/permissions.ts`). New since section 4.2: `appointment:manage:self`,
+`appointment:manage:clinic`, `medication:manage:self`.
+
+**Firestore collections** (42, `COLLECTIONS` in `backend-api/src/firebase/firestore-types.ts`):
+
+```
+users  patients  doctors  pharmacists  paramedics  practitioners  facilities  practitioner_facilities
+medical_records  encounters  prescriptions  prescription_items  dispensations  biometric_templates
+access_grants  share_codes  emergency_sessions  emergency_contacts  drug_reference  drug_interactions
+icd10_reference  allergens_reference  specialties_reference  idempotency_keys  outbox_events  security_flags
+pending_approvals  verify_sessions  dispense_leases  assistant_sessions  ai_cache  ai_usage_metrics  devices
+passkeys  consents  doctor_schedules  appointments  booking_locks  medication_schedules  dose_logs
+system_logs  audit_meta
+```
+
+**Error codes missing from section 7** (`packages/contracts/src/errors.ts`):
+
+```
+APPT_SLOT_TAKEN  APPT_PATIENT_CONFLICT  APPT_NOT_AVAILABLE  APPT_LIMIT_REACHED  APPT_STATE_INVALID
+```
+
+**Audit actions** (68):
+
+```
+ACCESS_DENIED  ACCESS_GRANT_CREATED  ACCESS_GRANT_REVOKED  ACCOUNT_REGISTERED  ADMIN_USER_INVITED
+ADMIN_USER_STATUS_CHANGED  AI_VISION_ANALYZED  ALLERGY_ADDED  ALLERGY_REMOVED  ALLERGY_VERIFIED
+APPOINTMENT_BOOKED  APPOINTMENT_CANCELLED  APPOINTMENT_DAY_READ  APPOINTMENT_RESCHEDULED
+APPOINTMENT_STATUS_CHANGED  ASSISTANT_RED_FLAG  ASSISTANT_SESSION_CREATED  AUDIT_LOG_EXPORTED  AUTH_LOGOUT
+BIO_LIVENESS_FAILED  CONDITION_ADDED  CONDITION_UPDATED  CONSENT_UPDATED  CRITICAL_INFO_UPDATED
+DEVICE_REGISTERED  DEVICE_REVOKED  DIAGNOSIS_ADDED  DOCTOR_SCHEDULE_UPDATED  EMERGENCY_CONTACTS_READ
+EMERGENCY_CONTACT_CHANGED  EMERGENCY_IDENTIFY_FAILED  EMERGENCY_PROFILE_READ  EMERGENCY_SESSION_CLOSED
+EMERGENCY_SESSION_EXTENDED  EMERGENCY_SESSION_OPENED  EMERGENCY_SESSION_REVIEWED  ENCOUNTER_ADDENDUM_ADDED
+ENCOUNTER_CREATED  ENCOUNTER_ENTERED_IN_ERROR  ENCOUNTER_UPDATED  ENCOUNTER_VISIBILITY_CHANGED
+FACE_ENROLLED  FACE_IDENTIFY_ATTEMPT  FACE_TEMPLATES_DELETED  FACE_VERIFY_ATTEMPT  LICENSE_STATUS_UPDATED
+MEDICATION_SCHEDULE_CREATED  MEDICATION_SCHEDULE_DELETED  MEDICATION_SCHEDULE_UPDATED  OFFLINE_CARD_VIEWED
+PASSKEY_ADDED  PASSKEY_REMOVED  PATIENT_HISTORY_READ  PATIENT_ONBOARDED  PATIENT_RECORD_READ
+PROFILE_UPDATED  ROLE_CHANGE_APPROVED  ROLE_CHANGE_REQUESTED  RX_CANCELLED  RX_DISPENSED  RX_FRAUD_REPORTED
+RX_ISSUED  RX_TAMPER_DETECTED  RX_VERIFIED  RX_VIEWED  SHARE_CODE_CREATED  SHARE_CODE_REDEEMED
+STEP_UP_VERIFIED
+```
+
+**Consent types:** `terms_of_service`, `biometric_face`, `emergency_contacts_share`, `ai_assistant`, `ai_vision`.
+
+**Settings:** `env.example` is the list. These replace the `SUPABASE_*`, `DATABASE_*`, `AI_SERVICE_*`, `INTERNAL_JWT_*`, `FACE_TRANSFORM_*` and `LLM_*` names of section 8:
+`FIREBASE_*`, `UPSTASH_REDIS_REST_*`, `GEMINI_*`, `GROQ_*`, `BIOMETRIC_TRANSFORM_*`, `AI_DAILY_LIMIT_*`, `STAFF_MFA_REQUIRED`,
+`RX_SIGNING_PREVIOUS_PUBLIC_KEYS`, `EMERGENCY_CARD_SIGNING_PREVIOUS_PUBLIC_KEYS`, `ONNXRUNTIME_NODE_INSTALL`.
+
+**Decisions that changed:** SD-03 and SD-08: faces use YuNet and SFace (128 numbers) inside the API. SD-04 stands, inside Firestore.
+SD-05: the rule tables were written by the team; DDInter was not imported. SD-07: the database refuses all clients through Firestore rules.
+SD-09: no Kysely.
+
+**Times and limits in the code**
+
+| Name | Value |
+|---|---|
+| Share code | 6 digits, 15 min, once; 5 wrong tries block for 15 min |
+| Record access opened by a booked visit | 24 h from the start of the visit |
+| Pickup code | 10 min, once; the pharmacist's check lasts 15 min |
+| Emergency session | 60 min, one extension of 30 min |
+| National ID search | 20 an hour, then a 10 min pause |
+| Face match candidate | 120 s |
+| Booking | 30 min to 60 days ahead; 5 open visits per patient; reminder 2 h before |
+| Dose | "Missed" after 4 h; reminders more than 1 h late are skipped |
+| AI a day | 25 messages, 8 photos, 60 for a doctor, 40 for a pharmacist |
+| All requests | 300 a minute per user |
