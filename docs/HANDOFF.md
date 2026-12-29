@@ -55,7 +55,7 @@ Branch: `worktree-production-hardening`. Updated 29 December 2026.
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | 324 passed |
+| API | `npm test -w backend-api` | 326 passed |
 | Web components | `npm test -w web-admin` | 84 passed |
 | Mobile | `flutter test` in `mobile-app` | 97 passed, analyzer clean |
 | Browser, on a running system | `npx playwright test` in `web-admin` | 45 passed: every role, on desktop, tablet and phone sizes |

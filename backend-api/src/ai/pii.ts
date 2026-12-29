@@ -8,7 +8,8 @@ const SEP = '[\\s.\\-]?';
 const PHONE_RE = new RegExp(`(?<!\\d)(?:(?:\\+|00)?20${SEP}|0)?1[0125](?:${SEP}\\d){8}(?!\\d)`, 'g');
 const LANDLINE_RE = /(?<!\d)0(?:2|3|[4-9]\d)[\s-]?\d{7,8}(?!\d)/g;
 const ID_LIKE_RE = new RegExp(`(?<!\\d)[23](?:${SEP}\\d){13}(?!\\d)`, 'g');
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+// Takes the whole word and checks it in code: one pattern for the full address is slow on hostile input.
+const EMAIL_WORD_RE = /[A-Za-z0-9._%+@-]+/g;
 const IBAN_RE = /\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/g;
 const MRN_RE = /\b(?:SH-[0-9A-Z]{8}|RX-\d{4}-\d{4,})\b/gi;
 const LONG_DIGITS_RE = /(?<!\d)\d{9,}(?!\d)/g;
@@ -20,6 +21,11 @@ function toLatinDigits(input: string): string {
   return input
     .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
     .replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)));
+}
+
+function hideEmail(word: string): string {
+  const at = word.indexOf('@');
+  return at > 0 && word.includes('.', at + 2) ? '[EMAIL]' : word;
 }
 
 /** Century + YYMMDD: tells a spaced-out National ID apart from a list of sugar readings. */
@@ -41,7 +47,7 @@ function namePattern(name: string): RegExp {
 
 export function scrubPii(input: string, knownNames: readonly string[] = []): string {
   let out = toLatinDigits(input)
-    .replace(EMAIL_RE, '[EMAIL]')
+    .replace(EMAIL_WORD_RE, hideEmail)
     .replace(MRN_RE, '[RECORD_ID]')
     .replace(ID_LIKE_RE, (m) => (looksLikeNationalId(m) ? '[NATIONAL_ID]' : m))
     .replace(PHONE_RE, '[PHONE]')
