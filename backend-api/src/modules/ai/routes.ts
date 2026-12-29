@@ -19,6 +19,7 @@ import {
 import { consumeAiQuota } from '../../ai/quota-guard.js';
 import { generateSoapFromTranscript } from '../../ai/scribe/soap-scribe.js';
 import { runSmartSearch } from '../../ai/search/smart-search.js';
+import { scrubPii } from '../../ai/pii.js';
 import { getAiTelemetrySummary } from '../../ai/telemetry.js';
 import {
   analyzeLabReportImage,
@@ -44,6 +45,7 @@ import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { AppError } from '../../shared/errors.js';
+import { loadCriticalInfo } from '../patients/shared.js';
 
 const uploadVision = multer({
   storage: multer.memoryStorage(),
@@ -125,37 +127,36 @@ export function aiRoutes(deps: AppDeps): Router {
           .map((d) => d.data() as MedicalRecordDoc)
           .filter((r) => r.visibility !== 'restricted');
 
-        const allergies = records
-          .filter((r) => r.kind === 'allergy' && r.status !== 'refuted' && r.status !== 'resolved')
-          .map((r) => ({
-            name: r.allergen_code ?? 'Allergy',
-            severity: r.severity ?? 'moderate',
-          }));
-
+        // Same names and same "current" rules as the chart, so the summary cannot disagree with it.
+        const critical = await loadCriticalInfo(db, deps, patientId);
+        const allergies = critical.allergies.map((a) => ({
+          name: a.allergen?.name[locale] ?? (a.free_text ? scrubPii(a.free_text) : 'Allergy'),
+          severity: a.severity,
+        }));
+        const medications = critical.current_medications.map((m) => ({
+          name: m.drug.display,
+          dosage: null,
+          status: 'active',
+        }));
         const conditions = records
           .filter((r) => r.kind === 'condition')
           .map((r) => ({
-            name: r.icd10_code ?? 'Condition',
+            name:
+              (locale === 'ar' ? r.condition_name_ar : null) ?? r.condition_name_en ?? r.icd10_code ?? 'Condition',
             icd10: r.icd10_code ?? null,
-            status: r.status ?? 'active',
-          }));
-
-        const medications = records
-          .filter((r) => r.kind === 'medication')
-          .map((r) => ({
-            name: r.drug_id ?? 'Medication',
-            dosage: null,
             status: r.status ?? 'active',
           }));
 
         const encSnap = await db
           .collection(COLLECTIONS.encounters)
           .where('patient_id', '==', patientId)
-          .limit(6)
+          .orderBy('started_at', 'desc')
+          .limit(20)
           .get();
         const recentEncounters = encSnap.docs
           .map((d) => d.data() as EncounterDoc)
           .filter((e) => e.visibility !== 'restricted' && e.status !== 'entered_in_error')
+          .slice(0, 6)
           .map((e) => ({
             date: (e.started_at ?? '').slice(0, 10),
             summary: `${e.encounter_type} (${e.status})`,
