@@ -13,6 +13,9 @@ services:
         value: "24"
       - key: NODE_ENV
         value: production
+      # The face models run on the CPU build that ships in the package; skip the GPU download.
+      - key: ONNXRUNTIME_NODE_INSTALL
+        value: skip
       - key: APP_ENV
         value: production
       - key: PORT

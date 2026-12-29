@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # onnxruntime-node ships its CPU build; skip the GPU download.
+  ONNXRUNTIME_NODE_INSTALL: skip
+
 jobs:
   node:
     name: Node (lint, typecheck, test, build)

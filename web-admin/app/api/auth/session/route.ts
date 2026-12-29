@@ -7,7 +7,23 @@ const SessionBodySchema = z.object({
   idToken: z.string().min(20),
 });
 
+/** Another site must not be able to sign this browser into an account of its choice, or out of one. */
+function isCrossSite(request: Request): boolean {
+  const site = request.headers.get('sec-fetch-site');
+  if (site) return site !== 'same-origin';
+  const origin = request.headers.get('origin');
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== request.headers.get('host');
+  } catch {
+    return true;
+  }
+}
+
+const crossSiteResponse = () => NextResponse.json({ error: 'Cross-site request refused' }, { status: 403 });
+
 export async function POST(request: Request) {
+  if (isCrossSite(request)) return crossSiteResponse();
   const body = SessionBodySchema.safeParse(await request.json().catch(() => ({})));
   if (!body.success) {
     return NextResponse.json({ error: 'Invalid token payload' }, { status: 400 });
@@ -38,7 +54,8 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true });
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
+  if (isCrossSite(request)) return crossSiteResponse();
   const store = await cookies();
   store.delete('sh_id_token');
   return NextResponse.json({ ok: true });
