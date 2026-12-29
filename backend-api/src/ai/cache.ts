@@ -68,7 +68,10 @@ export class TwoTierAiCache {
     value: T,
     opts?: { ttlSeconds?: number | null; feature?: string },
   ): Promise<void> {
-    const ttlSeconds = opts?.ttlSeconds;
+    // A reply made while the AI was down must not outlive the outage, so it is kept for a minute only.
+    const isFallback =
+      (value as { provider?: unknown } | null)?.provider === 'deterministic_fallback';
+    const ttlSeconds = isFallback ? 60 : opts?.ttlSeconds;
     const expiresAtMs =
       ttlSeconds !== undefined && ttlSeconds !== null
         ? Date.now() + ttlSeconds * 1000
@@ -76,7 +79,7 @@ export class TwoTierAiCache {
 
     this.setMemory(key, value, expiresAtMs);
 
-    if (this.db) {
+    if (this.db && !isFallback) {
       try {
         await this.db.collection(COLLECTIONS.aiCache).doc(key).set({
           feature: opts?.feature ?? 'generic',

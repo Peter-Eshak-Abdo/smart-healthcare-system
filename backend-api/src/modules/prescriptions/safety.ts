@@ -1,6 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
 import { getKnowledgeBase } from '../../ai/rag/retriever.js';
+import { aad } from '../../security/crypto/field-cipher.js';
 import {
   COLLECTIONS,
   type DrugReferenceDoc,
@@ -47,9 +48,7 @@ async function toEngineDrugId(db: Firestore, drugId: string, cache: Map<string, 
     if (snap.exists) {
       const d = snap.data() as DrugReferenceDoc;
       resolved =
-        kb.findDrugByQuery(d.brand_name)?.id ??
-        kb.findDrugByQuery(`${d.brand_name}`.replace(/\s*\d+\s*mg$/i, ''))?.id ??
-        kb.findDrugByQuery(d.generic_name)?.id;
+        kb.findDrugByQuery(d.brand_name)?.id ?? kb.findDrugByQuery(d.generic_name)?.id;
     }
   }
   const out = resolved ?? drugId;
@@ -59,7 +58,7 @@ async function toEngineDrugId(db: Firestore, drugId: string, cache: Map<string, 
 
 export async function runClinicalSafetyCheck(
   db: Firestore,
-  deps: Pick<AppDeps, 'aiClient'>,
+  deps: Pick<AppDeps, 'aiClient' | 'fieldCipher'>,
   input: {
     patientId: string;
     doctorId: string;
@@ -106,6 +105,12 @@ export async function runClinicalSafetyCheck(
       allergen_type: r.allergen_type ?? ('other' as const),
       allergen_code: r.allergen_code ?? null,
       free_text_present: Boolean(r.allergen_free_text_enc),
+      allergen_text: r.allergen_free_text_enc
+        ? deps.fieldCipher.decrypt(
+            r.allergen_free_text_enc,
+            aad('medical_records', 'allergen_free_text_enc', r.id),
+          )
+        : null,
       severity: r.severity ?? ('moderate' as const),
     }));
 

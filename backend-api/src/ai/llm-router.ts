@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { request as undiciRequest } from 'undici';
 import type { z } from 'zod';
 import type { AppEnv } from '../config/env.js';
@@ -68,6 +68,17 @@ export function parseGeminiKeyPool(
   return Array.from(keys);
 }
 
+/** Models the providers have shut down (checked 2026-12-29). Old deployment settings keep working. */
+const RETIRED_MODELS: Record<string, string> = {
+  'gemini-2.0-flash-lite': 'gemini-3.5-flash-lite',
+  'gemini-2.0-flash': 'gemini-3.6-flash',
+  'gemini-2.5-flash-lite': 'gemini-3.5-flash-lite',
+  'gemini-2.5-flash': 'gemini-3.6-flash',
+  'llama-3.1-8b-instant': 'openai/gpt-oss-20b',
+  'llama-3.3-70b-versatile': 'openai/gpt-oss-120b',
+};
+const currentModel = (id: string): string => RETIRED_MODELS[id] ?? id;
+
 function isRateLimitError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED') || msg.toLowerCase().includes('quota');
@@ -99,14 +110,19 @@ export class LlmRouter {
   ) {
     this.geminiKeys = parseGeminiKeyPool(env);
     this.tier1GeminiModels = Array.from(
-      new Set([env.GEMINI_TIER1_MODEL || 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.5-flash']),
+      new Set([currentModel(env.GEMINI_TIER1_MODEL || 'gemini-3.5-flash-lite'), 'gemini-3.1-flash-lite']),
     );
     this.tier2GeminiModels = Array.from(
-      new Set([env.GEMINI_TIER2_MODEL || env.GEMINI_MODEL || 'gemini-2.5-flash', 'gemini-2.5-flash-lite']),
+      new Set([
+        currentModel(env.GEMINI_TIER2_MODEL || env.GEMINI_MODEL || 'gemini-3.6-flash'),
+        'gemini-3.5-flash-lite',
+      ]),
     );
     this.groqApiKey = env.GROQ_API_KEY;
-    this.groqTier1Model = env.GROQ_TIER1_MODEL || 'llama-3.1-8b-instant';
-    this.groqTier2Model = env.GROQ_TIER2_MODEL || env.GROQ_MODEL || 'llama-3.3-70b-versatile';
+    this.groqTier1Model = currentModel(env.GROQ_TIER1_MODEL || 'openai/gpt-oss-20b');
+    this.groqTier2Model = currentModel(
+      env.GROQ_TIER2_MODEL || env.GROQ_MODEL || 'openai/gpt-oss-120b',
+    );
   }
 
   hasLiveProvider(): boolean {
@@ -116,7 +132,8 @@ export class LlmRouter {
   async generateStructured<T>(opts: LlmGenerateOptions<T>): Promise<LlmRouterResult<T>> {
     const tier = opts.tier ?? 'tier1';
     const temperature = opts.temperature ?? 0.2;
-    const maxTokens = opts.maxTokens ?? (tier === 'tier1' ? 300 : 400);
+    // Hidden reasoning counts towards the limit, and a cut-off JSON reply is useless.
+    const maxTokens = Math.max(opts.maxTokens ?? 0, 900);
     const timeoutMs = opts.timeoutMs ?? 8_000;
 
     const inputText = `${opts.systemPrompt}\n${opts.messages.map((m) => m.content).join('\n')}`;
@@ -241,6 +258,8 @@ export class LlmRouter {
             temperature,
             maxOutputTokens: maxTokens,
             responseMimeType: 'application/json',
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+            abortSignal: controller.signal,
           },
         }),
         new Promise<never>((_resolve, reject) => {
@@ -276,6 +295,7 @@ export class LlmRouter {
         model,
         temperature,
         max_tokens: maxTokens,
+        ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: systemPrompt },

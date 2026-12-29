@@ -1,14 +1,20 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { z } from 'zod';
 import type { AppEnv } from '../../config/env.js';
 import type {
   ClinicalCheckInput,
   InternalClinicalCheckResponse,
 } from '../../integrations/ai-client.js';
-import { buildAiCacheKey, getAiCache } from '../cache.js';
-import { LlmRouter } from '../llm-router.js';
-import { getKnowledgeBase, type DrugDatasetEntry } from '../rag/retriever.js';
+import { getKnowledgeBase, normalizeText, type DrugDatasetEntry } from '../rag/retriever.js';
 import { recordAiTelemetry } from '../telemetry.js';
+import {
+  ALLERGY_CLASSES,
+  DUPLICATE_CLASSES,
+  allergenCodesFromText,
+  canonicalIngredient,
+  classesOfIngredient,
+  findClassInteractions,
+  labelOfCode,
+} from './drug-classes.js';
 
 type AlertSeverity = 'minor' | 'moderate' | 'major' | 'contraindicated';
 type ClinicalAlert = InternalClinicalCheckResponse['alerts'][number];
@@ -19,18 +25,6 @@ const SEVERITY_RANK: Record<AlertSeverity, number> = {
   moderate: 2,
   minor: 1,
 };
-
-const LlmSafetyEnrichmentSchema = z.object({
-  enrichments: z
-    .array(
-      z.object({
-        alert_key: z.string(),
-        management_ar: z.string(),
-        management_en: z.string(),
-      }),
-    )
-    .default([]),
-});
 
 function mergeAlert(bucket: Map<string, ClinicalAlert>, candidate: ClinicalAlert): void {
   const existing = bucket.get(candidate.alert_key);
@@ -56,367 +50,316 @@ function resolveDrugFromKb(drugIdOrName: string): DrugDatasetEntry | undefined {
   return getKnowledgeBase().findDrugByQuery(drugIdOrName);
 }
 
+type Severity = ClinicalCheckInput['allergies'][number]['severity'];
+
+const isSevere = (s: Severity) => s === 'severe' || s === 'anaphylaxis';
+
+const SEVERITY_AR: Record<Severity, string> = {
+  mild: 'خفيفة',
+  moderate: 'متوسطة',
+  severe: 'شديدة',
+  anaphylaxis: 'صدمة تحسسية',
+};
+
+/** Groups of creams, drops and supplements where the same ingredient twice is not a dose problem. */
+const LOW_RISK_GROUPS = new Set([
+  'CLS-DERMATOLOGY', 'CLS-VITAMINS-NEURO', 'CLS-OPHTHALMOLOGY', 'CLS-GASTROINTESTINAL', 'CLS-PEDIATRIC', 'CLS-RESPIRATORY',
+]);
+
 /**
- * Pillar 1.2: Zero-Token Local-First Clinical Safety Engine.
- * Runs deterministic DDI, Drug-Allergy, Cross-Reactivity, Duplicate Therapy, and Condition checks
- * with 0 LLM tokens. Only invokes Tier 1 LLM when `includeAiExplanation` is explicitly requested
- * AND not already cached globally.
+ * Deterministic medication safety: interactions, allergies, duplicates and conditions. No LLM takes
+ * part, not even to word the advice (SD-05). Anything the engine cannot check is reported as
+ * `partial` or as an explicit alert, never silently skipped.
  */
 export async function runDynamicClinicalSafety(
-  env: Partial<
-    Pick<
-      AppEnv,
-      | 'GEMINI_API_KEY'
-      | 'GEMINI_API_KEYS'
-      | 'GEMINI_MODEL'
-      | 'GEMINI_TIER1_MODEL'
-      | 'GROQ_API_KEY'
-      | 'GROQ_MODEL'
-      | 'GROQ_TIER1_MODEL'
-    >
-  >,
-  input: ClinicalCheckInput & {
-    includeAiExplanation?: boolean;
-    db?: Firestore | null;
-    role?: string;
-  },
+  _env: Partial<AppEnv>,
+  input: ClinicalCheckInput & { db?: Firestore | null; role?: string },
 ): Promise<InternalClinicalCheckResponse> {
   const t0 = Date.now();
   const kb = getKnowledgeBase();
   const alerts = new Map<string, ClinicalAlert>();
-  const unmapped: string[] = [];
+  const add = (alert: Omit<ClinicalAlert, 'related_keys' | 'from_restricted_record'> & Partial<ClinicalAlert>) =>
+    mergeAlert(alerts, { related_keys: [], from_restricted_record: false, ...alert });
 
-  const proposedResolved = input.proposed.map((p) => {
-    const drug = resolveDrugFromKb(p.drug_id);
-    if (!drug) unmapped.push(p.drug_id);
-    return { key: p.key, drug_id: p.drug_id, drug };
+  const proposed = input.proposed.map((p) => ({ ...p, drug: resolveDrugFromKb(p.drug_id) }));
+  const current = input.current.map((c) => ({ ...c, drug: resolveDrugFromKb(c.drug_id) }));
+  const unmapped = [...proposed, ...current].filter((d) => !d.drug).map((d) => d.drug_id);
+
+  const checkInteractions = (
+    d1: DrugDatasetEntry,
+    d2: DrugDatasetEntry,
+    keys: Pick<ClinicalAlert, 'item_keys' | 'related_keys' | 'from_restricted_record'>,
+  ) => {
+    for (const a of d1.active_ingredients) {
+      for (const b of d2.active_ingredients) {
+        if (a === b) continue;
+        const alertKey = `DD:${[a, b].sort().join(':')}`;
+        const title = {
+          en: `Drug interaction (${d1.generic_name} + ${d2.generic_name})`,
+          ar: `تداخل دوائي (${d1.generic_name_ar} + ${d2.generic_name_ar})`,
+        };
+        const exact = kb.ddiRules.filter(
+          (r) =>
+            (r.ingredient_a === a && r.ingredient_b === b) || (r.ingredient_a === b && r.ingredient_b === a),
+        );
+        for (const r of exact) {
+          add({
+            alert_key: alertKey,
+            type: 'drug_drug',
+            severity: r.severity,
+            ...keys,
+            rule_id: r.rule_id,
+            title,
+            message: { en: r.mechanism_en, ar: r.mechanism_ar },
+            management: {
+              en: `${r.management_en}${r.alternatives_en.length ? ` Alternatives: ${r.alternatives_en.join(', ')}.` : ''}`,
+              ar: `${r.management_ar}${r.alternatives_ar.length ? ` البدائل المقترحة: ${r.alternatives_ar.join('، ')}.` : ''}`,
+            },
+            source: 'rules:ingredient-pair',
+          });
+        }
+        if (exact.length > 0) continue;
+        for (const r of findClassInteractions(a, b)) {
+          add({
+            alert_key: alertKey,
+            type: 'drug_drug',
+            severity: r.severity,
+            ...keys,
+            rule_id: r.id,
+            title,
+            message: r.message,
+            management: r.management,
+            source: 'rules:class-pair',
+          });
+        }
+      }
+    }
+  };
+
+  const checkDuplicates = (
+    d1: DrugDatasetEntry,
+    d2: DrugDatasetEntry,
+    keys: Pick<ClinicalAlert, 'item_keys' | 'related_keys' | 'from_restricted_record'>,
+    withCurrent: boolean,
+  ) => {
+    const lowRisk = [d1, d2].some((d) => d.drug_classes.every((c) => LOW_RISK_GROUPS.has(c)));
+    const shared = lowRisk ? [] : d1.active_ingredients.filter((i) => d2.active_ingredients.includes(i));
+    // Prescribing the medicine a patient already takes is usually a renewal: say so, don't block it.
+    const renewal = withCurrent && d1.id === d2.id;
+    for (const ing of shared) {
+      const name = labelOfCode(ing);
+      add({
+        alert_key: `DUP:${ing}`,
+        type: 'duplicate_therapy',
+        severity: renewal ? 'moderate' : 'major',
+        ...keys,
+        rule_id: 'DUP-INGREDIENT',
+        title: { en: `Same active ingredient twice (${name.en})`, ar: `نفس المادة الفعالة مرتين (${name.ar})` },
+        message: renewal
+          ? { en: 'The patient already takes this medicine.', ar: 'المريض بياخد الدواء ده حالياً.' }
+          : { en: 'Taking both adds up to a higher dose.', ar: 'أخد الاتنين مع بعض بيزود الجرعة الكلية.' },
+        management: renewal
+          ? { en: 'Fine as a renewal; make sure the courses do not overlap.', ar: 'مقبول كتجديد؛ تأكد إن المدد مش متداخلة.' }
+          : { en: 'Keep one product, or replace the current one.', ar: 'اكتفِ بمنتج واحد أو استبدل الحالي.' },
+        source: 'rules:duplicate-ingredient',
+      });
+    }
+    if (shared.length > 0) return;
+    for (const cls of d1.drug_classes) {
+      if (!DUPLICATE_CLASSES.has(cls) || !d2.drug_classes.includes(cls)) continue;
+      const name = labelOfCode(cls);
+      add({
+        alert_key: `DUP:${cls}`,
+        type: 'duplicate_therapy',
+        severity: 'major',
+        ...keys,
+        rule_id: `DUP-${cls}`,
+        title: { en: `Duplicate therapy (${name.en})`, ar: `تكرار دوائي من نفس المجموعة (${name.ar})` },
+        message: withCurrent
+          ? { en: `The patient already takes a medicine from this class.`, ar: 'المريض بياخد حالياً دواء من نفس المجموعة.' }
+          : { en: 'Two prescribed items belong to the same class.', ar: 'صنفين في الروشتة من نفس المجموعة الدوائية.' },
+        management: {
+          en: 'Keep only one agent from this class unless clinically justified.',
+          ar: 'يفضل الاكتفاء بدواء واحد فقط من نفس المجموعة.',
+        },
+        source: 'rules:duplicate-class',
+      });
+    }
+  };
+
+  const allergies = input.allergies.map((al) => {
+    const text = normalizeText(al.allergen_text ?? '');
+    const code = al.allergen_code?.toUpperCase() ?? '';
+    const codes = /^(CLS|ING)-/.test(code)
+      ? [code.startsWith('ING-') ? canonicalIngredient(code) : code]
+      : allergenCodesFromText(text || normalizeText(code), resolveDrugFromKb);
+    return { ...al, codes };
   });
 
-  const currentResolved = input.current.map((c) => ({
-    key: c.key,
-    drug_id: c.drug_id,
-    from_restricted_record: c.from_restricted_record,
-    drug: resolveDrugFromKb(c.drug_id),
-  }));
+  for (const [i, p] of proposed.entries()) {
+    if (!p.drug) continue;
+    const drug = p.drug;
 
-  const findDdi = (ingA: string, ingB: string) =>
-    kb.ddiRules.filter(
-      (r) =>
-        (r.ingredient_a === ingA && r.ingredient_b === ingB) ||
-        (r.ingredient_a === ingB && r.ingredient_b === ingA),
-    );
-
-  // 1. Drug-Drug & Duplicate Therapy
-  for (let i = 0; i < proposedResolved.length; i += 1) {
-    const p1 = proposedResolved[i]!;
-    const ings1 = p1.drug?.active_ingredients ?? [];
-
-    for (let j = i + 1; j < proposedResolved.length; j += 1) {
-      const p2 = proposedResolved[j]!;
-      const ings2 = p2.drug?.active_ingredients ?? [];
-      for (const a of ings1) {
-        for (const b of ings2) {
-          if (a === b) continue;
-          for (const rule of findDdi(a, b)) {
-            const pair = [a, b].sort();
-            mergeAlert(alerts, {
-              alert_key: `DD:${pair[0]}:${pair[1]}`,
-              type: 'drug_drug',
-              severity: rule.severity,
-              item_keys: [p1.key, p2.key],
-              related_keys: [],
-              rule_id: rule.rule_id,
-              title: {
-                en: `Drug Interaction (${p1.drug?.generic_name ?? a} + ${p2.drug?.generic_name ?? b})`,
-                ar: `تداخل دوائي (${p1.drug?.generic_name_ar ?? a} + ${p2.drug?.generic_name_ar ?? b})`,
-              },
-              message: { en: rule.mechanism_en, ar: rule.mechanism_ar },
-              management: {
-                en: `${rule.management_en}${rule.alternatives_en.length ? ` Alternatives: ${rule.alternatives_en.join(', ')}.` : ''}`,
-                ar: `${rule.management_ar}${rule.alternatives_ar.length ? ` البدائل المقترحة: ${rule.alternatives_ar.join('، ')}.` : ''}`,
-              },
-              source: 'rag:ddi-dataset',
-              from_restricted_record: false,
-            });
-          }
-        }
-      }
-
-      const cls1 = p1.drug?.drug_classes ?? [];
-      const cls2 = p2.drug?.drug_classes ?? [];
-      for (const c of cls1) {
-        if (cls2.includes(c)) {
-          mergeAlert(alerts, {
-            alert_key: `DUP:${c}`,
-            type: 'duplicate_therapy',
-            severity: 'major',
-            item_keys: [p1.key, p2.key],
-            related_keys: [],
-            rule_id: `DUP-${c}`,
-            title: {
-              en: `Duplicate Therapy (${c})`,
-              ar: `تكرار دوائي من نفس المجموعة (${c})`,
-            },
-            message: {
-              en: `Two prescribed items belong to the same therapeutic class (${c}).`,
-              ar: `يوجد صنفان في الروشتة ينتميان لنفس المجموعة الدوائية (${c}).`,
-            },
-            management: {
-              en: 'Keep only one agent from this class unless clinically justified.',
-              ar: 'يفضل الاكتفاء بدواء واحد فقط من نفس المجموعة.',
-            },
-            source: 'rag:duplicate-class',
-            from_restricted_record: false,
-          });
-        }
-      }
+    for (const other of proposed.slice(i + 1)) {
+      if (!other.drug) continue;
+      const keys = { item_keys: [p.key, other.key], related_keys: [], from_restricted_record: false };
+      checkInteractions(drug, other.drug, keys);
+      checkDuplicates(drug, other.drug, keys, false);
+    }
+    for (const cur of current) {
+      if (!cur.drug) continue;
+      const keys = {
+        item_keys: [p.key],
+        related_keys: [cur.key],
+        from_restricted_record: cur.from_restricted_record,
+      };
+      checkInteractions(drug, cur.drug, keys);
+      checkDuplicates(drug, cur.drug, keys, true);
     }
 
-    for (const cur of currentResolved) {
-      const ings2 = cur.drug?.active_ingredients ?? [];
-      for (const a of ings1) {
-        for (const b of ings2) {
-          if (a === b) continue;
-          for (const rule of findDdi(a, b)) {
-            const pair = [a, b].sort();
-            mergeAlert(alerts, {
-              alert_key: `DD:${pair[0]}:${pair[1]}`,
-              type: 'drug_drug',
-              severity: rule.severity,
-              item_keys: [p1.key],
-              related_keys: [cur.key],
-              rule_id: rule.rule_id,
-              title: {
-                en: `Interaction with Active Medication (${p1.drug?.generic_name ?? a} + ${cur.drug?.generic_name ?? b})`,
-                ar: `تداخل مع دواء حالي (${p1.drug?.generic_name_ar ?? a} + ${cur.drug?.generic_name_ar ?? b})`,
-              },
-              message: { en: rule.mechanism_en, ar: rule.mechanism_ar },
-              management: { en: rule.management_en, ar: rule.management_ar },
-              source: 'rag:ddi-dataset',
-              from_restricted_record: cur.from_restricted_record,
-            });
-          }
-        }
-      }
-    }
-
-    // 2. Drug-Allergy & Cross-Reactivity
-    const classes = p1.drug?.drug_classes ?? [];
-    for (const al of input.allergies) {
-      if (al.allergen_type === 'ingredient' && al.allergen_code && ings1.includes(al.allergen_code)) {
-        const sev: AlertSeverity =
-          al.severity === 'severe' || al.severity === 'anaphylaxis' ? 'contraindicated' : 'major';
-        mergeAlert(alerts, {
-          alert_key: `DA:${al.allergen_code}`,
-          type: 'drug_allergy',
-          severity: sev,
-          item_keys: [p1.key],
-          related_keys: [],
-          rule_id: 'ALG-DIRECT-001',
-          title: {
-            en: `Direct Allergy to ${al.allergen_code}`,
-            ar: `حساسية مباشرة تجاه ${al.allergen_code}`,
-          },
-          message: {
-            en: `Patient has a recorded ${al.severity} allergy to ${al.allergen_code}.`,
-            ar: `المريض لديه حساسية مسجلة (${al.severity}) تجاه المادة الفعالة ${al.allergen_code}.`,
-          },
-          management: {
-            en: 'Do not prescribe; choose an alternative from a non-cross-reactive class.',
-            ar: 'ممنوع الصرف؛ اختر بديلاً من مجموعة دوائية آمنة.',
-          },
-          source: 'rag:allergy-rules',
-          from_restricted_record: false,
-        });
-      } else if (al.allergen_type === 'drug_class' && al.allergen_code) {
-        if (classes.includes(al.allergen_code)) {
-          const sev: AlertSeverity =
-            al.severity === 'severe' || al.severity === 'anaphylaxis' ? 'contraindicated' : 'major';
-          mergeAlert(alerts, {
-            alert_key: `DAC:${al.allergen_code}`,
+    for (const al of allergies) {
+      const recorded = { en: `recorded ${al.severity} allergy`, ar: `حساسية مسجلة (${SEVERITY_AR[al.severity]})` };
+      for (const code of al.codes) {
+        const name = labelOfCode(code);
+        if (drug.active_ingredients.includes(code)) {
+          add({
+            alert_key: `DA:${code}`,
             type: 'drug_allergy',
-            severity: sev,
-            item_keys: [p1.key],
-            related_keys: [],
-            rule_id: 'ALG-CLASS-DIRECT',
-            title: {
-              en: `Drug Class Allergy (${al.allergen_code})`,
-              ar: `حساسية فئة دوائية (${al.allergen_code})`,
-            },
+            severity: isSevere(al.severity) ? 'contraindicated' : 'major',
+            item_keys: [p.key],
+            rule_id: 'ALG-DIRECT-001',
+            title: { en: `Allergy to ${name.en}`, ar: `حساسية من ${name.ar}` },
             message: {
-              en: `Prescribed drug belongs to ${al.allergen_code}, which the patient is allergic to.`,
-              ar: `الدواء ينتمي لفئة ${al.allergen_code} المسجلة كحساسية لدى المريض.`,
+              en: `The patient has a ${recorded.en} to ${name.en}, which is in this medicine.`,
+              ar: `المريض عنده ${recorded.ar} من ${name.ar} الموجودة في الدواء ده.`,
             },
             management: {
-              en: 'Avoid prescribing and select a safe alternative class.',
-              ar: 'تجنب وصف هذا الدواء واختر بديلاً من فئة أخرى.',
+              en: 'Do not prescribe; choose an alternative from another class.',
+              ar: 'ممنوع الصرف؛ اختر بديلاً من مجموعة دوائية أخرى.',
             },
-            source: 'rag:allergy-rules',
-            from_restricted_record: false,
+            source: 'rules:allergy',
           });
+          continue;
         }
-        for (const targetCls of classes) {
-          const cross = kb.crossRules.find(
-            (r) => r.allergen_class === al.allergen_code && r.target_class === targetCls,
-          );
-          if (cross) {
-            const sev =
-              al.severity === 'severe' || al.severity === 'anaphylaxis'
-                ? cross.severity_if_severe
-                : cross.severity_if_mild;
-            mergeAlert(alerts, {
-              alert_key: `DAC:${targetCls}:${al.allergen_code}`,
+
+        const allergyClasses = code.startsWith('CLS-')
+          ? [code]
+          : classesOfIngredient(code).filter((c) => ALLERGY_CLASSES.has(c) || c === 'CLS-ANTIPLATELETS');
+        for (const cls of allergyClasses) {
+          const label = labelOfCode(cls);
+          const sameClass = drug.drug_classes.includes(cls) && (code === cls || ALLERGY_CLASSES.has(cls));
+          if (sameClass) {
+            add({
+              alert_key: `DAC:${cls}`,
               type: 'drug_allergy',
-              severity: sev,
-              item_keys: [p1.key],
-              related_keys: [],
+              severity: isSevere(al.severity) ? 'contraindicated' : 'major',
+              item_keys: [p.key],
+              rule_id: 'ALG-CLASS-DIRECT',
+              title: { en: `Class allergy (${label.en})`, ar: `حساسية من مجموعة (${label.ar})` },
+              message: {
+                en: `This medicine belongs to ${label.en}, and the patient has a ${recorded.en} to it.`,
+                ar: `الدواء من مجموعة ${label.ar} والمريض عنده ${recorded.ar} منها.`,
+              },
+              management: {
+                en: 'Avoid prescribing and select a safe alternative class.',
+                ar: 'تجنب وصف هذا الدواء واختر بديلاً من فئة أخرى.',
+              },
+              source: 'rules:allergy',
+            });
+            continue;
+          }
+          for (const target of drug.drug_classes) {
+            // Every beta-lactam here is already a penicillin or a cephalosporin with its own rule.
+            if (target === 'CLS-BETA-LACTAMS') continue;
+            const cross = kb.crossRules.find((r) => r.allergen_class === cls && r.target_class === target);
+            if (!cross) continue;
+            add({
+              alert_key: `DAC:${target}:${cls}`,
+              type: 'drug_allergy',
+              severity: isSevere(al.severity) ? cross.severity_if_severe : cross.severity_if_mild,
+              item_keys: [p.key],
               rule_id: cross.rule_id,
               title: {
-                en: `Class Cross-Reactivity (${al.allergen_code} -> ${targetCls})`,
-                ar: `حساسية متقاطعة محتملة (${al.allergen_code} -> ${targetCls})`,
+                en: `Possible cross-reaction (${label.en} -> ${labelOfCode(target).en})`,
+                ar: `حساسية متقاطعة محتملة (${label.ar} -> ${labelOfCode(target).ar})`,
               },
               message: { en: cross.note_en, ar: cross.note_ar },
               management: {
-                en: 'Verify allergy history or switch to an unrelated antibiotic/drug class.',
+                en: 'Check the allergy history or switch to an unrelated class.',
                 ar: 'راجع تاريخ الحساسية بدقة أو استبدل الدواء بفئة غير متقاطعة.',
               },
-              source: 'rag:cross-reactivity',
-              from_restricted_record: false,
+              source: 'rules:cross-reactivity',
             });
           }
         }
       }
     }
 
-    // 3. Chronic-Disease Contraindications
     for (const cond of input.conditions) {
-      for (const contra of p1.drug?.contraindications ?? []) {
-        if (cond.icd10_code.toUpperCase().startsWith(contra.icd10_prefix.toUpperCase())) {
-          mergeAlert(alerts, {
-            alert_key: `DC:${p1.drug?.code ?? p1.drug_id}:${contra.icd10_prefix}`,
-            type: 'drug_condition',
-            severity: contra.severity,
-            item_keys: [p1.key],
-            related_keys: [],
-            rule_id: `DC-${contra.icd10_prefix}`,
-            title: {
-              en: `Condition Precaution (${cond.icd10_code})`,
-              ar: `تحذير مع الحالة الصحية (${cond.icd10_code})`,
-            },
-            message: { en: contra.note_en, ar: contra.note_ar },
-            management: {
-              en: 'Review benefit/risk or select a safer alternative for this condition.',
-              ar: 'راجع الملاءمة الطبية أو اختر بديلاً أكثر أماناً مع هذه الحالة.',
-            },
-            source: 'rag:condition-rules',
-            from_restricted_record: false,
-          });
-        }
+      for (const contra of drug.contraindications) {
+        if (!cond.icd10_code.toUpperCase().startsWith(contra.icd10_prefix.toUpperCase())) continue;
+        add({
+          alert_key: `DC:${drug.code}:${contra.icd10_prefix}`,
+          type: 'drug_condition',
+          severity: contra.severity,
+          item_keys: [p.key],
+          rule_id: `DC-${contra.icd10_prefix}`,
+          title: {
+            en: `Condition precaution (${cond.icd10_code})`,
+            ar: `تحذير مع الحالة الصحية (${cond.icd10_code})`,
+          },
+          message: { en: contra.note_en, ar: contra.note_ar },
+          management: {
+            en: 'Review benefit/risk or select a safer alternative for this condition.',
+            ar: 'راجع الملاءمة الطبية أو اختر بديلاً أكثر أماناً مع هذه الحالة.',
+          },
+          source: 'rules:condition',
+        });
       }
     }
   }
 
-  const alertList = Array.from(alerts.values());
-
-  // Only invoke Tier 1 LLM when explicitly requested by doctor OR when unknown drugs exist & live provider is set
-  const shouldUseLlm = Boolean(input.includeAiExplanation && alertList.length > 0);
-  if (shouldUseLlm) {
-    const cache = getAiCache(input.db ?? null);
-    const drugKey = [...input.proposed.map((p) => p.drug_id), ...input.current.map((c) => c.drug_id)]
-      .sort()
-      .join(',');
-    const algKey = input.allergies
-      .map((a) => `${a.allergen_type}:${a.allergen_code ?? ''}`)
-      .sort()
-      .join(',');
-    const cacheKey = buildAiCacheKey('clinical_safety_explain', drugKey, algKey);
-    const cachedEnrich = await cache.get<Array<{ alert_key: string; management_ar: string; management_en: string }>>(cacheKey);
-
-    if (cachedEnrich) {
-      const map = new Map(cachedEnrich.map((e) => [e.alert_key, e]));
-      for (const alert of alertList) {
-        const enr = map.get(alert.alert_key);
-        if (enr) alert.management = { en: enr.management_en, ar: enr.management_ar };
-      }
-      await recordAiTelemetry(input.db ?? null, {
-        feature: 'clinical_safety_explain',
-        model: 'cache',
-        provider: 'cache',
-        cacheHit: true,
-        inputTokens: 0,
-        outputTokens: 0,
-        savedTokensEstimate: 300,
-        latencyMs: Math.max(1, Date.now() - t0),
-        role: input.role ?? 'doctor',
-      });
-    } else {
-      const router = new LlmRouter(env);
-      const enrichmentRes = await router.generateStructured({
-        tier: 'tier1',
-        maxTokens: 250,
-        systemPrompt:
-          'Clinical pharmacist AI. Give concise AR+EN management & safer alternatives. JSON: {enrichments:[{alert_key,management_ar,management_en}]}.',
-        messages: [
-          {
-            role: 'user',
-            content: JSON.stringify(
-              alertList.slice(0, 5).map((a) => ({
-                k: a.alert_key,
-                s: a.severity,
-                t: a.title.en,
-              })),
-            ),
-          },
-        ],
-        schema: LlmSafetyEnrichmentSchema,
-        fallback: () => ({ enrichments: [] }),
-        timeoutMs: 4_500,
-      });
-
-      const list = enrichmentRes.data.enrichments ?? [];
-      if (list.length > 0) {
-        await cache.set(cacheKey, list, { ttlSeconds: null, feature: 'clinical_safety_explain' });
-        const map = new Map(list.map((e) => [e.alert_key, e]));
-        for (const alert of alertList) {
-          const enr = map.get(alert.alert_key);
-          if (enr?.management_ar && enr?.management_en) {
-            alert.management = { en: enr.management_en, ar: enr.management_ar };
-          }
-        }
-      }
-
-      await recordAiTelemetry(input.db ?? null, {
-        feature: 'clinical_safety_explain',
-        model: enrichmentRes.model,
-        provider: enrichmentRes.provider,
-        cacheHit: false,
-        inputTokens: enrichmentRes.inputTokens,
-        outputTokens: enrichmentRes.outputTokens,
-        savedTokensEstimate: 0,
-        latencyMs: Math.max(1, Date.now() - t0),
-        role: input.role ?? 'doctor',
-      });
-    }
-  } else {
-    // 0-token local execution logged
-    await recordAiTelemetry(input.db ?? null, {
-      feature: 'clinical_safety_local',
-      model: 'local-ddi-rag',
-      provider: 'local_zero_token',
-      cacheHit: false,
-      inputTokens: 0,
-      outputTokens: 0,
-      savedTokensEstimate: 320,
-      latencyMs: Math.max(1, Date.now() - t0),
-      role: input.role ?? 'doctor',
+  // An allergy written in words nobody could match is shown to the prescriber instead of ignored.
+  const unreadable = allergies.filter(
+    (a) => a.codes.length === 0 && a.allergen_type !== 'food' && a.allergen_type !== 'environmental',
+  );
+  if (unreadable.length > 0 && proposed.length > 0) {
+    add({
+      alert_key: 'DA:UNMATCHED',
+      type: 'drug_allergy',
+      severity: 'moderate',
+      item_keys: proposed.map((p) => p.key),
+      rule_id: 'ALG-UNMATCHED',
+      title: { en: 'An allergy could not be checked automatically', ar: 'فيه حساسية ماقدرناش نفحصها تلقائياً' },
+      message: {
+        en: `The record has ${unreadable.length} allergy written as free text.`,
+        ar: `ملف المريض فيه ${unreadable.length} حساسية مكتوبة نص حر.`,
+      },
+      management: {
+        en: 'Read the allergy list and confirm with the patient before prescribing.',
+        ar: 'اقرأ قائمة الحساسية واتأكد من المريض قبل كتابة الروشتة.',
+      },
+      source: 'rules:allergy',
     });
   }
 
-  alertList.sort((a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]);
+  const alertList = [...alerts.values()].sort((a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]);
+
+  await recordAiTelemetry(input.db ?? null, {
+    feature: 'clinical_safety_local',
+    model: 'local-rules',
+    provider: 'local_zero_token',
+    cacheHit: false,
+    inputTokens: 0,
+    outputTokens: 0,
+    savedTokensEstimate: 320,
+    latencyMs: Math.max(1, Date.now() - t0),
+    role: input.role ?? 'doctor',
+  });
 
   return {
-    checks_status: unmapped.length === 0 ? 'complete' : 'partial',
-    engine_version: 'rag-clinical-v2-zero-token',
+    checks_status: unmapped.length === 0 && unreadable.length === 0 ? 'complete' : 'partial',
+    engine_version: 'rules-v3',
     dataset_version: 'smarthealth-rag-v1',
     unmapped_drug_ids: unmapped,
     alerts: alertList,

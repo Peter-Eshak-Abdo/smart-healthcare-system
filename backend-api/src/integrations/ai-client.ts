@@ -141,6 +141,8 @@ export interface ClinicalCheckInput {
     allergen_type: 'ingredient' | 'drug_class' | 'food' | 'environmental' | 'other';
     allergen_code?: string | null;
     free_text_present?: boolean;
+    /** Decrypted free text. Used in-process only; never logged or sent out. */
+    allergen_text?: string | null;
     severity: 'mild' | 'moderate' | 'severe' | 'anaphylaxis';
   }>;
   conditions: Array<{ icd10_code: string }>;

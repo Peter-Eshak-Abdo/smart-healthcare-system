@@ -20,8 +20,7 @@ import { aad } from '../../security/crypto/field-cipher.js';
 import { ageBandOf } from '../emergency/routes.js';
 import { isMinorPatient } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
-import { evaluateRedFlagsFallback } from './red-flags.js';
-import { evaluateRedFlags } from '../../ai/triage/red-flags.js';
+import { evaluateConversation, evaluateRedFlags } from '../../ai/triage/red-flags.js';
 
 const DISCLAIMER = {
   ar: 'هذه إرشادات عامة وليست تشخيصاً طبياً أو بديلاً عن استشارة الطبيب.',
@@ -153,8 +152,8 @@ export function assistantRoutes(deps: AppDeps): Router {
         }
 
         const msgCol = sessionRef.collection('messages');
-        const recentSnap = await msgCol.orderBy('created_at', 'asc').limit(20).get();
-        const history = recentSnap.docs.slice(-10).map((d) => {
+        const recentSnap = await msgCol.orderBy('created_at', 'desc').limit(10).get();
+        const history = [...recentSnap.docs].reverse().map((d) => {
           const m = d.data() as AssistantMessageDoc;
           return {
             role: m.role,
@@ -252,12 +251,12 @@ export function assistantRoutes(deps: AppDeps): Router {
           specReason = aiTriage.specialty_reason;
           followUpQuestions = aiTriage.follow_up_questions;
         } catch {
-          const fb = evaluateRedFlagsFallback(body.text);
-          replyLevel = fb.level;
-          redFlag = fb.matched && fb.level === 'emergency';
+          const fb = evaluateConversation(history, body.text);
+          replyLevel = fb.highestLevel ?? 'soon';
+          redFlag = fb.highestLevel === 'emergency';
           ruleIds = fb.ruleIds;
-          source = fb.matched ? 'rules' : 'fallback';
-          specCode = redFlag ? 'emergency_medicine' : 'general_practice';
+          source = fb.highestLevel ? 'rules' : 'fallback';
+          specCode = fb.specialtyCode;
           replyText =
             session.locale === 'ar'
               ? redFlag

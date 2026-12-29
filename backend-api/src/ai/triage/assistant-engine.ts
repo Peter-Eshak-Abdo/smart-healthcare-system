@@ -8,7 +8,7 @@ import { scrubPii } from '../pii.js';
 import { compressHistory, compressRagChunks } from '../prompt-compressor.js';
 import { getKnowledgeBase, normalizeText } from '../rag/retriever.js';
 import { recordAiTelemetry } from '../telemetry.js';
-import { evaluateRedFlags } from './red-flags.js';
+import { evaluateConversation } from './red-flags.js';
 
 const LlmTriageOutputSchema = z.object({
   triage_level: z.enum(['emergency', 'urgent', 'soon', 'routine', 'self_care']),
@@ -82,7 +82,7 @@ export async function runAssistantTriage(
 ): Promise<InternalAssistantTriageResponse> {
   const t0 = Date.now();
   const scrubbedMsg = scrubPii(input.message, input.patientContext.knownNames);
-  const redFlags = evaluateRedFlags(scrubbedMsg);
+  const redFlags = evaluateConversation(input.history, input.message);
 
   // Pillar 1: Zero-Token Local-First Emergency Gatekeeper
   if (redFlags.highestLevel === 'emergency') {
@@ -127,7 +127,7 @@ export async function runAssistantTriage(
   // Pillar 2: Semantic FAQ Cache for first-turn or standalone questions (7-day TTL)
   const cache = getAiCache(input.db ?? null);
   const canUseFaqCache = input.history.length === 0;
-  const ctxKey = `${input.locale}:${input.patientContext.age_band}:${input.patientContext.sex}:${(input.patientContext.conditions ?? []).join(',')}`;
+  const ctxKey = `${input.locale}:${input.patientContext.age_band}:${input.patientContext.sex}:${(input.patientContext.conditions ?? []).join(',')}:${(input.patientContext.allergies ?? []).join(',')}:${(input.patientContext.activeMedications ?? []).join(',')}:${input.patientContext.pregnant ?? ''}`;
   const cacheKey = buildAiCacheKey('chatbot_faq', normalizeText(scrubbedMsg), ctxKey);
   if (canUseFaqCache) {
     const cached = await cache.get<InternalAssistantTriageResponse>(cacheKey);
@@ -215,7 +215,7 @@ export async function runAssistantTriage(
 
   const llmRes = await router.generateStructured({
     tier: hasComplexContext ? 'tier2' : 'tier1',
-    maxTokens: 300,
+    maxTokens: 900,
     systemPrompt,
     messages: [
       ...recentTurns.map((h) => ({ role: h.role, content: h.text })),
@@ -258,8 +258,7 @@ export async function runAssistantTriage(
 
   const out = llmRes.data;
   const finalLevel =
-    redFlags.highestLevel === 'urgent' &&
-    (out.triage_level === 'routine' || out.triage_level === 'self_care')
+    redFlags.highestLevel === 'urgent' && out.triage_level !== 'emergency'
       ? 'urgent'
       : out.triage_level;
 
