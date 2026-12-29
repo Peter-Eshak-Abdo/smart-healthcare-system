@@ -209,6 +209,33 @@ class PatientRepository {
     );
   }
 
+  Future<List<Map<String, Object?>>> searchAllergens(String query) async {
+    final Map<String, Object?> res = await _api.getJson(
+      '/v1/ref/allergens',
+      query: <String, Object?>{'query': query, 'limit': 6},
+    );
+    return (res['data']! as List<Object?>).cast<Map<String, Object?>>();
+  }
+
+  Future<void> addAllergy({
+    required String type,
+    required String? code,
+    required String? freeText,
+    required String severity,
+    required String reaction,
+  }) async {
+    await _api.postJson(
+      '/v1/patients/me/allergies',
+      body: <String, Object?>{
+        'allergen_type': type,
+        'allergen_code': code,
+        'free_text': freeText,
+        'severity': severity,
+        'reaction': reaction.isEmpty ? null : reaction,
+      },
+    );
+  }
+
   Future<Map<String, Object?>> listEmergencyContacts() =>
       _api.getJson('/v1/patients/me/emergency-contacts');
 

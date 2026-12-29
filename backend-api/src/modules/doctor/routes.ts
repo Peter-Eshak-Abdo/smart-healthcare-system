@@ -1,6 +1,7 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   CreateAddendumRequestSchema,
+  CreateAllergyRequestSchema,
   CreateConditionRequestSchema,
   CreateDiagnosisRequestSchema,
   CreateEncounterRequestSchema,
@@ -22,6 +23,7 @@ import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
 import {
   enqueueOutboxNotification,
+  pickBestGrant,
   requireDb,
   requireDoctorGrant,
 } from '../../firebase/firestore-helpers.js';
@@ -45,7 +47,7 @@ import { calculateAge } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
 import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 import { computeShareCodeHmac } from '../access/routes.js';
-import { loadCriticalInfo } from '../patients/shared.js';
+import { findActiveRecord, loadCriticalInfo, recordAllergy, type NewAllergy } from '../patients/shared.js';
 
 const ENCOUNTER_EDIT_WINDOW_MS = 24 * 3600 * 1000;
 
@@ -195,10 +197,16 @@ export function doctorRoutes(deps: AppDeps): Router {
           .limit(Math.max(windowSize(paging), 200))
           .get();
 
-        const data = [];
+        // A patient can hold several grants for one doctor (a new code, a visit): list them once.
+        const byPatient = new Map<string, AccessGrantDoc[]>();
         for (const doc of snap.docs) {
           const g = doc.data() as AccessGrantDoc;
-          if (g.expires_at <= nowIso) continue;
+          byPatient.set(g.patient_id, [...(byPatient.get(g.patient_id) ?? []), g]);
+        }
+        const data = [];
+        for (const grants of byPatient.values()) {
+          const g = pickBestGrant(grants, nowIso);
+          if (!g) continue;
           const [pSnap, uSnap] = await Promise.all([
             db.collection(COLLECTIONS.patients).doc(g.patient_id).get(),
             db.collection(COLLECTIONS.users).doc(g.patient_id).get(),
@@ -608,7 +616,19 @@ export function doctorRoutes(deps: AppDeps): Router {
         const diagId = randomUUID();
         const nowIso = new Date().toISOString();
         let conditionId: string | null = null;
-        if (body.add_to_problem_list) {
+        const listed = body.add_to_problem_list
+          ? await findActiveRecord(db, enc.patient_id, 'condition', 'icd10_code', body.icd10_code)
+          : undefined;
+        if (listed) {
+          conditionId = listed.id;
+          // Only chronic entries reach the critical info, so a later "chronic" must not be lost.
+          if (body.is_chronic && !listed.is_chronic) {
+            await db
+              .collection(COLLECTIONS.medicalRecords)
+              .doc(listed.id)
+              .update({ is_chronic: true, source: 'clinician_confirmed', updated_at: nowIso });
+          }
+        } else if (body.add_to_problem_list) {
           conditionId = randomUUID();
           await db.collection(COLLECTIONS.medicalRecords).doc(conditionId).set({
             id: conditionId,
@@ -744,6 +764,23 @@ export function doctorRoutes(deps: AppDeps): Router {
           metadata: { ...body },
         });
         res.status(200).json({ id, updated: true });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  router.post(
+    '/doctor/patients/:patientId/allergies',
+    requirePermission('patient_record:write:granted'),
+    validate({ params: PatientIdParamSchema, body: CreateAllergyRequestSchema }),
+    async (_req, res, next) => {
+      try {
+        const auth = res.locals.auth!;
+        const { patientId } = res.locals.validated!.params as { patientId: string };
+        await requireDoctorGrant(requireDb(deps), patientId, auth.userId, 'read_write');
+        const body = res.locals.validated!.body as NewAllergy;
+        res.status(201).json(await recordAllergy(deps, auth, patientId, body, 'clinician_confirmed'));
       } catch (err) {
         next(err);
       }

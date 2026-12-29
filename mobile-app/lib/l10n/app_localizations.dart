@@ -2647,6 +2647,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تمام. مفيش حاجة هتتبعت تاني غير لما توافق من جديد.'**
   String get aiDataStopped;
+
+  /// No description provided for @allergyAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف حساسية'**
+  String get allergyAdd;
+
+  /// No description provided for @allergyName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتحسس من إيه؟'**
+  String get allergyName;
+
+  /// No description provided for @allergyPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: بنسلين، فول سوداني'**
+  String get allergyPlaceholder;
+
+  /// No description provided for @allergySeverity.
+  ///
+  /// In ar, this message translates to:
+  /// **'درجتها'**
+  String get allergySeverity;
+
+  /// No description provided for @allergyReaction.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيحصل إيه؟ (اختياري)'**
+  String get allergyReaction;
 }
 
 class _AppLocalizationsDelegate

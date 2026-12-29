@@ -9,10 +9,14 @@
  *   npm run dev:emulator -w backend-api -- --seed-lite  # all 20 accounts, 30 doctors, 50 patients
  *   npm run dev:emulator -w backend-api -- --dist  # serve the compiled dist/ build instead of src/
  */
-import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import { existsSync } from 'node:fs';
 
 const PROJECT_ID = process.env.EMULATOR_PROJECT_ID ?? 'demo-smarthealth';
+
+/** Same key on every start, so restarting the API can still read what the emulator holds. Demo data only. */
+const demoKey = (name: string): string =>
+  createHash('sha256').update(`${PROJECT_ID}:${name}`).digest('base64');
 
 function ed25519Pem(): string {
   const { privateKey } = generateKeyPairSync('ed25519');
@@ -30,11 +34,11 @@ const env: Record<string, string> = {
   FIRESTORE_EMULATOR_HOST: process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8080',
   DEV_AUTO_VERIFY_STAFF: process.env.DEV_AUTO_VERIFY_STAFF ?? 'false',
   KEK_CURRENT_ID: 'k1',
-  KEK_K1: randomBytes(32).toString('base64'),
-  BLIND_INDEX_KEY: randomBytes(32).toString('base64'),
+  KEK_K1: demoKey('kek'),
+  BLIND_INDEX_KEY: demoKey('blind-index'),
   RX_SIGNING_PRIVATE_KEY: ed25519Pem(),
   EMERGENCY_CARD_SIGNING_PRIVATE_KEY: ed25519Pem(),
-  BIOMETRIC_TRANSFORM_SECRET: randomBytes(32).toString('base64'),
+  BIOMETRIC_TRANSFORM_SECRET: demoKey('biometric'),
 };
 for (const [k, v] of Object.entries(env)) process.env[k] = v;
 

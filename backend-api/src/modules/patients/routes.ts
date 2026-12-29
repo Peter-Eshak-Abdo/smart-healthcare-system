@@ -38,8 +38,7 @@ import { readPageParams, toPage, windowSize } from '../../shared/page-window.js'
 import { issuePickupToken, type CanonicalRxItem } from '../prescriptions/signing.js';
 import { loadPrescriptionDetail } from '../prescriptions/detail.js';
 import { generateMrn } from '../auth/register.js';
-import { loadCriticalInfo } from './shared.js';
-import { allergenName } from '../../ai/clinical/allergen-names.js';
+import { loadCriticalInfo, recordAllergy, type NewAllergy } from './shared.js';
 
 export function patientRoutes(deps: AppDeps): Router {
   const router = Router();
@@ -257,57 +256,8 @@ export function patientRoutes(deps: AppDeps): Router {
     async (_req, res, next) => {
       try {
         const auth = res.locals.auth!;
-        const body = res.locals.validated!.body as {
-          allergen_type: NonNullable<MedicalRecordDoc['allergen_type']>;
-          allergen_code: string | null;
-          free_text: string | null;
-          severity: NonNullable<MedicalRecordDoc['severity']>;
-          reaction?: string | null;
-        };
-        const db = requireDb(deps);
-        const id = randomUUID();
-        const nowIso = new Date().toISOString();
-        const doc: MedicalRecordDoc = {
-          id,
-          patient_id: auth.userId,
-          kind: 'allergy',
-          allergen_type: body.allergen_type,
-          allergen_code: body.allergen_code,
-          allergen_free_text_enc: body.free_text
-            ? deps.fieldCipher.encrypt(
-                body.free_text,
-                aad('medical_records', 'allergen_free_text_enc', id),
-              )
-            : null,
-          severity: body.severity,
-          reaction_enc: body.reaction
-            ? deps.fieldCipher.encrypt(body.reaction, aad('medical_records', 'reaction_enc', id))
-            : null,
-          status: 'active',
-          source: 'patient_reported',
-          recorded_at: nowIso,
-          updated_at: nowIso,
-        };
-        await db.collection(COLLECTIONS.medicalRecords).doc(id).set(doc);
-        await writeAuditLog(db, auth, {
-          action: 'ALLERGY_ADDED',
-          resourceType: 'medical_record',
-          resourceId: id,
-          patientId: auth.userId,
-          metadata: { allergen_type: body.allergen_type, severity: body.severity },
-        });
-        res.status(201).json({
-          id,
-          allergen_type: body.allergen_type,
-          allergen: body.allergen_code
-            ? { code: body.allergen_code, name: allergenName(body.allergen_code) }
-            : null,
-          free_text: body.free_text,
-          severity: body.severity,
-          reaction: body.reaction ?? null,
-          source: 'patient_reported',
-          recorded_at: nowIso,
-        });
+        const body = res.locals.validated!.body as NewAllergy;
+        res.status(201).json(await recordAllergy(deps, auth, auth.userId, body, 'patient_reported'));
       } catch (err) {
         next(err);
       }

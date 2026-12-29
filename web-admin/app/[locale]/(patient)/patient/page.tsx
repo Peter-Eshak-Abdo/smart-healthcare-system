@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { AddAllergy } from '@/components/patient/AddAllergy';
 import { useStepUp } from '@/components/patient/StepUpProvider';
 import {
   type AccessLogEntry,
@@ -123,6 +124,7 @@ export default function PatientOverviewPage() {
                     </li>
                   ))}
                 </ul>
+                <AddAllergy endpoint="/v1/patients/me/allergies" onAdded={() => void critical.refetch()} />
               </div>
               <div>
                 <h3 className="mb-2 text-sm font-semibold text-foreground">{t('overview.chronic')}</h3>
@@ -141,10 +143,10 @@ export default function PatientOverviewPage() {
                 <h3 className="mb-2 text-sm font-semibold text-foreground">{t('overview.meds')}</h3>
                 {c.current_medications.length === 0 ? <Muted>{t('overview.noMeds')}</Muted> : null}
                 <ul className="divide-y divide-border rounded-2xl border border-border" data-testid="current-meds">
-                  {c.current_medications.map((m) => {
+                  {c.current_medications.map((m, i) => {
                     const [dose, freq] = m.dose_text.split(' · ');
                     return (
-                      <li key={m.drug.id + m.since} className="flex items-start gap-3 p-3">
+                      <li key={`${m.drug.id}-${i}`} className="flex items-start gap-3 p-3">
                         <Pill className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                         <div className="min-w-0 flex-1">
                           <bdi className="block font-semibold text-foreground">{m.drug.display}</bdi>

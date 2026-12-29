@@ -179,6 +179,12 @@ import {
   PrescriptionDetailSchema,
 } from '../src/schemas/prescriptions.js';
 import {
+  AiLocaleQuerySchema,
+  ChronicAnomaliesRequestSchema,
+  PatientAiSummaryParamSchema,
+  PrescriptionExplainParamSchema,
+  SmartSearchQuerySchema,
+  SoapScribeRequestSchema,
   VisionLabReportResponseSchema,
   VisionMedicineBoxResponseSchema,
   VisionPrescriptionOcrResponseSchema,
@@ -195,6 +201,7 @@ import {
   PharmacyHistoryResponseSchema,
   PharmacyPrescriptionQuerySchema,
   VerifyPrescriptionRequestSchema,
+  ReportForgedRxRequestSchema,
   VerifyPrescriptionResponseSchema,
 } from '../src/schemas/pharmacy.js';
 import {
@@ -410,7 +417,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
   });
   registry.registerPath({
     method: 'post',
-    path: '/v1/auth/logout-all',
+    path: '/v1/auth/logout',
     summary: 'Revoke all sessions across devices',
     tags: ['Auth'],
     security: authSec,
@@ -1088,6 +1095,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     responses: {
       200: { description: 'Structured analysis', ...jsonBody(VisionLabReportResponseSchema) },
       401: PROBLEM_RESPONSE,
+      403: PROBLEM_RESPONSE,
       422: PROBLEM_RESPONSE,
       429: PROBLEM_RESPONSE,
     },
@@ -1103,6 +1111,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     responses: {
       200: { description: 'Structured analysis', ...jsonBody(VisionPrescriptionOcrResponseSchema) },
       401: PROBLEM_RESPONSE,
+      403: PROBLEM_RESPONSE,
       422: PROBLEM_RESPONSE,
       429: PROBLEM_RESPONSE,
     },
@@ -1118,6 +1127,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     responses: {
       200: { description: 'Structured analysis', ...jsonBody(VisionMedicineBoxResponseSchema) },
       401: PROBLEM_RESPONSE,
+      403: PROBLEM_RESPONSE,
       422: PROBLEM_RESPONSE,
       429: PROBLEM_RESPONSE,
     },
@@ -1409,6 +1419,87 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     security: authSec,
     request: { body: { content: { 'application/json': { schema: RecordDoseRequestSchema } } } },
     responses: { 204: { description: 'Recorded' } },
+  });
+
+  // Local rules and AI helpers. Without the patient's AI consent the answer is built on this server.
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/ai/smart-search',
+    summary: 'Turn a plain-language question into a medicine search',
+    tags: ['AI'],
+    security: authSec,
+    request: { query: SmartSearchQuerySchema },
+    responses: { 200: { description: 'Search terms and filters' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE, 429: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/{patientId}/ai-summary',
+    summary: 'Short summary of a patient record for a doctor with access',
+    tags: ['AI'],
+    security: authSec,
+    request: { params: PatientAiSummaryParamSchema, query: AiLocaleQuerySchema },
+    responses: { 200: { description: 'Summary, always marked as AI output' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE, 429: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/me/prescriptions/{prescriptionId}/explain',
+    summary: 'Explain my prescription in simple words',
+    tags: ['AI'],
+    security: authSec,
+    request: { params: PrescriptionExplainParamSchema, query: AiLocaleQuerySchema },
+    responses: { 200: { description: 'Explanation' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 404: PROBLEM_RESPONSE, 429: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/ai/scribe/soap',
+    summary: 'Draft SOAP notes from a consultation transcript',
+    tags: ['AI'],
+    security: authSec,
+    request: { body: jsonBody(SoapScribeRequestSchema) },
+    responses: { 200: { description: 'Draft for the doctor to review' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE, 429: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/patients/me/chronic-anomalies',
+    summary: 'Check home readings (pressure, sugar) against fixed limits',
+    tags: ['AI'],
+    security: authSec,
+    request: { body: jsonBody(ChronicAnomaliesRequestSchema) },
+    responses: { 200: { description: 'Alerts' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/admin/ai-metrics',
+    summary: 'AI token use and cache efficiency',
+    tags: ['Admin'],
+    security: authSec,
+    responses: { 200: { description: 'Totals per feature' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/admin/fraud-alerts',
+    summary: 'Unusual prescriptions found by fixed rules',
+    tags: ['Admin'],
+    security: authSec,
+    responses: { 200: { description: 'Alerts' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/pharmacy/prescriptions/report-fraud',
+    summary: 'Report a suspected forged prescription',
+    tags: ['Pharmacy'],
+    security: authSec,
+    request: { body: jsonBody(ReportForgedRxRequestSchema) },
+    responses: { 201: { description: 'Flag created for the administrators' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/prescriptions/{id}',
+    summary: 'Read a prescription as its prescriber',
+    tags: ['Prescriptions'],
+    security: authSec,
+    request: { params: IdParamSchema },
+    responses: { 200: { description: 'Prescription detail', ...jsonBody(PrescriptionDetailSchema) }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 404: PROBLEM_RESPONSE },
   });
 
   const generator = new OpenApiGeneratorV31(registry.definitions);

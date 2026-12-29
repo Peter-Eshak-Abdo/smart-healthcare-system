@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { z } from 'zod';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { RxStatusChip } from '@/components/patient/ui';
 import { apiFetch } from '@/lib/api/client';
 import { formatCairoDateTime } from '@/lib/format/date';
 
@@ -83,9 +84,7 @@ export default function DoctorPrescriptionsPage() {
                   <span className="clinical-num font-mono text-sm font-bold text-primary">
                     <bdi>{rx.rx_number}</bdi>
                   </span>
-                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground">
-                    {rx.status}
-                  </span>
+                  <RxStatusChip status={rx.status} />
                 </div>
                 <p className="mt-1 text-sm font-medium text-foreground">
                   {rx.patient.full_name} (<bdi>{rx.patient.mrn}</bdi>) ·{' '}

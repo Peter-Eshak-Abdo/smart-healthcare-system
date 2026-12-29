@@ -296,8 +296,8 @@ export default function AdminUsersPage() {
           >
             <div>
               <p className="font-bold text-foreground">
-                {u.full_name} · <span className="text-xs text-primary">{u.role}</span> ·{' '}
-                <span className="text-xs text-muted-foreground">{u.status}</span>
+                {u.full_name} · <span className="text-xs text-primary">{tAdm(`role.${u.role}` as never)}</span> ·{' '}
+                <span className="text-xs text-muted-foreground">{tAdm(`accountStatus.${u.status}` as never)}</span>
               </p>
               {u.email && (
                 <p className="clinical-num text-xs text-muted-foreground" dir="ltr">

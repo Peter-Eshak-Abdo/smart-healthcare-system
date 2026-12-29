@@ -149,7 +149,7 @@ export function refRoutes(deps: AppDeps): Router {
           )
           .slice(0, query.limit)
           .map((r) => ({
-            allergen_type: r.allergen_type,
+            type: r.allergen_type,
             code: r.code,
             name: { en: r.name_en, ar: r.name_ar ?? r.name_en },
           }));

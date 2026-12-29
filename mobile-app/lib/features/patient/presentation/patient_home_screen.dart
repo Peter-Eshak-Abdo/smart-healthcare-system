@@ -17,6 +17,7 @@ import '../../../core/widgets/problem_card.dart';
 import '../../../core/widgets/sh_bdi.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
+import 'add_allergy_sheet.dart';
 import 'home_bento.dart';
 import '../../../core/widgets/sh_motion.dart';
 import '../../../core/widgets/sh_surfaces.dart';
@@ -151,6 +152,11 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
     } catch (e) {
       if (mounted) await showProblemSheet(context, e, onRetry: () => _guard(action));
     }
+  }
+
+  Future<void> _addAllergy() async {
+    final bool? saved = await showShSheet<bool>(context, builder: (BuildContext _) => const AddAllergySheet());
+    if (saved ?? false) await _load();
   }
 
   /// Withdrawing has to be as easy as agreeing, so one button takes back both AI consents.
@@ -460,6 +466,15 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                           visualDensity: VisualDensity.compact,
                         ),
                     ],
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const Key('allergy-add'),
+                      onPressed: _addAllergy,
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.allergyAdd),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   _Label(l10n.patientChronic),

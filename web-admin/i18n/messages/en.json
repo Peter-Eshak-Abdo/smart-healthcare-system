@@ -176,6 +176,12 @@
         "5": "Friday",
         "6": "Saturday"
       }
+    },
+    "encounterType": {
+      "outpatient": "Outpatient",
+      "inpatient": "Inpatient",
+      "teleconsult": "Telehealth",
+      "emergency": "Emergency"
     }
   },
   "rx": {
@@ -220,7 +226,12 @@
     "issuedSuccess": "Prescription cryptographically signed & issued",
     "paperCodeLabel": "Paper verification code (shown once)",
     "printSummary": "Print patient summary",
-    "restrictedMedNote": "Involves an active medication from a restricted record"
+    "restrictedMedNote": "Involves an active medication from a restricted record",
+    "checkFailed": "The safety check did not run, so this prescription cannot be signed yet. Try again.",
+    "checkRetry": "Check again",
+    "checkPartial": "The check is incomplete: a medicine or allergy could not be checked automatically. Review it yourself.",
+    "removeItem": "Remove item",
+    "signBar": "Items: {items} · Alerts to review: {blocking}"
   },
   "pharmacy": {
     "selectFacility": "Select active pharmacy branch",
@@ -311,7 +322,20 @@
     "inviteUser": "Invite Staff User",
     "approveAction": "Approve (2-person rule)",
     "verifyLicense": "Verify License",
-    "revokeLicense": "Revoke License"
+    "revokeLicense": "Revoke License",
+    "role": {
+      "patient": "Patient",
+      "doctor": "Doctor",
+      "pharmacist": "Pharmacist",
+      "paramedic": "Paramedic",
+      "admin": "Administrator"
+    },
+    "accountStatus": {
+      "active": "Active",
+      "pending_verification": "Waiting for review",
+      "suspended": "Suspended",
+      "deactivated": "Closed"
+    }
   },
   "errors": {
     "GENERIC": "Something went wrong. Please try again.",
@@ -855,6 +879,20 @@
       "noAlternatives": "No product with the same ingredient, strength and form.",
       "priceNote": "Official prices as of {date}. The price printed on the pack is the one that counts.",
       "swapNote": "Alternatives have the same active ingredient, strength and form. Ask your pharmacist before changing."
+    },
+    "allergy": {
+      "add": "Add an allergy",
+      "name": "Allergic to what?",
+      "placeholder": "For example: penicillin, peanuts",
+      "severity": "How serious",
+      "choose": "Choose",
+      "reaction": "What happens? (optional)",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "sex": {
+      "male": "male",
+      "female": "female"
     }
   },
   "camera": {

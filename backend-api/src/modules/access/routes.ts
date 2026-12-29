@@ -151,7 +151,18 @@ export function accessRoutes(deps: AppDeps): Router {
         if (!snap.exists || (snap.data() as AccessGrantDoc).patient_id !== auth.userId) {
           throw new AppError('RESOURCE_NOT_FOUND');
         }
-        await ref.update({ status: 'revoked' });
+        // Each share code or visit opens its own grant. The patient is told the doctor loses access, so
+        // every grant that doctor holds has to end, not only the one that was tapped.
+        const active = await db
+          .collection(COLLECTIONS.accessGrants)
+          .where('patient_id', '==', auth.userId)
+          .where('doctor_id', '==', (snap.data() as AccessGrantDoc).doctor_id)
+          .where('status', '==', 'active')
+          .get();
+        const batch = db.batch();
+        batch.update(ref, { status: 'revoked' });
+        for (const d of active.docs) if (d.id !== grantId) batch.update(d.ref, { status: 'revoked' });
+        await batch.commit();
         await writeAuditLog(db, auth, {
           action: 'ACCESS_GRANT_REVOKED',
           resourceType: 'access_grant',

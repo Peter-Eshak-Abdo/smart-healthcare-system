@@ -33,6 +33,7 @@ export default function PharmacyDispenseDetailPage() {
   const prefix = isEn ? '/en' : '';
   const queryClient = useQueryClient();
   const tPh = useTranslations('pharmacy');
+  const t = useTranslations('patientPortal');
 
   const verificationId = searchParams.get('vid') ?? '';
   const validUntil = searchParams.get('until');
@@ -197,7 +198,7 @@ export default function PharmacyDispenseDetailPage() {
             {data && (
               <p className="text-sm text-muted-foreground">
                 {data.patient_for_pharmacy.full_name} · {data.patient_for_pharmacy.age} ·{' '}
-                {data.patient_for_pharmacy.sex}
+                {t(`sex.${data.patient_for_pharmacy.sex}` as never)}
               </p>
             )}
           </div>
@@ -248,7 +249,7 @@ export default function PharmacyDispenseDetailPage() {
         <div className="flex items-center gap-2 rounded-2xl border border-success/40 bg-success/10 p-4 text-sm font-bold text-success dark:text-success">
           <CheckCircle2 className="h-5 w-5" />
           <span>
-            {isEn ? 'Dispensed successfully' : 'تم الصرف بنجاح'} · {dispenseResult.prescription_status} (
+            {isEn ? 'Dispensed successfully' : 'تم الصرف بنجاح'} · {t(`rx.status.${dispenseResult.prescription_status}` as never)} (
             {formatCairoDateTime(dispenseResult.dispensed_at, locale)})
           </span>
         </div>
@@ -268,7 +269,7 @@ export default function PharmacyDispenseDetailPage() {
                     key={`${a.name}-${idx}`}
                     className="rounded-full bg-card px-3 py-1 text-xs font-semibold text-destructive"
                   >
-                    {a.name} ({a.severity})
+                    {a.name} ({t(`severity.${a.severity}` as never)})
                   </span>
                 ))}
               </div>
@@ -305,7 +306,7 @@ export default function PharmacyDispenseDetailPage() {
                       <bdi>{item.drug.brand_name}</bdi> ({item.drug.strength})
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      <bdi>{item.drug.generic_name}</bdi> · {item.dose} · {item.frequency} ·{' '}
+                      <bdi>{item.drug.generic_name}</bdi> · {item.dose} · {t(`frequency.${item.frequency}` as never)} ·{' '}
                       {item.duration_days} {isEn ? 'days' : 'يوم'}
                     </p>
                     {item.instructions && (

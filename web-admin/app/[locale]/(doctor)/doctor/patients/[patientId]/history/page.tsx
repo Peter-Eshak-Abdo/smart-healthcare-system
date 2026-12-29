@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { z } from 'zod';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -18,6 +18,7 @@ type HistoryResponse = z.infer<typeof MedicalHistoryResponseSchema>;
 export default function DoctorPatientHistoryPage() {
   const params = useParams<{ patientId: string }>();
   const locale = useLocale() as 'ar' | 'en';
+  const t = useTranslations('doctor');
   const isEn = locale === 'en';
   const prefix = isEn ? '/en' : '';
   const [filter, setFilter] = useState<'all' | 'visits' | 'diagnoses' | 'medications'>('all');
@@ -77,7 +78,7 @@ export default function DoctorPatientHistoryPage() {
                       {item.doctor.name} · {item.facility.name}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {item.encounter_type} · {formatCairoDateTime(item.started_at, locale)}
+                      {t(`encounterType.${item.encounter_type}` as never)} · {formatCairoDateTime(item.started_at, locale)}
                     </p>
                   </div>
                   <Link

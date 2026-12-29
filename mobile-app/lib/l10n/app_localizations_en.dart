@@ -1399,4 +1399,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiDataStopped =>
       'Done. Nothing more is sent unless you agree again.';
+
+  @override
+  String get allergyAdd => 'Add an allergy';
+
+  @override
+  String get allergyName => 'Allergic to what?';
+
+  @override
+  String get allergyPlaceholder => 'For example: penicillin, peanuts';
+
+  @override
+  String get allergySeverity => 'How serious';
+
+  @override
+  String get allergyReaction => 'What happens? (optional)';
 }

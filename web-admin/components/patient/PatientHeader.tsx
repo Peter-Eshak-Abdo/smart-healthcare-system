@@ -11,10 +11,13 @@ type PatientSummary = z.infer<typeof DoctorPatientSummaryResponseSchema>;
 export function PatientHeader({ summary }: { summary: PatientSummary }) {
   const locale = useLocale() as 'ar' | 'en';
   const t = useTranslations('doctor');
+  const tSex = useTranslations('patientPortal.sex');
+  const tSeverity = useTranslations('patientPortal.severity');
   const { patient, critical, restricted_record_count, grant } = summary;
 
   return (
-    <section className="sticky top-16 z-10 sh-glass rounded-2xl p-4 shadow-sm">
+    // Pinned only where there is room: on a phone or tablet it would cover the page and its buttons.
+    <section className="sh-glass rounded-2xl p-4 shadow-sm lg:sticky lg:top-16 lg:z-10 lg:max-h-[35vh] lg:overflow-y-auto">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-base font-bold text-primary">
@@ -28,7 +31,7 @@ export function PatientHeader({ summary }: { summary: PatientSummary }) {
               </span>
             </div>
             <p className="text-xs text-muted-foreground">
-              <span className="clinical-num">{patient.age}</span> · {patient.sex} ·{' '}
+              <span className="clinical-num">{patient.age}</span> · {tSex(patient.sex)} ·{' '}
               {formatCairoDateTime(grant.expires_at, locale)}
             </p>
           </div>
@@ -92,7 +95,7 @@ export function PatientHeader({ summary }: { summary: PatientSummary }) {
                   <AlertCircle className="h-3 w-3" aria-hidden="true" />
                 )}
                 <bdi>{label}</bdi>
-                <span>({al.severity})</span>
+                <span>({tSeverity(al.severity)})</span>
               </span>
             );
           })

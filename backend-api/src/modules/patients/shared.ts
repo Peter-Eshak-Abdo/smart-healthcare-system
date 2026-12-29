@@ -1,5 +1,7 @@
-import type { LocalizedText } from '@smarthealth/contracts';
+import { randomUUID } from 'node:crypto';
+import type { CreateAllergyRequestSchema, LocalizedText } from '@smarthealth/contracts';
 import type { Firestore } from 'firebase-admin/firestore';
+import type { z } from 'zod';
 import type { AppDeps } from '../../app-deps.js';
 import {
   COLLECTIONS,
@@ -7,6 +9,8 @@ import {
   type PatientDoc,
 } from '../../firebase/firestore-types.js';
 import { allergenName } from '../../ai/clinical/allergen-names.js';
+import { requireDb } from '../../firebase/firestore-helpers.js';
+import { writeAuditLog } from '../../security/audit.js';
 import { aad, type FieldAad } from '../../security/crypto/field-cipher.js';
 
 export interface CriticalInfoDto {
@@ -54,7 +58,7 @@ const SEVERITY_RANK: Record<string, number> = {
  * different KEK, e.g. seeded from a machine whose KEK_K1 differs from the server's). Blood type,
  * allergen codes and severities are not encrypted and are still returned.
  */
-function safeDecrypt(
+export function safeDecrypt(
   deps: Pick<AppDeps, 'fieldCipher'> & Partial<Pick<AppDeps, 'logger'>>,
   ciphertext: string,
   aadValue: FieldAad,
@@ -177,5 +181,76 @@ export async function loadCriticalInfo(
     allergies,
     chronic_conditions,
     current_medications,
+  };
+}
+
+/** The entry a patient already has for this code, if it still counts. */
+export async function findActiveRecord(
+  db: Firestore,
+  patientId: string,
+  kind: 'allergy' | 'condition',
+  field: 'allergen_code' | 'icd10_code',
+  code: string,
+): Promise<MedicalRecordDoc | undefined> {
+  const snap = await db.collection(COLLECTIONS.medicalRecords).where('patient_id', '==', patientId).get();
+  return snap.docs
+    .map((d) => d.data() as MedicalRecordDoc)
+    .find((r) => r.kind === kind && r[field] === code && r.status === 'active');
+}
+
+export type NewAllergy = z.infer<typeof CreateAllergyRequestSchema>;
+
+/** Records an allergy for a patient. Who recorded it decides whether it counts as confirmed. */
+export async function recordAllergy(
+  deps: AppDeps,
+  auth: Parameters<typeof writeAuditLog>[1],
+  patientId: string,
+  body: NewAllergy,
+  source: 'patient_reported' | 'clinician_confirmed',
+): Promise<CriticalInfoDto['allergies'][number]> {
+  const db = requireDb(deps);
+  // The same allergy again updates the entry instead of listing it twice; a patient cannot weaken one
+  // that a doctor confirmed.
+  const existing = body.allergen_code
+    ? await findActiveRecord(db, patientId, 'allergy', 'allergen_code', body.allergen_code)
+    : undefined;
+  if (existing?.source === 'clinician_confirmed' && source === 'patient_reported') {
+    const known = (await loadCriticalInfo(db, deps, patientId)).allergies.find((a) => a.id === existing.id);
+    if (known) return known;
+  }
+  const id = existing?.id ?? randomUUID();
+  const nowIso = new Date().toISOString();
+  const encrypt = (text: string | null | undefined, column: 'allergen_free_text_enc' | 'reaction_enc') =>
+    text ? deps.fieldCipher.encrypt(text, aad('medical_records', column, id)) : null;
+  await db.collection(COLLECTIONS.medicalRecords).doc(id).set({
+    id,
+    patient_id: patientId,
+    kind: 'allergy',
+    allergen_type: body.allergen_type,
+    allergen_code: body.allergen_code,
+    allergen_free_text_enc: encrypt(body.free_text, 'allergen_free_text_enc'),
+    severity: body.severity,
+    reaction_enc: encrypt(body.reaction, 'reaction_enc'),
+    status: 'active',
+    source,
+    recorded_at: nowIso,
+    updated_at: nowIso,
+  } satisfies MedicalRecordDoc);
+  await writeAuditLog(db, auth, {
+    action: 'ALLERGY_ADDED',
+    resourceType: 'medical_record',
+    resourceId: id,
+    patientId,
+    metadata: { allergen_type: body.allergen_type, severity: body.severity },
+  });
+  return {
+    id,
+    allergen_type: body.allergen_type,
+    allergen: body.allergen_code ? { code: body.allergen_code, name: allergenName(body.allergen_code) } : null,
+    free_text: body.free_text,
+    severity: body.severity,
+    reaction: body.reaction ?? null,
+    source,
+    recorded_at: nowIso,
   };
 }

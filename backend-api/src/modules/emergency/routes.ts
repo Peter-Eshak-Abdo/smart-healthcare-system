@@ -32,7 +32,7 @@ import { aad } from '../../security/crypto/field-cipher.js';
 import type { Ed25519KeyPair } from '../../security/crypto/keyring.js';
 import { calculateAge, requireEgyptianNationalId } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
-import { loadCriticalInfo } from '../patients/shared.js';
+import { loadCriticalInfo, safeDecrypt } from '../patients/shared.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -572,18 +572,14 @@ export function emergencyRoutes(deps: AppDeps): Router {
         const contacts = snap.docs
           .map((d) => d.data() as EmergencyContactDoc)
           .sort((a, b) => a.priority - b.priority)
-          .map((c) => ({
-            full_name: deps.fieldCipher.decrypt(
-              c.full_name_enc,
-              aad('emergency_contacts', 'full_name_enc', c.id),
-            ),
-            relationship: c.relationship,
-            phone: deps.fieldCipher.decrypt(
-              c.phone_enc,
-              aad('emergency_contacts', 'phone_enc', c.id),
-            ),
-            priority: c.priority,
-          }));
+          // One damaged entry must not hide the people who can still be called.
+          .flatMap((c) => {
+            const read = (value: string, field: 'full_name_enc' | 'phone_enc') =>
+              safeDecrypt(deps, value, aad('emergency_contacts', field, c.id), c.id, field);
+            const phone = read(c.phone_enc, 'phone_enc');
+            if (!phone) return [];
+            return [{ full_name: read(c.full_name_enc, 'full_name_enc') ?? '—', relationship: c.relationship, phone, priority: c.priority }];
+          });
 
         await writeAuditLog(db, auth, {
           action: 'EMERGENCY_CONTACTS_READ',

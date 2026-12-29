@@ -7,6 +7,7 @@ import {
   type DrugReferenceDoc,
   type MedicalRecordDoc,
 } from '../../firebase/firestore-types.js';
+import { safeDecrypt } from '../patients/shared.js';
 
 export interface SafetyAlertOutput {
   alert_key: string;
@@ -58,7 +59,7 @@ async function toEngineDrugId(db: Firestore, drugId: string, cache: Map<string, 
 
 export async function runClinicalSafetyCheck(
   db: Firestore,
-  deps: Pick<AppDeps, 'aiClient' | 'fieldCipher'>,
+  deps: Pick<AppDeps, 'aiClient' | 'fieldCipher'> & Partial<Pick<AppDeps, 'logger'>>,
   input: {
     patientId: string;
     doctorId: string;
@@ -106,9 +107,13 @@ export async function runClinicalSafetyCheck(
       allergen_code: r.allergen_code ?? null,
       free_text_present: Boolean(r.allergen_free_text_enc),
       allergen_text: r.allergen_free_text_enc
-        ? deps.fieldCipher.decrypt(
+        ? // Unreadable text stays in the list as an allergy nobody could check, and the doctor is warned.
+          safeDecrypt(
+            deps,
             r.allergen_free_text_enc,
             aad('medical_records', 'allergen_free_text_enc', r.id),
+            r.id,
+            'allergen_free_text_enc',
           )
         : null,
       severity: r.severity ?? ('moderate' as const),

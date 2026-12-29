@@ -473,5 +473,10 @@
   "aiDataTitle": "AI and my data",
   "aiDataHint": "If you agreed to the AI assistant or the smart scanner, your questions, prescriptions and photos may go to an outside AI service. Stop this at any time. Safety checks and emergency advice keep working.",
   "aiDataStop": "Stop sending my data to AI",
-  "aiDataStopped": "Done. Nothing more is sent unless you agree again."
+  "aiDataStopped": "Done. Nothing more is sent unless you agree again.",
+  "allergyAdd": "Add an allergy",
+  "allergyName": "Allergic to what?",
+  "allergyPlaceholder": "For example: penicillin, peanuts",
+  "allergySeverity": "How serious",
+  "allergyReaction": "What happens? (optional)"
 }

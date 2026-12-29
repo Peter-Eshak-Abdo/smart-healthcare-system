@@ -1380,4 +1380,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiDataStopped =>
       'تمام. مفيش حاجة هتتبعت تاني غير لما توافق من جديد.';
+
+  @override
+  String get allergyAdd => 'أضف حساسية';
+
+  @override
+  String get allergyName => 'بتتحسس من إيه؟';
+
+  @override
+  String get allergyPlaceholder => 'مثلاً: بنسلين، فول سوداني';
+
+  @override
+  String get allergySeverity => 'درجتها';
+
+  @override
+  String get allergyReaction => 'بيحصل إيه؟ (اختياري)';
 }
