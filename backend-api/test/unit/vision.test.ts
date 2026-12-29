@@ -155,6 +155,13 @@ function appAs(role: 'patient' | 'doctor', db: FakeDb | null) {
     }),
     authContext: { load: async () => ctx, invalidate: async () => undefined },
   });
+  if (db && role === 'patient') {
+    db.seed(COLLECTIONS.patients, uid, { date_of_birth: '1990-01-01', sex: 'female', blood_type: 'O+' }).seed(
+      COLLECTIONS.consents,
+      'c1',
+      { patient_id: uid, type: 'ai_vision', granted: true },
+    );
+  }
   return { app: buildApp(env, { deps }), uid };
 }
 
@@ -175,6 +182,32 @@ describe('Smart Vision Scanner — HTTP', () => {
     expect(res.body.allergy_warnings).toHaveLength(1);
     expect(res.body.medication_warnings).toHaveLength(1);
     expect(res.body.image_hash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('medicine-box: an allergy the patient typed by hand warns too, also for a sister medicine', () => {
+    const fluclox = { id: 'd1', active_ingredients: ['ING-FLUCLOXACILLIN'], drug_classes: ['CLS-PENICILLINS'] };
+    const warn = (allergy: object) =>
+      crossCheckMedicine(fluclox, { allergies: [allergy] }, true, () => null).allergy_warnings.length;
+    expect(warn({ allergen_text: 'حساسية من البنسلين' })).toBe(1);
+    expect(warn({ allergen_code: 'PENICILLIN' })).toBe(1);
+    expect(warn({ allergen_code: 'ING-AMOXICILLIN' })).toBe(1);
+    expect(warn({ allergen_text: 'فراولة' })).toBe(0);
+  });
+
+  it('sends no photo to a model without the patient’s consent, and none for a minor', async () => {
+    const analyse = mockVision('Augmentin 1g', 'Amoxicillin / Clavulanic Acid');
+    for (const change of ['consent', 'age'] as const) {
+      const db = new FakeDb();
+      const { app, uid } = appAs('patient', db);
+      if (change === 'consent') db.seed(COLLECTIONS.consents, 'c1', { patient_id: uid, type: 'ai_assistant', granted: true });
+      else db.seed(COLLECTIONS.patients, uid, { date_of_birth: `${new Date().getFullYear() - 10}-01-01`, sex: 'male' });
+      for (const path of ['lab-report', 'prescription-ocr', 'medicine-box']) {
+        const res = await post(app, path, jpeg());
+        expect(res.status).toBe(403);
+        expect(res.body.detail).toBe(change === 'consent' ? 'consent_required' : 'minor_account');
+      }
+    }
+    expect(analyse).not.toHaveBeenCalled();
   });
 
   it('all three modes answer 200 locally when no AI key is set (graceful fallback)', async () => {

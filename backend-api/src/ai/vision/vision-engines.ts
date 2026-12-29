@@ -5,8 +5,8 @@ import type { AppEnv } from '../../config/env.js';
 import { AppError } from '../../shared/errors.js';
 import { buildAiCacheKey, getAiCache } from '../cache.js';
 import { LlmRouter } from '../llm-router.js';
-import { labelOfCode } from '../clinical/drug-classes.js';
-import { getKnowledgeBase } from '../rag/retriever.js';
+import { ALLERGY_CLASSES, classesOfIngredient, codesOfAllergy, labelOfCode } from '../clinical/drug-classes.js';
+import { getKnowledgeBase, normalizeText } from '../rag/retriever.js';
 import { findReplyViolations } from '../triage/reply-validator.js';
 import { recordAiTelemetry } from '../telemetry.js';
 
@@ -51,6 +51,12 @@ export function assertVisionImage(declared: string | undefined, buf: Buffer): st
   return real;
 }
 
+interface PatientAllergy {
+  allergen_code?: string | null;
+  /** What the patient typed when the allergen was not in the list. */
+  allergen_text?: string | null;
+}
+
 interface CrossCheckDrug {
   id: string;
   active_ingredients: string[];
@@ -65,7 +71,7 @@ interface CrossCheckDrug {
 export function crossCheckMedicine(
   drug: CrossCheckDrug | null,
   patient: {
-    allergies?: ReadonlyArray<{ allergen_code?: string | null }>;
+    allergies?: ReadonlyArray<PatientAllergy>;
     medications?: ReadonlyArray<{ drug_id?: string | null; drug_display?: string | null }>;
   },
   isAr: boolean,
@@ -76,12 +82,22 @@ export function crossCheckMedicine(
   if (!drug) return { allergy_warnings, medication_warnings };
 
   for (const al of patient.allergies ?? []) {
-    if (!al.allergen_code) continue;
-    if (drug.active_ingredients.includes(al.allergen_code) || drug.drug_classes.includes(al.allergen_code)) {
+    const codes = codesOfAllergy(
+      { allergen_code: al.allergen_code ?? null, normalizedText: normalizeText(al.allergen_text ?? '') },
+      (name) => lookup(name) ?? undefined,
+    );
+    const hit = codes.find(
+      (code) =>
+        drug.active_ingredients.includes(code) ||
+        drug.drug_classes.includes(code) ||
+        // Allergic to amoxicillin, holding flucloxacillin: another medicine of the same allergy class.
+        classesOfIngredient(code).some((c) => ALLERGY_CLASSES.has(c) && drug.drug_classes.includes(c)),
+    );
+    if (hit) {
       allergy_warnings.push(
         isAr
-          ? `تحذير حساسية: الدواء ده فيه ${labelOfCode(al.allergen_code).ar} المسجلة في حساسيتك!`
-          : `Allergy alert: this matches your recorded allergy to ${labelOfCode(al.allergen_code).en}!`,
+          ? `تحذير حساسية: الدواء ده من نفس نوع ${labelOfCode(hit).ar} المسجلة في حساسيتك!`
+          : `Allergy alert: this matches your recorded allergy to ${labelOfCode(hit).en}!`,
       );
     }
   }
@@ -382,7 +398,7 @@ export async function scanMedicineBoxImage(
     imageBuffer: Buffer;
     mimeType: string;
     locale: 'ar' | 'en';
-    patientAllergies?: Array<{ allergen_code?: string | null }>;
+    patientAllergies?: PatientAllergy[];
     activeMedications?: Array<{ drug_id?: string | null; drug_display?: string | null }>;
     db?: Firestore | null;
     role?: string;

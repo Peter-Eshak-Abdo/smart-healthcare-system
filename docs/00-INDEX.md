@@ -166,7 +166,7 @@ The role → permission matrix lives in `role-01-super-security.md §4` and is i
 | `app.emergency_id_method` | `face`, `emergency_card_qr`, `manual_search` |
 | `app.emergency_session_status` | `active`, `closed`, `expired` |
 | `app.triage_level` | `emergency`, `urgent`, `soon`, `routine`, `self_care` |
-| `app.consent_type` | `biometric_face`, `emergency_contacts_share`, `ai_assistant`, `terms_of_service` |
+| `app.consent_type` | `biometric_face`, `emergency_contacts_share`, `ai_assistant`, `ai_vision`, `terms_of_service` |
 | `audit.outcome` | `success`, `denied`, `error` |
 
 ### 5.3 Tables

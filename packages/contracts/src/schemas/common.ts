@@ -131,6 +131,7 @@ export const ConsentTypeSchema = z.enum([
   'biometric_face',
   'emergency_contacts_share',
   'ai_assistant',
+  'ai_vision',
   'terms_of_service',
 ]);
 export type ConsentType = z.infer<typeof ConsentTypeSchema>;

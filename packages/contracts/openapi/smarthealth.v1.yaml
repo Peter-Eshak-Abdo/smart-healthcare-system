@@ -3632,6 +3632,7 @@ paths:
                           - biometric_face
                           - emergency_contacts_share
                           - ai_assistant
+                          - ai_vision
                           - terms_of_service
                       version:
                         type: string
@@ -3919,6 +3920,7 @@ paths:
                     - biometric_face
                     - emergency_contacts_share
                     - ai_assistant
+                    - ai_vision
                     - terms_of_service
                 version:
                   type: string
@@ -3945,6 +3947,7 @@ paths:
                       - biometric_face
                       - emergency_contacts_share
                       - ai_assistant
+                      - ai_vision
                       - terms_of_service
                   version:
                     type: string

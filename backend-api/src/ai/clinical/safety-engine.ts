@@ -9,8 +9,7 @@ import { recordAiTelemetry } from '../telemetry.js';
 import {
   ALLERGY_CLASSES,
   DUPLICATE_CLASSES,
-  allergenCodesFromText,
-  canonicalIngredient,
+  codesOfAllergy,
   classesOfIngredient,
   findClassInteractions,
   labelOfCode,
@@ -188,11 +187,10 @@ export async function runDynamicClinicalSafety(
   };
 
   const allergies = input.allergies.map((al) => {
-    const text = normalizeText(al.allergen_text ?? '');
-    const code = al.allergen_code?.toUpperCase() ?? '';
-    const codes = /^(CLS|ING)-/.test(code)
-      ? [code.startsWith('ING-') ? canonicalIngredient(code) : code]
-      : allergenCodesFromText(text || normalizeText(code), resolveDrugFromKb);
+    const codes = codesOfAllergy(
+      { allergen_code: al.allergen_code ?? null, normalizedText: normalizeText(al.allergen_text ?? '') },
+      resolveDrugFromKb,
+    );
     return { ...al, codes };
   });
 

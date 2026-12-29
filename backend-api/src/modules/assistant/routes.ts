@@ -10,15 +10,14 @@ import { consumeAiQuota } from '../../ai/quota-guard.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
-  type ConsentDoc,
   type PatientDoc,
 } from '../../firebase/firestore-types.js';
+import { requireAiConsent } from '../../ai/consent.js';
 import { requirePermission } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { ageBandOf } from '../emergency/routes.js';
-import { isMinorPatient } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
 import { evaluateConversation, evaluateRedFlags } from '../../ai/triage/red-flags.js';
 
@@ -62,22 +61,7 @@ export function assistantRoutes(deps: AppDeps): Router {
         const { locale } = res.locals.validated!.body as { locale: 'ar' | 'en' };
         const db = requireDb(deps);
 
-        const patSnap = await db.collection(COLLECTIONS.patients).doc(auth.userId).get();
-        if (!patSnap.exists) throw new AppError('RESOURCE_NOT_FOUND');
-        const pat = patSnap.data() as PatientDoc;
-        if (isMinorPatient(pat.date_of_birth)) {
-          throw new AppError('RBAC_FORBIDDEN', { detail: 'minor_account' });
-        }
-
-        const consentSnap = await db
-          .collection(COLLECTIONS.consents)
-          .where('patient_id', '==', auth.userId)
-          .where('type', '==', 'ai_assistant')
-          .get();
-        const hasConsent = consentSnap.docs.some((d) => (d.data() as ConsentDoc).granted === true);
-        if (!hasConsent) {
-          throw new AppError('RBAC_FORBIDDEN', { detail: 'consent_required' });
-        }
+        await requireAiConsent(db, auth.userId, 'ai_assistant');
 
         const sessionId = randomUUID();
         const createdAt = new Date().toISOString();

@@ -143,6 +143,17 @@ export function allergenCodesFromText(
   return lookup(normalizedText)?.active_ingredients ?? [];
 }
 
+/** The class and ingredient codes one recorded allergy stands for: coded, an old code, or typed by hand. */
+export function codesOfAllergy(
+  allergy: { allergen_code?: string | null; normalizedText: string },
+  lookup: (name: string) => { active_ingredients: string[] } | undefined,
+): string[] {
+  const code = allergy.allergen_code?.toUpperCase() ?? '';
+  if (code.startsWith('ING-')) return [canonicalIngredient(code)];
+  if (code.startsWith('CLS-')) return [code];
+  return allergenCodesFromText(allergy.normalizedText || code.toLowerCase().replace(/[_-]+/g, ' '), lookup);
+}
+
 export interface ClassInteraction {
   id: string;
   a: readonly string[];

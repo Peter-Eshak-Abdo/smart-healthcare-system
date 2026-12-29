@@ -18,9 +18,18 @@ class _StubAdapter implements HttpClientAdapter {
   final Map<String, Object?> body;
   final List<RequestOptions> calls = <RequestOptions>[];
 
+  /// Refuses photos until the patient has agreed, like the API does.
+  bool needsConsent = false;
+
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     calls.add(options);
+    if (options.path.endsWith('/consents')) needsConsent = false;
+    if (needsConsent) {
+      return ResponseBody.fromString('{"code":"RBAC_FORBIDDEN","detail":"consent_required"}', 403, headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>['application/json'],
+      });
+    }
     return ResponseBody.fromString(jsonEncode(body), 200, headers: <String, List<String>>{
       Headers.contentTypeHeader: <String>['application/json'],
     });
@@ -109,6 +118,36 @@ void main() {
     expect(find.text('HbA1c'), findsOneWidget);
     expect(find.text('مرتفع'), findsOneWidget);
     expect(find.textContaining('زور دكتور باطنة'), findsOneWidget);
+  });
+
+  testWidgets('asks for consent once, and sends nothing more after a refusal', (WidgetTester t) async {
+    final _StubAdapter adapter = _StubAdapter(<String, Object?>{'summary': 'ok'})..needsConsent = true;
+    await t.binding.setSurfaceSize(const Size(420, 1600));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(_app(adapter, picker: _fakePhoto));
+    await t.pump(const Duration(milliseconds: 300));
+
+    Future<void> capture() async {
+      await t.tap(find.byKey(const Key('vision-capture')));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    await capture();
+    await t.tap(find.text('لأ'));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(adapter.calls, hasLength(1));
+
+    await capture();
+    await t.tap(find.byKey(const Key('vision-consent-accept')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(adapter.calls.map((RequestOptions o) => o.path).skip(1), <String>[
+      '/v1/ai/vision/lab-report',
+      '/v1/patients/me/consents',
+      '/v1/ai/vision/lab-report',
+    ]);
+    expect(find.byKey(const Key('vision-result')), findsOneWidget);
   });
 
   testWidgets('a cancelled picker sends nothing', (WidgetTester t) async {

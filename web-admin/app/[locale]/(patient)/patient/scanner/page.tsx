@@ -3,9 +3,11 @@
 import { AlertTriangle, Camera, ImageUp, Loader2 } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useRef, useState } from 'react';
+import { BTN_PRIMARY, BTN_SECONDARY } from '@/components/common/controls';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { SmartVisionScanner, type VisionMode } from '@/components/three/SmartVisionScanner';
 import { apiFetch } from '@/lib/api/client';
+import { ApiRequestError } from '@/lib/api/errors';
 import { compressImage } from '@/lib/vision/compress';
 import { VisionResult } from './VisionResult';
 
@@ -20,6 +22,8 @@ export default function PatientScannerPage() {
   const [mode, setMode] = useState<VisionMode>('lab');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  /** The photo waiting for the patient's agreement. */
+  const [needsConsent, setNeedsConsent] = useState<File | null>(null);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
@@ -35,6 +39,7 @@ export default function PatientScannerPage() {
     if (!file || busy) return;
     setError(null);
     setResult(null);
+    setNeedsConsent(null);
     setBusy(true);
     try {
       // Max 1024 px / quality 0.72 on the device — the API caps uploads at 1.5 MB.
@@ -49,11 +54,24 @@ export default function PatientScannerPage() {
       });
       setResult(out);
     } catch (e) {
-      setError(e);
+      if (e instanceof ApiRequestError && e.problem.detail === 'consent_required') setNeedsConsent(file);
+      else setError(e);
     } finally {
       setBusy(false);
       if (cameraRef.current) cameraRef.current.value = '';
       if (galleryRef.current) galleryRef.current.value = '';
+    }
+  }
+
+  async function agree() {
+    const photo = needsConsent;
+    if (!photo) return;
+    try {
+      await apiFetch('/v1/patients/me/consents', { method: 'POST', body: { type: 'ai_vision', version: '1.0', granted: true } });
+      await onFile(photo);
+    } catch (e) {
+      setNeedsConsent(null);
+      setError(e);
     }
   }
 
@@ -117,6 +135,24 @@ export default function PatientScannerPage() {
         </button>
       </div>
 
+      {needsConsent ? (
+        <section data-testid="vision-consent" className="space-y-3 rounded-2xl border border-primary bg-card p-4" aria-live="polite">
+          <h2 className="font-bold">{ar ? 'قبل ما نحلّل الصورة' : 'Before we analyse the photo'}</h2>
+          <p className="leading-7">
+            {ar
+              ? 'الصورة بتتبعت زي ما هي لخدمة ذكاء اصطناعي خارجية ممكن تكون برّه مصر. لو اسمك أو رقمك القومي ظاهرين، غطّيهم وصوّر تاني. إحنا مش بنحفظ الصورة.'
+              : 'The photo is sent as it is to an outside AI service, which may be outside Egypt. If your name or National ID is visible, cover it and take the photo again. We do not keep the photo.'}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className={BTN_PRIMARY} onClick={() => void agree()}>
+              {ar ? 'موافق، حلّل الصورة' : 'I agree, analyse it'}
+            </button>
+            <button type="button" className={BTN_SECONDARY} onClick={() => setNeedsConsent(null)}>
+              {ar ? 'لأ' : 'No'}
+            </button>
+          </div>
+        </section>
+      ) : null}
       {error ? <ProblemAlert error={error} onRetry={() => setError(null)} /> : null}
       {result ? <VisionResult mode={mode} data={result} arabic={ar} /> : null}
 

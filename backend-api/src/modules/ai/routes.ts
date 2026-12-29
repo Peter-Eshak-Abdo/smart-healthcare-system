@@ -9,6 +9,7 @@ import {
 import { Router } from 'express';
 import multer from 'multer';
 import type { AppDeps } from '../../app-deps.js';
+import { requireAiConsent } from '../../ai/consent.js';
 import { explainPrescription } from '../../ai/clinical/prescription-explainer.js';
 import { summarizePatientHistory } from '../../ai/clinical/summarizer.js';
 import {
@@ -268,6 +269,7 @@ export function aiRoutes(deps: AppDeps): Router {
         const locale = req.body?.locale === 'en' ? 'en' : 'ar';
         const file = req.file;
         if (!file) throw new AppError('VALIDATION_FAILED', { detail: 'image_required' });
+        await requireAiConsent(requireDb(deps), auth.userId, 'ai_vision');
         await consumeAiQuota({
           db: deps.db,
           env: deps.env,
@@ -304,6 +306,7 @@ export function aiRoutes(deps: AppDeps): Router {
         const locale = req.body?.locale === 'en' ? 'en' : 'ar';
         const file = req.file;
         if (!file) throw new AppError('VALIDATION_FAILED', { detail: 'image_required' });
+        await requireAiConsent(requireDb(deps), auth.userId, 'ai_vision');
         await consumeAiQuota({
           db: deps.db,
           env: deps.env,
@@ -340,6 +343,7 @@ export function aiRoutes(deps: AppDeps): Router {
         const locale = req.body?.locale === 'en' ? 'en' : 'ar';
         const file = req.file;
         if (!file) throw new AppError('VALIDATION_FAILED', { detail: 'image_required' });
+        await requireAiConsent(requireDb(deps), auth.userId, 'ai_vision');
         await consumeAiQuota({
           db: deps.db,
           env: deps.env,
@@ -348,7 +352,7 @@ export function aiRoutes(deps: AppDeps): Router {
           locale,
         });
 
-        let patientAllergies: Array<{ allergen_code?: string | null }> = [];
+        let patientAllergies: Array<{ allergen_code?: string | null; allergen_text?: string | null }> = [];
         let activeMedications: Array<{ drug_id?: string | null; drug_display?: string | null }> = [];
         if (deps.db && auth.role === 'patient') {
           const recSnap = await deps.db
@@ -356,9 +360,10 @@ export function aiRoutes(deps: AppDeps): Router {
             .where('patient_id', '==', auth.userId)
             .get();
           const records = recSnap.docs.map((d) => d.data() as MedicalRecordDoc);
-          patientAllergies = records
-            .filter((r) => r.kind === 'allergy' && r.status !== 'refuted' && r.status !== 'resolved')
-            .map((r) => ({ allergen_code: r.allergen_code ?? null }));
+          patientAllergies = (await loadCriticalInfo(deps.db, deps, auth.userId)).allergies.map((a) => ({
+            allergen_code: a.allergen?.code ?? null,
+            allergen_text: a.free_text,
+          }));
           activeMedications = records
             .filter((r) => r.kind === 'medication' && r.status !== 'refuted' && (!r.until || r.until > new Date().toISOString().slice(0, 10)))
             .map((r) => ({ drug_id: r.drug_id ?? null, drug_display: r.drug_display ?? null }));
