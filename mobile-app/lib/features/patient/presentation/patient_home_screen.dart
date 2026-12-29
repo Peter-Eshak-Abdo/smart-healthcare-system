@@ -398,15 +398,8 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
               medCount: meds.length,
               rxCount: _prescriptions.length,
               viewerCount: _accessLog.length,
-              onDoses: () => showShSheet<void>(
-                context,
-                builder: (BuildContext ctx) => DoseTrackerSheet(
-                  medications: meds
-                      .map((Json m) => _map(m['drug'])['display']?.toString() ?? '')
-                      .where((String n) => n.isNotEmpty)
-                      .toList(),
-                ),
-              ),
+              onDoses: () => context.push('/p/medicines'),
+              onAppointments: () => context.push('/p/appointments'),
               onRx: () => showShSheet<void>(
                 context,
                 builder: (BuildContext ctx) => _ListSheet(

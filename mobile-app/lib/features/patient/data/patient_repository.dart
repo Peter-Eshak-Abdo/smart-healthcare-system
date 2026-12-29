@@ -126,6 +126,80 @@ class PatientRepository {
   Future<Map<String, Object?>> getPrescription(String prescriptionId) =>
       _api.getJson('/v1/patients/me/prescriptions/$prescriptionId');
 
+  Future<Map<String, Object?>> searchDoctors({String query = '', String? specialty, String? governorate}) =>
+      _api.getJson('/v1/doctors', query: <String, Object?>{
+        if (query.length >= 2) 'query': query,
+        'specialty': ?specialty,
+        'governorate': ?governorate,
+      });
+
+  Future<Map<String, Object?>> doctorSlots(String doctorId, {required String from}) =>
+      _api.getJson('/v1/doctors/$doctorId/slots', query: <String, Object?>{'from': from, 'days': 7});
+
+  Future<Map<String, Object?>> listAppointments() => _api.getJson('/v1/appointments');
+
+  Future<Map<String, Object?>> bookAppointment({
+    required String doctorId,
+    required String startsAt,
+    required bool shareRecord,
+    required String idempotencyKey,
+    String reason = '',
+  }) =>
+      _api.postJson(
+        '/v1/appointments',
+        body: <String, Object?>{
+          'doctor_id': doctorId,
+          'starts_at': startsAt,
+          'share_record': shareRecord,
+          if (reason.isNotEmpty) 'reason': reason,
+        },
+        idempotencyKey: idempotencyKey,
+      );
+
+  Future<Map<String, Object?>> rescheduleAppointment(String id, {required String startsAt}) =>
+      _api.postJson('/v1/appointments/$id/reschedule', body: <String, Object?>{'starts_at': startsAt});
+
+  Future<Map<String, Object?>> cancelAppointment(String id) => _api.postJson('/v1/appointments/$id/cancel');
+
+  Future<Map<String, Object?>> checkInAppointment(String id) => _api.postJson('/v1/appointments/$id/check-in');
+
+  Future<Map<String, Object?>> listDoses() => _api.getJson('/v1/patients/me/doses');
+
+  /// [status] is `taken`, `skipped`, or null to take an answer back.
+  Future<Map<String, Object?>> recordDose({
+    required String scheduleId,
+    required String dueAt,
+    required String? status,
+  }) =>
+      _api.putJson(
+        '/v1/patients/me/doses',
+        body: <String, Object?>{'schedule_id': scheduleId, 'due_at': dueAt, 'status': status},
+      );
+
+  Future<Map<String, Object?>> listMedicationSchedules() => _api.getJson('/v1/patients/me/medication-schedules');
+
+  Future<Map<String, Object?>> addMedicationSchedule({
+    required String name,
+    required String dose,
+    required List<String> times,
+    String? endDate,
+  }) =>
+      _api.postJson(
+        '/v1/patients/me/medication-schedules',
+        body: <String, Object?>{'name': name, 'dose': dose, 'times': times, 'end_date': ?endDate},
+      );
+
+  Future<Map<String, Object?>> setMedicationScheduleActive(String id, {required bool active}) =>
+      _api.patchJson('/v1/patients/me/medication-schedules/$id', body: <String, Object?>{'active': active});
+
+  Future<void> deleteMedicationSchedule(String id) => _api.delete('/v1/patients/me/medication-schedules/$id');
+
+  Future<Map<String, Object?>> searchMedicines(String query) =>
+      _api.getJson('/v1/ref/drugs', query: <String, Object?>{'query': query, 'limit': 10});
+
+  Future<Map<String, Object?>> medicineAlternatives(String drugId) =>
+      _api.getJson('/v1/ref/drugs', query: <String, Object?>{'equivalent_to': drugId, 'limit': 10});
+
   Future<Map<String, Object?>> listAccessLog() => _api.getJson('/v1/patients/me/access-log');
 
   Future<Map<String, Object?>> grantConsent(String type, {bool granted = true}) {

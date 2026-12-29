@@ -1,0 +1,516 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/network/uuid.dart';
+import '../../../core/theme/sh_colors.dart';
+import '../../../core/time/cairo_time.dart';
+import '../../../core/widgets/problem_card.dart';
+import '../../../core/widgets/sh_motion.dart';
+import '../../../core/widgets/sh_surfaces.dart';
+import '../../../l10n/app_localizations.dart';
+import '../data/patient_repository.dart';
+import 'patient_widgets.dart';
+
+const Set<String> _open = <String>{'booked', 'checked_in', 'in_consultation'};
+
+/// Find a doctor, book a time, check in and follow the queue.
+class AppointmentsScreen extends ConsumerStatefulWidget {
+  const AppointmentsScreen({super.key});
+
+  @override
+  ConsumerState<AppointmentsScreen> createState() => _AppointmentsScreenState();
+}
+
+class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
+  final TextEditingController _query = TextEditingController();
+  Timer? _debounce;
+  Timer? _poll;
+  int _search = 0;
+  String? _specialty;
+  String? _governorate;
+  List<Json>? _mine;
+  List<Json>? _doctors;
+  Json _facets = const <String, Object?>{};
+  Object? _error;
+  String? _busyId;
+
+  PatientRepository get _repo => ref.read(patientRepositoryProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMine();
+    _loadDoctors();
+    // The queue moves while people wait, so an open visit refreshes by itself.
+    _poll = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (_mine?.any((Json a) => a['status'] == 'checked_in') ?? false) _loadMine();
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _poll?.cancel();
+    _query.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadMine() async {
+    try {
+      final Json res = await _repo.listAppointments();
+      if (mounted) setState(() => _mine = jsonList(res['data']));
+    } catch (e) {
+      if (mounted && _mine == null) setState(() => _error = e);
+    }
+  }
+
+  Future<void> _loadDoctors() async {
+    final int ticket = ++_search;
+    try {
+      final Json res = await _repo.searchDoctors(
+        query: _query.text.trim(),
+        specialty: _specialty,
+        governorate: _governorate,
+      );
+      // Typing quickly can bring answers back out of order: only the latest search counts.
+      if (!mounted || ticket != _search) return;
+      setState(() {
+        _doctors = jsonList(res['data']);
+        _facets = jsonMap(res['facets']);
+        _error = null;
+      });
+    } catch (e) {
+      if (mounted && ticket == _search) setState(() => _error = e);
+    }
+  }
+
+  void _retry() {
+    setState(() => _error = null);
+    _loadMine();
+    _loadDoctors();
+  }
+
+  Future<void> _act(String id, Future<Json> Function() call) async {
+    setState(() => _busyId = id);
+    try {
+      await call();
+    } catch (e) {
+      if (mounted) showProblem(context, e);
+    }
+    await _loadMine();
+    if (mounted) setState(() => _busyId = null);
+  }
+
+  Future<void> _pickTime(Json doctor, {String? moveId}) async {
+    final bool? done = await showShSheet<bool>(
+      context,
+      builder: (BuildContext _) => BookingSheet(doctor: doctor, moveId: moveId),
+    );
+    if (done != true || !mounted) return;
+    final AppLocalizations l = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(moveId == null ? l.apptBooked : l.apptMoved)));
+    await _loadMine();
+  }
+
+  Future<void> _cancel(Json a) async {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final bool? sure = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text(l.apptCancelTitle),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.apptKeep)),
+          FilledButton(
+            key: const Key('cancel-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.apptCancelConfirm),
+          ),
+        ],
+      ),
+    );
+    if (sure == true) await _act('${a['id']}', () => _repo.cancelAppointment('${a['id']}'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final List<Json> upcoming =
+        (_mine ?? const <Json>[]).where((Json a) => _open.contains(a['status'])).toList()
+          ..sort((Json a, Json b) => '${a['starts_at']}'.compareTo('${b['starts_at']}'));
+    final List<Json> past = (_mine ?? const <Json>[]).where((Json a) => !_open.contains(a['status'])).toList();
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l.apptTitle)),
+      body: ShAdaptiveBody(
+        maxWidth: 720,
+        child: RefreshIndicator(
+          onRefresh: () async => Future.wait(<Future<void>>[_loadMine(), _loadDoctors()]),
+          child: ListView(
+            padding: const EdgeInsetsDirectional.all(16),
+            children: <Widget>[
+              if (_error != null) ShProblemCard(error: _error!, onRetry: _retry),
+              PatientSection(
+                icon: Icons.event_available_outlined,
+                title: l.apptMine,
+                children: <Widget>[
+                  if (_mine == null && _error == null) const LinearProgressIndicator(),
+                  if (_mine != null && upcoming.isEmpty) Text(l.apptNone),
+                  for (final Json a in upcoming) _appointment(l, a),
+                  if (past.isNotEmpty)
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: Text(l.apptPast),
+                      children: <Widget>[for (final Json a in past.take(20)) _appointment(l, a)],
+                    ),
+                ],
+              ),
+              PatientSection(
+                icon: Icons.search,
+                title: l.apptBook,
+                children: <Widget>[
+                  TextField(
+                    key: const Key('doctor-query'),
+                    controller: _query,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(labelText: l.apptSearch, prefixIcon: const Icon(Icons.search)),
+                    onChanged: (_) {
+                      _debounce?.cancel();
+                      _debounce = Timer(const Duration(milliseconds: 350), _loadDoctors);
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  _filter(
+                    l,
+                    label: l.apptSpecialty,
+                    value: _specialty,
+                    options: <String, String>{
+                      for (final Json s in jsonList(_facets['specialties']))
+                        '${s['code']}': '${jsonMap(s['name'])[l.localeName] ?? s['code']}',
+                    },
+                    onChanged: (String? v) => _specialty = v,
+                  ),
+                  const SizedBox(height: 10),
+                  _filter(
+                    l,
+                    label: l.apptGovernorate,
+                    value: _governorate,
+                    options: <String, String>{
+                      if (_facets['governorates'] case final List<Object?> all)
+                        for (final Object? g in all) '$g': '$g',
+                    },
+                    onChanged: (String? v) => _governorate = v,
+                  ),
+                  const SizedBox(height: 12),
+                  if (_doctors == null && _error == null) const LinearProgressIndicator(),
+                  if (_doctors?.isEmpty ?? false) Text(l.apptNoDoctors),
+                  for (final Json d in _doctors ?? const <Json>[]) _doctor(l, d),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _filter(
+    AppLocalizations l, {
+    required String label,
+    required String? value,
+    required Map<String, String> options,
+    required void Function(String?) onChanged,
+  }) =>
+      DropdownButtonFormField<String?>(
+        isExpanded: true,
+        initialValue: options.containsKey(value) ? value : null,
+        decoration: InputDecoration(labelText: label),
+        items: <DropdownMenuItem<String?>>[
+          DropdownMenuItem<String?>(child: Text(l.apptAll)),
+          for (final MapEntry<String, String> o in options.entries)
+            DropdownMenuItem<String?>(value: o.key, child: Text(o.value, overflow: TextOverflow.ellipsis)),
+        ],
+        onChanged: (String? v) {
+          onChanged(v);
+          _loadDoctors();
+        },
+      );
+
+  Widget _doctor(AppLocalizations l, Json d) => Card(
+        key: Key('doctor-${d['id']}'),
+        margin: const EdgeInsets.only(bottom: 10),
+        child: ListTile(
+          onTap: () => _pickTime(d),
+          title: Text('${d['full_name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text(
+            <String>[
+              '${jsonMap(jsonMap(d['specialty'])['name'])[l.localeName] ?? ''}',
+              '${jsonMap(d['facility'])['name'] ?? ''}',
+              '${d['governorate'] ?? ''}',
+            ].where((String s) => s.isNotEmpty).join(' · '),
+          ),
+          trailing: Text(l.apptFee('${d['fee_egp']}')),
+        ),
+      );
+
+  Widget _appointment(AppLocalizations l, Json a) {
+    final ShColors c = context.shColors;
+    final String id = '${a['id']}';
+    final String status = '${a['status']}';
+    final Json doctor = jsonMap(a['doctor']);
+    final Json facility = jsonMap(a['facility']);
+    final DateTime? starts = DateTime.tryParse('${a['starts_at']}');
+    final bool today = starts != null && isoDate(toCairo(starts)) == isoDate(toCairo(DateTime.now()));
+    final bool busy = _busyId == id;
+    final (String label, IconData icon, ShPillTone tone) = switch (status) {
+      'booked' => (l.apptStatusBooked, Icons.event, ShPillTone.info),
+      'checked_in' => (l.apptStatusCheckedIn, Icons.chair_outlined, ShPillTone.warning),
+      'in_consultation' => (l.apptStatusInConsultation, Icons.medical_services_outlined, ShPillTone.success),
+      'completed' => (l.apptStatusCompleted, Icons.check_circle_outline, ShPillTone.success),
+      'no_show' => (l.apptStatusNoShow, Icons.event_busy_outlined, ShPillTone.warning),
+      _ => (l.apptStatusCancelled, Icons.cancel_outlined, ShPillTone.danger),
+    };
+    return Container(
+      key: Key('appointment-$id'),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(border: Border.all(color: c.border), borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              Text('${doctor['full_name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+              ShStatusPill(label: label, icon: icon, tone: tone),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(cairoFormat(context, a['starts_at'], 'EEEE d MMMM، h:mm a')),
+          Text(
+            <Object?>[facility['name'], facility['address']].whereType<String>().join(' · '),
+            style: TextStyle(color: c.mutedForeground),
+          ),
+          if (a['queue_number'] is int && status == 'checked_in')
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                <String>[
+                  l.apptQueue('${a['queue_number']}'),
+                  if (a['ahead_of_you'] case final int n) l.apptAhead(n),
+                ].join(' · '),
+                key: const Key('queue'),
+                style: TextStyle(color: c.primary, fontWeight: FontWeight.w800),
+              ),
+            ),
+          if (status == 'booked')
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  if (today)
+                    FilledButton(
+                      key: Key('check-in-$id'),
+                      onPressed: busy ? null : () => _act(id, () => _repo.checkInAppointment(id)),
+                      child: Text(l.apptCheckIn),
+                    ),
+                  OutlinedButton(
+                    onPressed: busy ? null : () => _pickTime(doctor, moveId: id),
+                    child: Text(l.apptMove),
+                  ),
+                  TextButton(
+                    key: Key('cancel-$id'),
+                    onPressed: busy ? null : () => _cancel(a),
+                    child: Text(l.apptCancel, style: TextStyle(color: c.danger)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Free times for one doctor, then reason and consent. With [moveId] it only changes the time.
+class BookingSheet extends ConsumerStatefulWidget {
+  const BookingSheet({super.key, required this.doctor, this.moveId});
+
+  final Json doctor;
+  final String? moveId;
+
+  @override
+  ConsumerState<BookingSheet> createState() => _BookingSheetState();
+}
+
+class _BookingSheetState extends ConsumerState<BookingSheet> {
+  final TextEditingController _reason = TextEditingController();
+  int _week = 0;
+  List<Json>? _days;
+  Object? _error;
+  String? _slot;
+  bool _share = false;
+  bool _saving = false;
+  // One key per chosen time: a retry after a lost reply can't book twice.
+  String _key = uuidV4();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _days = null;
+      _slot = null;
+      _error = null;
+    });
+    try {
+      final Json res = await ref.read(patientRepositoryProvider).doctorSlots(
+            '${widget.doctor['id']}',
+            from: isoDate(toCairo(DateTime.now()).add(Duration(days: 7 * _week))),
+          );
+      if (mounted) setState(() => _days = jsonList(res['days']));
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
+  }
+
+  Future<void> _confirm() async {
+    final PatientRepository repo = ref.read(patientRepositoryProvider);
+    setState(() => _saving = true);
+    try {
+      if (widget.moveId case final String id) {
+        await repo.rescheduleAppointment(id, startsAt: _slot!);
+      } else {
+        await repo.bookAppointment(
+          doctorId: '${widget.doctor['id']}',
+          startsAt: _slot!,
+          reason: _reason.text.trim(),
+          shareRecord: _share,
+          idempotencyKey: _key,
+        );
+      }
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      showProblem(context, e);
+      setState(() => _saving = false);
+      // Most likely someone else took the time: show what is still free.
+      await _load();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final List<Json> days =
+        (_days ?? const <Json>[]).where((Json d) => (d['slots'] as List<Object?>? ?? const <Object?>[]).isNotEmpty).toList();
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text('${widget.doctor['full_name']}', style: Theme.of(context).textTheme.titleLarge),
+              Text(l.apptChoose),
+              const SizedBox(height: 8),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                children: <Widget>[
+                  TextButton(
+                    onPressed: _week == 0
+                        ? null
+                        : () {
+                            _week -= 1;
+                            _load();
+                          },
+                    child: Text(l.apptEarlier),
+                  ),
+                  TextButton(
+                    key: const Key('slots-later'),
+                    onPressed: _week >= 7
+                        ? null
+                        : () {
+                            _week += 1;
+                            _load();
+                          },
+                    child: Text(l.apptLater),
+                  ),
+                ],
+              ),
+              if (_error != null) ShProblemCard(error: _error!, onRetry: _load),
+              if (_days == null && _error == null) const LinearProgressIndicator(),
+              if (_days != null && days.isEmpty) Text(l.apptNoSlots),
+              for (final Json d in days) ...<Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 6),
+                  child: Text(
+                    cairoFormat(context, (d['slots']! as List<Object?>).first, 'EEEE d MMMM'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    for (final Object? s in d['slots']! as List<Object?>)
+                      ChoiceChip(
+                        key: Key('slot-$s'),
+                        label: Text(cairoFormat(context, s, 'h:mm a')),
+                        selected: _slot == s,
+                        onSelected: (_) => setState(() {
+                          _slot = '$s';
+                          _key = uuidV4();
+                        }),
+                      ),
+                  ],
+                ),
+              ],
+              if (_slot != null) ...<Widget>[
+                const SizedBox(height: 14),
+                if (widget.moveId == null) ...<Widget>[
+                  TextField(
+                    controller: _reason,
+                    maxLength: 500,
+                    minLines: 1,
+                    maxLines: 3,
+                    decoration: InputDecoration(labelText: l.apptReason),
+                  ),
+                  CheckboxListTile(
+                    key: const Key('share-record'),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _share,
+                    onChanged: (bool? v) => setState(() => _share = v ?? false),
+                    title: Text(l.apptShare),
+                  ),
+                ],
+                FilledButton(
+                  key: const Key('confirm-booking'),
+                  onPressed: _saving ? null : _confirm,
+                  child: Text(l.apptConfirm),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -102,6 +102,34 @@ import {
   RedeemShareCodeResponseSchema,
   VerifyAllergyRequestSchema,
 } from '../src/schemas/doctor.js';
+import {
+  AppointmentDtoSchema,
+  AppointmentIdParamSchema,
+  AppointmentStatusResponseSchema,
+  BookAppointmentRequestSchema,
+  DoctorDayQuerySchema,
+  DoctorDayResponseSchema,
+  DoctorIdParamSchema,
+  DoctorScheduleInputSchema,
+  DoctorScheduleResponseSchema,
+  DoctorSearchQuerySchema,
+  DoctorSearchResponseSchema,
+  DoctorSlotsQuerySchema,
+  DoctorSlotsResponseSchema,
+  MyAppointmentsResponseSchema,
+  RescheduleAppointmentRequestSchema,
+  SetAppointmentStatusRequestSchema,
+} from '../src/schemas/appointments.js';
+import {
+  CreateMedicationScheduleRequestSchema,
+  DosesQuerySchema,
+  DosesResponseSchema,
+  MedicationScheduleDtoSchema,
+  MedicationScheduleIdParamSchema,
+  MedicationSchedulesResponseSchema,
+  PatchMedicationScheduleRequestSchema,
+  RecordDoseRequestSchema,
+} from '../src/schemas/medications.js';
 import { MeResponseSchema, PatchMePendingResponseSchema, PatchMeRequestSchema } from '../src/schemas/me.js';
 import {
   AllergyDtoSchema,
@@ -1230,6 +1258,157 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     security: authSec,
     request: { params: AssistantSessionParamSchema },
     responses: { 204: { description: 'Deleted' } },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/doctors',
+    summary: 'Search doctors by name, specialty and governorate',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { query: DoctorSearchQuerySchema },
+    responses: { 200: { description: 'Doctors open for booking', ...jsonBody(DoctorSearchResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/doctors/{doctorId}/slots',
+    summary: 'Free and taken times for a doctor',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { params: DoctorIdParamSchema, query: DoctorSlotsQuerySchema },
+    responses: { 200: { description: 'Times per day', ...jsonBody(DoctorSlotsResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/appointments',
+    summary: 'My appointments',
+    tags: ['Appointments'],
+    security: authSec,
+    responses: { 200: { description: 'Upcoming and past appointments', ...jsonBody(MyAppointmentsResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/appointments',
+    summary: 'Book an appointment (Idempotency-Key required)',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { body: { content: { 'application/json': { schema: BookAppointmentRequestSchema } } } },
+    responses: { 201: { description: 'Booked', ...jsonBody(AppointmentDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/appointments/{appointmentId}/reschedule',
+    summary: 'Move an appointment to another time',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { params: AppointmentIdParamSchema, body: { content: { 'application/json': { schema: RescheduleAppointmentRequestSchema } } } },
+    responses: { 200: { description: 'Moved', ...jsonBody(AppointmentDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/appointments/{appointmentId}/cancel',
+    summary: 'Cancel an appointment',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { params: AppointmentIdParamSchema },
+    responses: { 200: { description: 'Cancelled', ...jsonBody(AppointmentDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/appointments/{appointmentId}/check-in',
+    summary: 'Check in on the day and join the queue',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { params: AppointmentIdParamSchema },
+    responses: { 200: { description: 'Checked in with a queue number', ...jsonBody(AppointmentDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/doctor/appointments',
+    summary: "The doctor's day with the waiting queue",
+    tags: ['Appointments'],
+    security: authSec,
+    request: { query: DoctorDayQuerySchema },
+    responses: { 200: { description: 'Appointments of the day', ...jsonBody(DoctorDayResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/doctor/appointments/{appointmentId}/status',
+    summary: 'Move a visit along: waiting, in consultation, completed, no-show',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { params: AppointmentIdParamSchema, body: { content: { 'application/json': { schema: SetAppointmentStatusRequestSchema } } } },
+    responses: { 200: { description: 'New status', ...jsonBody(AppointmentStatusResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/doctor/schedule',
+    summary: 'My clinic hours',
+    tags: ['Appointments'],
+    security: authSec,
+    responses: { 200: { description: 'Clinic hours', ...jsonBody(DoctorScheduleResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'put',
+    path: '/v1/doctor/schedule',
+    summary: 'Set my clinic hours',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { body: { content: { 'application/json': { schema: DoctorScheduleInputSchema } } } },
+    responses: { 200: { description: 'Saved clinic hours', ...jsonBody(DoctorScheduleResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/me/medication-schedules',
+    summary: 'My medicine reminders',
+    tags: ['Medications'],
+    security: authSec,
+    responses: { 200: { description: 'Reminders', ...jsonBody(MedicationSchedulesResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/patients/me/medication-schedules',
+    summary: 'Add a medicine reminder',
+    tags: ['Medications'],
+    security: authSec,
+    request: { body: { content: { 'application/json': { schema: CreateMedicationScheduleRequestSchema } } } },
+    responses: { 201: { description: 'Created', ...jsonBody(MedicationScheduleDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'patch',
+    path: '/v1/patients/me/medication-schedules/{scheduleId}',
+    summary: 'Change or pause a reminder',
+    tags: ['Medications'],
+    security: authSec,
+    request: { params: MedicationScheduleIdParamSchema, body: { content: { 'application/json': { schema: PatchMedicationScheduleRequestSchema } } } },
+    responses: { 200: { description: 'Updated', ...jsonBody(MedicationScheduleDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'delete',
+    path: '/v1/patients/me/medication-schedules/{scheduleId}',
+    summary: 'Delete a reminder and its dose log',
+    tags: ['Medications'],
+    security: authSec,
+    request: { params: MedicationScheduleIdParamSchema },
+    responses: { 204: { description: 'Deleted' } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/me/doses',
+    summary: 'Doses due on a day',
+    tags: ['Medications'],
+    security: authSec,
+    request: { query: DosesQuerySchema },
+    responses: { 200: { description: 'Doses with their status', ...jsonBody(DosesResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'put',
+    path: '/v1/patients/me/doses',
+    summary: 'Mark a dose as taken or skipped',
+    tags: ['Medications'],
+    security: authSec,
+    request: { body: { content: { 'application/json': { schema: RecordDoseRequestSchema } } } },
+    responses: { 204: { description: 'Recorded' } },
   });
 
   const generator = new OpenApiGeneratorV31(registry.definitions);

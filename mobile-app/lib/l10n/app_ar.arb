@@ -343,5 +343,131 @@
   "erReasonUnableToCommunicate": "مش قادر يتواصل",
   "erReasonAltered": "وعيه مش طبيعي",
   "erReasonLanguage": "حاجز لغة",
-  "erReasonOther": "سبب تاني"
+  "erReasonOther": "سبب تاني",
+  "apptTitle": "الحجوزات",
+  "medTitle": "أدويتي",
+  "apptMine": "حجوزاتي",
+  "apptNone": "مفيش حجوزات قادمة.",
+  "apptPast": "حجوزات سابقة",
+  "apptBook": "احجز عند دكتور",
+  "apptSearch": "اسم الدكتور أو العيادة أو التخصص",
+  "apptSpecialty": "التخصص",
+  "apptGovernorate": "المحافظة",
+  "apptAll": "الكل",
+  "apptNoDoctors": "مفيش دكتور مطابق للبحث.",
+  "apptFee": "{fee} جنيه",
+  "@apptFee": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "apptChoose": "اختار الميعاد",
+  "apptNoSlots": "مفيش مواعيد فاضية الأسبوع ده.",
+  "apptEarlier": "قبل كده",
+  "apptLater": "بعد كده",
+  "apptReason": "سبب الزيارة (اختياري)",
+  "apptShare": "اسمح للدكتور ده يفتح ملفي الطبي 24 ساعة، من وقت ما الكشف يبدأ.",
+  "apptConfirm": "أكّد الحجز",
+  "apptBack": "رجوع",
+  "apptBooked": "تم الحجز. هنفكّرك قبلها بساعتين.",
+  "apptMoved": "ميعادك اتغير.",
+  "apptCancel": "إلغاء",
+  "apptCancelConfirm": "أيوه، الغيه",
+  "apptKeep": "خليه",
+  "apptMove": "غيّر الميعاد",
+  "apptCheckIn": "أنا وصلت",
+  "apptQueue": "رقمك {n}",
+  "@apptQueue": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "apptAhead": "{n, plural, =0 {الدور عليك} one {قدامك واحد} two {قدامك اتنين} other {قدامك #}}",
+  "@apptAhead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "apptStatusBooked": "محجوز",
+  "apptStatusCheckedIn": "في الانتظار",
+  "apptStatusInConsultation": "عند الدكتور",
+  "apptStatusCompleted": "تم الكشف",
+  "apptStatusCancelled": "ملغي",
+  "apptStatusNoShow": "محضرتش",
+  "medToday": "جرعات النهارده",
+  "medNoDoses": "مفيش جرعات النهارده.",
+  "medTaken": "أخدتها",
+  "medSkip": "مش هاخدها",
+  "medUndo": "تراجع",
+  "medStatusDue": "ميعادها",
+  "medStatusTaken": "اتاخدت",
+  "medStatusSkipped": "متاخدتش",
+  "medStatusMissed": "متسجلتش",
+  "medMine": "مواعيد الدواء",
+  "medNoSchedules": "مفيش مواعيد لسه. بتتضاف لوحدها لما الصيدلية تصرف روشتتك.",
+  "medAdd": "ضيف ميعاد دواء",
+  "medName": "اسم الدواء",
+  "medDose": "الجرعة",
+  "medDosePlaceholder": "قرص بعد الأكل",
+  "medTimes": "المواعيد",
+  "medAddTime": "ضيف ميعاد",
+  "medRemoveTime": "امسح {time}",
+  "@medRemoveTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medUntil": "لحد يوم (اختياري)",
+  "medSave": "احفظ",
+  "medPause": "وقّف",
+  "medResume": "كمّل",
+  "medDelete": "امسح",
+  "medFromRx": "من روشتتك",
+  "medEnds": "لحد {date}",
+  "@medEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medPrices": "أسعار الأدوية والبدايل",
+  "medSearch": "اسم الدواء بالعربي أو الإنجليزي",
+  "medNoResults": "مفيش دواء بالاسم ده.",
+  "medPrice": "{price} جنيه",
+  "@medPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "medNoPrice": "السعر مش معروف",
+  "medOffMarket": "مش متوفر في السوق",
+  "medNeedsRx": "بروشتة بس",
+  "medAlternatives": "اعرض البدايل",
+  "medNoAlternatives": "مفيش منتج بنفس المادة والتركيز والشكل.",
+  "medPriceNote": "الأسعار الرسمية بتاريخ {date}. السعر المطبوع على العلبة هو المعتمد.",
+  "@medPriceNote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medSwapNote": "البدايل بنفس المادة الفعالة والتركيز والشكل. اسأل الصيدلي قبل ما تغيّر.",
+  "apptCancelTitle": "تلغي الحجز ده؟",
+  "errApptSlotTaken": "حد تاني لسه حاجز الميعاد ده. اختار ميعاد غيره.",
+  "errApptPatientConflict": "عندك حجز تاني في نفس الوقت.",
+  "errApptNotAvailable": "الميعاد ده مش متاح. اختار ميعاد غيره.",
+  "errApptLimitReached": "عندك 5 حجوزات قادمة. الغي واحد عشان تحجز تاني.",
+  "errApptStateInvalid": "مش ممكن تعمل كده في المرحلة دي من الحجز."
 }

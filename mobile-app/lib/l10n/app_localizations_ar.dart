@@ -1108,4 +1108,262 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get erReasonOther => 'سبب تاني';
+
+  @override
+  String get apptTitle => 'الحجوزات';
+
+  @override
+  String get medTitle => 'أدويتي';
+
+  @override
+  String get apptMine => 'حجوزاتي';
+
+  @override
+  String get apptNone => 'مفيش حجوزات قادمة.';
+
+  @override
+  String get apptPast => 'حجوزات سابقة';
+
+  @override
+  String get apptBook => 'احجز عند دكتور';
+
+  @override
+  String get apptSearch => 'اسم الدكتور أو العيادة أو التخصص';
+
+  @override
+  String get apptSpecialty => 'التخصص';
+
+  @override
+  String get apptGovernorate => 'المحافظة';
+
+  @override
+  String get apptAll => 'الكل';
+
+  @override
+  String get apptNoDoctors => 'مفيش دكتور مطابق للبحث.';
+
+  @override
+  String apptFee(String fee) {
+    return '$fee جنيه';
+  }
+
+  @override
+  String get apptChoose => 'اختار الميعاد';
+
+  @override
+  String get apptNoSlots => 'مفيش مواعيد فاضية الأسبوع ده.';
+
+  @override
+  String get apptEarlier => 'قبل كده';
+
+  @override
+  String get apptLater => 'بعد كده';
+
+  @override
+  String get apptReason => 'سبب الزيارة (اختياري)';
+
+  @override
+  String get apptShare =>
+      'اسمح للدكتور ده يفتح ملفي الطبي 24 ساعة، من وقت ما الكشف يبدأ.';
+
+  @override
+  String get apptConfirm => 'أكّد الحجز';
+
+  @override
+  String get apptBack => 'رجوع';
+
+  @override
+  String get apptBooked => 'تم الحجز. هنفكّرك قبلها بساعتين.';
+
+  @override
+  String get apptMoved => 'ميعادك اتغير.';
+
+  @override
+  String get apptCancel => 'إلغاء';
+
+  @override
+  String get apptCancelConfirm => 'أيوه، الغيه';
+
+  @override
+  String get apptKeep => 'خليه';
+
+  @override
+  String get apptMove => 'غيّر الميعاد';
+
+  @override
+  String get apptCheckIn => 'أنا وصلت';
+
+  @override
+  String apptQueue(String n) {
+    return 'رقمك $n';
+  }
+
+  @override
+  String apptAhead(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'قدامك #',
+      two: 'قدامك اتنين',
+      one: 'قدامك واحد',
+      zero: 'الدور عليك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apptStatusBooked => 'محجوز';
+
+  @override
+  String get apptStatusCheckedIn => 'في الانتظار';
+
+  @override
+  String get apptStatusInConsultation => 'عند الدكتور';
+
+  @override
+  String get apptStatusCompleted => 'تم الكشف';
+
+  @override
+  String get apptStatusCancelled => 'ملغي';
+
+  @override
+  String get apptStatusNoShow => 'محضرتش';
+
+  @override
+  String get medToday => 'جرعات النهارده';
+
+  @override
+  String get medNoDoses => 'مفيش جرعات النهارده.';
+
+  @override
+  String get medTaken => 'أخدتها';
+
+  @override
+  String get medSkip => 'مش هاخدها';
+
+  @override
+  String get medUndo => 'تراجع';
+
+  @override
+  String get medStatusDue => 'ميعادها';
+
+  @override
+  String get medStatusTaken => 'اتاخدت';
+
+  @override
+  String get medStatusSkipped => 'متاخدتش';
+
+  @override
+  String get medStatusMissed => 'متسجلتش';
+
+  @override
+  String get medMine => 'مواعيد الدواء';
+
+  @override
+  String get medNoSchedules =>
+      'مفيش مواعيد لسه. بتتضاف لوحدها لما الصيدلية تصرف روشتتك.';
+
+  @override
+  String get medAdd => 'ضيف ميعاد دواء';
+
+  @override
+  String get medName => 'اسم الدواء';
+
+  @override
+  String get medDose => 'الجرعة';
+
+  @override
+  String get medDosePlaceholder => 'قرص بعد الأكل';
+
+  @override
+  String get medTimes => 'المواعيد';
+
+  @override
+  String get medAddTime => 'ضيف ميعاد';
+
+  @override
+  String medRemoveTime(String time) {
+    return 'امسح $time';
+  }
+
+  @override
+  String get medUntil => 'لحد يوم (اختياري)';
+
+  @override
+  String get medSave => 'احفظ';
+
+  @override
+  String get medPause => 'وقّف';
+
+  @override
+  String get medResume => 'كمّل';
+
+  @override
+  String get medDelete => 'امسح';
+
+  @override
+  String get medFromRx => 'من روشتتك';
+
+  @override
+  String medEnds(String date) {
+    return 'لحد $date';
+  }
+
+  @override
+  String get medPrices => 'أسعار الأدوية والبدايل';
+
+  @override
+  String get medSearch => 'اسم الدواء بالعربي أو الإنجليزي';
+
+  @override
+  String get medNoResults => 'مفيش دواء بالاسم ده.';
+
+  @override
+  String medPrice(String price) {
+    return '$price جنيه';
+  }
+
+  @override
+  String get medNoPrice => 'السعر مش معروف';
+
+  @override
+  String get medOffMarket => 'مش متوفر في السوق';
+
+  @override
+  String get medNeedsRx => 'بروشتة بس';
+
+  @override
+  String get medAlternatives => 'اعرض البدايل';
+
+  @override
+  String get medNoAlternatives => 'مفيش منتج بنفس المادة والتركيز والشكل.';
+
+  @override
+  String medPriceNote(String date) {
+    return 'الأسعار الرسمية بتاريخ $date. السعر المطبوع على العلبة هو المعتمد.';
+  }
+
+  @override
+  String get medSwapNote =>
+      'البدايل بنفس المادة الفعالة والتركيز والشكل. اسأل الصيدلي قبل ما تغيّر.';
+
+  @override
+  String get apptCancelTitle => 'تلغي الحجز ده؟';
+
+  @override
+  String get errApptSlotTaken =>
+      'حد تاني لسه حاجز الميعاد ده. اختار ميعاد غيره.';
+
+  @override
+  String get errApptPatientConflict => 'عندك حجز تاني في نفس الوقت.';
+
+  @override
+  String get errApptNotAvailable => 'الميعاد ده مش متاح. اختار ميعاد غيره.';
+
+  @override
+  String get errApptLimitReached =>
+      'عندك 5 حجوزات قادمة. الغي واحد عشان تحجز تاني.';
+
+  @override
+  String get errApptStateInvalid => 'مش ممكن تعمل كده في المرحلة دي من الحجز.';
 }

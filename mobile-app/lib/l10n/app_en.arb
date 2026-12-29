@@ -343,5 +343,131 @@
   "erReasonUnableToCommunicate": "Unable to communicate",
   "erReasonAltered": "Altered mental status",
   "erReasonLanguage": "Language barrier",
-  "erReasonOther": "Other"
+  "erReasonOther": "Other",
+  "apptTitle": "Appointments",
+  "medTitle": "My medicines",
+  "apptMine": "My appointments",
+  "apptNone": "You have no upcoming appointments.",
+  "apptPast": "Past appointments",
+  "apptBook": "Book a doctor",
+  "apptSearch": "Doctor, clinic or specialty",
+  "apptSpecialty": "Specialty",
+  "apptGovernorate": "Governorate",
+  "apptAll": "All",
+  "apptNoDoctors": "No doctor matches this search.",
+  "apptFee": "{fee} EGP",
+  "@apptFee": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "apptChoose": "Choose a time",
+  "apptNoSlots": "No free times this week.",
+  "apptEarlier": "Earlier",
+  "apptLater": "Later",
+  "apptReason": "Reason for the visit (optional)",
+  "apptShare": "Let this doctor open my medical record for 24 hours, starting when the visit starts.",
+  "apptConfirm": "Confirm booking",
+  "apptBack": "Back",
+  "apptBooked": "Booked. We will remind you 2 hours before.",
+  "apptMoved": "Your appointment was moved.",
+  "apptCancel": "Cancel",
+  "apptCancelConfirm": "Yes, cancel it",
+  "apptKeep": "Keep it",
+  "apptMove": "Change time",
+  "apptCheckIn": "I have arrived",
+  "apptQueue": "Your number is {n}",
+  "@apptQueue": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "apptAhead": "{n, plural, =0 {You are next} one {1 person before you} other {# people before you}}",
+  "@apptAhead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "apptStatusBooked": "Booked",
+  "apptStatusCheckedIn": "Waiting",
+  "apptStatusInConsultation": "With the doctor",
+  "apptStatusCompleted": "Completed",
+  "apptStatusCancelled": "Cancelled",
+  "apptStatusNoShow": "Missed",
+  "medToday": "Today's doses",
+  "medNoDoses": "No doses today.",
+  "medTaken": "Taken",
+  "medSkip": "Skip",
+  "medUndo": "Undo",
+  "medStatusDue": "Due",
+  "medStatusTaken": "Taken",
+  "medStatusSkipped": "Skipped",
+  "medStatusMissed": "Not recorded",
+  "medMine": "My reminders",
+  "medNoSchedules": "No reminders yet. They are added by themselves when a pharmacy dispenses your prescription.",
+  "medAdd": "Add a reminder",
+  "medName": "Medicine",
+  "medDose": "Dose",
+  "medDosePlaceholder": "1 tablet after food",
+  "medTimes": "Times",
+  "medAddTime": "Add a time",
+  "medRemoveTime": "Remove {time}",
+  "@medRemoveTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medUntil": "Until (optional)",
+  "medSave": "Save",
+  "medPause": "Pause",
+  "medResume": "Resume",
+  "medDelete": "Delete",
+  "medFromRx": "From your prescription",
+  "medEnds": "until {date}",
+  "@medEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medPrices": "Medicine prices and alternatives",
+  "medSearch": "Medicine name in Arabic or English",
+  "medNoResults": "No medicine found with this name.",
+  "medPrice": "{price} EGP",
+  "@medPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "medNoPrice": "Price not known",
+  "medOffMarket": "Not on the market",
+  "medNeedsRx": "Prescription only",
+  "medAlternatives": "Show alternatives",
+  "medNoAlternatives": "No product with the same ingredient, strength and form.",
+  "medPriceNote": "Official prices as of {date}. The price printed on the pack is the one that counts.",
+  "@medPriceNote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medSwapNote": "Alternatives have the same active ingredient, strength and form. Ask your pharmacist before changing.",
+  "apptCancelTitle": "Cancel this appointment?",
+  "errApptSlotTaken": "Someone else just booked this time. Choose another one.",
+  "errApptPatientConflict": "You already have an appointment at this time.",
+  "errApptNotAvailable": "This time cannot be booked. Choose another one.",
+  "errApptLimitReached": "You already have 5 upcoming appointments. Cancel one to book another.",
+  "errApptStateInvalid": "This is not possible at this stage of the appointment."
 }

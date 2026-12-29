@@ -1124,4 +1124,265 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get erReasonOther => 'Other';
+
+  @override
+  String get apptTitle => 'Appointments';
+
+  @override
+  String get medTitle => 'My medicines';
+
+  @override
+  String get apptMine => 'My appointments';
+
+  @override
+  String get apptNone => 'You have no upcoming appointments.';
+
+  @override
+  String get apptPast => 'Past appointments';
+
+  @override
+  String get apptBook => 'Book a doctor';
+
+  @override
+  String get apptSearch => 'Doctor, clinic or specialty';
+
+  @override
+  String get apptSpecialty => 'Specialty';
+
+  @override
+  String get apptGovernorate => 'Governorate';
+
+  @override
+  String get apptAll => 'All';
+
+  @override
+  String get apptNoDoctors => 'No doctor matches this search.';
+
+  @override
+  String apptFee(String fee) {
+    return '$fee EGP';
+  }
+
+  @override
+  String get apptChoose => 'Choose a time';
+
+  @override
+  String get apptNoSlots => 'No free times this week.';
+
+  @override
+  String get apptEarlier => 'Earlier';
+
+  @override
+  String get apptLater => 'Later';
+
+  @override
+  String get apptReason => 'Reason for the visit (optional)';
+
+  @override
+  String get apptShare =>
+      'Let this doctor open my medical record for 24 hours, starting when the visit starts.';
+
+  @override
+  String get apptConfirm => 'Confirm booking';
+
+  @override
+  String get apptBack => 'Back';
+
+  @override
+  String get apptBooked => 'Booked. We will remind you 2 hours before.';
+
+  @override
+  String get apptMoved => 'Your appointment was moved.';
+
+  @override
+  String get apptCancel => 'Cancel';
+
+  @override
+  String get apptCancelConfirm => 'Yes, cancel it';
+
+  @override
+  String get apptKeep => 'Keep it';
+
+  @override
+  String get apptMove => 'Change time';
+
+  @override
+  String get apptCheckIn => 'I have arrived';
+
+  @override
+  String apptQueue(String n) {
+    return 'Your number is $n';
+  }
+
+  @override
+  String apptAhead(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '# people before you',
+      one: '1 person before you',
+      zero: 'You are next',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apptStatusBooked => 'Booked';
+
+  @override
+  String get apptStatusCheckedIn => 'Waiting';
+
+  @override
+  String get apptStatusInConsultation => 'With the doctor';
+
+  @override
+  String get apptStatusCompleted => 'Completed';
+
+  @override
+  String get apptStatusCancelled => 'Cancelled';
+
+  @override
+  String get apptStatusNoShow => 'Missed';
+
+  @override
+  String get medToday => 'Today\'s doses';
+
+  @override
+  String get medNoDoses => 'No doses today.';
+
+  @override
+  String get medTaken => 'Taken';
+
+  @override
+  String get medSkip => 'Skip';
+
+  @override
+  String get medUndo => 'Undo';
+
+  @override
+  String get medStatusDue => 'Due';
+
+  @override
+  String get medStatusTaken => 'Taken';
+
+  @override
+  String get medStatusSkipped => 'Skipped';
+
+  @override
+  String get medStatusMissed => 'Not recorded';
+
+  @override
+  String get medMine => 'My reminders';
+
+  @override
+  String get medNoSchedules =>
+      'No reminders yet. They are added by themselves when a pharmacy dispenses your prescription.';
+
+  @override
+  String get medAdd => 'Add a reminder';
+
+  @override
+  String get medName => 'Medicine';
+
+  @override
+  String get medDose => 'Dose';
+
+  @override
+  String get medDosePlaceholder => '1 tablet after food';
+
+  @override
+  String get medTimes => 'Times';
+
+  @override
+  String get medAddTime => 'Add a time';
+
+  @override
+  String medRemoveTime(String time) {
+    return 'Remove $time';
+  }
+
+  @override
+  String get medUntil => 'Until (optional)';
+
+  @override
+  String get medSave => 'Save';
+
+  @override
+  String get medPause => 'Pause';
+
+  @override
+  String get medResume => 'Resume';
+
+  @override
+  String get medDelete => 'Delete';
+
+  @override
+  String get medFromRx => 'From your prescription';
+
+  @override
+  String medEnds(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get medPrices => 'Medicine prices and alternatives';
+
+  @override
+  String get medSearch => 'Medicine name in Arabic or English';
+
+  @override
+  String get medNoResults => 'No medicine found with this name.';
+
+  @override
+  String medPrice(String price) {
+    return '$price EGP';
+  }
+
+  @override
+  String get medNoPrice => 'Price not known';
+
+  @override
+  String get medOffMarket => 'Not on the market';
+
+  @override
+  String get medNeedsRx => 'Prescription only';
+
+  @override
+  String get medAlternatives => 'Show alternatives';
+
+  @override
+  String get medNoAlternatives =>
+      'No product with the same ingredient, strength and form.';
+
+  @override
+  String medPriceNote(String date) {
+    return 'Official prices as of $date. The price printed on the pack is the one that counts.';
+  }
+
+  @override
+  String get medSwapNote =>
+      'Alternatives have the same active ingredient, strength and form. Ask your pharmacist before changing.';
+
+  @override
+  String get apptCancelTitle => 'Cancel this appointment?';
+
+  @override
+  String get errApptSlotTaken =>
+      'Someone else just booked this time. Choose another one.';
+
+  @override
+  String get errApptPatientConflict =>
+      'You already have an appointment at this time.';
+
+  @override
+  String get errApptNotAvailable =>
+      'This time cannot be booked. Choose another one.';
+
+  @override
+  String get errApptLimitReached =>
+      'You already have 5 upcoming appointments. Cancel one to book another.';
+
+  @override
+  String get errApptStateInvalid =>
+      'This is not possible at this stage of the appointment.';
 }
