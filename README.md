@@ -163,7 +163,7 @@ npm run tokens:contrast
 cd mobile-app; flutter pub get; flutter gen-l10n; flutter analyze --fatal-warnings --no-fatal-infos; flutter test; flutter build web --release; cd ..
 ```
 
-**Browser tests** (servers running, in `web-admin`): `npx playwright test --workers=3`.
+**Browser tests** (servers running, in `web-admin`): `npx playwright test --workers=2`.
 
 ## Documentation
 

@@ -55,11 +55,11 @@ Branch: `worktree-production-hardening`. Updated 29 December 2026.
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | @API@ |
-| Web components | `npm test -w web-admin` | @WEB@ |
-| Mobile | `flutter test` in `mobile-app` | @MOBILE@ |
-| Browser, on a running system | `npx playwright test` in `web-admin` | @E2E@ |
-| Lint, types, builds, contracts, tokens, contrast | see `CLAUDE.md` | @GATE@ |
+| API | `npm test -w backend-api` | 324 passed |
+| Web components | `npm test -w web-admin` | 84 passed |
+| Mobile | `flutter test` in `mobile-app` | 97 passed, analyzer clean |
+| Browser, on a running system | `npx playwright test` in `web-admin` | 45 passed: every role, on desktop, tablet and phone sizes |
+| Lint, types, builds, contracts, tokens, contrast | see `CLAUDE.md` | All pass; no pending design changes |
 
 `EDGE_CASES_200.md` and `USER_STORIES_200.md` name the test behind each row, and mark what has none.
 
