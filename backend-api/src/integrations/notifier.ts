@@ -1,3 +1,4 @@
+import { aad, type FieldCipher } from '../security/crypto/field-cipher.js';
 import type { Firestore } from 'firebase-admin/firestore';
 import { getApps } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
@@ -59,6 +60,22 @@ const COPY: Record<string, Record<Locale, { title: string; body: string }>> = {
   access_grant_created: {
     ar: { title: 'إذن وصول جديد', body: 'تم تفعيل إذن وصول لدكتور على حسابك.' },
     en: { title: 'New access grant', body: 'A doctor access grant was activated on your SmartHealth account.' },
+  },
+  appointment_booked: {
+    ar: { title: 'الحجز اتأكد', body: 'ميعاد الكشف اتحجز. افتح سمارت هيلث للتفاصيل.' },
+    en: { title: 'Appointment booked', body: 'Your appointment is confirmed. Open SmartHealth for details.' },
+  },
+  appointment_reminder: {
+    ar: { title: 'ميعادك قرّب', body: 'عندك كشف قريب. افتح سمارت هيلث للتفاصيل.' },
+    en: { title: 'Upcoming appointment', body: 'You have an appointment soon. Open SmartHealth for details.' },
+  },
+  medication_reminder: {
+    ar: { title: 'ميعاد الدواء', body: 'جه ميعاد جرعتك. افتح سمارت هيلث عشان تشوفها وتسجلها.' },
+    en: { title: 'Medicine time', body: 'A dose is due. Open SmartHealth to see it and mark it.' },
+  },
+  appointment_cancelled_by_clinic: {
+    ar: { title: 'الحجز اتلغى', body: 'العيادة لغت ميعادك. افتح سمارت هيلث واحجز ميعاد تاني.' },
+    en: { title: 'Appointment cancelled', body: 'The clinic cancelled your appointment. Open SmartHealth to book another.' },
   },
 };
 
@@ -155,6 +172,7 @@ export interface NotifierDeps {
     Parameters<typeof createSmsSender>[0];
   db: Firestore | null;
   redis: Pick<RedisClientLike, 'get'>;
+  fieldCipher: Pick<FieldCipher, 'decrypt'>;
   /** Test seams; production uses FCM and the env-selected SMS provider. */
   pushSender?: PushSender;
   smsSender?: SmsSender | null;
@@ -210,7 +228,10 @@ export function createNotifier(deps: NotifierDeps): NotifierPort {
       throw new Error('sms_provider_not_configured');
     }
     const user = await loadUser(item.user_id);
-    if (!user?.phone) {
+    const phone = user?.phone_enc
+      ? deps.fieldCipher.decrypt(user.phone_enc, aad('users', 'phone_enc', user.id))
+      : user?.phone;
+    if (!user || !phone) {
       logger.warn({ notification_id: item.id }, 'SMS skipped: user has no phone number');
       return;
     }
@@ -229,7 +250,7 @@ export function createNotifier(deps: NotifierDeps): NotifierPort {
       const copy = renderCopy(item.template, locale);
       message = `${copy.title}: ${copy.body}`;
     }
-    await smsSender.send(user.phone, message);
+    await smsSender.send(phone, message);
     logger.info({ notification_id: item.id, template: item.template }, 'SMS delivered');
   }
 

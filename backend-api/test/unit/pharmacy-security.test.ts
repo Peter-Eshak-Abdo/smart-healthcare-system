@@ -121,17 +121,12 @@ function faceAnalysis(vector: number[], over: Partial<InternalFaceAnalyzeRespons
     face_detected: true,
     face_count: 1,
     selected_face: { bbox: [0, 0, 1, 1], det_score: 0.99 },
-    quality: { score: 0.9, blur: 0, brightness: 128, yaw: 0, pitch: 0, passed: true, hints: [] },
-    liveness: {
-      mode: 'passive',
-      score: 0.9,
-      passed: true,
-      checks: { pad_model: 0.9, challenge_completed: null, frame_consistency: true },
-    },
+    quality: { score: 0.9, sharpness: 200, brightness: 128, head_turn: 0, passed: true, hints: [] },
+    liveness: { mode: 'passive', evaluated: false, passed: true },
     template: { vector, dim: vector.length },
     model_version: 'test',
     transform_key_version: 1,
-    timings_ms: { decode: 1, detect: 1, liveness: 1, embed: 1, total: 4 },
+    duration_ms: 4,
     ...over,
   };
 }
@@ -158,7 +153,7 @@ describe('#20 POST /v1/pharmacy/face-verifications', () => {
       db.seed(COLLECTIONS.biometricTemplates, randomUUID(), {
         patient_id: patientId,
         status: 'active',
-        key_version: 1,
+        key_version: 1, model_version: 'test',
         transformed_vector: enrolled,
       });
     }

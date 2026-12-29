@@ -112,7 +112,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get patientFaceEnrolCta => 'سجّل بصمة الوش';
 
   @override
-  String get patientFaceHint => 'حرّك راسك يمين بسيط';
+  String get patientFaceHint =>
+      'خلّي الموبايل في مستوى عينك، في نور كويس، ومن غير كمامة أو نضارة شمس';
 
   @override
   String get patientActiveRx => 'الروشتات الفعّالة';
@@ -640,7 +641,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legalBack => 'رجوع لإنشاء الحساب';
 
   @override
-  String get legalUpdated => 'آخر تحديث: 29 نوفمبر 2026';
+  String get legalUpdated => 'آخر تحديث: 29 ديسمبر 2026';
 
   @override
   String get legalDraftNote =>
@@ -766,7 +767,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS3P =>
-      'انت بس. الطبيب بيشوف ملفك لما تدّيله كود مشاركة وانت اللي بتحدد المدة. الصيدلي بيشوف الروشتة اللي بيصرفها بس. المسعف في الطوارئ بيشوف «ملف الطوارئ» بس (فصيلة الدم والحساسيات والأمراض المزمنة وجهات الاتصال) وكل وصول بيتسجل وبيتبعتلك إشعار.';
+      'انت بس. الطبيب بيشوف ملفك لما تدّيله كود مشاركة أو لما يبدأ كشف انت حاجزه معاه، ولمدة محدودة. الصيدلي بيشوف الروشتة اللي بيصرفها بس. المسعف في الطوارئ بيشوف «ملف الطوارئ» بس (فصيلة الدم والحساسيات والأمراض المزمنة والأدوية الحالية وجهات الاتصال) وكل وصول بيتسجل وبيتبعتلك إشعار.';
 
   @override
   String get legalPrivacyS4H => '4. إزاي بنحميها؟';
@@ -780,7 +781,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P =>
-      'بنشيل البيانات اللي بتعرّف شخصيتك قبل ما أي سؤال يروح لخدمة الذكاء الاصطناعي، والأعراض الخطيرة بتتعامل محلياً وبتحولك للطوارئ فوراً.';
+      'مفيش حاجة بتروح لخدمة ذكاء اصطناعي غير لما توافق. لو وافقت على المساعد، خدمة خارجية ممكن تكون برّه مصر بترد على أسئلتك وتشرح روشتاتك وتلخّص ملفك لدكتورك، بعد ما نشيل اسمك وأرقامك. صور الماسح الذكي ليها موافقة لوحدها لأن الصورة بتتبعت زي ما هي. تقدر تسحب الموافقتين في أي وقت من إعدادات الأمان. الأعراض الخطيرة بتتعامل عندنا وبتحولك للطوارئ فوراً.';
 
   @override
   String get legalPrivacyS6H => '6. حقوقك';
@@ -794,7 +795,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS7P =>
-      'بنلتزم بقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020.';
+      'بنبني النظام على مبادئ قانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020. ده مشروع تخرج ومعندوش ترخيص من مركز حماية البيانات، فمتدخلش بيانات مرضى حقيقية.';
 
   @override
   String get legalPrivacyS8H => '8. التواصل';
@@ -989,7 +990,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get assistantConsentBody =>
-      'المساعد بيدّيك معلومات عامة ومش بيشخّص ولا بيكتب علاج. بنشيل أي بيانات بتعرّف شخصيتك قبل ما السؤال يروح للذكاء الاصطناعي، ولو الأعراض خطيرة هيحوّلك للطوارئ فوراً (123).';
+      'المساعد بيدّيك معلومات عامة ومش بيشخّص ولا بيكتب علاج، ولو الأعراض خطيرة هيحوّلك للطوارئ فوراً (123). لو وافقت، خدمة ذكاء اصطناعي خارجية ممكن تكون برّه مصر هترد على أسئلتك وتشرح روشتاتك وتلخّص ملفك لدكتورك، بعد ما نشيل اسمك وأرقامك. تقدر توقف ده في أي وقت من إعدادات الأمان.';
 
   @override
   String get assistantConsentAccept => 'موافق، ابدأ';
@@ -1058,4 +1059,340 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get historyRxCount => 'عدد الروشتات';
+
+  @override
+  String get sexMale => 'ذكر';
+
+  @override
+  String get sexFemale => 'أنثى';
+
+  @override
+  String get patientFaceConsent =>
+      'لما تكمّل، أنت موافق إن SmartHealth تحفظ قالب محمي لوشك عشان فريق الطوارئ يتعرف عليك. تقدر تمسحه في أي وقت.';
+
+  @override
+  String get patientFacePoseStraight => 'بص للكاميرا على طول';
+
+  @override
+  String get patientFacePoseLeft => 'لِف راسك شمال';
+
+  @override
+  String get patientFacePoseRight => 'لِف راسك يمين';
+
+  @override
+  String get patientFaceChecking => 'بنراجع الصور…';
+
+  @override
+  String get patientFaceHintCloser => 'قرّب من الكاميرا.';
+
+  @override
+  String get patientFaceHintLight => 'الإضاءة ضعيفة. روح مكان نوره أحسن.';
+
+  @override
+  String get patientFaceHintGlare => 'النور قوي زيادة. ابعد عن النور المباشر.';
+
+  @override
+  String get patientFaceHintStill => 'الصورة مهزوزة. اثبت شوية.';
+
+  @override
+  String get erReasonUnconscious => 'فاقد الوعي';
+
+  @override
+  String get erReasonUnableToCommunicate => 'مش قادر يتواصل';
+
+  @override
+  String get erReasonAltered => 'وعيه مش طبيعي';
+
+  @override
+  String get erReasonLanguage => 'حاجز لغة';
+
+  @override
+  String get erReasonOther => 'سبب تاني';
+
+  @override
+  String get apptTitle => 'الحجوزات';
+
+  @override
+  String get medTitle => 'أدويتي';
+
+  @override
+  String get apptMine => 'حجوزاتي';
+
+  @override
+  String get apptNone => 'مفيش حجوزات قادمة.';
+
+  @override
+  String get apptPast => 'حجوزات سابقة';
+
+  @override
+  String get apptBook => 'احجز عند دكتور';
+
+  @override
+  String get apptSearch => 'اسم الدكتور أو العيادة أو التخصص';
+
+  @override
+  String get apptSpecialty => 'التخصص';
+
+  @override
+  String get apptGovernorate => 'المحافظة';
+
+  @override
+  String get apptAll => 'الكل';
+
+  @override
+  String get apptNoDoctors => 'مفيش دكتور مطابق للبحث.';
+
+  @override
+  String apptFee(String fee) {
+    return '$fee جنيه';
+  }
+
+  @override
+  String get apptChoose => 'اختار الميعاد';
+
+  @override
+  String get apptNoSlots => 'مفيش مواعيد فاضية الأسبوع ده.';
+
+  @override
+  String get apptEarlier => 'قبل كده';
+
+  @override
+  String get apptLater => 'بعد كده';
+
+  @override
+  String get apptReason => 'سبب الزيارة (اختياري)';
+
+  @override
+  String get apptShare =>
+      'اسمح للدكتور ده يفتح ملفي الطبي 24 ساعة، من وقت ما الكشف يبدأ.';
+
+  @override
+  String get apptConfirm => 'أكّد الحجز';
+
+  @override
+  String get apptBack => 'رجوع';
+
+  @override
+  String get apptBooked => 'تم الحجز. هنفكّرك قبلها بساعتين.';
+
+  @override
+  String get apptMoved => 'ميعادك اتغير.';
+
+  @override
+  String get apptCancel => 'إلغاء';
+
+  @override
+  String get apptCancelConfirm => 'أيوه، الغيه';
+
+  @override
+  String get apptKeep => 'خليه';
+
+  @override
+  String get apptMove => 'غيّر الميعاد';
+
+  @override
+  String get apptCheckIn => 'أنا وصلت';
+
+  @override
+  String apptQueue(String n) {
+    return 'رقمك $n';
+  }
+
+  @override
+  String apptAhead(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'قدامك #',
+      two: 'قدامك اتنين',
+      one: 'قدامك واحد',
+      zero: 'الدور عليك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apptStatusBooked => 'محجوز';
+
+  @override
+  String get apptStatusCheckedIn => 'في الانتظار';
+
+  @override
+  String get apptStatusInConsultation => 'عند الدكتور';
+
+  @override
+  String get apptStatusCompleted => 'تم الكشف';
+
+  @override
+  String get apptStatusCancelled => 'ملغي';
+
+  @override
+  String get apptStatusNoShow => 'محضرتش';
+
+  @override
+  String get medToday => 'جرعات النهارده';
+
+  @override
+  String get medNoDoses => 'مفيش جرعات النهارده.';
+
+  @override
+  String get medTaken => 'أخدتها';
+
+  @override
+  String get medSkip => 'مش هاخدها';
+
+  @override
+  String get medUndo => 'تراجع';
+
+  @override
+  String get medStatusDue => 'ميعادها';
+
+  @override
+  String get medStatusTaken => 'اتاخدت';
+
+  @override
+  String get medStatusSkipped => 'متاخدتش';
+
+  @override
+  String get medStatusMissed => 'متسجلتش';
+
+  @override
+  String get medMine => 'مواعيد الدواء';
+
+  @override
+  String get medNoSchedules =>
+      'مفيش مواعيد لسه. بتتضاف لوحدها لما الصيدلية تصرف روشتتك.';
+
+  @override
+  String get medAdd => 'ضيف ميعاد دواء';
+
+  @override
+  String get medName => 'اسم الدواء';
+
+  @override
+  String get medDose => 'الجرعة';
+
+  @override
+  String get medDosePlaceholder => 'قرص بعد الأكل';
+
+  @override
+  String get medTimes => 'المواعيد';
+
+  @override
+  String get medAddTime => 'ضيف ميعاد';
+
+  @override
+  String medRemoveTime(String time) {
+    return 'امسح $time';
+  }
+
+  @override
+  String get medUntil => 'لحد يوم (اختياري)';
+
+  @override
+  String get medSave => 'احفظ';
+
+  @override
+  String get medPause => 'وقّف';
+
+  @override
+  String get medResume => 'كمّل';
+
+  @override
+  String get medDelete => 'امسح';
+
+  @override
+  String get medFromRx => 'من روشتتك';
+
+  @override
+  String medEnds(String date) {
+    return 'لحد $date';
+  }
+
+  @override
+  String get medPrices => 'أسعار الأدوية والبدايل';
+
+  @override
+  String get medSearch => 'اسم الدواء بالعربي أو الإنجليزي';
+
+  @override
+  String get medNoResults => 'مفيش دواء بالاسم ده.';
+
+  @override
+  String medPrice(String price) {
+    return '$price جنيه';
+  }
+
+  @override
+  String get medNoPrice => 'السعر مش معروف';
+
+  @override
+  String get medOffMarket => 'مش متوفر في السوق';
+
+  @override
+  String get medNeedsRx => 'بروشتة بس';
+
+  @override
+  String get medAlternatives => 'اعرض البدايل';
+
+  @override
+  String get medNoAlternatives => 'مفيش منتج بنفس المادة والتركيز والشكل.';
+
+  @override
+  String medPriceNote(String date) {
+    return 'الأسعار الرسمية بتاريخ $date. السعر المطبوع على العلبة هو المعتمد.';
+  }
+
+  @override
+  String get medSwapNote =>
+      'البدايل بنفس المادة الفعالة والتركيز والشكل. اسأل الصيدلي قبل ما تغيّر.';
+
+  @override
+  String get apptCancelTitle => 'تلغي الحجز ده؟';
+
+  @override
+  String get errApptSlotTaken =>
+      'حد تاني لسه حاجز الميعاد ده. اختار ميعاد غيره.';
+
+  @override
+  String get errApptPatientConflict => 'عندك حجز تاني في نفس الوقت.';
+
+  @override
+  String get errApptNotAvailable => 'الميعاد ده مش متاح. اختار ميعاد غيره.';
+
+  @override
+  String get errApptLimitReached =>
+      'عندك 5 حجوزات قادمة. الغي واحد عشان تحجز تاني.';
+
+  @override
+  String get errApptStateInvalid => 'مش ممكن تعمل كده في المرحلة دي من الحجز.';
+
+  @override
+  String get aiDataTitle => 'الذكاء الاصطناعي وبياناتي';
+
+  @override
+  String get aiDataHint =>
+      'لو وافقت على المساعد الذكي أو الماسح الذكي، أسئلتك وروشتاتك وصورك ممكن تروح لخدمة ذكاء اصطناعي خارجية. تقدر توقف ده في أي وقت. فحوصات الأمان ونصايح الطوارئ هتفضل شغالة.';
+
+  @override
+  String get aiDataStop => 'وقّف إرسال بياناتي للذكاء الاصطناعي';
+
+  @override
+  String get aiDataStopped =>
+      'تمام. مفيش حاجة هتتبعت تاني غير لما توافق من جديد.';
+
+  @override
+  String get allergyAdd => 'أضف حساسية';
+
+  @override
+  String get allergyName => 'بتتحسس من إيه؟';
+
+  @override
+  String get allergyPlaceholder => 'مثلاً: بنسلين، فول سوداني';
+
+  @override
+  String get allergySeverity => 'درجتها';
+
+  @override
+  String get allergyReaction => 'بيحصل إيه؟ (اختياري)';
 }

@@ -13,6 +13,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/countdown_ring.dart';
 import '../../../core/widgets/rx_authenticity_seal.dart';
 import '../../../core/widgets/sh_motion.dart';
+import '../../../core/network/uuid.dart';
 
 class RxDispenseScreen extends ConsumerStatefulWidget {
   const RxDispenseScreen({
@@ -94,7 +95,7 @@ class _RxDispenseScreenState extends ConsumerState<RxDispenseScreen> {
           .read(apiClientProvider)
           .postJson(
             '/v1/pharmacy/prescriptions/${widget.prescriptionId}/dispensations',
-            idempotencyKey: 'dispense-${DateTime.now().microsecondsSinceEpoch}',
+            idempotencyKey: uuidV4(),
             body: <String, Object?>{
               'verification_id': widget.verificationId,
               'expected_version': version,

@@ -9,6 +9,8 @@ import { requireDb } from '../../firebase/firestore-helpers.js';
 import { COLLECTIONS } from '../../firebase/firestore-types.js';
 import { requirePermission } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
+import { AppError } from '../../shared/errors.js';
+import { alternativesTo, displayName, isOnMarket, priceOf, PRICES_AS_OF } from './medicines.js';
 
 function mapDrugToDto(d: DrugDatasetEntry) {
   const meta = getEgyptDrugCatalog().get(d.id);
@@ -29,7 +31,7 @@ function mapDrugToDto(d: DrugDatasetEntry) {
   return {
     id: d.id,
     code: meta?.atcCode ?? d.code,
-    brand_name: meta?.brandNameEn ?? d.brand_names_en[0] ?? d.generic_name,
+    brand_name: displayName(meta?.brandNameEn ?? d.brand_names_en[0] ?? d.generic_name),
     generic_name: meta?.genericNameEn ?? d.generic_name,
     strength: meta?.strength ?? 'Standard',
     dosage_form: form,
@@ -41,6 +43,13 @@ function mapDrugToDto(d: DrugDatasetEntry) {
       name: code.replace(/^ING-/, '').toLowerCase().replace(/-/g, ' '),
       strength: meta?.strength ?? null,
     })),
+    brand_name_ar: displayName(meta?.brandNameAr ?? meta?.brandNameEn ?? d.generic_name),
+    // The dataset writes "1 Pack" when the source does not say what is in the box.
+    pack_size: meta && meta.packSize !== '1 Pack' ? meta.packSize : null,
+    manufacturer: meta?.manufacturer ?? null,
+    requires_prescription: meta?.requiresPrescription ?? true,
+    price_egp: meta ? priceOf(meta) : null,
+    on_market: meta ? isOnMarket(meta) : true,
   };
 }
 
@@ -63,21 +72,17 @@ export function refRoutes(deps: AppDeps): Router {
         let matches: DrugDatasetEntry[] = [];
 
         if (query.equivalent_to) {
-          const target = kb.findDrugByQuery(query.equivalent_to);
-          if (target) {
-            const targetIngs = [...target.active_ingredients].sort().join('|');
-            matches = kb.drugs.filter(
-              (d) =>
-                d.id !== target.id &&
-                [...d.active_ingredients].sort().join('|') === targetIngs,
-            );
-          }
+          const catalog = getEgyptDrugCatalog();
+          const target = catalog.get(query.equivalent_to);
+          if (!target) throw new AppError('RESOURCE_NOT_FOUND');
+          const byId = new Map(kb.drugs.map((d) => [d.id, d]));
+          matches = alternativesTo(target, catalog.values()).flatMap((d) => byId.get(d.id) ?? []);
         } else if (query.query) {
           matches = kb.searchDrugs(query.query, query.limit);
         }
 
         const data = matches.slice(0, query.limit).map(mapDrugToDto);
-        res.status(200).json({ data });
+        res.status(200).json({ data, prices_as_of: PRICES_AS_OF });
       } catch (err) {
         next(err);
       }
@@ -93,7 +98,7 @@ export function refRoutes(deps: AppDeps): Router {
         const query = res.locals.validated!.query as { query: string; limit: number };
         const db = requireDb(deps);
         const needle = query.query.trim().toLowerCase();
-        const snap = await db.collection(COLLECTIONS.icd10Reference).limit(200).get();
+        const snap = await db.collection(COLLECTIONS.icd10Reference).limit(2000).get();
 
         const data = snap.docs
           .map((doc) => doc.data() as { code: string; title_en: string; title_ar?: string; is_chronic_default?: boolean })
@@ -125,7 +130,7 @@ export function refRoutes(deps: AppDeps): Router {
         const query = res.locals.validated!.query as { query: string; limit: number };
         const db = requireDb(deps);
         const needle = query.query.trim().toLowerCase();
-        const snap = await db.collection(COLLECTIONS.allergensReference).limit(200).get();
+        const snap = await db.collection(COLLECTIONS.allergensReference).limit(2000).get();
 
         const data = snap.docs
           .map((doc) =>
@@ -144,7 +149,7 @@ export function refRoutes(deps: AppDeps): Router {
           )
           .slice(0, query.limit)
           .map((r) => ({
-            allergen_type: r.allergen_type,
+            type: r.allergen_type,
             code: r.code,
             name: { en: r.name_en, ar: r.name_ar ?? r.name_en },
           }));

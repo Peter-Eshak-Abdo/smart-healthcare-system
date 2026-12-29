@@ -1,6 +1,7 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   CreateAddendumRequestSchema,
+  CreateAllergyRequestSchema,
   CreateConditionRequestSchema,
   CreateDiagnosisRequestSchema,
   CreateEncounterRequestSchema,
@@ -18,9 +19,11 @@ import {
   VerifyAllergyRequestSchema,
 } from '@smarthealth/contracts';
 import { Router } from 'express';
+import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
 import {
   enqueueOutboxNotification,
+  pickBestGrant,
   requireDb,
   requireDoctorGrant,
 } from '../../firebase/firestore-helpers.js';
@@ -44,7 +47,33 @@ import { calculateAge } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
 import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 import { computeShareCodeHmac } from '../access/routes.js';
-import { loadCriticalInfo } from '../patients/shared.js';
+import { findActiveRecord, loadCriticalInfo, recordAllergy, type NewAllergy } from '../patients/shared.js';
+
+const ENCOUNTER_EDIT_WINDOW_MS = 24 * 3600 * 1000;
+
+/** US-06-AC3: 24 h after closing, an encounter is read-only and corrections go in an addendum. */
+export function assertEncounterEditable(
+  enc: Pick<EncounterDoc, 'status' | 'ended_at'>,
+  nowMs: number = Date.now(),
+): void {
+  if (enc.status === 'entered_in_error') {
+    throw new AppError('VALIDATION_FAILED', { detail: 'encounter_entered_in_error' });
+  }
+  if (
+    enc.status === 'closed' &&
+    enc.ended_at &&
+    nowMs - new Date(enc.ended_at).getTime() > ENCOUNTER_EDIT_WINDOW_MS
+  ) {
+    throw new AppError('VALIDATION_FAILED', { statusOverride: 409, detail: 'edit_window_closed' });
+  }
+}
+
+async function loadIcd10Name(db: Firestore, code: string): Promise<{ en: string; ar: string }> {
+  const snap = await db.collection(COLLECTIONS.icd10Reference).doc(code).get();
+  if (!snap.exists) return { en: code, ar: code };
+  const row = snap.data() as { title_en: string; title_ar?: string };
+  return { en: row.title_en, ar: row.title_ar ?? row.title_en };
+}
 
 export function doctorRoutes(deps: AppDeps): Router {
   const router = Router();
@@ -57,6 +86,7 @@ export function doctorRoutes(deps: AppDeps): Router {
       try {
         const auth = res.locals.auth!;
         const body = res.locals.validated!.body as { patient_mrn: string; code: string };
+        await deps.rateLimit.assertNotBlocked('share_code_fail', auth.userId);
         const db = requireDb(deps);
         const normalizedMrn = body.patient_mrn.toUpperCase();
         const expectedHmac = computeShareCodeHmac(
@@ -107,7 +137,13 @@ export function doctorRoutes(deps: AppDeps): Router {
         };
 
         await db.runTransaction(async (tx) => {
-          tx.update(db.collection(COLLECTIONS.shareCodes).doc(matched.id), {
+          // Re-read inside the transaction: two doctors racing on one code must not both get a grant.
+          const codeRef = db.collection(COLLECTIONS.shareCodes).doc(matched.id);
+          const codeSnap = await tx.get(codeRef);
+          if (!codeSnap.exists || (codeSnap.data() as ShareCodeDoc).redeemed_at !== null) {
+            throw new AppError('ACCESS_GRANT_REQUIRED', { detail: 'invalid_or_expired_share_code' });
+          }
+          tx.update(codeRef, {
             redeemed_at: nowIso,
             redeemed_by_doctor_id: auth.userId,
           });
@@ -161,10 +197,16 @@ export function doctorRoutes(deps: AppDeps): Router {
           .limit(Math.max(windowSize(paging), 200))
           .get();
 
-        const data = [];
+        // A patient can hold several grants for one doctor (a new code, a visit): list them once.
+        const byPatient = new Map<string, AccessGrantDoc[]>();
         for (const doc of snap.docs) {
           const g = doc.data() as AccessGrantDoc;
-          if (g.expires_at <= nowIso) continue;
+          byPatient.set(g.patient_id, [...(byPatient.get(g.patient_id) ?? []), g]);
+        }
+        const data = [];
+        for (const grants of byPatient.values()) {
+          const g = pickBestGrant(grants, nowIso);
+          if (!g) continue;
           const [pSnap, uSnap] = await Promise.all([
             db.collection(COLLECTIONS.patients).doc(g.patient_id).get(),
             db.collection(COLLECTIONS.users).doc(g.patient_id).get(),
@@ -379,6 +421,13 @@ export function doctorRoutes(deps: AppDeps): Router {
           version: 1,
         };
         await db.collection(COLLECTIONS.encounters).doc(id).set(doc);
+        await writeAuditLog(db, auth, {
+          action: 'ENCOUNTER_CREATED',
+          resourceType: 'encounter',
+          resourceId: id,
+          patientId,
+          metadata: { encounter_type: body.encounter_type, facility_id: body.facility_id },
+        });
         res.status(201).json({ id, status: doc.status, started_at: startedAt, version: 1 });
       } catch (err) {
         next(err);
@@ -410,6 +459,8 @@ export function doctorRoutes(deps: AppDeps): Router {
           if (!snap.exists) throw new AppError('RESOURCE_NOT_FOUND');
           const enc = snap.data() as EncounterDoc;
           if (enc.doctor_id !== auth.userId) throw new AppError('RBAC_FORBIDDEN');
+          assertEncounterEditable(enc);
+          await requireDoctorGrant(db, enc.patient_id, auth.userId, 'read_write');
           if (expectedVersion !== undefined && !Number.isNaN(expectedVersion) && enc.version !== expectedVersion) {
             throw new AppError('CONFLICT_VERSION');
           }
@@ -447,10 +498,20 @@ export function doctorRoutes(deps: AppDeps): Router {
             ended_at: endedAt,
             version: nextVersion,
           });
-          return { id: enc.id, status: nextStatus, ended_at: endedAt, version: nextVersion };
+          return {
+            patientId: enc.patient_id,
+            dto: { id: enc.id, status: nextStatus, ended_at: endedAt, version: nextVersion },
+          };
         });
 
-        res.status(200).json(result);
+        await writeAuditLog(db, auth, {
+          action: 'ENCOUNTER_UPDATED',
+          resourceType: 'encounter',
+          resourceId: encounterId,
+          patientId: result.patientId,
+          metadata: { fields: Object.keys(body), version: result.dto.version },
+        });
+        res.status(200).json(result.dto);
       } catch (err) {
         next(err);
       }
@@ -472,20 +533,24 @@ export function doctorRoutes(deps: AppDeps): Router {
         if (!snap.exists) throw new AppError('RESOURCE_NOT_FOUND');
         const enc = snap.data() as EncounterDoc;
         if (enc.doctor_id !== auth.userId) throw new AppError('RBAC_FORBIDDEN');
+        await requireDoctorGrant(db, enc.patient_id, auth.userId, 'read_write');
 
         const addId = randomUUID();
         const createdAt = new Date().toISOString();
         await ref.update({
-          addenda: [
-            ...(enc.addenda ?? []),
-            {
-              id: addId,
-              author_id: auth.userId,
-              author_name: auth.fullName,
-              text_enc: deps.fieldCipher.encrypt(text, aad('encounters', `addendum_${addId}`, enc.id)),
-              created_at: createdAt,
-            },
-          ],
+          addenda: FieldValue.arrayUnion({
+            id: addId,
+            author_id: auth.userId,
+            author_name: auth.fullName,
+            text_enc: deps.fieldCipher.encrypt(text, aad('encounters', `addendum_${addId}`, enc.id)),
+            created_at: createdAt,
+          }),
+        });
+        await writeAuditLog(db, auth, {
+          action: 'ENCOUNTER_ADDENDUM_ADDED',
+          resourceType: 'encounter',
+          resourceId: encounterId,
+          patientId: enc.patient_id,
         });
         res.status(201).json({ id: addId, created_at: createdAt });
       } catch (err) {
@@ -509,6 +574,12 @@ export function doctorRoutes(deps: AppDeps): Router {
           throw new AppError('RESOURCE_NOT_FOUND');
         }
         await ref.update({ status: 'entered_in_error' });
+        await writeAuditLog(db, auth, {
+          action: 'ENCOUNTER_ENTERED_IN_ERROR',
+          resourceType: 'encounter',
+          resourceId: encounterId,
+          patientId: (snap.data() as EncounterDoc).patient_id,
+        });
         res.status(200).json({ id: encounterId, status: 'entered_in_error' });
       } catch (err) {
         next(err);
@@ -537,24 +608,35 @@ export function doctorRoutes(deps: AppDeps): Router {
         if (!snap.exists) throw new AppError('RESOURCE_NOT_FOUND');
         const enc = snap.data() as EncounterDoc;
         if (enc.doctor_id !== auth.userId) throw new AppError('RBAC_FORBIDDEN');
+        assertEncounterEditable(enc);
+        await requireDoctorGrant(db, enc.patient_id, auth.userId, 'read_write');
 
-        const icdSnap = await db.collection(COLLECTIONS.icd10Reference).doc(body.icd10_code).get();
-        const icdData = icdSnap.exists
-          ? (icdSnap.data() as { title_en: string; title_ar?: string })
-          : { title_en: body.icd10_code, title_ar: body.icd10_code };
+        const icdName = await loadIcd10Name(db, body.icd10_code);
 
         const diagId = randomUUID();
         const nowIso = new Date().toISOString();
         let conditionId: string | null = null;
-        if (body.add_to_problem_list) {
+        const listed = body.add_to_problem_list
+          ? await findActiveRecord(db, enc.patient_id, 'condition', 'icd10_code', body.icd10_code)
+          : undefined;
+        if (listed) {
+          conditionId = listed.id;
+          // Only chronic entries reach the critical info, so a later "chronic" must not be lost.
+          if (body.is_chronic && !listed.is_chronic) {
+            await db
+              .collection(COLLECTIONS.medicalRecords)
+              .doc(listed.id)
+              .update({ is_chronic: true, source: 'clinician_confirmed', updated_at: nowIso });
+          }
+        } else if (body.add_to_problem_list) {
           conditionId = randomUUID();
           await db.collection(COLLECTIONS.medicalRecords).doc(conditionId).set({
             id: conditionId,
             patient_id: enc.patient_id,
             kind: 'condition',
             icd10_code: body.icd10_code,
-            condition_name_en: icdData.title_en,
-            condition_name_ar: icdData.title_ar ?? icdData.title_en,
+            condition_name_en: icdName.en,
+            condition_name_ar: icdName.ar,
             is_chronic: body.is_chronic,
             status: 'active',
             source: 'clinician_confirmed',
@@ -564,24 +646,28 @@ export function doctorRoutes(deps: AppDeps): Router {
         }
 
         await ref.update({
-          diagnoses: [
-            ...(enc.diagnoses ?? []),
-            {
-              id: diagId,
-              icd10_code: body.icd10_code,
-              name_en: icdData.title_en,
-              name_ar: icdData.title_ar ?? icdData.title_en,
-              is_primary: body.is_primary,
-              clinical_notes_enc: body.clinical_notes
-                ? deps.fieldCipher.encrypt(
-                    body.clinical_notes,
-                    aad('encounters', `diag_${diagId}`, enc.id),
-                  )
-                : null,
-              condition_id: conditionId,
-              created_at: nowIso,
-            },
-          ],
+          diagnoses: FieldValue.arrayUnion({
+            id: diagId,
+            icd10_code: body.icd10_code,
+            name_en: icdName.en,
+            name_ar: icdName.ar,
+            is_primary: body.is_primary,
+            clinical_notes_enc: body.clinical_notes
+              ? deps.fieldCipher.encrypt(
+                  body.clinical_notes,
+                  aad('encounters', `diag_${diagId}`, enc.id),
+                )
+              : null,
+            condition_id: conditionId,
+            created_at: nowIso,
+          }),
+        });
+        await writeAuditLog(db, auth, {
+          action: 'DIAGNOSIS_ADDED',
+          resourceType: 'encounter',
+          resourceId: encounterId,
+          patientId: enc.patient_id,
+          metadata: { icd10_code: body.icd10_code, added_to_problem_list: conditionId !== null },
         });
 
         res.status(201).json({
@@ -614,13 +700,14 @@ export function doctorRoutes(deps: AppDeps): Router {
         await requireDoctorGrant(db, patientId, auth.userId, 'read_write');
         const id = randomUUID();
         const nowIso = new Date().toISOString();
+        const icdName = await loadIcd10Name(db, body.icd10_code);
         await db.collection(COLLECTIONS.medicalRecords).doc(id).set({
           id,
           patient_id: patientId,
           kind: 'condition',
           icd10_code: body.icd10_code,
-          condition_name_en: body.icd10_code,
-          condition_name_ar: body.icd10_code,
+          condition_name_en: icdName.en,
+          condition_name_ar: icdName.ar,
           is_chronic: body.is_chronic,
           status: body.status,
           onset_year: body.onset_year ?? null,
@@ -628,11 +715,18 @@ export function doctorRoutes(deps: AppDeps): Router {
           recorded_at: nowIso,
           updated_at: nowIso,
         } satisfies MedicalRecordDoc);
+        await writeAuditLog(db, auth, {
+          action: 'CONDITION_ADDED',
+          resourceType: 'medical_record',
+          resourceId: id,
+          patientId,
+          metadata: { icd10_code: body.icd10_code },
+        });
 
         res.status(201).json({
           id,
           icd10_code: body.icd10_code,
-          name: { en: body.icd10_code, ar: body.icd10_code },
+          name: icdName,
           is_chronic: body.is_chronic,
           status: body.status,
           source: 'clinician_confirmed',
@@ -657,11 +751,36 @@ export function doctorRoutes(deps: AppDeps): Router {
         await requireDoctorGrant(db, patientId, auth.userId, 'read_write');
         const ref = db.collection(COLLECTIONS.medicalRecords).doc(id);
         const snap = await ref.get();
-        if (!snap.exists || (snap.data() as MedicalRecordDoc).patient_id !== patientId) {
+        const record = snap.exists ? (snap.data() as MedicalRecordDoc) : null;
+        if (!record || record.patient_id !== patientId || record.kind !== 'condition') {
           throw new AppError('RESOURCE_NOT_FOUND');
         }
         await ref.update({ ...body, updated_at: new Date().toISOString() });
+        await writeAuditLog(db, auth, {
+          action: 'CONDITION_UPDATED',
+          resourceType: 'medical_record',
+          resourceId: id,
+          patientId,
+          metadata: { ...body },
+        });
         res.status(200).json({ id, updated: true });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  router.post(
+    '/doctor/patients/:patientId/allergies',
+    requirePermission('patient_record:write:granted'),
+    validate({ params: PatientIdParamSchema, body: CreateAllergyRequestSchema }),
+    async (_req, res, next) => {
+      try {
+        const auth = res.locals.auth!;
+        const { patientId } = res.locals.validated!.params as { patientId: string };
+        await requireDoctorGrant(requireDb(deps), patientId, auth.userId, 'read_write');
+        const body = res.locals.validated!.body as NewAllergy;
+        res.status(201).json(await recordAllergy(deps, auth, patientId, body, 'clinician_confirmed'));
       } catch (err) {
         next(err);
       }
@@ -681,13 +800,21 @@ export function doctorRoutes(deps: AppDeps): Router {
         await requireDoctorGrant(db, patientId, auth.userId, 'read_write');
         const ref = db.collection(COLLECTIONS.medicalRecords).doc(id);
         const snap = await ref.get();
-        if (!snap.exists || (snap.data() as MedicalRecordDoc).patient_id !== patientId) {
+        const record = snap.exists ? (snap.data() as MedicalRecordDoc) : null;
+        if (!record || record.patient_id !== patientId || record.kind !== 'allergy') {
           throw new AppError('RESOURCE_NOT_FOUND');
         }
         await ref.update({
           source: body.verification === 'confirmed' ? 'clinician_confirmed' : 'patient_reported',
           status: body.verification === 'refuted' ? 'refuted' : 'active',
           updated_at: new Date().toISOString(),
+        });
+        await writeAuditLog(db, auth, {
+          action: 'ALLERGY_VERIFIED',
+          resourceType: 'medical_record',
+          resourceId: id,
+          patientId,
+          metadata: { verification: body.verification },
         });
         res.status(200).json({ id, verification: body.verification });
       } catch (err) {
@@ -714,6 +841,13 @@ export function doctorRoutes(deps: AppDeps): Router {
           blood_type: body.value,
           blood_type_source: 'clinician_confirmed',
           blood_type_confirmed_at: body.verified_by_lab ? new Date().toISOString() : null,
+        });
+        await writeAuditLog(db, auth, {
+          action: 'CRITICAL_INFO_UPDATED',
+          resourceType: 'patient',
+          resourceId: patientId,
+          patientId,
+          metadata: { field: 'blood_type', verified_by_lab: body.verified_by_lab },
         });
         res.status(200).json({ value: body.value, source: 'clinician_confirmed' });
       } catch (err) {

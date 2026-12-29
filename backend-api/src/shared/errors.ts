@@ -210,6 +210,26 @@ const TITLES: Record<ErrorCode, { en: string; ar: string }> = {
     en: 'Face is already enrolled under another account',
     ar: 'بصمة الوجه مسجلة بالفعل لحساب آخر',
   },
+  APPT_SLOT_TAKEN: {
+    en: 'Someone else just booked this time',
+    ar: 'حد تاني لسه حاجز الميعاد ده، اختار ميعاد غيره',
+  },
+  APPT_PATIENT_CONFLICT: {
+    en: 'You already have an appointment at this time',
+    ar: 'عندك حجز تاني في نفس الوقت',
+  },
+  APPT_NOT_AVAILABLE: {
+    en: 'This time is not available for booking',
+    ar: 'الميعاد ده مش متاح للحجز',
+  },
+  APPT_LIMIT_REACHED: {
+    en: 'You have reached the maximum number of upcoming appointments',
+    ar: 'وصلت لأقصى عدد حجوزات قادمة',
+  },
+  APPT_STATE_INVALID: {
+    en: 'This is not possible at the current stage of the appointment',
+    ar: 'مش ممكن تعمل كده في المرحلة الحالية من الحجز',
+  },
   AI_SERVICE_UNAVAILABLE: {
     en: 'AI clinical assistant service is temporarily unavailable',
     ar: 'خدمة المساعد الطبي غير متاحة مؤقتاً',
@@ -245,6 +265,25 @@ export function toAppError(err: unknown): AppError {
         message: issue.message,
       })),
     });
+  }
+  // Bad uploads and malformed JSON are the client's mistake; they used to surface as 500.
+  const { name, code, type } = (typeof err === 'object' && err !== null ? err : {}) as {
+    name?: string;
+    code?: string;
+    type?: string;
+  };
+  if (name === 'MulterError') {
+    const tooLarge = code === 'LIMIT_FILE_SIZE';
+    return new AppError('VALIDATION_FAILED', {
+      statusOverride: tooLarge ? 413 : 422,
+      detail: tooLarge ? 'file_too_large' : 'invalid_upload',
+    });
+  }
+  if (type === 'entity.too.large') {
+    return new AppError('VALIDATION_FAILED', { statusOverride: 413, detail: 'body_too_large' });
+  }
+  if (type === 'entity.parse.failed') {
+    return new AppError('VALIDATION_FAILED', { statusOverride: 400, detail: 'malformed_json' });
   }
   const fsMapped = mapFirestoreError(err);
   if (fsMapped) {

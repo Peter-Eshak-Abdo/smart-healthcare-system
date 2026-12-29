@@ -1,15 +1,19 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import {
   BiometricChallengeQuerySchema,
-  BiometricClientSignalsSchema,
   BiometricFaceEnrollBodySchema,
 } from '@smarthealth/contracts';
 import { Router } from 'express';
 import multer from 'multer';
+import { FACE_MODEL_VERSION } from '../../ai/biometrics/face-models.js';
 import type { AppDeps } from '../../app-deps.js';
-import { matchFaceTemplates } from '../../firebase/biometric-match.js';
+import { eraseFaceTemplates, matchFaceTemplates } from '../../firebase/biometric-match.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
-import { COLLECTIONS, type ConsentDoc } from '../../firebase/firestore-types.js';
+import {
+  COLLECTIONS,
+  type BiometricTemplateDoc,
+  type ConsentDoc,
+} from '../../firebase/firestore-types.js';
 import { mapFaceAnalysisFailure } from '../../integrations/ai-client.js';
 import { requirePermission, requireStepUp } from '../../middleware/authorize.js';
 import { idempotencyMiddleware } from '../../middleware/idempotency.js';
@@ -26,17 +30,27 @@ function isJpegBuffer(buf: Buffer): boolean {
   return buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
 }
 
+const POSES = ['look_straight', 'turn_left', 'turn_right'] as const;
+
+/** Unpredictable order, so photos prepared in advance do not fit the challenge. */
+function randomPoseSequence(): string[] {
+  const poses: string[] = [...POSES];
+  for (let i = poses.length - 1; i > 0; i -= 1) {
+    const j = randomInt(i + 1);
+    [poses[i], poses[j]] = [poses[j]!, poses[i]!];
+  }
+  return poses;
+}
+
 export interface BiometricAnalyzerPort {
   analyzeEnrollmentFrames(input: {
     frames: Buffer[];
     sequence: string[];
-    clientSignals: { blink_detected: boolean; yaw_deltas: number[]; capture_ms: number };
   }): Promise<{
     transformed_template: number[];
     model_version: string;
     transform_key_version: number;
     quality_score: number;
-    liveness_score: number;
   }>;
 }
 
@@ -54,7 +68,7 @@ export function biometricRoutes(
         const auth = res.locals.auth!;
         const { purpose } = res.locals.validated!.query as { purpose: 'enroll' | 'verify' };
         const challengeId = randomUUID();
-        const sequence = ['blink', 'turn_right', 'turn_left'];
+        const sequence = randomPoseSequence();
         const expiresIn = 90;
 
         await deps.redis.set(
@@ -84,15 +98,11 @@ export function biometricRoutes(
       const files = (Array.isArray(req.files) ? req.files : []) as Express.Multer.File[];
       try {
         const auth = res.locals.auth!;
+        await deps.rateLimit.assertNotBlocked('biometric_enroll_fail', auth.userId);
         const body = BiometricFaceEnrollBodySchema.parse(req.body);
-        const signalsRaw =
-          typeof body.client_signals === 'string'
-            ? JSON.parse(body.client_signals)
-            : body.client_signals;
-        const clientSignals = BiometricClientSignalsSchema.parse(signalsRaw);
-
-        if (files.length < 3 || files.length > 5) {
-          throw new AppError('VALIDATION_FAILED', { detail: 'expected_3_to_5_frames' });
+        // One photo per step of the pose challenge, in the order it was given.
+        if (files.length !== POSES.length) {
+          throw new AppError('VALIDATION_FAILED', { detail: 'expected_3_frames' });
         }
         for (const f of files) {
           if (!isJpegBuffer(f.buffer)) {
@@ -148,7 +158,6 @@ export function biometricRoutes(
               model_version: analysis.model_version,
               transform_key_version: analysis.transform_key_version,
               quality_score: analysis.quality.score,
-              liveness_score: analysis.liveness.score,
             };
           },
         };
@@ -156,11 +165,11 @@ export function biometricRoutes(
         const analysis = await analyzer.analyzeEnrollmentFrames({
           frames: files.map((f) => f.buffer),
           sequence: ch.sequence,
-          clientSignals,
         });
 
         const matches = await matchFaceTemplates(db, analysis.transformed_template, {
           keyVersion: analysis.transform_key_version,
+          modelVersion: analysis.model_version,
           limit: 3,
         });
         const duplicateOther = matches.find(
@@ -172,7 +181,17 @@ export function biometricRoutes(
 
         const templateId = randomUUID();
         const enrolledAt = new Date().toISOString();
-        await db.collection(COLLECTIONS.biometricTemplates).doc(templateId).set({
+        const previous = await db
+          .collection(COLLECTIONS.biometricTemplates)
+          .where('patient_id', '==', auth.userId)
+          .where('status', '==', 'active')
+          .get();
+        const batch = db.batch();
+        // Re-enrolling replaces the old template: a stale one would keep matching (and stay stored).
+        for (const doc of previous.docs) {
+          batch.update(doc.ref, { status: 'deleted', deleted_at: enrolledAt, transformed_vector: [] });
+        }
+        batch.set(db.collection(COLLECTIONS.biometricTemplates).doc(templateId), {
           id: templateId,
           patient_id: auth.userId,
           status: 'active',
@@ -180,10 +199,10 @@ export function biometricRoutes(
           model_version: analysis.model_version,
           transformed_vector: analysis.transformed_template,
           quality_score: analysis.quality_score,
-          liveness_score: analysis.liveness_score,
           enrolled_at: enrolledAt,
           deleted_at: null,
         });
+        await batch.commit();
 
         await writeAuditLog(db, auth, {
           action: 'FACE_ENROLLED',
@@ -237,6 +256,31 @@ export function biometricRoutes(
     },
   );
 
+  router.get(
+    '/patients/me/biometrics/face',
+    requirePermission('biometric:enroll:self'),
+    async (_req, res, next) => {
+      try {
+        const auth = res.locals.auth!;
+        const snap = await requireDb(deps)
+          .collection(COLLECTIONS.biometricTemplates)
+          .where('patient_id', '==', auth.userId)
+          .where('status', '==', 'active')
+          .get();
+        const templates = snap.docs.map((d) => d.data() as BiometricTemplateDoc);
+        const current = templates.find((t) => t.model_version === FACE_MODEL_VERSION);
+        res.status(200).json({
+          enrolled: current !== undefined,
+          enrolled_at: current?.enrolled_at ?? null,
+          // Templates made by an earlier model can never match, so the patient must enrol again.
+          needs_reenrolment: current === undefined && templates.length > 0,
+        });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
   router.delete(
     '/patients/me/biometrics/face',
     requirePermission('biometric:delete:self'),
@@ -245,18 +289,20 @@ export function biometricRoutes(
       try {
         const auth = res.locals.auth!;
         const db = requireDb(deps);
-        const snap = await db
-          .collection(COLLECTIONS.biometricTemplates)
-          .where('patient_id', '==', auth.userId)
-          .where('status', '==', 'active')
-          .get();
-
         const nowIso = new Date().toISOString();
-        const batch = db.batch();
-        for (const doc of snap.docs) {
-          batch.update(doc.ref, { status: 'deleted', deleted_at: nowIso });
-        }
-        await batch.commit();
+        await eraseFaceTemplates(db, auth.userId, nowIso);
+        // Withdraw the consent too, otherwise a new template could be enrolled without asking again.
+        const consentId = `${auth.userId}_biometric_face`;
+        await db.collection(COLLECTIONS.consents).doc(consentId).set(
+          {
+            id: consentId,
+            patient_id: auth.userId,
+            type: 'biometric_face',
+            granted: false,
+            recorded_at: nowIso,
+          },
+          { merge: true },
+        );
 
         await writeAuditLog(db, auth, {
           action: 'FACE_TEMPLATES_DELETED',

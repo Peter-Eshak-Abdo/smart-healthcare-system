@@ -16,7 +16,9 @@ import 'features/common/status_screens.dart';
 import 'features/emergency_card/presentation/offline_emergency_card_screen.dart';
 import 'features/paramedic/presentation/er_profile_screen.dart';
 import 'features/paramedic/presentation/er_scan_screen.dart';
+import 'features/patient/presentation/appointments_screen.dart';
 import 'features/patient/presentation/face_enrollment_screen.dart';
+import 'features/patient/presentation/medicines_screen.dart';
 import 'features/patient/presentation/patient_onboarding_screen.dart';
 import 'features/patient/presentation/smart_vision_screen.dart';
 import 'features/patient/presentation/patient_shell.dart';
@@ -121,6 +123,16 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
         path: '/p/profile',
         builder: (BuildContext context, GoRouterState state) =>
             const PatientShell(initialTab: 3),
+      ),
+      GoRoute(
+        path: '/p/appointments',
+        builder: (BuildContext context, GoRouterState state) =>
+            const AppointmentsScreen(),
+      ),
+      GoRoute(
+        path: '/p/medicines',
+        builder: (BuildContext context, GoRouterState state) =>
+            const MedicinesScreen(),
       ),
       GoRoute(
         path: '/p/vision',

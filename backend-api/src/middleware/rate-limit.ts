@@ -15,7 +15,8 @@ export type RateBucket =
   | 'assistant_msg'
   | 'biometric_enroll_fail'
   | 'liveness_fail'
-  | 'otp_send';
+  | 'otp_send'
+  | 'otp_verify_fail';
 
 interface BucketConfig {
   points: number;
@@ -28,7 +29,8 @@ const BUCKET_CONFIGS: Record<RateBucket, BucketConfig> = {
   global_user: { points: 300, duration: 60, blockDuration: 60 },
   emergency_identify_min: { points: 5, duration: 60, blockDuration: 60 },
   emergency_identify_hour: { points: 20, duration: 3600, blockDuration: 3600 },
-  emergency_manual_search: { points: 5, duration: 3600, blockDuration: 3600 },
+  // A busy ER types more than 5 IDs an hour; every lookup, hit or miss, is audited.
+  emergency_manual_search: { points: 20, duration: 3600, blockDuration: 600 },
   rx_check: { points: 60, duration: 60, blockDuration: 30 },
   rx_verify_fail: { points: 10, duration: 3600, blockDuration: 3600 },
   share_code_fail: { points: 5, duration: 900, blockDuration: 900 },
@@ -36,10 +38,17 @@ const BUCKET_CONFIGS: Record<RateBucket, BucketConfig> = {
   biometric_enroll_fail: { points: 5, duration: 3600, blockDuration: 86_400 },
   liveness_fail: { points: 3, duration: 600 },
   otp_send: { points: 3, duration: 900, blockDuration: 900 },
+  otp_verify_fail: { points: 5, duration: 300 },
 };
 
 export interface RateLimitService {
   consume(bucket: RateBucket, key: string, points?: number): Promise<{ limit: number; remaining: number; resetSec: number }>;
+  /**
+   * Throws RATE_LIMITED when the key has already used up its points, without spending one. Buckets
+   * that only count FAILURES must call this before checking a secret; otherwise a blocked caller
+   * could keep guessing and still be let in by a correct guess.
+   */
+  assertNotBlocked(bucket: RateBucket, key: string): Promise<void>;
   middleware(bucket: RateBucket, keyFn?: (req: Request, userId?: string) => string): RequestHandler;
 }
 
@@ -91,8 +100,19 @@ export function createRateLimitService(redis: Redis | null): RateLimitService {
     }
   };
 
+  const assertNotBlocked = async (bucket: RateBucket, key: string): Promise<void> => {
+    const state = await limiters.get(bucket)!.get(key);
+    if (state && state.consumedPoints >= BUCKET_CONFIGS[bucket].points) {
+      throw new AppError('RATE_LIMITED', {
+        detail: `rate_limit_${bucket}`,
+        extra: { retry_after: Math.max(1, Math.ceil(state.msBeforeNext / 1000)) },
+      });
+    }
+  };
+
   return {
     consume,
+    assertNotBlocked,
     middleware(bucket, keyFn) {
       return async (req, res, next) => {
         const userId = res.locals.auth?.userId;

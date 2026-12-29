@@ -7,8 +7,9 @@ import {
 } from '@smarthealth/contracts';
 import argon2 from 'argon2';
 import { Router } from 'express';
+import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
-import { requireDb } from '../../firebase/firestore-helpers.js';
+import { requireDb, requireDoctorGrant } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
   type DrugReferenceDoc,
@@ -28,9 +29,31 @@ import { calculateAge } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
 import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
 import { getRequestLocale } from '../../shared/request-context.js';
+import { assertEncounterEditable } from '../doctor/routes.js';
 import { loadPrescriptionDetail } from './detail.js';
 import { runClinicalSafetyCheck } from './safety.js';
 import { buildCanonicalRxPayload, generatePaperCode } from './signing.js';
+
+/**
+ * `RX-YYYY-NNNNNN` has only 900,000 values per year and pharmacists look prescriptions up by it, so a
+ * collision would open the wrong patient's prescription. Draw until the number is unused.
+ */
+export async function allocateRxNumber(
+  db: Firestore,
+  draw: () => string = () =>
+    `RX-${new Date().getFullYear()}-${String(randomInt(100_000, 1_000_000))}`,
+): Promise<string> {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const candidate = draw();
+    const taken = await db
+      .collection(COLLECTIONS.prescriptions)
+      .where('rx_number', '==', candidate)
+      .limit(1)
+      .get();
+    if (taken.empty) return candidate;
+  }
+  throw new AppError('INTERNAL_ERROR', { detail: 'rx_number_exhausted' });
+}
 
 export function prescriptionRoutes(deps: AppDeps): Router {
   const router = Router();
@@ -49,6 +72,9 @@ export function prescriptionRoutes(deps: AppDeps): Router {
         };
         const db = requireDb(deps);
         const locale = getRequestLocale();
+        // The alerts reveal the patient's allergies and current medications, so checking needs the
+        // same consent grant as reading the record.
+        await requireDoctorGrant(db, body.patient_id, auth.userId);
         const safety = await runClinicalSafetyCheck(db, deps, {
           patientId: body.patient_id,
           doctorId: auth.userId,
@@ -124,19 +150,9 @@ export function prescriptionRoutes(deps: AppDeps): Router {
         if (enc.patient_id !== body.patient_id || enc.doctor_id !== auth.userId) {
           throw new AppError('ACCESS_GRANT_REQUIRED');
         }
-        if (enc.status === 'entered_in_error') {
-          throw new AppError('VALIDATION_FAILED', { detail: 'encounter_entered_in_error' });
-        }
-        if (
-          enc.status === 'closed' &&
-          enc.ended_at &&
-          Date.now() - new Date(enc.ended_at).getTime() > 24 * 3600 * 1000
-        ) {
-          throw new AppError('VALIDATION_FAILED', {
-            statusOverride: 409,
-            detail: 'edit_window_closed',
-          });
-        }
+        // Owning the encounter is not enough: the patient may have revoked access since it opened.
+        await requireDoctorGrant(db, body.patient_id, auth.userId, 'read_write');
+        assertEncounterEditable(enc);
 
         const drugIds = [...new Set(body.items.map((i) => i.drug_id))];
         const drugMap = new Map<string, DrugReferenceDoc>();
@@ -196,7 +212,7 @@ export function prescriptionRoutes(deps: AppDeps): Router {
         const patientUser = patUserSnap.data() as UserDoc;
 
         const rxId = randomUUID();
-        const rxNumber = `RX-${new Date().getFullYear()}-${String(randomInt(100_000, 999_999))}`;
+        const rxNumber = await allocateRxNumber(db);
         const hasControlled = body.items.some((i) => drugMap.get(i.drug_id)?.is_controlled);
         const issuedAt = new Date();
         const expiresAt = new Date(
@@ -326,7 +342,7 @@ export function prescriptionRoutes(deps: AppDeps): Router {
           batch.set(db.collection(COLLECTIONS.prescriptionItems).doc(itemDoc.id), itemDoc);
         }
         batch.update(db.collection(COLLECTIONS.encounters).doc(enc.id), {
-          prescription_ids: [...(enc.prescription_ids ?? []), rxId],
+          prescription_ids: FieldValue.arrayUnion(rxId),
         });
         // Each prescribed item becomes a CURRENT MEDICATION for the course of treatment. Without this
         // the patient's "current medications", the emergency profile and the interaction check
@@ -390,7 +406,7 @@ export function prescriptionRoutes(deps: AppDeps): Router {
         };
         const db = requireDb(deps);
 
-        await db.runTransaction(async (tx) => {
+        const patientId = await db.runTransaction(async (tx) => {
           const rxRef = db.collection(COLLECTIONS.prescriptions).doc(id);
           const rxSnap = await tx.get(rxRef);
           if (!rxSnap.exists) throw new AppError('RX_NOT_FOUND');
@@ -429,12 +445,14 @@ export function prescriptionRoutes(deps: AppDeps): Router {
             cancelled_at: new Date().toISOString(),
             version: rx.version + 1,
           });
+          return rx.patient_id;
         });
 
         await writeAuditLog(db, auth, {
           action: 'RX_CANCELLED',
           resourceType: 'prescription',
           resourceId: id,
+          patientId,
           metadata: { reason_code: body.reason_code },
         });
 

@@ -2,7 +2,7 @@
 
 import type { MultiFactorResolver } from 'firebase/auth';
 import { Loader2, LockKeyhole } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { reauthWithPassword, reauthWithTotp } from '@/lib/auth/reauth';
 
 /**
@@ -27,8 +27,9 @@ export function IdleLock({
   const [error, setError] = useState(false);
   const firstField = useRef<HTMLInputElement>(null);
 
-  // Blur + inert the app behind the dialog so nothing can be read or clicked while locked.
-  useEffect(() => {
+  // Blur + inert the app behind the dialog so nothing can be read or clicked while locked. Before paint,
+  // so there is no frame where the dialog and the state of the app behind it disagree.
+  useLayoutEffect(() => {
     const root = document.getElementById('app-shell-content');
     if (!locked) return undefined;
     firstField.current?.focus();

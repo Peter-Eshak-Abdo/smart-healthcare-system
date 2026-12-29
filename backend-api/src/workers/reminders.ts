@@ -1,0 +1,83 @@
+import { randomUUID } from 'node:crypto';
+import type { Firestore } from 'firebase-admin/firestore';
+import type { Logger } from 'pino';
+import {
+  COLLECTIONS,
+  type AppointmentDoc,
+  type MedicationScheduleDoc,
+} from '../firebase/firestore-types.js';
+import { nextDose } from '../modules/medications/schedule.js';
+
+const BATCH = 200;
+/** After the server was down, a reminder this old would only confuse: skip it and move on. */
+const TOO_LATE_MS = 60 * 60_000;
+
+/**
+ * Queues every reminder that has come due. Each one is claimed and queued in one transaction, so two
+ * API instances running this at the same moment still send it once. The text never names the medicine
+ * or the clinic, because it shows on a locked screen.
+ */
+export async function processReminders(db: Firestore, now: Date = new Date()): Promise<number> {
+  const nowIso = now.toISOString();
+  const [doses, visits] = await Promise.all([
+    db
+      .collection(COLLECTIONS.medicationSchedules)
+      .where('active', '==', true)
+      .where('next_due_at', '<=', nowIso)
+      .limit(BATCH)
+      .get(),
+    db
+      .collection(COLLECTIONS.appointments)
+      .where('status', '==', 'booked')
+      .where('reminder_at', '<=', nowIso)
+      .limit(BATCH)
+      .get(),
+  ]);
+
+  const queue = (user_id: string, template: string, payload: Record<string, unknown>) => ({
+    id: randomUUID(),
+    user_id,
+    channel: 'push',
+    template,
+    payload,
+    status: 'pending',
+    attempts: 0,
+    created_at: nowIso,
+  });
+  let sent = 0;
+
+  for (const { ref } of doses.docs) {
+    sent += await db.runTransaction(async (tx) => {
+      const s = (await tx.get(ref)).data() as MedicationScheduleDoc | undefined;
+      if (!s?.active || !s.next_due_at || s.next_due_at > nowIso) return 0;
+      const onTime = now.getTime() - Date.parse(s.next_due_at) <= TOO_LATE_MS;
+      tx.update(ref, { next_due_at: nextDose(s, now) });
+      if (!onTime) return 0;
+      const event = queue(s.patient_id, 'medication_reminder', { schedule_id: s.id, due_at: s.next_due_at });
+      tx.create(db.collection(COLLECTIONS.outboxEvents).doc(event.id), event);
+      return 1;
+    });
+  }
+  for (const { ref } of visits.docs) {
+    sent += await db.runTransaction(async (tx) => {
+      const a = (await tx.get(ref)).data() as AppointmentDoc | undefined;
+      if (a?.status !== 'booked' || !a.reminder_at || a.reminder_at > nowIso) return 0;
+      tx.update(ref, { reminder_at: null });
+      if (a.starts_at <= nowIso) return 0;
+      const event = queue(a.patient_id, 'appointment_reminder', { appointment_id: a.id });
+      tx.create(db.collection(COLLECTIONS.outboxEvents).doc(event.id), event);
+      return 1;
+    });
+  }
+  return sent;
+}
+
+export function startReminderWorker(db: Firestore, logger: Logger, intervalMs = 60_000): { stop: () => void } {
+  const timer = setInterval(() => {
+    void processReminders(db).catch((err) => {
+      logger.error({ err: err instanceof Error ? err.message : 'unknown' }, 'Reminder loop failed');
+    });
+  }, intervalMs);
+  timer.unref();
+  return { stop: () => clearInterval(timer) };
+}

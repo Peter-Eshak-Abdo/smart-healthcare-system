@@ -48,6 +48,7 @@ export default function PrintPrescriptionPage() {
   const locale = useLocale() as 'ar' | 'en';
   const isEn = locale === 'en';
   const tRx = useTranslations('rx');
+  const tFrequency = useTranslations('patientPortal.frequency');
   const tApp = useTranslations('app');
 
   const paperCode = searchParams.get('code');
@@ -157,8 +158,8 @@ export default function PrintPrescriptionPage() {
                 <td className="clinical-num py-2 pe-2">
                   <bdi>{item.dose}</bdi>
                 </td>
-                <td className="clinical-num py-2 pe-2">
-                  <bdi>{item.frequency}</bdi>
+                <td className="py-2 pe-2">
+                  <bdi>{tFrequency(item.frequency)}</bdi>
                 </td>
                 <td className="clinical-num py-2 pe-2">
                   <bdi>{item.duration_days}</bdi>

@@ -3,11 +3,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
+  CalendarDays,
   ClipboardCheck,
   FileText,
+  Fingerprint,
   Globe,
   LogOut,
   Moon,
+  Pill,
   ScanLine,
   ShieldAlert,
   ShieldCheck,
@@ -110,15 +113,19 @@ export function AppShell({
       ? [
           { href: `${prefix}/patient`, label: tPortal('overview'), icon: <Activity className="h-4 w-4" /> },
           { href: `${prefix}/patient/prescriptions`, label: tPortal('prescriptions'), icon: <FileText className="h-4 w-4" /> },
+          { href: `${prefix}/patient/appointments`, label: tPortal('appointments'), icon: <CalendarDays className="h-4 w-4" /> },
+          { href: `${prefix}/patient/medicines`, label: tPortal('medicines'), icon: <Pill className="h-4 w-4" /> },
           { href: `${prefix}/patient/history`, label: tPortal('history'), icon: <ClipboardCheck className="h-4 w-4" /> },
           { href: `${prefix}/patient/access`, label: tPortal('access'), icon: <ShieldCheck className="h-4 w-4" /> },
           { href: `${prefix}/patient/contacts`, label: tPortal('contacts'), icon: <Users className="h-4 w-4" /> },
           { href: `${prefix}/patient/assistant`, label: tPortal('assistant'), icon: <ShieldAlert className="h-4 w-4" /> },
+          { href: `${prefix}/patient/security`, label: tPortal('security'), icon: <Fingerprint className="h-4 w-4" /> },
           { href: `${prefix}/patient/scanner`, label: tPortal('scanner'), icon: <ScanLine className="h-4 w-4" /> },
         ]
       : portal === 'doctor'
       ? [
           { href: `${prefix}/doctor`, label: tNavDoc('dashboard'), icon: <Activity className="h-4 w-4" /> },
+          { href: `${prefix}/doctor/clinic`, label: tNavDoc('clinic'), icon: <CalendarDays className="h-4 w-4" /> },
           { href: `${prefix}/doctor/patients`, label: tNavDoc('patients'), icon: <Users className="h-4 w-4" /> },
           { href: `${prefix}/doctor/access/redeem`, label: tNavDoc('redeem'), icon: <ShieldCheck className="h-4 w-4" /> },
           { href: `${prefix}/doctor/prescriptions`, label: tNavDoc('prescriptions'), icon: <FileText className="h-4 w-4" /> },

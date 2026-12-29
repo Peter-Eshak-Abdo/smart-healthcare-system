@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 import type {
   AccountStatus,
+  AppointmentStatus,
+  DoctorScheduleInput,
   AlertSeverity,
   AllergenType,
   AllergySeverity,
@@ -61,7 +63,13 @@ export const COLLECTIONS = {
   aiCache: 'ai_cache',
   aiUsageMetrics: 'ai_usage_metrics',
   devices: 'devices',
+  passkeys: 'passkeys',
   consents: 'consents',
+  doctorSchedules: 'doctor_schedules',
+  appointments: 'appointments',
+  bookingLocks: 'booking_locks',
+  medicationSchedules: 'medication_schedules',
+  doseLogs: 'dose_logs',
   systemLogs: 'system_logs',
   auditMeta: 'audit_meta',
 } as const;
@@ -73,10 +81,24 @@ export interface UserDoc {
   session_epoch: number;
   full_name: string;
   email: string | null;
+  /** Legacy plain-text value; new accounts store `phone_enc` only. */
   phone: string | null;
+  phone_enc?: string | null;
   preferred_locale: 'ar' | 'en';
   created_at: string;
   updated_at: string;
+}
+
+/** WebAuthn credential. The id is the credential id; only the public key is ever known here. */
+export interface PasskeyDoc {
+  id: string;
+  user_id: string;
+  public_key_b64: string;
+  counter: number;
+  transports: string[];
+  label: string;
+  created_at: string;
+  last_used_at: string | null;
 }
 
 export interface PractitionerDoc {
@@ -262,8 +284,10 @@ export interface BiometricTemplateDoc {
   patient_id: string;
   status: 'active' | 'deleted';
   key_version: number;
+  /** Absent on templates from before the real face model; those never match. */
+  model_version?: string;
+  quality_score?: number;
   transformed_vector: number[];
-  liveness_score: number;
   enrolled_at: string;
   deleted_at: string | null;
 }
@@ -369,7 +393,78 @@ export interface SystemLogDoc {
   user_agent: string | null;
   metadata: Record<string, unknown>;
   prev_hash: string;
+  /** Hash input version; absent on entries written before v2. */
+  hash_v?: 2;
   entry_hash: string;
+}
+
+/** Document id = the doctor's user id. Name, specialty and facility are copied so search is one query. */
+export interface DoctorScheduleDoc extends DoctorScheduleInput {
+  id: string;
+  doctor_name: string;
+  specialty_code: string | null;
+  facility_name: string;
+  facility_address: string | null;
+  governorate: string | null;
+  updated_at: string;
+}
+
+export interface AppointmentDoc {
+  id: string;
+  patient_id: string;
+  patient_name: string;
+  doctor_id: string;
+  doctor_name: string;
+  specialty_code: string | null;
+  facility_id: string;
+  facility_name: string;
+  facility_address: string | null;
+  fee_egp: number;
+  /** Cairo calendar day of `starts_at`. */
+  date: string;
+  starts_at: string;
+  ends_at: string;
+  /** When to send the reminder; null once it has been sent. */
+  reminder_at: string | null;
+  status: AppointmentStatus;
+  reason_enc: string | null;
+  share_record: boolean;
+  /** Order of arrival, given at check-in. */
+  queue_number: number | null;
+  cancelled_by: 'patient' | 'doctor' | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MedicationScheduleDoc {
+  id: string;
+  patient_id: string;
+  name_enc: string;
+  dose_enc: string;
+  /** `HH:MM`, Cairo clock, sorted. */
+  times: string[];
+  every_days: 1 | 7;
+  start_date: string;
+  end_date: string | null;
+  starts_at: string;
+  /** Exact end of a prescribed course; null for schedules the patient made. */
+  ends_at: string | null;
+  active: boolean;
+  /** Next reminder, null when none is left. */
+  next_due_at: string | null;
+  prescription_item_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DoseLogDoc {
+  id: string;
+  patient_id: string;
+  schedule_id: string;
+  date: string;
+  due_at: string;
+  status: 'taken' | 'skipped';
+  recorded_at: string;
 }
 
 export interface ConsentDoc {

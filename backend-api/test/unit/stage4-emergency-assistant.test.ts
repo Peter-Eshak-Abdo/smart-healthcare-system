@@ -2,7 +2,7 @@ import { EmergencyProfileResponseSchema } from '@smarthealth/contracts';
 import { randomUUID } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { evaluateRedFlagsFallback } from '../../src/modules/assistant/red-flags.js';
+import { evaluateRedFlags } from '../../src/ai/triage/red-flags.js';
 import { decideMatch, verifyEmergencyCardPayload } from '../../src/modules/emergency/routes.js';
 import { createKeyring } from '../../src/security/crypto/keyring.js';
 import { createSigner } from '../../src/security/crypto/signer.js';
@@ -83,13 +83,11 @@ describe('Stage 4 emergency closed schema, card verification, and assistant fall
   });
 
   it('evaluates red-flags fallback accurately offline', () => {
-    const cardiac = evaluateRedFlagsFallback('عندي ألم في الصدر مع عرق شديد');
-    expect(cardiac.matched).toBe(true);
-    expect(cardiac.level).toBe('emergency');
+    const cardiac = evaluateRedFlags('عندي ألم في الصدر مع عرق شديد');
+    expect(cardiac.highestLevel).toBe('emergency');
     expect(cardiac.ruleIds).toContain('RF-CARDIAC-01');
 
-    const benign = evaluateRedFlagsFallback('عندي كحة خفيفة');
-    expect(benign.matched).toBe(false);
-    expect(benign.level).toBe('soon');
+    const benign = evaluateRedFlags('عندي كحة خفيفة');
+    expect(benign.highestLevel).toBeNull();
   });
 });

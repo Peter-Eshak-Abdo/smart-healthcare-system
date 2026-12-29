@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizeNationalId } from '../egyptian-id.js';
 import {
   AccountStatusSchema,
   BloodTypeSchema,
@@ -25,7 +26,12 @@ export const RegisterAccountRequestSchema = z
     confirm_password: z.string().min(8).max(128),
     full_name: z.string().trim().min(2).max(120),
     /** Egyptian 14-digit National ID. Required for patients, optional for clinical staff. */
-    national_id: z.string().trim().regex(/^\d{14}$/, 'national_id_must_be_14_digits').optional(),
+    national_id: z
+      .string()
+      .max(64)
+      .transform(normalizeNationalId)
+      .pipe(z.string().regex(/^\d{14}$/, 'national_id_must_be_14_digits'))
+      .optional(),
     date_of_birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     sex: SexSchema,
     preferred_locale: z.enum(['ar', 'en']).default('ar'),
@@ -123,6 +129,47 @@ export const DeviceIdParamSchema = z
   .object({
     deviceId: UuidSchema,
   })
+  .strict();
+
+/** WebAuthn JSON as produced by `navigator.credentials`; verified field by field on the server. */
+const WebAuthnCredentialJsonSchema = z
+  .object({
+    id: z.string().min(1).max(1400),
+    rawId: z.string().min(1).max(1400),
+    type: z.literal('public-key'),
+    response: z.record(z.string(), z.unknown()),
+  })
+  .passthrough();
+
+export const PasskeyOptionsResponseSchema = z
+  .object({ challenge_id: UuidSchema, options: z.record(z.string(), z.unknown()) })
+  .strict();
+
+export const PasskeyRegisterRequestSchema = z
+  .object({
+    challenge_id: UuidSchema,
+    label: z.string().trim().min(1).max(60),
+    credential: WebAuthnCredentialJsonSchema,
+  })
+  .strict();
+
+export const PasskeyDtoSchema = z
+  .object({
+    id: z.string(),
+    label: z.string(),
+    created_at: TimestampSchema,
+    last_used_at: TimestampSchema.nullable(),
+  })
+  .strict();
+
+export const PasskeysResponseSchema = z.object({ data: z.array(PasskeyDtoSchema) }).strict();
+
+export const PasskeyIdParamSchema = z.object({ passkeyId: z.string().min(1).max(1400) }).strict();
+
+export const PasskeyStepUpOptionsRequestSchema = z.object({ purpose: StepUpPurposeSchema }).strict();
+
+export const PasskeyStepUpVerifyRequestSchema = z
+  .object({ challenge_id: UuidSchema, credential: WebAuthnCredentialJsonSchema })
   .strict();
 
 export type RegisterDeviceRequest = z.infer<typeof RegisterDeviceRequestSchema>;

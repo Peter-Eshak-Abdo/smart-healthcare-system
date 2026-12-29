@@ -16,6 +16,7 @@ import {
 import { writeAuditLog } from '../src/security/audit.js';
 import { aad, createFieldCipher } from '../src/security/crypto/field-cipher.js';
 import { createKeyring } from '../src/security/crypto/keyring.js';
+import { demoClinicHours } from './seed/clinic-hours.js';
 import { assertSeedAllowed, keyFingerprint } from '../src/shared/seed-guard.js';
 
 const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD || 'SmartHealth@2026!';
@@ -311,6 +312,19 @@ async function seed() {
         } satisfies PractitionerDoc,
         { merge: true },
       );
+    }
+    if (u.role === 'doctor') {
+      const clinic = facilities.find((f) => f.id === u.facilityId)!;
+      await db
+        .collection(COLLECTIONS.doctorSchedules)
+        .doc(uid)
+        .set(
+          demoClinicHours(
+            { id: uid, doctor_name: u.fullName, specialty_code: u.specialtyCode ?? null, fee_egp: 400 },
+            { id: clinic.id, name: clinic.name, address: clinic.address, governorate: 'القاهرة' },
+            nowIso,
+          ),
+        );
     }
   }
 

@@ -22,6 +22,8 @@ export type PatientSummaryOutput = z.infer<typeof PatientSummarySchema> & {
 };
 
 export interface PatientHistoryInput {
+  /** The patient has not agreed to an outside AI provider: answer from the record, send nothing. */
+  localOnly?: boolean;
   patientId?: string;
   lastRecordUpdatedAt?: string;
   locale: 'ar' | 'en';
@@ -93,7 +95,59 @@ export async function summarizePatientHistory(
   }
 
   const isAr = input.locale === 'ar';
-  const router = new LlmRouter(env);
+  const recordFacts = (): z.infer<typeof PatientSummarySchema> => {
+    const severeAllergies = input.allergies
+      .filter((a) => a.severity === 'severe' || a.severity === 'anaphylaxis')
+      .map((a) => a.name);
+    const activeConds = input.conditions
+      .filter((c) => c.status === 'active')
+      .map((c) => (c.icd10 ? `${c.name} (${c.icd10})` : c.name));
+    const activeMeds = input.medications
+      .filter((m) => m.status === 'active')
+      .map((m) => (m.dosage ? `${m.name} — ${m.dosage}` : m.name));
+
+    if (isAr) {
+      return {
+        headline: `ملخص الحالة (${input.ageBand} · ${input.sex === 'male' ? 'ذكر' : 'أنثى'}${input.bloodType ? ` · فصيلة ${input.bloodType}` : ''})`,
+        critical_alerts: severeAllergies.length
+          ? [`حساسية شديدة: ${severeAllergies.join('، ')}`]
+          : [],
+        active_conditions: activeConds,
+        active_medications: activeMeds,
+        allergies_summary: input.allergies.length
+          ? input.allergies.map((a) => `${a.name} (${a.severity})`).join('، ')
+          : 'لا توجد حساسيات مسجلة',
+        recent_visits_summary: sanitizedEncounters.length
+          ? sanitizedEncounters.map((e) => `${e.date}: ${e.summary}`).join(' | ')
+          : 'لا توجد زيارات حديثة مسجلة',
+        clinical_takeaway:
+          activeConds.length || activeMeds.length
+            ? `يرجى مراجعة التفاعلات الدوائية مع ${activeMeds.length} دواء نشط و${activeConds.length} حالة مزمنة.`
+            : 'الملف الطبي مستقر بدون أمراض مزمنة أو أدوية نشطة مسجلة.',
+      };
+    }
+
+    return {
+      headline: `Clinical Snapshot (${input.ageBand} · ${input.sex}${input.bloodType ? ` · Blood ${input.bloodType}` : ''})`,
+      critical_alerts: severeAllergies.length
+        ? [`Severe allergy: ${severeAllergies.join(', ')}`]
+        : [],
+      active_conditions: activeConds,
+      active_medications: activeMeds,
+      allergies_summary: input.allergies.length
+        ? input.allergies.map((a) => `${a.name} (${a.severity})`).join(', ')
+        : 'No known allergies recorded',
+      recent_visits_summary: sanitizedEncounters.length
+        ? sanitizedEncounters.map((e) => `${e.date}: ${e.summary}`).join(' | ')
+        : 'No recent encounters recorded',
+      clinical_takeaway:
+        activeConds.length || activeMeds.length
+          ? `Review ${activeMeds.length} active medication(s) and ${activeConds.length} active condition(s) before prescribing.`
+          : 'No active chronic conditions or ongoing medications recorded.',
+    };
+  };
+
+  const router = new LlmRouter(input.localOnly ? {} : env);
 
   const res = await router.generateStructured({
     tier: 'tier1',
@@ -105,61 +159,23 @@ export async function summarizePatientHistory(
     ].join('\n'),
     messages: [{ role: 'user', content: JSON.stringify(timelinePayload) }],
     schema: PatientSummarySchema,
-    fallback: () => {
-      const severeAllergies = input.allergies
-        .filter((a) => a.severity === 'severe' || a.severity === 'anaphylaxis')
-        .map((a) => a.name);
-      const activeConds = input.conditions
-        .filter((c) => c.status === 'active')
-        .map((c) => (c.icd10 ? `${c.name} (${c.icd10})` : c.name));
-      const activeMeds = input.medications
-        .filter((m) => m.status === 'active')
-        .map((m) => (m.dosage ? `${m.name} — ${m.dosage}` : m.name));
-
-      if (isAr) {
-        return {
-          headline: `ملخص الحالة (${input.ageBand} · ${input.sex === 'male' ? 'ذكر' : 'أنثى'}${input.bloodType ? ` · فصيلة ${input.bloodType}` : ''})`,
-          critical_alerts: severeAllergies.length
-            ? [`حساسية شديدة: ${severeAllergies.join('، ')}`]
-            : [],
-          active_conditions: activeConds,
-          active_medications: activeMeds,
-          allergies_summary: input.allergies.length
-            ? input.allergies.map((a) => `${a.name} (${a.severity})`).join('، ')
-            : 'لا توجد حساسيات مسجلة',
-          recent_visits_summary: sanitizedEncounters.length
-            ? sanitizedEncounters.map((e) => `${e.date}: ${e.summary}`).join(' | ')
-            : 'لا توجد زيارات حديثة مسجلة',
-          clinical_takeaway:
-            activeConds.length || activeMeds.length
-              ? `يرجى مراجعة التفاعلات الدوائية مع ${activeMeds.length} دواء نشط و${activeConds.length} حالة مزمنة.`
-              : 'الملف الطبي مستقر بدون أمراض مزمنة أو أدوية نشطة مسجلة.',
-        };
-      }
-
-      return {
-        headline: `Clinical Snapshot (${input.ageBand} · ${input.sex}${input.bloodType ? ` · Blood ${input.bloodType}` : ''})`,
-        critical_alerts: severeAllergies.length
-          ? [`Severe allergy: ${severeAllergies.join(', ')}`]
-          : [],
-        active_conditions: activeConds,
-        active_medications: activeMeds,
-        allergies_summary: input.allergies.length
-          ? input.allergies.map((a) => `${a.name} (${a.severity})`).join(', ')
-          : 'No known allergies recorded',
-        recent_visits_summary: sanitizedEncounters.length
-          ? sanitizedEncounters.map((e) => `${e.date}: ${e.summary}`).join(' | ')
-          : 'No recent encounters recorded',
-        clinical_takeaway:
-          activeConds.length || activeMeds.length
-            ? `Review ${activeMeds.length} active medication(s) and ${activeConds.length} active condition(s) before prescribing.`
-            : 'No active chronic conditions or ongoing medications recorded.',
-      };
-    },
+    fallback: recordFacts,
   });
 
-  const out: PatientSummaryOutput = { ...res.data, provider: res.provider };
-  await cache.set(cacheKey, out, { ttlSeconds: 7 * 86400, feature: 'patient_summary' });
+  // The model may phrase the overview. Allergies, conditions and medicines come from the record only.
+  const facts = recordFacts();
+  const out: PatientSummaryOutput = {
+    ...facts,
+    headline: res.data.headline,
+    recent_visits_summary: res.data.recent_visits_summary,
+    clinical_takeaway: res.data.clinical_takeaway,
+    provider: res.provider,
+  };
+  // A local answer is a stand-in: keep it briefly after an outage, and never when consent is what is missing.
+  if (!input.localOnly) {
+    const ttlSeconds = out.provider === 'deterministic_fallback' ? 3600 : 7 * 86400;
+    await cache.set(cacheKey, out, { ttlSeconds, feature: 'patient_summary' });
+  }
 
   await recordAiTelemetry(input.db ?? null, {
     feature: 'patient_summary',

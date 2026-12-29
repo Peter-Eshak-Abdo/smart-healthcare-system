@@ -236,8 +236,10 @@ if (existingRx.length === 0 || FORCE) {
 {
   const rxList = (await api(patientToken, 'GET', '/v1/patients/me/prescriptions?limit=50')).data;
   if (!rxList.some((r) => r.status === 'cancelled')) {
-    const hist = (await api(patientToken, 'GET', '/v1/patients/me/medical-history?type=all')).data;
-    const encId = hist[0]?.id ?? hist[0]?.encounter_id;
+    // An older visit may be past its 24-hour edit window, so this always gets its own.
+    const encId = await visit('إعادة كشف بعد التهاب الحلق', [
+      { icd10_code: 'J06.9', is_primary: true, add_to_problem_list: false, is_chronic: false, clinical_notes: 'Follow-up.' },
+    ]);
     const rxCancelled = await prescribe(encId, [item('brufen', 'drug-ibuprofen-400', '400 mg', 'three_times_daily', 5, 15, 'tablet', 'بعد الأكل')], null);
     await api(doctorToken, 'POST', `/v1/prescriptions/${rxCancelled.id}/cancel`, { reason_code: 'therapy_changed' });
     log('✖️', `${rxCancelled.rx_number} (Brufen) cancelled — therapy changed`);

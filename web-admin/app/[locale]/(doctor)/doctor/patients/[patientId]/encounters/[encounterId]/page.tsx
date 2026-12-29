@@ -4,6 +4,7 @@ import type {
   CreateAddendumResponseSchema,
   CreateDiagnosisResponseSchema,
   PatchEncounterResponseSchema,
+  RefIcd10ResponseSchema,
 } from '@smarthealth/contracts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { CheckCircle2, FileText, Mic, Plus, Sparkles, Stethoscope } from 'lucide-react';
@@ -50,7 +51,7 @@ export default function DoctorEncounterWorkspacePage() {
       }>('/v1/ai/scribe/soap', {
         method: 'POST',
         locale,
-        body: { transcript, locale },
+        body: { patient_id: params.patientId, transcript, locale },
       }),
     onSuccess: (soap) => {
       setError(null);
@@ -109,8 +110,8 @@ export default function DoctorEncounterWorkspacePage() {
     queryKey: ['icd10-search', icdQuery],
     enabled: icdQuery.trim().length >= 2,
     queryFn: () =>
-      apiFetch<{ data: Array<{ code: string; name_ar: string; name_en: string }> }>(
-        `/v1/ref/icd10?q=${encodeURIComponent(icdQuery.trim())}`,
+      apiFetch<z.infer<typeof RefIcd10ResponseSchema>>(
+        `/v1/ref/icd10?query=${encodeURIComponent(icdQuery.trim())}`,
         { locale },
       ),
   });
@@ -318,7 +319,7 @@ export default function DoctorEncounterWorkspacePage() {
                     onClick={() => setSelectedIcd(item.code)}
                     className="flex w-full items-center justify-between border-b border-border/50 px-3 py-2 text-start text-xs hover:bg-accent"
                   >
-                    <span>{isEn ? item.name_en : item.name_ar}</span>
+                    <span>{item.name[locale]}</span>
                     <span className="clinical-num font-mono font-bold text-primary">{item.code}</span>
                   </button>
                 ))}

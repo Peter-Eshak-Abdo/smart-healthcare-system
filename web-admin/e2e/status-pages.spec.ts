@@ -38,7 +38,7 @@ test('terms and privacy pages exist and are linked from sign-up (new tab keeps t
 });
 
 test('offline screen shows when the connection drops and moves on when it is back', async ({ page, context }) => {
-  await page.goto('/offline', { waitUntil: 'domcontentloaded' });
+  await page.goto('/offline'); // full load: without the page's scripts nothing can notice the connection
   await context.setOffline(true);
   await expect(page.locator('h1')).toHaveText('انت مش متصل بالإنترنت');
   await expect(page.getByText('اتصل بالإسعاف على 123')).toBeVisible();

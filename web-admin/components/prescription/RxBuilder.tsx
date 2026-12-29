@@ -71,6 +71,7 @@ export function RxBuilder({
   const locale = useLocale() as 'ar' | 'en';
   const tRx = useTranslations('rx');
   const tAuth = useTranslations('auth');
+  const tFrequency = useTranslations('patientPortal.frequency');
   const tCommon = useTranslations('nav.common');
 
   const draft = useRxBuilderStore((s) => s.getDraft(patientId));
@@ -202,9 +203,12 @@ export function RxBuilder({
     (a) => a.requires_override && !draft.overrides[a.alert_key],
   ).length;
   const isUnavailable = safetyQuery.data?.checks_status === 'unavailable';
+  const isPartial = safetyQuery.data?.checks_status === 'partial';
+  // No answer is not a clean answer: never show "no alerts" or allow signing without a check.
+  const checked = safetyQuery.isSuccess && !safetyQuery.isFetching;
   const canIssue =
     draft.items.length > 0 &&
-    !safetyQuery.isFetching &&
+    checked &&
     !issueMutation.isPending &&
     blockingMissingCount === 0 &&
     (!isUnavailable || draft.manualReviewAttested);
@@ -371,7 +375,7 @@ export function RxBuilder({
                 <button
                   type="button"
                   onClick={() => removeItem(patientId, item.client_key)}
-                  aria-label="Remove item"
+                  aria-label={tRx('removeItem')}
                   className="rounded-lg p-1.5 text-muted-foreground hover:bg-danger-surface hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -401,7 +405,7 @@ export function RxBuilder({
                   >
                     {FREQUENCIES.map((f) => (
                       <option key={f} value={f}>
-                        {f}
+                        {tFrequency(f)}
                       </option>
                     ))}
                   </select>
@@ -488,7 +492,7 @@ export function RxBuilder({
 
         <div className="sticky bottom-24 z-30 flex items-center justify-between gap-3 sh-glass rounded-2xl p-4 shadow-lg backdrop-blur md:bottom-4">
           <span className="clinical-num text-sm text-muted-foreground">
-            {draft.items.length} item(s) · {blockingMissingCount} blocking alert(s)
+            {tRx('signBar', { items: draft.items.length, blocking: blockingMissingCount })}
           </span>
           <button
             type="button"
@@ -508,6 +512,25 @@ export function RxBuilder({
 
           {safetyQuery.isFetching ? (
             <p className="mt-3 text-xs text-muted-foreground">{tRx('checking')}</p>
+          ) : null}
+
+          {safetyQuery.isError && !safetyQuery.isFetching ? (
+            <div role="alert" data-testid="safety-failed" className="mt-3 rounded-xl border border-destructive bg-danger-surface p-3 text-xs text-foreground">
+              <p className="font-semibold">{tRx('checkFailed')}</p>
+              <button
+                type="button"
+                onClick={() => void safetyQuery.refetch()}
+                className="mt-2 rounded-lg border border-border bg-card px-3 py-1.5 font-semibold"
+              >
+                {tRx('checkRetry')}
+              </button>
+            </div>
+          ) : null}
+
+          {isPartial && !safetyQuery.isFetching ? (
+            <p data-testid="safety-partial" className="mt-3 rounded-xl border border-warning bg-warning-surface p-3 text-xs font-semibold text-foreground">
+              {tRx('checkPartial')}
+            </p>
           ) : null}
 
           {isUnavailable ? (
@@ -533,7 +556,7 @@ export function RxBuilder({
             </p>
           ) : null}
 
-          {!safetyQuery.isFetching && !isUnavailable && draft.items.length > 0 && alerts.length === 0 ? (
+          {checked && !isUnavailable && !isPartial && draft.items.length > 0 && alerts.length === 0 ? (
             <p className="mt-3 rounded-xl bg-success-surface p-3 text-xs font-medium text-success">
               {tRx('noAlerts')}
             </p>

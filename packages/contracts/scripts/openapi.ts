@@ -45,6 +45,13 @@ import {
 } from '../src/schemas/admin.js';
 import {
   DeviceIdParamSchema,
+  PasskeyDtoSchema,
+  PasskeyIdParamSchema,
+  PasskeyOptionsResponseSchema,
+  PasskeyRegisterRequestSchema,
+  PasskeysResponseSchema,
+  PasskeyStepUpOptionsRequestSchema,
+  PasskeyStepUpVerifyRequestSchema,
   RegisterAccountRequestSchema,
   RegisterAccountResponseSchema,
   RegisterDeviceRequestSchema,
@@ -58,6 +65,7 @@ import {
   BiometricChallengeQuerySchema,
   BiometricChallengeResponseSchema,
   BiometricEnrollResponseSchema,
+  BiometricFaceStatusSchema,
 } from '../src/schemas/biometric.js';
 import {
   AppRoleSchema,
@@ -94,6 +102,34 @@ import {
   RedeemShareCodeResponseSchema,
   VerifyAllergyRequestSchema,
 } from '../src/schemas/doctor.js';
+import {
+  AppointmentDtoSchema,
+  AppointmentIdParamSchema,
+  AppointmentStatusResponseSchema,
+  BookAppointmentRequestSchema,
+  DoctorDayQuerySchema,
+  DoctorDayResponseSchema,
+  DoctorIdParamSchema,
+  DoctorScheduleInputSchema,
+  DoctorScheduleResponseSchema,
+  DoctorSearchQuerySchema,
+  DoctorSearchResponseSchema,
+  DoctorSlotsQuerySchema,
+  DoctorSlotsResponseSchema,
+  MyAppointmentsResponseSchema,
+  RescheduleAppointmentRequestSchema,
+  SetAppointmentStatusRequestSchema,
+} from '../src/schemas/appointments.js';
+import {
+  CreateMedicationScheduleRequestSchema,
+  DosesQuerySchema,
+  DosesResponseSchema,
+  MedicationScheduleDtoSchema,
+  MedicationScheduleIdParamSchema,
+  MedicationSchedulesResponseSchema,
+  PatchMedicationScheduleRequestSchema,
+  RecordDoseRequestSchema,
+} from '../src/schemas/medications.js';
 import { MeResponseSchema, PatchMePendingResponseSchema, PatchMeRequestSchema } from '../src/schemas/me.js';
 import {
   AllergyDtoSchema,
@@ -143,6 +179,12 @@ import {
   PrescriptionDetailSchema,
 } from '../src/schemas/prescriptions.js';
 import {
+  AiLocaleQuerySchema,
+  ChronicAnomaliesRequestSchema,
+  PatientAiSummaryParamSchema,
+  PrescriptionExplainParamSchema,
+  SmartSearchQuerySchema,
+  SoapScribeRequestSchema,
   VisionLabReportResponseSchema,
   VisionMedicineBoxResponseSchema,
   VisionPrescriptionOcrResponseSchema,
@@ -159,6 +201,7 @@ import {
   PharmacyHistoryResponseSchema,
   PharmacyPrescriptionQuerySchema,
   VerifyPrescriptionRequestSchema,
+  ReportForgedRxRequestSchema,
   VerifyPrescriptionResponseSchema,
 } from '../src/schemas/pharmacy.js';
 import {
@@ -316,8 +359,65 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     responses: { 200: { description: 'Step-up token', ...jsonBody(StepUpVerifyResponseSchema) }, 401: PROBLEM_RESPONSE, 410: PROBLEM_RESPONSE },
   });
   registry.registerPath({
+    method: 'get',
+    path: '/v1/auth/passkeys',
+    summary: 'List my passkeys (fingerprint, face or PIN of a device)',
+    tags: ['Auth'],
+    security: authSec,
+    responses: { 200: { description: 'Passkeys', ...jsonBody(PasskeysResponseSchema) } },
+  });
+  registry.registerPath({
     method: 'post',
-    path: '/v1/auth/logout-all',
+    path: '/v1/auth/passkeys/options',
+    summary: 'WebAuthn creation options (needs a sign-in within the last 5 minutes)',
+    tags: ['Auth'],
+    security: authSec,
+    responses: { 200: { description: 'Options', ...jsonBody(PasskeyOptionsResponseSchema) }, 403: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/auth/passkeys',
+    summary: 'Verify and store a new passkey',
+    tags: ['Auth'],
+    security: authSec,
+    request: { body: jsonBody(PasskeyRegisterRequestSchema) },
+    responses: {
+      201: { description: 'Passkey stored', ...jsonBody(PasskeyDtoSchema) },
+      401: PROBLEM_RESPONSE,
+      403: PROBLEM_RESPONSE,
+      409: PROBLEM_RESPONSE,
+    },
+  });
+  registry.registerPath({
+    method: 'delete',
+    path: '/v1/auth/passkeys/{passkeyId}',
+    summary: 'Remove a passkey',
+    tags: ['Auth'],
+    security: authSec,
+    request: { params: PasskeyIdParamSchema },
+    responses: { 204: { description: 'Removed' }, 404: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/auth/step-up/passkey/options',
+    summary: 'WebAuthn request options for a step-up',
+    tags: ['Auth'],
+    security: authSec,
+    request: { body: jsonBody(PasskeyStepUpOptionsRequestSchema) },
+    responses: { 200: { description: 'Options', ...jsonBody(PasskeyOptionsResponseSchema) }, 404: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/auth/step-up/passkey/verify',
+    summary: 'Verify a passkey signature and obtain a step-up token',
+    tags: ['Auth'],
+    security: authSec,
+    request: { body: jsonBody(PasskeyStepUpVerifyRequestSchema) },
+    responses: { 200: { description: 'Step-up token', ...jsonBody(StepUpVerifyResponseSchema) }, 401: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/auth/logout',
     summary: 'Revoke all sessions across devices',
     tags: ['Auth'],
     security: authSec,
@@ -525,6 +625,14 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     security: authSec,
     request: { query: BiometricChallengeQuerySchema },
     responses: { 200: { description: 'Challenge', ...jsonBody(BiometricChallengeResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/me/biometrics/face',
+    summary: 'Whether my face is enrolled for emergency identification',
+    tags: ['Biometrics'],
+    security: authSec,
+    responses: { 200: { description: 'Status', ...jsonBody(BiometricFaceStatusSchema) } },
   });
   registry.registerPath({
     method: 'post',
@@ -987,6 +1095,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     responses: {
       200: { description: 'Structured analysis', ...jsonBody(VisionLabReportResponseSchema) },
       401: PROBLEM_RESPONSE,
+      403: PROBLEM_RESPONSE,
       422: PROBLEM_RESPONSE,
       429: PROBLEM_RESPONSE,
     },
@@ -1002,6 +1111,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     responses: {
       200: { description: 'Structured analysis', ...jsonBody(VisionPrescriptionOcrResponseSchema) },
       401: PROBLEM_RESPONSE,
+      403: PROBLEM_RESPONSE,
       422: PROBLEM_RESPONSE,
       429: PROBLEM_RESPONSE,
     },
@@ -1017,6 +1127,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     responses: {
       200: { description: 'Structured analysis', ...jsonBody(VisionMedicineBoxResponseSchema) },
       401: PROBLEM_RESPONSE,
+      403: PROBLEM_RESPONSE,
       422: PROBLEM_RESPONSE,
       429: PROBLEM_RESPONSE,
     },
@@ -1157,6 +1268,238 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     security: authSec,
     request: { params: AssistantSessionParamSchema },
     responses: { 204: { description: 'Deleted' } },
+  });
+
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/doctors',
+    summary: 'Search doctors by name, specialty and governorate',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { query: DoctorSearchQuerySchema },
+    responses: { 200: { description: 'Doctors open for booking', ...jsonBody(DoctorSearchResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/doctors/{doctorId}/slots',
+    summary: 'Free and taken times for a doctor',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { params: DoctorIdParamSchema, query: DoctorSlotsQuerySchema },
+    responses: { 200: { description: 'Times per day', ...jsonBody(DoctorSlotsResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/appointments',
+    summary: 'My appointments',
+    tags: ['Appointments'],
+    security: authSec,
+    responses: { 200: { description: 'Upcoming and past appointments', ...jsonBody(MyAppointmentsResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/appointments',
+    summary: 'Book an appointment (Idempotency-Key required)',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { body: { content: { 'application/json': { schema: BookAppointmentRequestSchema } } } },
+    responses: { 201: { description: 'Booked', ...jsonBody(AppointmentDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/appointments/{appointmentId}/reschedule',
+    summary: 'Move an appointment to another time',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { params: AppointmentIdParamSchema, body: { content: { 'application/json': { schema: RescheduleAppointmentRequestSchema } } } },
+    responses: { 200: { description: 'Moved', ...jsonBody(AppointmentDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/appointments/{appointmentId}/cancel',
+    summary: 'Cancel an appointment',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { params: AppointmentIdParamSchema },
+    responses: { 200: { description: 'Cancelled', ...jsonBody(AppointmentDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/appointments/{appointmentId}/check-in',
+    summary: 'Check in on the day and join the queue',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { params: AppointmentIdParamSchema },
+    responses: { 200: { description: 'Checked in with a queue number', ...jsonBody(AppointmentDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/doctor/appointments',
+    summary: "The doctor's day with the waiting queue",
+    tags: ['Appointments'],
+    security: authSec,
+    request: { query: DoctorDayQuerySchema },
+    responses: { 200: { description: 'Appointments of the day', ...jsonBody(DoctorDayResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/doctor/appointments/{appointmentId}/status',
+    summary: 'Move a visit along: waiting, in consultation, completed, no-show',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { params: AppointmentIdParamSchema, body: { content: { 'application/json': { schema: SetAppointmentStatusRequestSchema } } } },
+    responses: { 200: { description: 'New status', ...jsonBody(AppointmentStatusResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/doctor/schedule',
+    summary: 'My clinic hours',
+    tags: ['Appointments'],
+    security: authSec,
+    responses: { 200: { description: 'Clinic hours', ...jsonBody(DoctorScheduleResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'put',
+    path: '/v1/doctor/schedule',
+    summary: 'Set my clinic hours',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { body: { content: { 'application/json': { schema: DoctorScheduleInputSchema } } } },
+    responses: { 200: { description: 'Saved clinic hours', ...jsonBody(DoctorScheduleResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/me/medication-schedules',
+    summary: 'My medicine reminders',
+    tags: ['Medications'],
+    security: authSec,
+    responses: { 200: { description: 'Reminders', ...jsonBody(MedicationSchedulesResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/patients/me/medication-schedules',
+    summary: 'Add a medicine reminder',
+    tags: ['Medications'],
+    security: authSec,
+    request: { body: { content: { 'application/json': { schema: CreateMedicationScheduleRequestSchema } } } },
+    responses: { 201: { description: 'Created', ...jsonBody(MedicationScheduleDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'patch',
+    path: '/v1/patients/me/medication-schedules/{scheduleId}',
+    summary: 'Change or pause a reminder',
+    tags: ['Medications'],
+    security: authSec,
+    request: { params: MedicationScheduleIdParamSchema, body: { content: { 'application/json': { schema: PatchMedicationScheduleRequestSchema } } } },
+    responses: { 200: { description: 'Updated', ...jsonBody(MedicationScheduleDtoSchema) } },
+  });
+  registry.registerPath({
+    method: 'delete',
+    path: '/v1/patients/me/medication-schedules/{scheduleId}',
+    summary: 'Delete a reminder and its dose log',
+    tags: ['Medications'],
+    security: authSec,
+    request: { params: MedicationScheduleIdParamSchema },
+    responses: { 204: { description: 'Deleted' } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/me/doses',
+    summary: 'Doses due on a day',
+    tags: ['Medications'],
+    security: authSec,
+    request: { query: DosesQuerySchema },
+    responses: { 200: { description: 'Doses with their status', ...jsonBody(DosesResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'put',
+    path: '/v1/patients/me/doses',
+    summary: 'Mark a dose as taken or skipped',
+    tags: ['Medications'],
+    security: authSec,
+    request: { body: { content: { 'application/json': { schema: RecordDoseRequestSchema } } } },
+    responses: { 204: { description: 'Recorded' } },
+  });
+
+  // Local rules and AI helpers. Without the patient's AI consent the answer is built on this server.
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/ai/smart-search',
+    summary: 'Turn a plain-language question into a medicine search',
+    tags: ['AI'],
+    security: authSec,
+    request: { query: SmartSearchQuerySchema },
+    responses: { 200: { description: 'Search terms and filters' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE, 429: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/{patientId}/ai-summary',
+    summary: 'Short summary of a patient record for a doctor with access',
+    tags: ['AI'],
+    security: authSec,
+    request: { params: PatientAiSummaryParamSchema, query: AiLocaleQuerySchema },
+    responses: { 200: { description: 'Summary, always marked as AI output' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE, 429: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/me/prescriptions/{prescriptionId}/explain',
+    summary: 'Explain my prescription in simple words',
+    tags: ['AI'],
+    security: authSec,
+    request: { params: PrescriptionExplainParamSchema, query: AiLocaleQuerySchema },
+    responses: { 200: { description: 'Explanation' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 404: PROBLEM_RESPONSE, 429: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/ai/scribe/soap',
+    summary: 'Draft SOAP notes from a consultation transcript',
+    tags: ['AI'],
+    security: authSec,
+    request: { body: jsonBody(SoapScribeRequestSchema) },
+    responses: { 200: { description: 'Draft for the doctor to review' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE, 429: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/patients/me/chronic-anomalies',
+    summary: 'Check home readings (pressure, sugar) against fixed limits',
+    tags: ['AI'],
+    security: authSec,
+    request: { body: jsonBody(ChronicAnomaliesRequestSchema) },
+    responses: { 200: { description: 'Alerts' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/admin/ai-metrics',
+    summary: 'AI token use and cache efficiency',
+    tags: ['Admin'],
+    security: authSec,
+    responses: { 200: { description: 'Totals per feature' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/admin/fraud-alerts',
+    summary: 'Unusual prescriptions found by fixed rules',
+    tags: ['Admin'],
+    security: authSec,
+    responses: { 200: { description: 'Alerts' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/pharmacy/prescriptions/report-fraud',
+    summary: 'Report a suspected forged prescription',
+    tags: ['Pharmacy'],
+    security: authSec,
+    request: { body: jsonBody(ReportForgedRxRequestSchema) },
+    responses: { 201: { description: 'Flag created for the administrators' }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 422: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/prescriptions/{id}',
+    summary: 'Read a prescription as its prescriber',
+    tags: ['Prescriptions'],
+    security: authSec,
+    request: { params: IdParamSchema },
+    responses: { 200: { description: 'Prescription detail', ...jsonBody(PrescriptionDetailSchema) }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 404: PROBLEM_RESPONSE },
   });
 
   const generator = new OpenApiGeneratorV31(registry.definitions);

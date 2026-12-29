@@ -1,4 +1,5 @@
 import express, { type Express } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { createAppDeps, type AppDeps } from './app-deps.js';
 import type { AppEnv } from './config/env.js';
 import { authenticateMiddleware } from './middleware/authenticate.js';
@@ -13,11 +14,14 @@ import {
 import { accessRoutes } from './modules/access/routes.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { aiRoutes } from './modules/ai/routes.js';
+import { appointmentRoutes } from './modules/appointments/routes.js';
 import { assistantRoutes } from './modules/assistant/routes.js';
+import { passkeyRoutes } from './modules/auth/passkeys.js';
 import { authRoutes, publicAuthRoutes } from './modules/auth/routes.js';
 import { biometricRoutes, type BiometricAnalyzerPort } from './modules/biometrics/routes.js';
 import { doctorRoutes } from './modules/doctor/routes.js';
 import { emergencyRoutes } from './modules/emergency/routes.js';
+import { medicationRoutes } from './modules/medications/routes.js';
 import { meRoutes } from './modules/me/routes.js';
 import { patientRoutes } from './modules/patients/routes.js';
 import { faceVerificationRoutes } from './modules/pharmacy/face-verification.js';
@@ -25,6 +29,7 @@ import { pharmacyRoutes } from './modules/pharmacy/routes.js';
 import { prescriptionRoutes } from './modules/prescriptions/routes.js';
 import { refRoutes } from './modules/ref/routes.js';
 import { systemRoutes } from './modules/system/routes.js';
+import { AppError } from './shared/errors.js';
 
 export interface BuildAppOptions {
   deps?: AppDeps;
@@ -54,7 +59,18 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   // 3. Helmet + HSTS + no-store + CORS allowlist
   app.use(...securityHeadersMiddleware());
   app.use(corsMiddleware(deps.env));
-  // 4. JSON body limit (1 MB)
+  // 4. Flood guard per IP, before any body parsing or token verification. It is deliberately generous
+  //    (a hospital shares one address); the per-user and per-action buckets below are the strict ones.
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: 1200,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      handler: (_req, _res, next) => next(new AppError('RATE_LIMITED', { detail: 'ip_flood_guard' })),
+    }),
+  );
+  //    JSON body limit (1 MB)
   app.use(express.json({ limit: '1mb', strict: true }));
 
   // Public system routes (liveness, readiness, JWKS, mobile config) before version/auth gates
@@ -63,12 +79,18 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   // 5. Client minimum version enforcement (426 Upgrade Required)
   app.use(clientVersionMiddleware(deps.env));
 
-  // 6. Auth IP rate limit bucket & public registration
-  app.use('/v1/auth', deps.rateLimit.middleware('auth_ip', (req) => req.ip ?? 'unknown'));
+  // 6. Public registration, limited per IP. Signed-in /auth routes use the per-user bucket instead:
+  //    a hospital shares one address, so a per-IP limit there would lock out its whole staff.
+  app.use('/v1/auth/register', deps.rateLimit.middleware('auth_ip', (req) => req.ip ?? 'unknown'));
   app.use('/v1', publicAuthRoutes(deps));
 
   // 7. Authentication -> AuthContext validation
-  app.use('/v1', authenticateMiddleware(deps.verifyJwt, deps.authContext));
+  app.use(
+    '/v1',
+    authenticateMiddleware(deps.verifyJwt, deps.authContext, {
+      staffMfaRequired: deps.env.STAFF_MFA_REQUIRED,
+    }),
+  );
 
   // 8. Global per-user rate limiter
   app.use('/v1', deps.rateLimit.middleware('global_user'));
@@ -77,12 +99,15 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   app.use(
     '/v1',
     authRoutes(deps),
+    passkeyRoutes(deps),
     meRoutes(deps),
     patientRoutes(deps),
     biometricRoutes(deps, opts.biometricAnalyzer),
     accessRoutes(deps),
     doctorRoutes(deps),
     refRoutes(deps),
+    appointmentRoutes(deps),
+    medicationRoutes(deps),
     prescriptionRoutes(deps),
     pharmacyRoutes(deps),
     faceVerificationRoutes(deps),

@@ -32,7 +32,7 @@ doctors, pharmacists and paramedics can each see the slice of that record their 
 
 ### 2.2 Non-Goals (explicitly out of scope for v1.0)
 
-- Billing, insurance claims, appointment booking, lab/radiology ordering (LIS/RIS).
+- Billing, insurance claims, lab/radiology ordering (LIS/RIS). (Appointment booking was out of scope in v1.0 and has been built since; see `USER_STORIES_200.md`.)
 - Fingerprint **identification** of third parties (SD-01). Device fingerprint for step-up **is** in scope.
 - Controlled-substance (narcotics) e-prescribing workflows required by law: the flag `is_controlled` exists, but v1 only shortens validity and blocks partial/early refills.
 - HL7 FHIR server. The data model is FHIR-inspired so a future adapter is straightforward.

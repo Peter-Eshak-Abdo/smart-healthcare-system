@@ -1,0 +1,135 @@
+# Handoff
+
+Where the project stands, what changed in the production-hardening work, what was tested, and what to check before the defence.
+Branch: `worktree-production-hardening`. Updated 29 December 2026.
+
+## 1. In one minute
+
+- All five roles work end to end on the web; patient, pharmacist and paramedic also work in the mobile app.
+- One real visit was driven by a browser on desktop, tablet and phone sizes: allergy → diagnosis → blocked medicine → signed prescription → pickup code → dispensing.
+- The system is ready for a **demonstration with fictitious data**. It is **not** ready for real patients: the legal and technical reasons are in section 4 and in
+  `COMPLIANCE_AND_LICENSING.md`.
+
+## 2. What was fixed
+
+**Access and privacy**
+
+- Revoking a doctor ended only one permission; the doctor's others stayed open. Now all of them end.
+- Prescribing, editing visits and safety checks look at the patient's permission again each time.
+- A patient's record, photos and dictated notes could reach Gemini or Groq without consent. Now nothing leaves before agreement, and one button withdraws it.
+- Names, phones and National IDs in Arabic digits were not removed before calling a model. They are now.
+- Withdrawing face consent erases the stored template. Phone numbers are encrypted.
+- Another website could sign a user in or out through our session route. Refused now.
+
+**Patient safety**
+
+- If the drug check failed, the screen said "no alerts" and allowed signing. It now blocks and says why.
+- Drug classes were matched by name, so sister medicines, combinations and hand-written allergies were missed. Each ingredient is checked now.
+- Two red-flag engines disagreed and missed common Egyptian phrases. One engine now, always before any model.
+- A model's reply that gives a dose or a diagnosis, stops a medicine or plays danger down is replaced.
+- An unreadable record no longer breaks the check; it becomes a warning.
+
+**Correctness under load**
+
+- Share codes, dispensing, approvals, booking and session extension run in transactions. The audit chain also covers who and where, and notices a cut end.
+
+**Emergency**
+
+- Face recognition was a placeholder that compared file bytes. It is now YuNet + SFace with a pose check at enrolment.
+- The emergency console had no "not found" state and rejected valid National IDs typed in Arabic digits.
+
+**New**
+
+- Doctor search, booking without conflicts, a live queue, clinic hours.
+- Egyptian medicines with prices in pounds and their date, true alternatives, dose reminders.
+- Passkeys (fingerprint or face on the user's own device) for sensitive actions.
+- Recording an allergy, for patients (web and app) and doctors. The diagnosis search, which never worked, works.
+
+**Operations**
+
+- Changing encryption keys moved one field out of about twenty; now all. Old prescriptions stay valid when the signing key changes.
+- The runbooks described servers that do not exist; they are rewritten.
+- Every API route is in the OpenAPI file, and a test keeps it so. Workflows have read-only rights; all 24 Dependabot alerts are closed.
+
+## 3. Tests
+
+| Suite | Command | Result |
+|---|---|---|
+| API | `npm test -w backend-api` | 326 passed |
+| Web components | `npm test -w web-admin` | 84 passed |
+| Mobile | `flutter test` in `mobile-app` | 97 passed, analyzer clean |
+| Browser, on a running system | `npx playwright test` in `web-admin` | 45 passed: every role, on desktop, tablet and phone sizes |
+| Lint, types, builds, contracts, tokens, contrast | see `CLAUDE.md` | All pass; no pending design changes |
+
+`EDGE_CASES_200.md` and `USER_STORIES_200.md` name the test behind each row, and mark what has none.
+
+**Not tested**
+
+- Gemini and Groq with real keys: tests use a stand-in. Try the assistant once with real keys before the defence.
+- The live sites, a real phone, an iPhone build, a screen reader, and heavy load.
+- Real SMS and push delivery.
+
+## 4. Known limits
+
+| Limit | Meaning |
+|---|---|
+| Legal | No PDPC licence, data officer, permit for data abroad, or EDA answer |
+| Missing by law | No data export, account closure, automatic deletion or parental consent |
+| **Public demo passwords** | `DEMO-ACCOUNTS.md` is public and includes administrators. If those accounts exist in the live project, anyone can sign in. **Change them or delete them** |
+| Second factor | Off by default for staff, so that demo accounts work |
+| Face recognition | Thresholds come from 16 photos (same person 0.52–0.82, others up to 0.33). It does not detect a photo held up in an emergency scan, and a replayed video could pass enrolment |
+| Drug rules | A small table, not reviewed by a clinical pharmacist; no maximum dose, child dose or pregnancy check |
+| Prices | A public list of 20 June 2026, not from the EDA |
+| Reminders | Need an awake server; the free Render plan sleeps |
+| Backups | None on the free Firebase plan |
+| Server only, no screen | Pharmacy face check, visit entered in error, staff-to-facility links, batch number, fraud list, home-readings check |
+| Not built | Receptionist, waiting time in minutes, stock, medicine requests, video visits |
+
+## 5. For the owner
+
+1. Read and merge the pull request. Merging deploys the API and the web portal.
+2. Deploy the Firestore indexes **before** merging (`runbooks/deploy.md`): booking and reminders need them.
+3. Issue #24: old `PENICILLIN` rows in the live database (`npm run cleanup:legacy-allergies -w backend-api`). The safety check already understands them.
+4. Issue #27: Firebase Storage is not enabled and needs the Blaze plan. Nothing depends on it.
+5. Dependabot pull requests: CI passes on #51, #52, #55, #57, #59 and #60; it fails on #53, #54, #56 and #58, which need code changes.
+6. CodeQL: 21 alerts are open on `main` and handled in this branch. They should close after the next scan.
+7. Run `npm run keys:dev` for the live service if any key was ever shared.
+
+## 6. Defence checklist
+
+**The week before**
+
+- [ ] `npm run seed:lite` against the demo project, then sign in once as each role
+- [ ] `npm run demo:journey -w backend-api` to fill in a visit, a prescription and a dispensing
+- [ ] Gemini and Groq keys set; ask the assistant one normal question and one red flag
+- [ ] Second copy: emulators on a laptop (`CLAUDE.md`), tested **without internet**
+- [ ] A recorded video of the whole journey, in case both fail
+
+**One hour before**
+
+- [ ] Open `/v1/ready` to wake Render; all parts `ok`
+- [ ] Five browser profiles signed in, one per role; the phone charged, app installed, offline card opened once
+- [ ] Do Not Disturb on; page zoom 110%
+
+**The demonstration (12 minutes)**
+
+1. Patient books a visit and arrives (2 min)
+2. Doctor starts it, sees the allergy, tries Augmentin, is stopped, prescribes something else and signs (3 min)
+3. Patient confirms with a fingerprint and shows the QR; the pharmacist dispenses; the same QR is refused the second time (2 min)
+4. Emergency: National ID → profile; the patient sees who opened the file (2 min)
+5. Assistant: a normal complaint, then "صدري واجعني ودراعي الشمال منمل" → 123 (1 min)
+6. Administrator: audit chain and emergency review (1 min)
+7. Phone in flight mode: the emergency card still opens (1 min)
+
+**Questions to expect**
+
+| Question | Short answer |
+|---|---|
+| Why not scan the fingerprint of an unconscious patient? | Phones never give fingerprints to an app. We use the National ID, the card and the face |
+| What if the AI is wrong? | It never decides about safety: rules do. Its replies are checked, and it is always marked as AI |
+| What if the hospital system steals the database? | Notes, IDs and phones are encrypted with keys kept outside it. Names, blood type and codes are not, and we say so |
+| How do you prevent dispensing twice? | A single-use code and one database transaction. We can show the refusal live |
+| Can an administrator read my file? | No. The role has no medical permission, and there is a test for it |
+| Is it legal in Egypt? | Not yet for real data. We listed exactly what is needed |
+| Is face recognition accurate? | The model is a public one with a clear licence; our own sample is small, so a possible match always asks the crew to confirm |
+| Why Firestore and not SQL? | Free hosting and quick start. The cost: no joins, so some checks live in code and are covered by tests |

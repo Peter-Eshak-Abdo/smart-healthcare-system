@@ -20,7 +20,8 @@
       "dashboard": "Dashboard",
       "patients": "Patients",
       "redeem": "Share Code",
-      "prescriptions": "Prescriptions"
+      "prescriptions": "Prescriptions",
+      "clinic": "Clinic"
     },
     "pharmacy": {
       "verify": "Verify & Dispense",
@@ -137,7 +138,51 @@
       "medications": "Current medications",
       "noAllergies": "No allergies recorded"
     },
-    "grantRevokedRedirect": "Access grant revoked by patient. Returned to patient search."
+    "grantRevokedRedirect": "Access grant revoked by patient. Returned to patient search.",
+    "clinic": {
+      "title": "Clinic list",
+      "day": "Day",
+      "empty": "No appointments on this day.",
+      "checkIn": "Arrived",
+      "start": "Start visit",
+      "complete": "Finish",
+      "noShow": "Did not come",
+      "cancel": "Cancel",
+      "openRecord": "Open record",
+      "noRecord": "The patient did not share the record. Ask for a share code.",
+      "waiting": "Waiting: {n}",
+      "number": "No. {n}",
+      "hours": "Working hours",
+      "accepting": "Accept online bookings",
+      "facility": "Clinic",
+      "slot": "Minutes per visit",
+      "fee": "Fee (EGP)",
+      "from": "From",
+      "to": "To",
+      "addWindow": "Add hours",
+      "remove": "Remove",
+      "closed": "Closed dates",
+      "addClosed": "Add a closed date",
+      "save": "Save hours",
+      "saved": "Saved.",
+      "conflicts": "{n, plural, one {1 existing booking is} other {# existing bookings are}} outside these hours. Contact the patients or cancel.",
+      "noFacility": "Your account has no clinic yet. Ask the administrator to add one.",
+      "days": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      }
+    },
+    "encounterType": {
+      "outpatient": "Outpatient",
+      "inpatient": "Inpatient",
+      "teleconsult": "Telehealth",
+      "emergency": "Emergency"
+    }
   },
   "rx": {
     "builderTitle": "Dynamic E-Prescription Builder",
@@ -181,7 +226,12 @@
     "issuedSuccess": "Prescription cryptographically signed & issued",
     "paperCodeLabel": "Paper verification code (shown once)",
     "printSummary": "Print patient summary",
-    "restrictedMedNote": "Involves an active medication from a restricted record"
+    "restrictedMedNote": "Involves an active medication from a restricted record",
+    "checkFailed": "The safety check did not run, so this prescription cannot be signed yet. Try again.",
+    "checkRetry": "Check again",
+    "checkPartial": "The check is incomplete: a medicine or allergy could not be checked automatically. Review it yourself.",
+    "removeItem": "Remove item",
+    "signBar": "Items: {items} · Alerts to review: {blocking}"
   },
   "pharmacy": {
     "selectFacility": "Select active pharmacy branch",
@@ -211,7 +261,7 @@
   },
   "er": {
     "title": "SmartHealth ER Console (High Contrast)",
-    "modeFace": "Face Biometrics (AI)",
+    "modeFace": "Face",
     "modeCard": "Emergency Card (QR)",
     "modeNationalId": "National ID",
     "reasonLabel": "Break-glass reason",
@@ -227,7 +277,39 @@
     "closedNotice": "Closed emergency profile scope: blood type, allergies, chronic conditions & active meds only.",
     "extendSession": "Extend Session",
     "closeSession": "Close Session",
-    "contactsTitle": "Emergency Contacts"
+    "contactsTitle": "Emergency Contacts",
+    "cameraHint": "Point the camera at the patient’s face. A sideways face is fine.",
+    "analysing": "Searching…",
+    "noMatchTitle": "No registered patient found",
+    "noMatchBody": "Nobody matches. Try the emergency card or National ID. If that fails, treat as an unidentified patient.",
+    "candidatesTitle": "Possible matches. Confirm with the patient’s ID or a relative.",
+    "sex": {
+      "male": "Male",
+      "female": "Female",
+      "unknown": "Sex unknown"
+    },
+    "years": "years",
+    "passport": "Passport",
+    "idLabel": "ID number",
+    "idError": {
+      "invalid_national_id": "The National ID must be 14 digits.",
+      "invalid_national_id_century": "Check the first digit: it must be 2 or 3.",
+      "invalid_national_id_date": "Digits 2 to 7 are not a real date of birth. Check the number.",
+      "invalid_national_id_governorate": "Digits 8 and 9 are not a governorate code. Check the number."
+    },
+    "idReads": "Reads as: {sex}, born {dob}, {governorate}",
+    "lowConfidence": "Low-confidence match. Verify identity before any invasive procedure.",
+    "verified": "Verified",
+    "unverifiedBlood": "Patient-reported. Cross-match before transfusion.",
+    "unknownBlood": "Blood type unknown",
+    "allergies": "Allergies",
+    "noAllergies": "No allergies recorded. This does not rule them out.",
+    "conditions": "Chronic conditions",
+    "medications": "Current medications",
+    "none": "None recorded",
+    "loading": "Loading the emergency profile…",
+    "extendReason": "Emergency care is still in progress",
+    "audited": "This access is logged and the patient is notified."
   },
   "admin": {
     "title": "Platform Governance & Audit Console",
@@ -240,7 +322,20 @@
     "inviteUser": "Invite Staff User",
     "approveAction": "Approve (2-person rule)",
     "verifyLicense": "Verify License",
-    "revokeLicense": "Revoke License"
+    "revokeLicense": "Revoke License",
+    "role": {
+      "patient": "Patient",
+      "doctor": "Doctor",
+      "pharmacist": "Pharmacist",
+      "paramedic": "Paramedic",
+      "admin": "Administrator"
+    },
+    "accountStatus": {
+      "active": "Active",
+      "pending_verification": "Waiting for review",
+      "suspended": "Suspended",
+      "deactivated": "Closed"
+    }
   },
   "errors": {
     "GENERIC": "Something went wrong. Please try again.",
@@ -280,7 +375,12 @@
     "invalid_national_id_governorate": "Invalid governorate code in National ID.",
     "unknown_facility": "Unknown medical facility.",
     "PROFILE_NOT_FOUND": "This account is not registered yet. Please create an account first.",
-    "encryption_not_configured": "Sign-up is temporarily unavailable"
+    "encryption_not_configured": "Sign-up is temporarily unavailable",
+    "APPT_SLOT_TAKEN": "Someone else just booked this time. Choose another one.",
+    "APPT_PATIENT_CONFLICT": "You already have an appointment at this time.",
+    "APPT_NOT_AVAILABLE": "This time cannot be booked. Choose another one.",
+    "APPT_LIMIT_REACHED": "You already have 5 upcoming appointments. Cancel one to book another.",
+    "APPT_STATE_INVALID": "This is not possible at this stage of the appointment."
   },
   "patient": {
     "title": "Patient portal",
@@ -398,7 +498,7 @@
   },
   "legal": {
     "backToRegister": "Back to sign-up",
-    "updated": "Last updated: 29 November 2026",
+    "updated": "Last updated: 29 December 2026",
     "draftNote": "Draft prepared for a graduation project. Have it reviewed by a legal adviser before any commercial launch.",
     "readTerms": "Terms of Use",
     "readPrivacy": "Privacy Policy",
@@ -456,7 +556,7 @@
         },
         {
           "h": "3. Who can see it",
-          "p": "Only you. A doctor sees your record when you give them a share code, for the period you choose. A pharmacist sees only the prescription being dispensed. A paramedic sees only your emergency profile (blood type, allergies, chronic conditions, emergency contacts); every such access is logged and you are notified."
+          "p": "Only you. A doctor sees your record when you give them a share code or start a visit you booked with them, for a limited time. A pharmacist sees only the prescription being dispensed. A paramedic sees only your emergency profile (blood type, allergies, chronic conditions, current medicines, emergency contacts); every such access is logged and you are notified."
         },
         {
           "h": "4. How we protect it",
@@ -464,7 +564,7 @@
         },
         {
           "h": "5. AI assistant",
-          "p": "Identifying details are removed before any question reaches an AI service, and dangerous symptoms are handled locally and routed to emergency help immediately."
+          "p": "Nothing goes to an AI service until you agree. Agree to the assistant and an outside service, which may be outside Egypt, answers your questions, explains your prescriptions and summarises your record for your doctor, after we remove your name and numbers. Scanner photos need a separate agreement because the photo is sent as it is. You can withdraw both at any time in your security settings. Dangerous symptoms are handled on our side and routed to emergency help immediately."
         },
         {
           "h": "6. Your rights",
@@ -472,7 +572,7 @@
         },
         {
           "h": "7. Law",
-          "p": "We follow Egypt’s Personal Data Protection Law No. 151 of 2020."
+          "p": "We build to the principles of Egypt’s Personal Data Protection Law No. 151 of 2020. This is a graduation project: it does not hold a Data Protection Centre licence, so do not enter real patient data."
         },
         {
           "h": "8. Contact",
@@ -489,7 +589,10 @@
       "access": "Doctors & access",
       "contacts": "Emergency contacts",
       "assistant": "AI assistant",
-      "scanner": "Smart scanner"
+      "scanner": "Smart scanner",
+      "security": "Security & Face ID",
+      "appointments": "Appointments",
+      "medicines": "My medicines"
     },
     "overview": {
       "critical": "My key medical information",
@@ -533,7 +636,9 @@
       "body": "To protect your record, enter your password before we continue.",
       "password": "Password",
       "confirm": "Confirm",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "usePasskey": "Use fingerprint or face",
+      "passkeyFailed": "That did not work. Try again or use your password."
     },
     "rx": {
       "title": "My prescriptions",
@@ -648,13 +753,150 @@
       "send": "Send",
       "thinking": "Thinking…",
       "consentTitle": "Before you start with the AI assistant",
-      "consentBody": "The assistant gives general information — it does not diagnose or prescribe. Identifying details are removed before anything reaches the AI, and dangerous symptoms send you straight to emergency help (123).",
+      "consentBody": "The assistant gives general information. It does not diagnose or prescribe, and dangerous symptoms send you straight to emergency help (123). If you agree, an outside AI service, which may be outside Egypt, answers your questions, explains your prescriptions and summarises your record for your doctor. Your name and numbers are removed first. You can stop this at any time in your security settings.",
       "consentAccept": "I agree, start",
       "emergencyTitle": "This may be an emergency",
       "emergencyCall": "Call an ambulance on 123 now",
       "specialty": "Suggested specialty",
       "followUps": "Questions that may help",
       "disclaimer": "This information is for awareness only and is not a substitute for seeing a doctor."
+    },
+    "security": {
+      "passkeys": "Fingerprint or face unlock",
+      "passkeysHint": "Confirm sensitive actions with this device’s fingerprint, face or PIN instead of your password. Your fingerprint never leaves the device.",
+      "addPasskey": "Set up on this device",
+      "passkeyLabel": "This device",
+      "noPasskeys": "Not set up yet. Your password is used.",
+      "unsupported": "This browser or device has no fingerprint or face unlock. Your password is used instead.",
+      "addedOn": "Added {date}",
+      "lastUsed": "Last used {date}",
+      "remove": "Remove",
+      "passkeyAdded": "Done. You can now confirm with your fingerprint, face or PIN.",
+      "face": "Emergency Face ID",
+      "faceHint": "If you are unconscious, a paramedic can find your blood type, allergies and medicines from your face. We store a protected numeric template, never your photo.",
+      "enrolled": "Active since {date}",
+      "notEnrolled": "Not set up",
+      "reenrol": "Face recognition was upgraded. Please set it up again.",
+      "consent": "I agree to SmartHealth storing a face template so emergency staff can identify me. I can delete it at any time.",
+      "start": "Set up Emergency Face ID",
+      "again": "Set up again",
+      "deleteFace": "Delete my face data",
+      "deleted": "Your face data was deleted.",
+      "done": "Emergency Face ID is on.",
+      "getReady": "Hold the phone at eye level, in good light, with no mask or sunglasses.",
+      "pose": {
+        "look_straight": "Look straight at the camera",
+        "turn_left": "Turn your head to the left",
+        "turn_right": "Turn your head to the right"
+      },
+      "step": "Step {n} of 3",
+      "checking": "Checking your photos…",
+      "hint": {
+        "move_closer": "Move closer to the camera.",
+        "more_light": "Too dark. Find better light.",
+        "less_light": "Too bright. Move out of direct light.",
+        "hold_still": "The photo was blurred. Hold still.",
+        "look_straight": "Look straight at the camera."
+      },
+      "ai": "AI and my data",
+      "aiHint": "If you agreed to the AI assistant or the smart scanner, your questions, prescriptions and photos may go to an outside AI service. Stop this at any time. Safety checks and emergency advice keep working.",
+      "aiStop": "Stop sending my data to AI",
+      "aiStopped": "Done. Nothing more is sent unless you agree again."
+    },
+    "appointments": {
+      "mine": "My appointments",
+      "none": "You have no upcoming appointments.",
+      "past": "Past appointments",
+      "book": "Book a doctor",
+      "search": "Doctor, clinic or specialty",
+      "specialty": "Specialty",
+      "governorate": "Governorate",
+      "all": "All",
+      "noDoctors": "No doctor matches this search.",
+      "fee": "{fee} EGP",
+      "choose": "Choose a time",
+      "noSlots": "No free times this week.",
+      "earlier": "Earlier",
+      "later": "Later",
+      "reason": "Reason for the visit (optional)",
+      "share": "Let this doctor open my medical record for 24 hours, starting when the visit starts.",
+      "confirm": "Confirm booking",
+      "back": "Back",
+      "booked": "Booked. We will remind you 2 hours before.",
+      "moved": "Your appointment was moved.",
+      "cancel": "Cancel",
+      "cancelConfirm": "Yes, cancel it",
+      "keep": "Keep it",
+      "move": "Change time",
+      "checkIn": "I have arrived",
+      "queue": "Your number is {n}",
+      "ahead": "{n, plural, =0 {You are next} one {1 person before you} other {# people before you}}",
+      "status": {
+        "booked": "Booked",
+        "checked_in": "Waiting",
+        "in_consultation": "With the doctor",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "no_show": "Missed"
+      }
+    },
+    "medicines": {
+      "today": "Today's doses",
+      "noDoses": "No doses today.",
+      "taken": "Taken",
+      "skip": "Skip",
+      "undo": "Undo",
+      "status": {
+        "due": "Due",
+        "taken": "Taken",
+        "skipped": "Skipped",
+        "missed": "Not recorded"
+      },
+      "mine": "My reminders",
+      "noSchedules": "No reminders yet. They are added by themselves when a pharmacy dispenses your prescription.",
+      "add": "Add a reminder",
+      "name": "Medicine",
+      "dose": "Dose",
+      "dosePlaceholder": "1 tablet after food",
+      "times": "Times",
+      "addTime": "Add a time",
+      "removeTime": "Remove {time}",
+      "until": "Until (optional)",
+      "save": "Save",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete",
+      "fromRx": "From your prescription",
+      "ends": "until {date}",
+      "prices": "Medicine prices and alternatives",
+      "search": "Medicine name in Arabic or English",
+      "noResults": "No medicine found with this name.",
+      "price": "{price} EGP",
+      "noPrice": "Price not known",
+      "offMarket": "Not on the market",
+      "needsRx": "Prescription only",
+      "alternatives": "Show alternatives",
+      "noAlternatives": "No product with the same ingredient, strength and form.",
+      "priceNote": "Official prices as of {date}. The price printed on the pack is the one that counts.",
+      "swapNote": "Alternatives have the same active ingredient, strength and form. Ask your pharmacist before changing."
+    },
+    "allergy": {
+      "add": "Add an allergy",
+      "name": "Allergic to what?",
+      "placeholder": "For example: penicillin, peanuts",
+      "severity": "How serious",
+      "choose": "Choose",
+      "reaction": "What happens? (optional)",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "sex": {
+      "male": "male",
+      "female": "female"
     }
+  },
+  "camera": {
+    "unavailable": "Camera unavailable. Use the emergency card or National ID instead.",
+    "capture": "Take photo"
   }
 }

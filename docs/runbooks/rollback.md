@@ -1,6 +1,10 @@
-# Rollback Runbook
+# Roll back
 
-1. Never delete or edit applied migrations in `supabase/migrations/`.
-2. If application deployment regresses, re-deploy previous known-good container tag via `docker compose -f infra/docker-compose.prod.yml up -d`.
-3. If an additive schema change causes incompatibility, add a forward corrective timestamped migration (`YYYYMMDDHHMMSS_rollback_*.sql`).
-4. Verify `/v1/ready` and run `node e2e/scenarios.mjs`.
+1. **API:** Render → service → *Deploys* → the last good one → *Rollback*. Turn off auto-deploy until the fix is merged.
+2. **Web:** Vercel → *Deployments* → the last good one → *Promote to Production*.
+3. **Flutter web:** Firebase console → Hosting → release history → *Rollback*.
+4. **Firestore rules:** restore the earlier file from git, then `npx firebase-tools deploy --only firestore:rules`.
+5. Check `GET /v1/ready`, then the audit chain.
+
+**Data does not roll back with the code.** Do not undo a change of encryption or signing keys: the older code still reads `KEK_K<n>`, so keep every key in
+place. Never edit or delete entries in `system_logs`; the chain would report tampering.

@@ -53,6 +53,7 @@ class DescribedProblem {
 String problemKey(Object error) {
   if (error is AuthFlowException) return error.key;
   if (error is ApiException) {
+    if (error.code.startsWith('APPT_')) return error.code;
     final RegExp machine = RegExp(r'^[a-z_]+$');
     if (machine.hasMatch(error.message)) return error.message;
     for (final ApiFieldError f in error.fieldErrors) {
@@ -206,6 +207,16 @@ String _title(String key, Object error, ProblemCategory c, AppLocalizations l) {
       return l.errDobMismatch;
     case 'LICENSE_NOT_VALID':
       return l.errLicenseTitle;
+    case 'APPT_SLOT_TAKEN':
+      return l.errApptSlotTaken;
+    case 'APPT_PATIENT_CONFLICT':
+      return l.errApptPatientConflict;
+    case 'APPT_NOT_AVAILABLE':
+      return l.errApptNotAvailable;
+    case 'APPT_LIMIT_REACHED':
+      return l.errApptLimitReached;
+    case 'APPT_STATE_INVALID':
+      return l.errApptStateInvalid;
   }
   // Existing, well-tested copy for sign-in/sign-up errors.
   final String fromAuth = describeAuthError(error, l);

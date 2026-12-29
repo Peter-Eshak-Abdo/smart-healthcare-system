@@ -67,18 +67,20 @@ export const EnvSchema = z
     BLIND_INDEX_KEY: base64Key32.optional(),
     RX_SIGNING_KEY_ID: z.string().default('rx-2026-11'),
     RX_SIGNING_PRIVATE_KEY: pemEd25519.optional(),
+    RX_SIGNING_PREVIOUS_PUBLIC_KEYS: z.string().optional(),
     EMERGENCY_CARD_SIGNING_KEY_ID: z.string().default('ec-2026-11'),
     EMERGENCY_CARD_SIGNING_PRIVATE_KEY: pemEd25519.optional(),
+    EMERGENCY_CARD_SIGNING_PREVIOUS_PUBLIC_KEYS: z.string().optional(),
     GEMINI_API_KEY: z.string().min(10).optional(),
     GEMINI_API_KEYS: z.string().optional(),
-    GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
-    GEMINI_TIER1_MODEL: z.string().default('gemini-2.5-flash-lite'),
-    GEMINI_TIER2_MODEL: z.string().default('gemini-2.5-flash'),
+    GEMINI_MODEL: z.string().default('gemini-3.6-flash'),
+    GEMINI_TIER1_MODEL: z.string().default('gemini-3.5-flash-lite'),
+    GEMINI_TIER2_MODEL: z.string().default('gemini-3.6-flash'),
     GEMINI_EMBEDDING_MODEL: z.string().default('gemini-embedding-001'),
     GROQ_API_KEY: z.string().min(10).optional(),
-    GROQ_MODEL: z.string().default('llama-3.3-70b-versatile'),
-    GROQ_TIER1_MODEL: z.string().default('llama-3.1-8b-instant'),
-    GROQ_TIER2_MODEL: z.string().default('llama-3.3-70b-versatile'),
+    GROQ_MODEL: z.string().default('openai/gpt-oss-120b'),
+    GROQ_TIER1_MODEL: z.string().default('openai/gpt-oss-20b'),
+    GROQ_TIER2_MODEL: z.string().default('openai/gpt-oss-120b'),
     AI_DAILY_LIMIT_PATIENT_CHAT: z.coerce.number().int().positive().default(25),
     AI_DAILY_LIMIT_PATIENT_VISION: z.coerce.number().int().positive().default(8),
     AI_DAILY_LIMIT_DOCTOR: z.coerce.number().int().positive().default(60),
@@ -88,6 +90,12 @@ export const EnvSchema = z
     FACE_MATCH_ACCEPT: z.coerce.number().default(0.5),
     FACE_MATCH_POSSIBLE: z.coerce.number().default(0.4),
     FACE_MATCH_MARGIN: z.coerce.number().default(0.08),
+    // Requires a second factor (aal2) for every staff API call. Off by default because the demo
+    // accounts have no TOTP enrolled; turn it on wherever real patient data is used.
+    STAFF_MFA_REQUIRED: z
+      .string()
+      .optional()
+      .transform((v) => v === 'true'),
     // Notification delivery (issue #22). Push uses the Firebase Admin credentials above (FCM).
     FCM_ENABLED: z
       .string()

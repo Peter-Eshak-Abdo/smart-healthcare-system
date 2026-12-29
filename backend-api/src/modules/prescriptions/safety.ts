@@ -1,11 +1,13 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
 import { getKnowledgeBase } from '../../ai/rag/retriever.js';
+import { aad } from '../../security/crypto/field-cipher.js';
 import {
   COLLECTIONS,
   type DrugReferenceDoc,
   type MedicalRecordDoc,
 } from '../../firebase/firestore-types.js';
+import { safeDecrypt } from '../patients/shared.js';
 
 export interface SafetyAlertOutput {
   alert_key: string;
@@ -47,9 +49,7 @@ async function toEngineDrugId(db: Firestore, drugId: string, cache: Map<string, 
     if (snap.exists) {
       const d = snap.data() as DrugReferenceDoc;
       resolved =
-        kb.findDrugByQuery(d.brand_name)?.id ??
-        kb.findDrugByQuery(`${d.brand_name}`.replace(/\s*\d+\s*mg$/i, ''))?.id ??
-        kb.findDrugByQuery(d.generic_name)?.id;
+        kb.findDrugByQuery(d.brand_name)?.id ?? kb.findDrugByQuery(d.generic_name)?.id;
     }
   }
   const out = resolved ?? drugId;
@@ -59,7 +59,7 @@ async function toEngineDrugId(db: Firestore, drugId: string, cache: Map<string, 
 
 export async function runClinicalSafetyCheck(
   db: Firestore,
-  deps: Pick<AppDeps, 'aiClient'>,
+  deps: Pick<AppDeps, 'aiClient' | 'fieldCipher'> & Partial<Pick<AppDeps, 'logger'>>,
   input: {
     patientId: string;
     doctorId: string;
@@ -101,11 +101,21 @@ export async function runClinicalSafetyCheck(
   }
 
   const allergies = records
-    .filter((r) => r.kind === 'allergy' && r.status !== 'refuted')
+    .filter((r) => r.kind === 'allergy' && r.status !== 'refuted' && r.status !== 'resolved')
     .map((r) => ({
       allergen_type: r.allergen_type ?? ('other' as const),
       allergen_code: r.allergen_code ?? null,
       free_text_present: Boolean(r.allergen_free_text_enc),
+      allergen_text: r.allergen_free_text_enc
+        ? // Unreadable text stays in the list as an allergy nobody could check, and the doctor is warned.
+          safeDecrypt(
+            deps,
+            r.allergen_free_text_enc,
+            aad('medical_records', 'allergen_free_text_enc', r.id),
+            r.id,
+            'allergen_free_text_enc',
+          )
+        : null,
       severity: r.severity ?? ('moderate' as const),
     }));
 

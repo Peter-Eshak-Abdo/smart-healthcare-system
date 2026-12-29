@@ -9,10 +9,14 @@ import {
   type PushMessage,
 } from '../../src/integrations/notifier.js';
 import { InMemoryRedis } from '../../src/integrations/redis.js';
+import { createFieldCipher } from '../../src/security/crypto/field-cipher.js';
+import { createKeyring } from '../../src/security/crypto/keyring.js';
 import { createLogger } from '../../src/shared/logger.js';
 import { FakeDb } from '../helpers/fake-db.js';
+import { createTestEnv } from '../helpers/keys.js';
 
 const logger = createLogger('silent');
+const fieldCipher = createFieldCipher(createKeyring(createTestEnv()));
 const baseEnv = {
   FCM_ENABLED: true,
   SMS_PROVIDER: 'none' as const,
@@ -42,6 +46,7 @@ describe('#22 push notifications (FCM)', () => {
     const { db, redis } = world();
     const sent: Array<{ tokens: string[]; msg: PushMessage }> = [];
     const notifier = createNotifier({
+      fieldCipher,
       logger,
       env: baseEnv,
       db: db.asFirestore(),
@@ -64,7 +69,7 @@ describe('#22 push notifications (FCM)', () => {
   it('does nothing (and does not throw) when the user has no push-capable device', async () => {
     const { db, redis } = world();
     const pushSender = { sendToTokens: vi.fn(async () => ({ invalidTokens: [] })) };
-    const notifier = createNotifier({ logger, env: baseEnv, db: db.asFirestore(), redis, pushSender });
+    const notifier = createNotifier({ fieldCipher, logger, env: baseEnv, db: db.asFirestore(), redis, pushSender });
     await expect(notifier.send(item({ user_id: 'u2' }))).resolves.toBeUndefined();
     expect(pushSender.sendToTokens).not.toHaveBeenCalled();
   });
@@ -72,6 +77,7 @@ describe('#22 push notifications (FCM)', () => {
   it('prunes tokens FCM reports as invalid', async () => {
     const { db, redis } = world();
     const notifier = createNotifier({
+      fieldCipher,
       logger,
       env: baseEnv,
       db: db.asFirestore(),
@@ -85,7 +91,7 @@ describe('#22 push notifications (FCM)', () => {
   it('can be switched off with FCM_ENABLED=false', async () => {
     const { db, redis } = world();
     const pushSender = { sendToTokens: vi.fn(async () => ({ invalidTokens: [] })) };
-    const notifier = createNotifier({ logger, env: { ...baseEnv, FCM_ENABLED: false }, db: db.asFirestore(), redis, pushSender });
+    const notifier = createNotifier({ fieldCipher, logger, env: { ...baseEnv, FCM_ENABLED: false }, db: db.asFirestore(), redis, pushSender });
     await notifier.send(item({}));
     expect(pushSender.sendToTokens).not.toHaveBeenCalled();
   });
@@ -96,7 +102,7 @@ describe('#22 SMS delivery (dispense OTP)', () => {
     const { db, redis } = world();
     await redis.set('rx:otp:req-1', JSON.stringify({ otp: '482913', rxId: 'rx' }), 'EX', 300);
     const smsSender = { send: vi.fn(async () => undefined) };
-    const notifier = createNotifier({ logger, env: baseEnv, db: db.asFirestore(), redis, smsSender });
+    const notifier = createNotifier({ fieldCipher, logger, env: baseEnv, db: db.asFirestore(), redis, smsSender });
     await notifier.send(
       item({ channel: 'sms', template: 'rx_dispense_otp', payload: { rx_number: 'RX-2026-000123', otp_request_id: 'req-1' } }),
     );
@@ -107,14 +113,14 @@ describe('#22 SMS delivery (dispense OTP)', () => {
   it('does not send when the OTP already expired or was consumed', async () => {
     const { db, redis } = world();
     const smsSender = { send: vi.fn(async () => undefined) };
-    const notifier = createNotifier({ logger, env: baseEnv, db: db.asFirestore(), redis, smsSender });
+    const notifier = createNotifier({ fieldCipher, logger, env: baseEnv, db: db.asFirestore(), redis, smsSender });
     await notifier.send(item({ channel: 'sms', template: 'rx_dispense_otp', payload: { otp_request_id: 'gone' } }));
     expect(smsSender.send).not.toHaveBeenCalled();
   });
 
   it('throws (so the outbox retries and finally marks it failed) when no SMS provider is configured', async () => {
     const { db, redis } = world();
-    const notifier = createNotifier({ logger, env: baseEnv, db: db.asFirestore(), redis });
+    const notifier = createNotifier({ fieldCipher, logger, env: baseEnv, db: db.asFirestore(), redis });
     await expect(
       notifier.send(item({ channel: 'sms', template: 'rx_dispense_otp', payload: { otp_request_id: 'x' } })),
     ).rejects.toThrow('sms_provider_not_configured');
@@ -123,7 +129,7 @@ describe('#22 SMS delivery (dispense OTP)', () => {
   it('skips users without a phone number', async () => {
     const { db, redis } = world();
     const smsSender = { send: vi.fn(async () => undefined) };
-    const notifier = createNotifier({ logger, env: baseEnv, db: db.asFirestore(), redis, smsSender });
+    const notifier = createNotifier({ fieldCipher, logger, env: baseEnv, db: db.asFirestore(), redis, smsSender });
     await notifier.send(item({ user_id: 'u2', channel: 'sms', template: 'rx_dispense_otp', payload: { otp_request_id: 'x' } }));
     expect(smsSender.send).not.toHaveBeenCalled();
   });

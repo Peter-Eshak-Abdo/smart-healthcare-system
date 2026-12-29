@@ -6,6 +6,13 @@ on:
       - "v*"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+env:
+  # onnxruntime-node ships its CPU build; skip the GPU download.
+  ONNXRUNTIME_NODE_INSTALL: skip
+
 jobs:
   release-gate:
     name: Verify & Deploy Production

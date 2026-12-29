@@ -1,4 +1,5 @@
 import { LocalizedTextSchema } from '@smarthealth/contracts';
+import type { Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { analyzeFaceBiometric } from '../ai/biometrics/face-engine.js';
 import {
@@ -30,26 +31,23 @@ export const InternalFaceAnalyzeResponseSchema = z
     quality: z
       .object({
         score: z.number(),
-        blur: z.number(),
+        /** Variance of the Laplacian; higher is sharper. */
+        sharpness: z.number(),
         brightness: z.number(),
-        yaw: z.number(),
-        pitch: z.number(),
+        head_turn: z.number(),
         passed: z.boolean(),
         hints: z.array(z.string()),
       })
       .strict(),
+    /**
+     * `active` checks a random pose challenge. `passive` captures are NOT checked (`evaluated: false`):
+     * there is no presentation-attack model, so callers must not treat them as proof of a live person.
+     */
     liveness: z
       .object({
         mode: z.enum(['active', 'passive']),
-        score: z.number(),
+        evaluated: z.boolean(),
         passed: z.boolean(),
-        checks: z
-          .object({
-            pad_model: z.number(),
-            challenge_completed: z.boolean().nullable().optional(),
-            frame_consistency: z.boolean().nullable().optional(),
-          })
-          .strict(),
       })
       .strict(),
     template: z
@@ -60,15 +58,7 @@ export const InternalFaceAnalyzeResponseSchema = z
       .nullable(),
     model_version: z.string(),
     transform_key_version: z.number().int(),
-    timings_ms: z
-      .object({
-        decode: z.number().int(),
-        detect: z.number().int(),
-        liveness: z.number().int(),
-        embed: z.number().int(),
-        total: z.number().int(),
-      })
-      .strict(),
+    duration_ms: z.number().int(),
   })
   .strict();
 
@@ -143,9 +133,6 @@ export interface FaceAnalyzeInput {
   challenge?: { challenge_id: string; sequence: string[]; issued_at?: string };
   frames: Buffer[];
   priority?: 'emergency' | 'general';
-  clientEmbedding?: number[];
-  clientLivenessScore?: number;
-  clientQualityScore?: number;
 }
 
 export interface ClinicalCheckInput {
@@ -155,6 +142,8 @@ export interface ClinicalCheckInput {
     allergen_type: 'ingredient' | 'drug_class' | 'food' | 'environmental' | 'other';
     allergen_code?: string | null;
     free_text_present?: boolean;
+    /** Decrypted free text. Used in-process only; never logged or sent out. */
+    allergen_text?: string | null;
     severity: 'mild' | 'moderate' | 'severe' | 'anaphylaxis';
   }>;
   conditions: Array<{ icd10_code: string }>;
@@ -175,6 +164,9 @@ export interface AssistantTriageInput {
     activeMedications?: string[];
     knownNames?: string[];
   };
+  /** Used for the shared cache and usage telemetry. */
+  db?: Firestore | null;
+  role?: string;
 }
 
 export interface AiClientPort {
@@ -206,6 +198,8 @@ export class AiClient implements AiClientPort {
       message: input.message,
       history: input.history,
       patientContext: input.patient_context,
+      db: input.db ?? null,
+      role: input.role ?? 'patient',
     });
   }
 

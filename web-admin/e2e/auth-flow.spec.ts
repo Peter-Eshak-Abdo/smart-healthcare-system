@@ -122,12 +122,13 @@ test('wrong password shows Egyptian-Arabic error, not a raw key', async ({ page 
   await expect(page.getByTestId('login-error')).toContainText('البريد الإلكتروني أو كلمة السر غلط');
 });
 
+// Signing out ends every session of the account, so no other spec may use these accounts.
 for (const [email, path] of [
-  ['karim.doctor@smarthealth.eg', '/doctor'],
-  ['salma.pharmacist@smarthealth.eg', '/pharmacy'],
-  ['tarek.paramedic@smarthealth.eg', '/er'],
-  ['admin@smarthealth.eg', '/admin'],
-  ['mona.patient@smarthealth.eg', '/patient'],
+  ['heba.neuro@smarthealth.eg', '/doctor'],
+  ['amr.pharmacist@smarthealth.eg', '/pharmacy'],
+  ['mostafa.ems@smarthealth.eg', '/er'],
+  ['security.admin@smarthealth.eg', '/admin'],
+  ['mariam.patient@smarthealth.eg', '/patient'],
 ] as const) {
   test(`seeded ${email} -> ${path} -> logout`, async ({ page }) => {
     const problems = watchPage(page);

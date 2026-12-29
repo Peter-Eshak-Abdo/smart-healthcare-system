@@ -422,7 +422,7 @@ export function generateSyntheticEgyptData(opts?: {
 
   // 6. Patients (1,000; first 5 are demo accounts)
   const demoPatients = [
-    { uid: 'demo-pat-01', mrn: 'SH-EG000102', email: 'mona.patient@smarthealth.eg', ar: 'منى محمد حسن', en: 'Mona Mohamed Hassan', gender: 'female' as const, dob: '1996-05-12', govIdx: 1, bloodType: 'O+' as const },
+    { uid: 'demo-pat-01', mrn: 'SH-EG000102', email: 'mona.patient@smarthealth.eg', ar: 'منى محمد حسن', en: 'Mona Mohamed Hassan', gender: 'female' as const, dob: '1996-05-12', govIdx: 1, bloodType: 'O+' as const, nationalId: '29605121234567' },
     { uid: 'demo-pat-02', mrn: 'SH-EG000204', email: 'ahmed.patient@smarthealth.eg', ar: 'أحمد محمود الشافعي', en: 'Ahmed Mahmoud El-Shafei', gender: 'male' as const, dob: '1978-08-21', govIdx: 0, bloodType: 'A+' as const },
     { uid: 'demo-pat-03', mrn: 'SH-EG000306', email: 'fatma.patient@smarthealth.eg', ar: 'فاطمة علي عبدالرحمن', en: 'Fatma Ali Abdelrahman', gender: 'female' as const, dob: '1985-03-14', govIdx: 1, bloodType: 'B+' as const },
     { uid: 'demo-pat-04', mrn: 'SH-EG000408', email: 'omar.patient@smarthealth.eg', ar: 'عمر حسن المنصوري', en: 'Omar Hassan El-Mansoury', gender: 'male' as const, dob: '1965-11-02', govIdx: 3, bloodType: 'AB+' as const },
@@ -451,7 +451,9 @@ export function generateSyntheticEgyptData(opts?: {
     }
     usedMrns.add(mrn);
 
-    let nationalId = buildNationalId(dob, gov.code, gender, i + 1);
+    // The documented demo ID, so the ER demo works on every kind of seed.
+    let nationalId =
+      (demo as { nationalId?: string } | null)?.nationalId ?? buildNationalId(dob, gov.code, gender, i + 1);
     let nidBump = 1;
     while (usedNids.has(nationalId)) {
       nationalId = buildNationalId(dob, gov.code, gender, i + 1 + nidBump * 2);

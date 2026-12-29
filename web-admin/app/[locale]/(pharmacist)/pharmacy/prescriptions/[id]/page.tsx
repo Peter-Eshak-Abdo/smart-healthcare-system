@@ -33,6 +33,7 @@ export default function PharmacyDispenseDetailPage() {
   const prefix = isEn ? '/en' : '';
   const queryClient = useQueryClient();
   const tPh = useTranslations('pharmacy');
+  const t = useTranslations('patientPortal');
 
   const verificationId = searchParams.get('vid') ?? '';
   const validUntil = searchParams.get('until');
@@ -44,7 +45,6 @@ export default function PharmacyDispenseDetailPage() {
   const [leaseExpiresAt, setLeaseExpiresAt] = useState<string | null>(null);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [substitutions, setSubstitutions] = useState<Record<string, string>>({});
-  const [subQuery, setSubQuery] = useState<Record<string, string>>({});
   const [subOptions, setSubOptions] = useState<Record<string, RefDrug[]>>({});
   const [counselling, setCounselling] = useState(false);
   const [dispenseResult, setDispenseResult] = useState<DispenseRes | null>(null);
@@ -147,9 +147,9 @@ export default function PharmacyDispenseDetailPage() {
     onError: (err) => setError(err),
   });
 
-  const searchGenericAlternatives = async (itemId: string, genericName: string) => {
+  const searchGenericAlternatives = async (itemId: string, drugId: string) => {
     const res = await apiFetch<{ data: RefDrug[] }>(
-      `/v1/ref/drugs?q=${encodeURIComponent(genericName)}`,
+      `/v1/ref/drugs?equivalent_to=${encodeURIComponent(drugId)}`,
       { locale },
     );
     setSubOptions((prev) => ({ ...prev, [itemId]: res.data }));
@@ -198,7 +198,7 @@ export default function PharmacyDispenseDetailPage() {
             {data && (
               <p className="text-sm text-muted-foreground">
                 {data.patient_for_pharmacy.full_name} · {data.patient_for_pharmacy.age} ·{' '}
-                {data.patient_for_pharmacy.sex}
+                {t(`sex.${data.patient_for_pharmacy.sex}` as never)}
               </p>
             )}
           </div>
@@ -249,7 +249,7 @@ export default function PharmacyDispenseDetailPage() {
         <div className="flex items-center gap-2 rounded-2xl border border-success/40 bg-success/10 p-4 text-sm font-bold text-success dark:text-success">
           <CheckCircle2 className="h-5 w-5" />
           <span>
-            {isEn ? 'Dispensed successfully' : 'تم الصرف بنجاح'} · {dispenseResult.prescription_status} (
+            {isEn ? 'Dispensed successfully' : 'تم الصرف بنجاح'} · {t(`rx.status.${dispenseResult.prescription_status}` as never)} (
             {formatCairoDateTime(dispenseResult.dispensed_at, locale)})
           </span>
         </div>
@@ -269,7 +269,7 @@ export default function PharmacyDispenseDetailPage() {
                     key={`${a.name}-${idx}`}
                     className="rounded-full bg-card px-3 py-1 text-xs font-semibold text-destructive"
                   >
-                    {a.name} ({a.severity})
+                    {a.name} ({t(`severity.${a.severity}` as never)})
                   </span>
                 ))}
               </div>
@@ -306,7 +306,7 @@ export default function PharmacyDispenseDetailPage() {
                       <bdi>{item.drug.brand_name}</bdi> ({item.drug.strength})
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      <bdi>{item.drug.generic_name}</bdi> · {item.dose} · {item.frequency} ·{' '}
+                      <bdi>{item.drug.generic_name}</bdi> · {item.dose} · {t(`frequency.${item.frequency}` as never)} ·{' '}
                       {item.duration_days} {isEn ? 'days' : 'يوم'}
                     </p>
                     {item.instructions && (
@@ -350,26 +350,20 @@ export default function PharmacyDispenseDetailPage() {
                 {item.substitution_allowed && !item.drug.is_controlled && (
                   <div className="mt-3 border-t border-border/60 pt-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        value={subQuery[item.id] ?? ''}
-                        onChange={(e) =>
-                          setSubQuery((prev) => ({ ...prev, [item.id]: e.target.value }))
-                        }
-                        placeholder={isEn ? 'Substitute generic...' : 'بديل بنفس المادة الفعالة...'}
-                        className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs"
-                      />
                       <button
                         type="button"
                         onClick={() =>
-                          void searchGenericAlternatives(
-                            item.id,
-                            subQuery[item.id]?.trim() || item.drug.generic_name,
-                          )
+                          void searchGenericAlternatives(item.id, item.drug.id).catch(setError)
                         }
                         className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold hover:bg-accent"
                       >
                         {isEn ? 'Find Equivalent' : 'ابحث عن بديل'}
                       </button>
+                      {subOptions[item.id]?.length === 0 && (
+                        <span role="status" className="text-xs text-muted-foreground">
+                          {isEn ? 'No equivalent on the market' : 'مفيش بديل مطابق في السوق'}
+                        </span>
+                      )}
                       {(subOptions[item.id] ?? []).length > 0 && (
                         <select
                           value={substitutions[item.id] ?? ''}
@@ -381,7 +375,7 @@ export default function PharmacyDispenseDetailPage() {
                           <option value="">{isEn ? 'Original prescribed drug' : 'الدواء الأصلي'}</option>
                           {(subOptions[item.id] ?? []).map((alt) => (
                             <option key={alt.id} value={alt.id}>
-                              {alt.brand_name} ({alt.strength})
+                              {alt.brand_name} ({alt.strength}){alt.price_egp ? ` · ${alt.price_egp} EGP` : ''}
                             </option>
                           ))}
                         </select>

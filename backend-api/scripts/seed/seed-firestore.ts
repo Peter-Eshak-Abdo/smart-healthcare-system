@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import argon2 from 'argon2';
 import type { Firestore } from 'firebase-admin/firestore';
+import { demoClinicHours } from './clinic-hours.js';
 import { transformEmbedding } from '../../src/ai/biometrics/face-engine.js';
 import type {
   CrossReactivityDatasetRule,
@@ -31,6 +32,7 @@ import {
   type UserDoc,
 } from '../../src/firebase/firestore-types.js';
 import { buildCanonicalRxPayload, generatePaperCode } from '../../src/modules/prescriptions/signing.js';
+import { computeAuditHash } from '../../src/security/audit.js';
 import { aad, createFieldCipher } from '../../src/security/crypto/field-cipher.js';
 import { createKeyring } from '../../src/security/crypto/keyring.js';
 import { createSigner } from '../../src/security/crypto/signer.js';
@@ -101,23 +103,6 @@ function syntheticRawFaceVector(seed: number, dim = 128): number[] {
   const raw = Array.from({ length: dim }, (_, i) => Math.sin((seed + 1) * 0.73 + (i + 1) * 1.19));
   const norm = Math.sqrt(raw.reduce((s, v) => s + v * v, 0));
   return raw.map((v) => v / (norm || 1));
-}
-
-function computeAuditHash(payload: Omit<SystemLogDoc, 'entry_hash'>): string {
-  const material = JSON.stringify({
-    seq: payload.seq,
-    occurred_at: payload.occurred_at,
-    actor_id: payload.actor_id,
-    action: payload.action,
-    resource_type: payload.resource_type,
-    resource_id: payload.resource_id,
-    patient_id: payload.patient_id,
-    outcome: payload.outcome,
-    reason: payload.reason,
-    prev_hash: payload.prev_hash,
-    metadata: payload.metadata,
-  });
-  return createHash('sha256').update(material, 'utf8').digest('hex');
 }
 
 function getSafeEnvForDryRun(): AppEnv {
@@ -375,7 +360,6 @@ async function main(): Promise<void> {
         pregnancy_category: d.pregnancyCategory,
         standard_dosage_ar: d.standardDosageAr,
         timing_instruction_ar: d.timingInstructionAr,
-        available_at_chains: d.availableAtChains,
         is_active: true,
       };
       ops.push({ collection: COLLECTIONS.drugReference, id: d.id, data: doc });
@@ -446,6 +430,20 @@ async function main(): Promise<void> {
       ops.push({ collection: COLLECTIONS.users, id: uid, data: { ...u } });
       ops.push({ collection: COLLECTIONS.practitioners, id: uid, data: { ...pr } });
       ops.push({ collection: COLLECTIONS.doctors, id: uid, data: { ...doc, uid } });
+      if (doc.licenseStatus === 'verified') {
+        const clinic = refData.clinics.find((c) => c.id === doc.facilityId);
+        const hours = demoClinicHours(
+          { id: uid, doctor_name: doc.fullNameAr, specialty_code: doc.specialtyCode, fee_egp: doc.consultationFeeEgp },
+          {
+            id: doc.facilityId,
+            name: clinic?.name ?? doc.hospitalNameAr,
+            address: clinic?.address ?? doc.clinicAddress,
+            governorate: clinic?.governorate ?? doc.governorate,
+          },
+          nowIso,
+        );
+        ops.push({ collection: COLLECTIONS.doctorSchedules, id: uid, data: { ...hours } });
+      }
     }
   }
 
@@ -679,8 +677,8 @@ async function main(): Promise<void> {
           patient_id: uid,
           status: 'active',
           key_version: bioVersion,
+          model_version: 'synthetic-seed',
           transformed_vector: transformed,
-          liveness_score: 0.96,
           enrolled_at: nowIso,
           deleted_at: null,
         };

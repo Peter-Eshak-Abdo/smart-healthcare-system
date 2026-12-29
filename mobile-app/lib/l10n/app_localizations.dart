@@ -299,7 +299,7 @@ abstract class AppLocalizations {
   /// No description provided for @patientFaceHint.
   ///
   /// In ar, this message translates to:
-  /// **'حرّك راسك يمين بسيط'**
+  /// **'خلّي الموبايل في مستوى عينك، في نور كويس، ومن غير كمامة أو نضارة شمس'**
   String get patientFaceHint;
 
   /// No description provided for @patientActiveRx.
@@ -1283,7 +1283,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalUpdated.
   ///
   /// In ar, this message translates to:
-  /// **'آخر تحديث: 29 نوفمبر 2026'**
+  /// **'آخر تحديث: 29 ديسمبر 2026'**
   String get legalUpdated;
 
   /// No description provided for @legalDraftNote.
@@ -1505,7 +1505,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS3P.
   ///
   /// In ar, this message translates to:
-  /// **'انت بس. الطبيب بيشوف ملفك لما تدّيله كود مشاركة وانت اللي بتحدد المدة. الصيدلي بيشوف الروشتة اللي بيصرفها بس. المسعف في الطوارئ بيشوف «ملف الطوارئ» بس (فصيلة الدم والحساسيات والأمراض المزمنة وجهات الاتصال) وكل وصول بيتسجل وبيتبعتلك إشعار.'**
+  /// **'انت بس. الطبيب بيشوف ملفك لما تدّيله كود مشاركة أو لما يبدأ كشف انت حاجزه معاه، ولمدة محدودة. الصيدلي بيشوف الروشتة اللي بيصرفها بس. المسعف في الطوارئ بيشوف «ملف الطوارئ» بس (فصيلة الدم والحساسيات والأمراض المزمنة والأدوية الحالية وجهات الاتصال) وكل وصول بيتسجل وبيتبعتلك إشعار.'**
   String get legalPrivacyS3P;
 
   /// No description provided for @legalPrivacyS4H.
@@ -1529,7 +1529,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS5P.
   ///
   /// In ar, this message translates to:
-  /// **'بنشيل البيانات اللي بتعرّف شخصيتك قبل ما أي سؤال يروح لخدمة الذكاء الاصطناعي، والأعراض الخطيرة بتتعامل محلياً وبتحولك للطوارئ فوراً.'**
+  /// **'مفيش حاجة بتروح لخدمة ذكاء اصطناعي غير لما توافق. لو وافقت على المساعد، خدمة خارجية ممكن تكون برّه مصر بترد على أسئلتك وتشرح روشتاتك وتلخّص ملفك لدكتورك، بعد ما نشيل اسمك وأرقامك. صور الماسح الذكي ليها موافقة لوحدها لأن الصورة بتتبعت زي ما هي. تقدر تسحب الموافقتين في أي وقت من إعدادات الأمان. الأعراض الخطيرة بتتعامل عندنا وبتحولك للطوارئ فوراً.'**
   String get legalPrivacyS5P;
 
   /// No description provided for @legalPrivacyS6H.
@@ -1553,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS7P.
   ///
   /// In ar, this message translates to:
-  /// **'بنلتزم بقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020.'**
+  /// **'بنبني النظام على مبادئ قانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020. ده مشروع تخرج ومعندوش ترخيص من مركز حماية البيانات، فمتدخلش بيانات مرضى حقيقية.'**
   String get legalPrivacyS7P;
 
   /// No description provided for @legalPrivacyS8H.
@@ -1931,7 +1931,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantConsentBody.
   ///
   /// In ar, this message translates to:
-  /// **'المساعد بيدّيك معلومات عامة ومش بيشخّص ولا بيكتب علاج. بنشيل أي بيانات بتعرّف شخصيتك قبل ما السؤال يروح للذكاء الاصطناعي، ولو الأعراض خطيرة هيحوّلك للطوارئ فوراً (123).'**
+  /// **'المساعد بيدّيك معلومات عامة ومش بيشخّص ولا بيكتب علاج، ولو الأعراض خطيرة هيحوّلك للطوارئ فوراً (123). لو وافقت، خدمة ذكاء اصطناعي خارجية ممكن تكون برّه مصر هترد على أسئلتك وتشرح روشتاتك وتلخّص ملفك لدكتورك، بعد ما نشيل اسمك وأرقامك. تقدر توقف ده في أي وقت من إعدادات الأمان.'**
   String get assistantConsentBody;
 
   /// No description provided for @assistantConsentAccept.
@@ -2065,6 +2065,618 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدد الروشتات'**
   String get historyRxCount;
+
+  /// No description provided for @sexMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get sexMale;
+
+  /// No description provided for @sexFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنثى'**
+  String get sexFemale;
+
+  /// No description provided for @patientFaceConsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تكمّل، أنت موافق إن SmartHealth تحفظ قالب محمي لوشك عشان فريق الطوارئ يتعرف عليك. تقدر تمسحه في أي وقت.'**
+  String get patientFaceConsent;
+
+  /// No description provided for @patientFacePoseStraight.
+  ///
+  /// In ar, this message translates to:
+  /// **'بص للكاميرا على طول'**
+  String get patientFacePoseStraight;
+
+  /// No description provided for @patientFacePoseLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'لِف راسك شمال'**
+  String get patientFacePoseLeft;
+
+  /// No description provided for @patientFacePoseRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'لِف راسك يمين'**
+  String get patientFacePoseRight;
+
+  /// No description provided for @patientFaceChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنراجع الصور…'**
+  String get patientFaceChecking;
+
+  /// No description provided for @patientFaceHintCloser.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرّب من الكاميرا.'**
+  String get patientFaceHintCloser;
+
+  /// No description provided for @patientFaceHintLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإضاءة ضعيفة. روح مكان نوره أحسن.'**
+  String get patientFaceHintLight;
+
+  /// No description provided for @patientFaceHintGlare.
+  ///
+  /// In ar, this message translates to:
+  /// **'النور قوي زيادة. ابعد عن النور المباشر.'**
+  String get patientFaceHintGlare;
+
+  /// No description provided for @patientFaceHintStill.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة مهزوزة. اثبت شوية.'**
+  String get patientFaceHintStill;
+
+  /// No description provided for @erReasonUnconscious.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاقد الوعي'**
+  String get erReasonUnconscious;
+
+  /// No description provided for @erReasonUnableToCommunicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادر يتواصل'**
+  String get erReasonUnableToCommunicate;
+
+  /// No description provided for @erReasonAltered.
+  ///
+  /// In ar, this message translates to:
+  /// **'وعيه مش طبيعي'**
+  String get erReasonAltered;
+
+  /// No description provided for @erReasonLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجز لغة'**
+  String get erReasonLanguage;
+
+  /// No description provided for @erReasonOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب تاني'**
+  String get erReasonOther;
+
+  /// No description provided for @apptTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجوزات'**
+  String get apptTitle;
+
+  /// No description provided for @medTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدويتي'**
+  String get medTitle;
+
+  /// No description provided for @apptMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجوزاتي'**
+  String get apptMine;
+
+  /// No description provided for @apptNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حجوزات قادمة.'**
+  String get apptNone;
+
+  /// No description provided for @apptPast.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجوزات سابقة'**
+  String get apptPast;
+
+  /// No description provided for @apptBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز عند دكتور'**
+  String get apptBook;
+
+  /// No description provided for @apptSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الدكتور أو العيادة أو التخصص'**
+  String get apptSearch;
+
+  /// No description provided for @apptSpecialty.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصص'**
+  String get apptSpecialty;
+
+  /// No description provided for @apptGovernorate.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحافظة'**
+  String get apptGovernorate;
+
+  /// No description provided for @apptAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get apptAll;
+
+  /// No description provided for @apptNoDoctors.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش دكتور مطابق للبحث.'**
+  String get apptNoDoctors;
+
+  /// No description provided for @apptFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'{fee} جنيه'**
+  String apptFee(String fee);
+
+  /// No description provided for @apptChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الميعاد'**
+  String get apptChoose;
+
+  /// No description provided for @apptNoSlots.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مواعيد فاضية الأسبوع ده.'**
+  String get apptNoSlots;
+
+  /// No description provided for @apptEarlier.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل كده'**
+  String get apptEarlier;
+
+  /// No description provided for @apptLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد كده'**
+  String get apptLater;
+
+  /// No description provided for @apptReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الزيارة (اختياري)'**
+  String get apptReason;
+
+  /// No description provided for @apptShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح للدكتور ده يفتح ملفي الطبي 24 ساعة، من وقت ما الكشف يبدأ.'**
+  String get apptShare;
+
+  /// No description provided for @apptConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد الحجز'**
+  String get apptConfirm;
+
+  /// No description provided for @apptBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get apptBack;
+
+  /// No description provided for @apptBooked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحجز. هنفكّرك قبلها بساعتين.'**
+  String get apptBooked;
+
+  /// No description provided for @apptMoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعادك اتغير.'**
+  String get apptMoved;
+
+  /// No description provided for @apptCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get apptCancel;
+
+  /// No description provided for @apptCancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، الغيه'**
+  String get apptCancelConfirm;
+
+  /// No description provided for @apptKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'خليه'**
+  String get apptKeep;
+
+  /// No description provided for @apptMove.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الميعاد'**
+  String get apptMove;
+
+  /// No description provided for @apptCheckIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا وصلت'**
+  String get apptCheckIn;
+
+  /// No description provided for @apptQueue.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك {n}'**
+  String apptQueue(String n);
+
+  /// No description provided for @apptAhead.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =0 {الدور عليك} one {قدامك واحد} two {قدامك اتنين} other {قدامك #}}'**
+  String apptAhead(int n);
+
+  /// No description provided for @apptStatusBooked.
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز'**
+  String get apptStatusBooked;
+
+  /// No description provided for @apptStatusCheckedIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الانتظار'**
+  String get apptStatusCheckedIn;
+
+  /// No description provided for @apptStatusInConsultation.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الدكتور'**
+  String get apptStatusInConsultation;
+
+  /// No description provided for @apptStatusCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الكشف'**
+  String get apptStatusCompleted;
+
+  /// No description provided for @apptStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get apptStatusCancelled;
+
+  /// No description provided for @apptStatusNoShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'محضرتش'**
+  String get apptStatusNoShow;
+
+  /// No description provided for @medToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرعات النهارده'**
+  String get medToday;
+
+  /// No description provided for @medNoDoses.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش جرعات النهارده.'**
+  String get medNoDoses;
+
+  /// No description provided for @medTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخدتها'**
+  String get medTaken;
+
+  /// No description provided for @medSkip.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هاخدها'**
+  String get medSkip;
+
+  /// No description provided for @medUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get medUndo;
+
+  /// No description provided for @medStatusDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعادها'**
+  String get medStatusDue;
+
+  /// No description provided for @medStatusTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتاخدت'**
+  String get medStatusTaken;
+
+  /// No description provided for @medStatusSkipped.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاخدتش'**
+  String get medStatusSkipped;
+
+  /// No description provided for @medStatusMissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'متسجلتش'**
+  String get medStatusMissed;
+
+  /// No description provided for @medMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد الدواء'**
+  String get medMine;
+
+  /// No description provided for @medNoSchedules.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مواعيد لسه. بتتضاف لوحدها لما الصيدلية تصرف روشتتك.'**
+  String get medNoSchedules;
+
+  /// No description provided for @medAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف ميعاد دواء'**
+  String get medAdd;
+
+  /// No description provided for @medName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الدواء'**
+  String get medName;
+
+  /// No description provided for @medDose.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرعة'**
+  String get medDose;
+
+  /// No description provided for @medDosePlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرص بعد الأكل'**
+  String get medDosePlaceholder;
+
+  /// No description provided for @medTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواعيد'**
+  String get medTimes;
+
+  /// No description provided for @medAddTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف ميعاد'**
+  String get medAddTime;
+
+  /// No description provided for @medRemoveTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح {time}'**
+  String medRemoveTime(String time);
+
+  /// No description provided for @medUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد يوم (اختياري)'**
+  String get medUntil;
+
+  /// No description provided for @medSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ'**
+  String get medSave;
+
+  /// No description provided for @medPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف'**
+  String get medPause;
+
+  /// No description provided for @medResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل'**
+  String get medResume;
+
+  /// No description provided for @medDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get medDelete;
+
+  /// No description provided for @medFromRx.
+  ///
+  /// In ar, this message translates to:
+  /// **'من روشتتك'**
+  String get medFromRx;
+
+  /// No description provided for @medEnds.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد {date}'**
+  String medEnds(String date);
+
+  /// No description provided for @medPrices.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعار الأدوية والبدايل'**
+  String get medPrices;
+
+  /// No description provided for @medSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الدواء بالعربي أو الإنجليزي'**
+  String get medSearch;
+
+  /// No description provided for @medNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش دواء بالاسم ده.'**
+  String get medNoResults;
+
+  /// No description provided for @medPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} جنيه'**
+  String medPrice(String price);
+
+  /// No description provided for @medNoPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر مش معروف'**
+  String get medNoPrice;
+
+  /// No description provided for @medOffMarket.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متوفر في السوق'**
+  String get medOffMarket;
+
+  /// No description provided for @medNeedsRx.
+  ///
+  /// In ar, this message translates to:
+  /// **'بروشتة بس'**
+  String get medNeedsRx;
+
+  /// No description provided for @medAlternatives.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض البدايل'**
+  String get medAlternatives;
+
+  /// No description provided for @medNoAlternatives.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش منتج بنفس المادة والتركيز والشكل.'**
+  String get medNoAlternatives;
+
+  /// No description provided for @medPriceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار الرسمية بتاريخ {date}. السعر المطبوع على العلبة هو المعتمد.'**
+  String medPriceNote(String date);
+
+  /// No description provided for @medSwapNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'البدايل بنفس المادة الفعالة والتركيز والشكل. اسأل الصيدلي قبل ما تغيّر.'**
+  String get medSwapNote;
+
+  /// No description provided for @apptCancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلغي الحجز ده؟'**
+  String get apptCancelTitle;
+
+  /// No description provided for @errApptSlotTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد تاني لسه حاجز الميعاد ده. اختار ميعاد غيره.'**
+  String get errApptSlotTaken;
+
+  /// No description provided for @errApptPatientConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك حجز تاني في نفس الوقت.'**
+  String get errApptPatientConflict;
+
+  /// No description provided for @errApptNotAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد ده مش متاح. اختار ميعاد غيره.'**
+  String get errApptNotAvailable;
+
+  /// No description provided for @errApptLimitReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك 5 حجوزات قادمة. الغي واحد عشان تحجز تاني.'**
+  String get errApptLimitReached;
+
+  /// No description provided for @errApptStateInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش ممكن تعمل كده في المرحلة دي من الحجز.'**
+  String get errApptStateInvalid;
+
+  /// No description provided for @aiDataTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكاء الاصطناعي وبياناتي'**
+  String get aiDataTitle;
+
+  /// No description provided for @aiDataHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو وافقت على المساعد الذكي أو الماسح الذكي، أسئلتك وروشتاتك وصورك ممكن تروح لخدمة ذكاء اصطناعي خارجية. تقدر توقف ده في أي وقت. فحوصات الأمان ونصايح الطوارئ هتفضل شغالة.'**
+  String get aiDataHint;
+
+  /// No description provided for @aiDataStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف إرسال بياناتي للذكاء الاصطناعي'**
+  String get aiDataStop;
+
+  /// No description provided for @aiDataStopped.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام. مفيش حاجة هتتبعت تاني غير لما توافق من جديد.'**
+  String get aiDataStopped;
+
+  /// No description provided for @allergyAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف حساسية'**
+  String get allergyAdd;
+
+  /// No description provided for @allergyName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتحسس من إيه؟'**
+  String get allergyName;
+
+  /// No description provided for @allergyPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: بنسلين، فول سوداني'**
+  String get allergyPlaceholder;
+
+  /// No description provided for @allergySeverity.
+  ///
+  /// In ar, this message translates to:
+  /// **'درجتها'**
+  String get allergySeverity;
+
+  /// No description provided for @allergyReaction.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيحصل إيه؟ (اختياري)'**
+  String get allergyReaction;
 }
 
 class _AppLocalizationsDelegate

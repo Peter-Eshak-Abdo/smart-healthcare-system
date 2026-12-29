@@ -22,6 +22,9 @@ export type Permission =
   | 'emergency_profile:read:session'
   | 'emergency_contact:read:session'
   | 'assistant:use'
+  | 'appointment:manage:self'
+  | 'medication:manage:self'
+  | 'appointment:manage:clinic'
   | 'user:manage'
   | 'role:assign'
   | 'license:manage'
@@ -44,6 +47,9 @@ export const ROLE_PERMISSIONS = {
     'biometric:delete:self',
     'prescription:read:self',
     'assistant:use',
+    'appointment:manage:self',
+    'medication:manage:self',
+    'drug_catalog:read',
   ],
   doctor: [
     'profile:read:self',
@@ -53,6 +59,7 @@ export const ROLE_PERMISSIONS = {
     'prescription:check',
     'prescription:create',
     'prescription:cancel:own',
+    'appointment:manage:clinic',
     'drug_catalog:read',
   ],
   pharmacist: [

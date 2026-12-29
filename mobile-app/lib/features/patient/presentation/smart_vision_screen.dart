@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../../core/platform/temp_file_cleaner.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/security/security_guards.dart';
@@ -48,6 +49,34 @@ class _SmartVisionScreenState extends ConsumerState<SmartVisionScreen> {
     );
   }
 
+  Future<Map<String, Object?>> _analyse(Uint8List bytes, String locale) => switch (_mode) {
+        VisionMode.lab => _repo.analyzeLabReport(imageBytes: bytes, locale: locale),
+        VisionMode.paperRx => _repo.digitizePaperRx(imageBytes: bytes, locale: locale),
+        VisionMode.medicineBox => _repo.scanMedicineBox(imageBytes: bytes, locale: locale),
+      };
+
+  Future<bool> _askConsent({required bool ar}) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (BuildContext ctx) => AlertDialog(
+          title: Text(ar ? 'قبل ما نحلّل الصورة' : 'Before we analyse the photo'),
+          content: Text(
+            ar
+                ? 'الصورة بتتبعت زي ما هي لخدمة ذكاء اصطناعي خارجية ممكن تكون برّه مصر. لو اسمك أو رقمك القومي ظاهرين، غطّيهم وصوّر تاني. إحنا مش بنحفظ الصورة.'
+                : 'The photo is sent as it is to an outside AI service, which may be outside Egypt. If your name or National ID is visible, cover it and take the photo again. We do not keep the photo.',
+          ),
+          actions: <Widget>[
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ar ? 'لأ' : 'No')),
+            FilledButton(
+              key: const Key('vision-consent-accept'),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(ar ? 'موافق، حلّل الصورة' : 'I agree, analyse it'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
   Future<void> _capture(ImageSource source) async {
     if (_busy) return;
     final String locale = Localizations.localeOf(context).languageCode == 'en' ? 'en' : 'ar';
@@ -80,12 +109,15 @@ class _SmartVisionScreenState extends ConsumerState<SmartVisionScreen> {
         }
         return;
       }
-      final PatientRepository repo = _repo;
-      final Map<String, Object?> out = switch (_mode) {
-        VisionMode.lab => await repo.analyzeLabReport(imageBytes: bytes, locale: locale),
-        VisionMode.paperRx => await repo.digitizePaperRx(imageBytes: bytes, locale: locale),
-        VisionMode.medicineBox => await repo.scanMedicineBox(imageBytes: bytes, locale: locale),
-      };
+      Map<String, Object?> out;
+      try {
+        out = await _analyse(bytes, locale);
+      } on ApiException catch (e) {
+        if (e.message != 'consent_required') rethrow;
+        if (!mounted || !await _askConsent(ar: locale == 'ar')) return;
+        await _repo.grantConsent('ai_vision');
+        out = await _analyse(bytes, locale);
+      }
       if (mounted) setState(() => _result = out);
     } catch (e) {
       if (mounted) setState(() => _error = e);

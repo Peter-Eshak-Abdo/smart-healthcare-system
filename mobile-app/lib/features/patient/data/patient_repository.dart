@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/security/encrypted_storage.dart';
+import '../../../core/network/uuid.dart';
 
 class PatientRepository {
   PatientRepository({
@@ -125,12 +126,113 @@ class PatientRepository {
   Future<Map<String, Object?>> getPrescription(String prescriptionId) =>
       _api.getJson('/v1/patients/me/prescriptions/$prescriptionId');
 
+  Future<Map<String, Object?>> searchDoctors({String query = '', String? specialty, String? governorate}) =>
+      _api.getJson('/v1/doctors', query: <String, Object?>{
+        if (query.length >= 2) 'query': query,
+        'specialty': ?specialty,
+        'governorate': ?governorate,
+      });
+
+  Future<Map<String, Object?>> doctorSlots(String doctorId, {required String from}) =>
+      _api.getJson('/v1/doctors/$doctorId/slots', query: <String, Object?>{'from': from, 'days': 7});
+
+  Future<Map<String, Object?>> listAppointments() => _api.getJson('/v1/appointments');
+
+  Future<Map<String, Object?>> bookAppointment({
+    required String doctorId,
+    required String startsAt,
+    required bool shareRecord,
+    required String idempotencyKey,
+    String reason = '',
+  }) =>
+      _api.postJson(
+        '/v1/appointments',
+        body: <String, Object?>{
+          'doctor_id': doctorId,
+          'starts_at': startsAt,
+          'share_record': shareRecord,
+          if (reason.isNotEmpty) 'reason': reason,
+        },
+        idempotencyKey: idempotencyKey,
+      );
+
+  Future<Map<String, Object?>> rescheduleAppointment(String id, {required String startsAt}) =>
+      _api.postJson('/v1/appointments/$id/reschedule', body: <String, Object?>{'starts_at': startsAt});
+
+  Future<Map<String, Object?>> cancelAppointment(String id) => _api.postJson('/v1/appointments/$id/cancel');
+
+  Future<Map<String, Object?>> checkInAppointment(String id) => _api.postJson('/v1/appointments/$id/check-in');
+
+  Future<Map<String, Object?>> listDoses() => _api.getJson('/v1/patients/me/doses');
+
+  /// [status] is `taken`, `skipped`, or null to take an answer back.
+  Future<Map<String, Object?>> recordDose({
+    required String scheduleId,
+    required String dueAt,
+    required String? status,
+  }) =>
+      _api.putJson(
+        '/v1/patients/me/doses',
+        body: <String, Object?>{'schedule_id': scheduleId, 'due_at': dueAt, 'status': status},
+      );
+
+  Future<Map<String, Object?>> listMedicationSchedules() => _api.getJson('/v1/patients/me/medication-schedules');
+
+  Future<Map<String, Object?>> addMedicationSchedule({
+    required String name,
+    required String dose,
+    required List<String> times,
+    String? endDate,
+  }) =>
+      _api.postJson(
+        '/v1/patients/me/medication-schedules',
+        body: <String, Object?>{'name': name, 'dose': dose, 'times': times, 'end_date': ?endDate},
+      );
+
+  Future<Map<String, Object?>> setMedicationScheduleActive(String id, {required bool active}) =>
+      _api.patchJson('/v1/patients/me/medication-schedules/$id', body: <String, Object?>{'active': active});
+
+  Future<void> deleteMedicationSchedule(String id) => _api.delete('/v1/patients/me/medication-schedules/$id');
+
+  Future<Map<String, Object?>> searchMedicines(String query) =>
+      _api.getJson('/v1/ref/drugs', query: <String, Object?>{'query': query, 'limit': 10});
+
+  Future<Map<String, Object?>> medicineAlternatives(String drugId) =>
+      _api.getJson('/v1/ref/drugs', query: <String, Object?>{'equivalent_to': drugId, 'limit': 10});
+
   Future<Map<String, Object?>> listAccessLog() => _api.getJson('/v1/patients/me/access-log');
 
   Future<Map<String, Object?>> grantConsent(String type, {bool granted = true}) {
     return _api.postJson(
       '/v1/patients/me/consents',
       body: <String, Object?>{'type': type, 'version': '1.0', 'granted': granted},
+    );
+  }
+
+  Future<List<Map<String, Object?>>> searchAllergens(String query) async {
+    final Map<String, Object?> res = await _api.getJson(
+      '/v1/ref/allergens',
+      query: <String, Object?>{'query': query, 'limit': 6},
+    );
+    return (res['data']! as List<Object?>).cast<Map<String, Object?>>();
+  }
+
+  Future<void> addAllergy({
+    required String type,
+    required String? code,
+    required String? freeText,
+    required String severity,
+    required String reaction,
+  }) async {
+    await _api.postJson(
+      '/v1/patients/me/allergies',
+      body: <String, Object?>{
+        'allergen_type': type,
+        'allergen_code': code,
+        'free_text': freeText,
+        'severity': severity,
+        'reaction': reaction.isEmpty ? null : reaction,
+      },
     );
   }
 
@@ -235,7 +337,7 @@ class PatientRepository {
     return _api.postMultipart(
       '/v1/ai/vision/lab-report',
       formData: formData,
-      idempotencyKey: 'vision-${DateTime.now().microsecondsSinceEpoch}',
+      idempotencyKey: uuidV4(),
     );
   }
 
@@ -254,7 +356,7 @@ class PatientRepository {
     return _api.postMultipart(
       '/v1/ai/vision/prescription-ocr',
       formData: formData,
-      idempotencyKey: 'rxocr-${DateTime.now().microsecondsSinceEpoch}',
+      idempotencyKey: uuidV4(),
     );
   }
 
@@ -273,7 +375,7 @@ class PatientRepository {
     return _api.postMultipart(
       '/v1/ai/vision/medicine-box',
       formData: formData,
-      idempotencyKey: 'medbox-${DateTime.now().microsecondsSinceEpoch}',
+      idempotencyKey: uuidV4(),
     );
   }
 
@@ -286,29 +388,35 @@ class PatientRepository {
     );
   }
 
-  Future<Map<String, Object?>> enrollFaceFrames({
-    required List<List<int>> jpegFrames,
-    required String idempotencyKey,
-  }) async {
+  /// The poses to photograph, in order. The server checks each photo against its pose.
+  Future<({String id, List<String> poses})> startFaceChallenge() async {
     final Map<String, Object?> challenge = await _api.getJson(
       '/v1/biometric/challenge',
       query: const <String, Object?>{'purpose': 'enroll'},
     );
-    final FormData formData = FormData();
-    formData.fields.addAll(<MapEntry<String, String>>[
-      MapEntry<String, String>(
-        'challenge_id',
-        challenge['challenge_id']?.toString() ?? '',
-      ),
-      MapEntry<String, String>(
-        'challenge_token',
-        challenge['challenge_token']?.toString() ?? '',
-      ),
-      const MapEntry<String, String>(
-        'client_signals',
-        '{"frames_count":3,"blink_detected":true,"head_turn_detected":true}',
-      ),
-    ]);
+    final Object? sequence = challenge['sequence'];
+    return (
+      id: challenge['challenge_id']?.toString() ?? '',
+      poses: sequence is List<Object?>
+          ? sequence.map((Object? p) => p.toString()).toList()
+          : const <String>[],
+    );
+  }
+
+  Future<void> giveFaceConsent() async {
+    await _api.postJson(
+      '/v1/patients/me/consents',
+      body: const <String, Object?>{'type': 'biometric_face', 'version': '1.0', 'granted': true},
+    );
+  }
+
+  Future<Map<String, Object?>> enrollFaceFrames({
+    required String challengeId,
+    required List<List<int>> jpegFrames,
+    required String idempotencyKey,
+  }) async {
+    final FormData formData = FormData()
+      ..fields.add(MapEntry<String, String>('challenge_id', challengeId));
     for (int i = 0; i < jpegFrames.length; i++) {
       formData.files.add(
         MapEntry<String, MultipartFile>(

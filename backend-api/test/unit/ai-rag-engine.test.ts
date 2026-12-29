@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeFaceBiometric, transformEmbedding } from '../../src/ai/biometrics/face-engine.js';
+import { transformEmbedding } from '../../src/ai/biometrics/face-engine.js';
 import { explainPrescription } from '../../src/ai/clinical/prescription-explainer.js';
 import { runDynamicClinicalSafety } from '../../src/ai/clinical/safety-engine.js';
 import { summarizePatientHistory } from '../../src/ai/clinical/summarizer.js';
@@ -137,16 +137,5 @@ describe('Integrated AI + RAG Engine', () => {
 
     expect(t1).toEqual(t2);
     expect(t1).not.toEqual(tDiff);
-
-    const analysis = analyzeFaceBiometric(OFFLINE_ENV, {
-      mode: 'enroll',
-      livenessMode: 'active',
-      frames: [],
-      clientEmbedding: rawEmb,
-      clientLivenessScore: 0.95,
-      clientQualityScore: 0.9,
-    });
-    expect(analysis.face_detected).toBe(true);
-    expect(analysis.template?.dim).toBe(128);
   });
 });

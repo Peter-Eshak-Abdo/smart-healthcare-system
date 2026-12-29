@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI } from '@google/genai';
+import { canonicalIngredient, classesOfDrug } from '../clinical/drug-classes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const localDatasetsDir = path.resolve(__dirname, '../datasets');
@@ -100,11 +101,61 @@ export function normalizeText(input: string): string {
     .trim();
 }
 
+/** Words that carry no medical meaning. Without this, "عندي" or "من" alone ranked a specialty. */
+const STOP_WORDS = new Set(
+  (
+    'في من على عن مع الى او ان انا انت هو هي ده دي دا دول كده بس مش لا ما مفيش عندي عندك عنده عندها عندنا حاسس حاسه ' +
+    'بحس كان كانت يكون فيه فيها ليا ليه ايه ازاي امتى امبارح النهارده بقالي بقاله بقالها يوم يومين ايام اسبوع ' +
+    'ساعه الساعه ساعات كام اعرف جدا اوي قوي شويه كتير ممكن عايز عايزه عاوز عاوزه لو سمحت دكتور الدكتور يا ابني بنتي امي ابويا ' +
+    'the and for with have has had am is are was my me you your of in on to it this that not very been since days day ' +
+    'week feel feeling get got can could please doctor what should do does a an i'
+  ).split(' '),
+);
+
+/** Everyday forms of words the knowledge base spells one way. */
+const SYNONYMS: Record<string, string> = {
+  بنهج: 'نهجان', بينهج: 'نهجان', بتنهج: 'نهجان', انام: 'نوم', بنام: 'نوم', بينام: 'نوم', سخن: 'سخونيه', سخنه: 'سخونيه',
+  ضرسي: 'ضرس', سناني: 'سنان', اسناني: 'سنان', ضهري: 'ضهر',
+};
+
+/** Light Arabic stem: drops the article, joined conjunctions and possessive endings (صدري/الصدر/بالصدر -> صدر). */
+function stem(token: string): string {
+  if (!/[\u0600-\u06FF]/.test(token)) return token.length > 4 ? token.replace(/(ing|es|s)$/, '') : token;
+  let t = token.replace(/^(وال|بال|فال|كال|لل|ال)(?=.{3,})/, '');
+  // "وقلق" -> "قلق", but not words that really start with و such as وجع، ورم، وش.
+  t = t.replace(/^و(?!ج|ر|ا|ق|ز|ش|ل|ض)(?=.{3,})/, '');
+  t = SYNONYMS[t] ?? t;
+  // "ركبتي" and "الركبة" are the same word.
+  t = t.replace(/(?<=.{2})ت(ي|ك|ه|ها|نا|هم)$/, 'ه');
+  if (t.length > 4) t = t.replace(/(هم|ها|نا|ني|كم)$/, '');
+  if (t.length > 3) t = t.replace(/[يهك]$/, '');
+  return t;
+}
+
 export function tokenize(input: string): string[] {
   const norm = normalizeText(input);
   if (!norm) return [];
-  return norm.split(' ').filter((t) => t.length >= 2);
+  return norm
+    .split(' ')
+    .filter((t) => t.length >= 2 && !STOP_WORDS.has(t))
+    .map(stem)
+    .filter((t) => t.length >= 2);
 }
+
+/** Strength, pack and form words that are not part of a medicine's name. */
+const NAME_NOISE =
+  /^(\d.*|mg|gm|g|ml|mcg|iu|tab|tabs|tablet|tablets|cap|caps|capsule|capsules|syrup|susp|suspension|amp|ampoule|ampoules|vial|cream|gel|oint|ointment|drops|مجم|جم|مل|قرص|اقراص|كبسول|كبسوله|كبسولات|شراب|معلق|امبول|حقن|حقنه|كريم|مرهم|نقط|قطره)$/;
+
+function baseName(norm: string): string {
+  return norm
+    .split(' ')
+    .filter((t) => !NAME_NOISE.test(t))
+    .join(' ');
+}
+
+const EMBEDDING_TIMEOUT_MS = 1_500;
+/** Below this cosine similarity a document is unrelated, not "the best match". */
+const MIN_VECTOR_SCORE = 0.6;
 
 function cosineSimilarity(a: number[], b: number[]): number {
   const len = Math.min(a.length, b.length);
@@ -150,11 +201,16 @@ export class HybridRagKnowledgeBase {
     triageEntries?: ConditionTriageEntry[];
     embeddingsMap?: Record<string, number[]>;
   }) {
-    this.drugs =
+    const rawDrugs =
       opts?.drugs ??
       (JSON.parse(
         fs.readFileSync(path.join(DATASETS_DIR, 'drugs-dataset.json'), 'utf8'),
       ) as DrugDatasetEntry[]);
+    this.drugs = rawDrugs.map((d) => ({
+      ...d,
+      active_ingredients: [...new Set(d.active_ingredients.map(canonicalIngredient))],
+      drug_classes: classesOfDrug(d.active_ingredients, d.drug_classes),
+    }));
 
     const interactionsRaw = JSON.parse(
       fs.readFileSync(path.join(DATASETS_DIR, 'drug-interactions-dataset.json'), 'utf8'),
@@ -328,6 +384,7 @@ export class HybridRagKnowledgeBase {
         const res = await ai.models.embedContent({
           model: opts.embeddingModel ?? 'gemini-embedding-001',
           contents: query,
+          config: { abortSignal: AbortSignal.timeout(EMBEDDING_TIMEOUT_MS) },
         });
         const vec = res.embeddings?.[0]?.values;
         if (vec && vec.length > 0) {
@@ -344,44 +401,46 @@ export class HybridRagKnowledgeBase {
       const vecScore =
         queryEmbedding && doc.embedding ? Math.max(0, cosineSimilarity(queryEmbedding, doc.embedding)) : 0;
       const combined = queryEmbedding ? 0.55 * bm25 + 4.5 * vecScore : bm25;
-      return { doc, score: combined };
+      return { doc, score: combined, relevant: bm25 > 0 || vecScore >= MIN_VECTOR_SCORE };
     });
 
     scored.sort((a, b) => b.score - a.score);
-    return scored.slice(0, topK);
+    return scored
+      .filter((s) => s.relevant)
+      .slice(0, topK)
+      .map(({ doc, score }) => ({ doc, score }));
   }
 
+  /**
+   * Resolves an id or a written name to ONE medicine, or nothing. Safety checks depend on it, so an
+   * unclear name must stay unknown: every candidate has to share the same active ingredients.
+   */
   findDrugByQuery(nameOrId: string): DrugDatasetEntry | undefined {
     const norm = normalizeText(nameOrId);
     if (!norm) return undefined;
-    // 1. O(1) exact ID or code match
     const exact = this.drugByIdNorm.get(norm) ?? this.drugByCodeNorm.get(norm);
     if (exact) return exact;
-    // 2. Exact brand / generic match
-    const exactName = this.drugSearchIndex.find(
-      (entry) =>
-        entry.genericNorm === norm ||
-        entry.genericArNorm === norm ||
-        entry.brandsEnNorm.includes(norm) ||
-        entry.brandsArNorm.includes(norm),
-    );
-    if (exactName) return exactName.drug;
-    // 3. Prefix match (preferring shorter brand name)
-    const prefixHit = this.drugSearchIndex.find(
-      (entry) =>
-        entry.brandsEnNorm.some((b) => b.startsWith(norm)) ||
-        entry.brandsArNorm.some((b) => b.startsWith(norm)) ||
-        entry.genericNorm.startsWith(norm),
-    );
-    if (prefixHit) return prefixHit.drug;
-    // 4. Substring fallback
-    return this.drugSearchIndex.find(
-      (entry) =>
-        entry.genericNorm.includes(norm) ||
-        entry.genericArNorm.includes(norm) ||
-        entry.brandsEnNorm.some((b) => b.includes(norm) || norm.includes(b)) ||
-        entry.brandsArNorm.some((b) => b.includes(norm) || norm.includes(b)),
-    )?.drug;
+
+    const names = (e: (typeof this.drugSearchIndex)[number]) => [
+      ...e.brandsEnNorm,
+      ...e.brandsArNorm,
+      e.genericNorm,
+      e.genericArNorm,
+    ];
+    const sameMedicine = (hits: typeof this.drugSearchIndex) => {
+      const key = (d: DrugDatasetEntry) => [...d.active_ingredients].sort().join('+');
+      const first = hits[0];
+      return first && hits.every((h) => key(h.drug) === key(first.drug)) ? first.drug : undefined;
+    };
+
+    const full = this.drugSearchIndex.find((e) => names(e).includes(norm));
+    if (full) return full.drug;
+
+    const base = baseName(norm);
+    if (base.length < 3) return undefined;
+    const sameBase = this.drugSearchIndex.filter((e) => names(e).some((n) => baseName(n) === base));
+    if (sameBase.length > 0) return sameMedicine(sameBase);
+    return sameMedicine(this.drugSearchIndex.filter((e) => names(e).some((n) => n.startsWith(`${base} `))));
   }
 
   searchDrugs(query: string, limit = 20): DrugDatasetEntry[] {

@@ -145,7 +145,7 @@ const CORE_BRAND_MATCHERS: Array<{
   {
     id: 'drug-paracetamol-500',
     code: 'PARACETAMOL_500',
-    matchEn: 'PANADOL EXTRA',
+    matchEn: 'PANADOL ADVANCE 500',
     brandNameEn: 'Panadol 500mg Tab',
     brandNameAr: 'بنادول 500 مجم أقراص',
     genericNameEn: 'Paracetamol (Acetaminophen)',
@@ -155,11 +155,11 @@ const CORE_BRAND_MATCHERS: Array<{
     dosageForm: 'tablet',
     strength: '500 mg',
     packSize: '24 Tablets',
-    fallbackPriceEgp: 36,
+    fallbackPriceEgp: 46,
     manufacturer: 'GSK / Haleon',
     atcCode: 'N02BE01',
-    extraBrandNamesEn: ['Panadol', 'Panadol Extra', 'Abimol', 'Cetal', 'Paramol'],
-    extraBrandNamesAr: ['بنادول', 'بانادول إكسترا', 'أبيمول', 'سيتال', 'بارامول'],
+    extraBrandNamesEn: ['Panadol', 'Panadol Advance', 'Abimol', 'Cetal', 'Paramol'],
+    extraBrandNamesAr: ['بنادول', 'بنادول أدفانس', 'أبيمول', 'سيتال', 'بارامول'],
   },
   {
     id: 'drug-ibuprofen-400',

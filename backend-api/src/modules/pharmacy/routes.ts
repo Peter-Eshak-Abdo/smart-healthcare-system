@@ -10,6 +10,7 @@ import {
 } from '@smarthealth/contracts';
 import argon2 from 'argon2';
 import { Router } from 'express';
+import type { Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
 import { enqueueOutboxNotification, requireDb } from '../../firebase/firestore-helpers.js';
 import {
@@ -17,7 +18,6 @@ import {
   type DispensationDoc,
   type DrugReferenceDoc,
   type FacilityDoc,
-  type MedicalRecordDoc,
   type PractitionerDoc,
   type PrescriptionDoc,
   type PrescriptionItemDoc,
@@ -29,8 +29,13 @@ import { writeAuditLog } from '../../security/audit.js';
 import { requireFacilityMembership } from '../../security/facility-membership.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { toCanonicalJson } from '../../security/crypto/jcs.js';
+import { getEgyptDrugCatalog } from '../../ai/rag/retriever.js';
+import { scheduleDispensedItems } from '../medications/routes.js';
+import { isInterchangeable, isOnMarket, normalizeStrength } from '../ref/medicines.js';
 import { AppError } from '../../shared/errors.js';
+import { getRequestLocale } from '../../shared/request-context.js';
 import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
+import { loadCriticalInfo } from '../patients/shared.js';
 import { loadPrescriptionDetail } from '../prescriptions/detail.js';
 import { consumePickupToken } from './pickup-token-guard.js';
 import { buildCanonicalRxPayload, verifyPickupToken } from '../prescriptions/signing.js';
@@ -44,6 +49,34 @@ interface VerifyContextDoc {
   method: 'pickup_token' | 'rx_code';
   pickup_jti: string | null;
   expires_at: string;
+}
+
+/** Active allergies with readable names; free-text allergies are decrypted rather than dropped. */
+async function loadAllergiesForPharmacy(
+  db: Firestore,
+  deps: Pick<AppDeps, 'fieldCipher' | 'logger'>,
+  patientId: string,
+) {
+  const { allergies } = await loadCriticalInfo(db, deps, patientId);
+  const locale = getRequestLocale();
+  return allergies.map((a) => ({
+    name: a.allergen?.name[locale] ?? a.free_text ?? 'Recorded allergy',
+    severity: a.severity,
+  }));
+}
+
+/** A swap keeps ingredients, strength and form; an unknown strength never counts as "the same". */
+function mayReplace(item: PrescriptionItemDoc, alt: DrugReferenceDoc): boolean {
+  const catalog = getEgyptDrugCatalog();
+  const [a, b] = [catalog.get(item.drug_id), catalog.get(alt.id)];
+  if (a && b) return isOnMarket(b) && isInterchangeable(a, b);
+  const strength = normalizeStrength(item.drug_strength);
+  return (
+    strength !== null &&
+    strength === normalizeStrength(alt.strength) &&
+    alt.generic_name.toLowerCase() === item.drug_generic_name.toLowerCase() &&
+    alt.dosage_form === item.drug_dosage_form
+  );
 }
 
 export function pharmacyRoutes(deps: AppDeps): Router {
@@ -68,6 +101,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
                 | { method: 'face_1to1'; face_verification_id: string };
             };
         requireFacilityMembership(auth, body.pharmacy_id);
+        await deps.rateLimit.assertNotBlocked('rx_verify_fail', auth.userId);
         const db = requireDb(deps);
 
         const facSnap = await db.collection(COLLECTIONS.facilities).doc(body.pharmacy_id).get();
@@ -103,12 +137,13 @@ export function pharmacyRoutes(deps: AppDeps): Router {
 
           const codeOk = await argon2.verify(rxDoc.paper_code_hash, body.verification_code);
           if (!codeOk) {
-            await deps.rateLimit.consume('rx_verify_fail', auth.userId, 1);
+            // The catch block below spends the `rx_verify_fail` point for every PICKUP_TOKEN_INVALID.
             throw new AppError('PICKUP_TOKEN_INVALID', { detail: 'paper_code_mismatch' });
           }
 
           if (body.presence.method === 'sms_otp') {
             if (!body.presence.otp_request_id) {
+              await deps.rateLimit.consume('otp_send', rxDoc.id, 1);
               const otpReqId = randomUUID();
               const otp = String(randomInt(100_000, 999_999));
               await deps.redis.set(
@@ -126,7 +161,9 @@ export function pharmacyRoutes(deps: AppDeps): Router {
               res.status(202).json({ otp_request_id: otpReqId, sent_to: '••• ••••' });
               return;
             }
-            const stored = await deps.redis.get(`rx:otp:${body.presence.otp_request_id}`);
+            const otpRequestId = body.presence.otp_request_id;
+            await deps.rateLimit.assertNotBlocked('otp_verify_fail', otpRequestId);
+            const stored = await deps.redis.get(`rx:otp:${otpRequestId}`);
             const parsed = stored ? (JSON.parse(stored) as { otp: string; rxId: string }) : null;
             const providedOtp = body.presence.otp_code ?? '';
             const otpMatch =
@@ -135,9 +172,11 @@ export function pharmacyRoutes(deps: AppDeps): Router {
               parsed.otp.length === providedOtp.length &&
               timingSafeEqual(Buffer.from(parsed.otp, 'utf8'), Buffer.from(providedOtp, 'utf8'));
             if (!otpMatch) {
+              // A 6-digit code must not survive repeated guessing: 5 misses void this OTP.
+              await deps.rateLimit.consume('otp_verify_fail', otpRequestId, 1);
               throw new AppError('PICKUP_TOKEN_INVALID', { detail: 'sms_otp_invalid' });
             }
-            await deps.redis.del(`rx:otp:${body.presence.otp_request_id}`);
+            await deps.redis.del(`rx:otp:${otpRequestId}`);
           } else {
             // face_1to1: the id must reference a server-side 1:1 face match for THIS prescription's
             // patient, stored like the SMS OTP. Previously any random UUID was accepted, so a paper
@@ -244,7 +283,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
           .get();
         const prescriberStatus = prescriberSnap.exists
           ? (prescriberSnap.data() as PractitionerDoc).license_status
-          : 'verified';
+          : 'revoked'; // an unknown prescriber must never read as a verified one
 
         let result:
           | 'valid'
@@ -265,18 +304,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
           await consumePickupToken(deps.redis, pickupJti, pickupExp);
         }
 
-        const recSnap = await db
-          .collection(COLLECTIONS.medicalRecords)
-          .where('patient_id', '==', rxDoc.patient_id)
-          .where('kind', '==', 'allergy')
-          .get();
-        const allergies = recSnap.docs
-          .map((d) => d.data() as MedicalRecordDoc)
-          .filter((a) => a.status !== 'refuted')
-          .map((a) => ({
-            name: a.allergen_code ?? 'Recorded allergy',
-            severity: a.severity ?? ('moderate' as const),
-          }));
+        const allergies = await loadAllergiesForPharmacy(db, deps, rxDoc.patient_id);
 
         const verificationId = randomUUID();
         const validUntil = new Date(Date.now() + 15 * 60_000).toISOString();
@@ -364,18 +392,13 @@ export function pharmacyRoutes(deps: AppDeps): Router {
         }
 
         const detail = await loadPrescriptionDetail(db, deps, id, 'pharmacist');
-        const allergySnap = await db
-          .collection(COLLECTIONS.medicalRecords)
-          .where('patient_id', '==', detail.patient.id)
-          .where('kind', '==', 'allergy')
-          .get();
-        const allergies = allergySnap.docs
-          .map((d) => d.data() as MedicalRecordDoc)
-          .filter((r) => r.status !== 'refuted')
-          .map((r) => ({
-            name: r.allergen_code ?? 'Allergy',
-            severity: r.severity ?? 'moderate',
-          }));
+        const allergies = await loadAllergiesForPharmacy(db, deps, detail.patient.id);
+        await writeAuditLog(db, auth, {
+          action: 'RX_VIEWED',
+          resourceType: 'prescription',
+          resourceId: id,
+          patientId: detail.patient.id,
+        });
         res.status(200).json({
           prescription: detail,
           patient_for_pharmacy: {
@@ -582,6 +605,17 @@ export function pharmacyRoutes(deps: AppDeps): Router {
           }
           if (rx.status === 'dispensed') throw new AppError('RX_ALREADY_DISPENSED');
 
+          // The verification is valid for 15 minutes; the licence may have been revoked since.
+          const prescriberSnap = await tx.get(
+            db.collection(COLLECTIONS.practitioners).doc(rx.doctor_id),
+          );
+          if (
+            !prescriberSnap.exists ||
+            (prescriberSnap.data() as PractitionerDoc).license_status === 'revoked'
+          ) {
+            throw new AppError('RX_PRESCRIBER_INVALID');
+          }
+
           const itemsSnap = await tx.get(
             db.collection(COLLECTIONS.prescriptionItems).where('prescription_id', '==', id),
           );
@@ -590,7 +624,13 @@ export function pharmacyRoutes(deps: AppDeps): Router {
           );
 
           const qtyErrors: Array<{ path: string; code: string; message: string }> = [];
+          const seenItems = new Set<string>();
           for (const [idx, reqItem] of body.items.entries()) {
+            // Two lines for one item would each pass the remaining-quantity check on their own.
+            if (seenItems.has(reqItem.prescription_item_id)) {
+              throw new AppError('VALIDATION_FAILED', { detail: 'duplicate_prescription_item' });
+            }
+            seenItems.add(reqItem.prescription_item_id);
             const found = itemMap.get(reqItem.prescription_item_id);
             if (!found) throw new AppError('VALIDATION_FAILED', { detail: 'unknown_prescription_item' });
             const dbItem = found.data;
@@ -611,11 +651,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
                 throw new AppError('VALIDATION_FAILED', { detail: 'substitution_not_allowed' });
               }
               const alt = subDrugs.get(reqItem.substituted_drug_id);
-              if (
-                !alt ||
-                alt.generic_name.toLowerCase() !== dbItem.drug_generic_name.toLowerCase() ||
-                alt.strength.toLowerCase() !== dbItem.drug_strength.toLowerCase()
-              ) {
+              if (!alt || !mayReplace(dbItem, alt)) {
                 throw new AppError('VALIDATION_FAILED', { detail: 'substitution_not_bioequivalent' });
               }
             }
@@ -702,6 +738,11 @@ export function pharmacyRoutes(deps: AppDeps): Router {
             items: outItems,
             dispensed_at: dispensedAt,
             version: nextVersion,
+            to_schedule: body.items.map((it) => {
+              const item = itemMap.get(it.prescription_item_id)!.data;
+              const given = it.substituted_drug_id ? subDrugs.get(it.substituted_drug_id) : undefined;
+              return { ...item, dispensed_name: given?.brand_name ?? item.drug_brand_name };
+            }),
           };
         });
 
@@ -725,6 +766,19 @@ export function pharmacyRoutes(deps: AppDeps): Router {
             status: dispenseResult.prescription_status,
           },
         });
+
+        // The medicine is already handed over: a reminder problem must not fail the dispensing.
+        await scheduleDispensedItems(
+          db,
+          deps.fieldCipher,
+          dispenseResult.patient_id,
+          dispenseResult.to_schedule,
+        ).catch((err: unknown) =>
+          deps.logger.error(
+            { err: err instanceof Error ? err.message : 'unknown' },
+            'Could not create medicine reminders',
+          ),
+        );
 
         res.status(201).json({
           dispensation_id: dispenseResult.dispensation_id,

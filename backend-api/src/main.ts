@@ -5,6 +5,7 @@ import { cryptoReadiness } from './security/crypto/keyring.js';
 import { keyFingerprint } from './shared/seed-guard.js';
 import { createNotifier } from './integrations/notifier.js';
 import { startOutboxWorker } from './workers/outbox.js';
+import { startReminderWorker } from './workers/reminders.js';
 
 const env = loadEnv();
 const deps = createAppDeps(env);
@@ -21,10 +22,18 @@ if (!crypto.ok) {
 const outboxHandle = deps.db
   ? startOutboxWorker(
       deps.db,
-      createNotifier({ logger: deps.logger, env, db: deps.db, redis: deps.redis }),
+      createNotifier({
+        logger: deps.logger,
+        env,
+        db: deps.db,
+        redis: deps.redis,
+        fieldCipher: deps.fieldCipher,
+      }),
       deps.logger,
     )
   : null;
+
+const reminderHandle = deps.db ? startReminderWorker(deps.db, deps.logger) : null;
 
 const port = Number(process.env.PORT) || env.PORT || 4000;
 const server = app.listen(port, '0.0.0.0', () => {
@@ -38,6 +47,7 @@ const server = app.listen(port, '0.0.0.0', () => {
 async function shutdown(signal: string): Promise<void> {
   deps.logger.info({ signal }, 'Shutting down backend-api');
   outboxHandle?.stop();
+  reminderHandle?.stop();
   server.close(async () => {
     await deps.close();
     process.exit(0);

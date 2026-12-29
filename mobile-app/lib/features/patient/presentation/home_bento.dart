@@ -15,6 +15,7 @@ class HomeBento extends StatelessWidget {
     required this.rxCount,
     required this.viewerCount,
     required this.onDoses,
+    required this.onAppointments,
     required this.onRx,
     required this.onAssistant,
     required this.onViewers,
@@ -26,6 +27,7 @@ class HomeBento extends StatelessWidget {
   final int rxCount;
   final int viewerCount;
   final VoidCallback onDoses;
+  final VoidCallback onAppointments;
   final VoidCallback onRx;
   final VoidCallback onAssistant;
   final VoidCallback onViewers;
@@ -42,7 +44,7 @@ class HomeBento extends StatelessWidget {
         tint: c.success,
         surface: c.successSurface,
         value: '$medCount',
-        label: ar ? 'جرعات النهارده' : "Today's doses",
+        label: ar ? 'أدويتي وجرعاتي' : 'My medicines and doses',
         onTap: onDoses,
       ),
       _Tile(
@@ -100,6 +102,17 @@ class HomeBento extends StatelessWidget {
         const SizedBox(height: 12),
         ShStaggerIn(
           index: 5,
+          child: FilledButton.icon(
+            key: const Key('home-appointments'),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: onAppointments,
+            icon: const Icon(Icons.calendar_month_outlined),
+            label: Text(ar ? 'احجز عند دكتور أو شوف حجوزاتك' : 'Book a doctor or see your appointments'),
+          ),
+        ),
+        const SizedBox(height: 10),
+        ShStaggerIn(
+          index: 6,
           child: FilledButton.tonalIcon(
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
             onPressed: onVision,
@@ -179,145 +192,6 @@ class _Tile extends StatelessWidget {
                 color: c.mutedForeground,
                 size: 13,
                 weight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Morning / noon / night dose tiles per medication with a satisfying check animation.
-/// Local-only (a personal checklist on this device); it never writes to the backend.
-class DoseTrackerSheet extends StatefulWidget {
-  const DoseTrackerSheet({super.key, required this.medications});
-
-  final List<String> medications;
-
-  @override
-  State<DoseTrackerSheet> createState() => _DoseTrackerSheetState();
-}
-
-class _DoseTrackerSheetState extends State<DoseTrackerSheet> {
-  final Set<String> _taken = <String>{};
-
-  @override
-  Widget build(BuildContext context) {
-    final bool ar = Localizations.localeOf(context).languageCode == 'ar';
-    final ShColors c = context.shColors;
-    final List<(String, IconData)> slots = <(String, IconData)>[
-      (ar ? 'الصبح' : 'Morning', Icons.wb_twilight),
-      (ar ? 'الضهر' : 'Noon', Icons.wb_sunny_outlined),
-      (ar ? 'بالليل' : 'Night', Icons.nightlight_outlined),
-    ];
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              ar ? 'جرعات النهارده' : "Today's doses",
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              ar ? 'قايمة شخصية على جهازك بس.' : 'A personal checklist kept on this device only.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 16),
-            if (widget.medications.isEmpty)
-              Text(ar ? 'مفيش أدوية مسجلة دلوقتي.' : 'No medications on file.'),
-            for (final String med in widget.medications)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(bottom: 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      med,
-                      textDirection: TextDirection.ltr,
-                      style: ShFonts.numberStyle(color: c.foreground, size: 16, weight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: <Widget>[
-                        for (final (int i, (String, IconData) slot) in slots.indexed)
-                          Expanded(
-                            child: Padding(
-                              padding: EdgeInsetsDirectional.only(end: i == 2 ? 0 : 8),
-                              child: _DoseTile(
-                                label: slot.$1,
-                                icon: slot.$2,
-                                done: _taken.contains('$med|$i'),
-                                onTap: () => setState(() {
-                                  final String k = '$med|$i';
-                                  _taken.contains(k) ? _taken.remove(k) : _taken.add(k);
-                                }),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DoseTile extends StatelessWidget {
-  const _DoseTile({
-    required this.label,
-    required this.icon,
-    required this.done,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool done;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ShColors c = context.shColors;
-    return ShPressable(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsetsDirectional.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: done ? c.successSurface : c.raised,
-          borderRadius: BorderRadius.circular(ShRadii.md),
-          border: Border.all(color: done ? c.success : c.border, width: done ? 2 : 1),
-        ),
-        child: Column(
-          children: <Widget>[
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 280),
-              transitionBuilder: (Widget w, Animation<double> a) =>
-                  ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.elasticOut), child: w),
-              child: Icon(
-                done ? Icons.check_circle : icon,
-                key: ValueKey<bool>(done),
-                color: done ? c.success : c.mutedForeground,
-                size: 26,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: ShFonts.bodyStyle(
-                color: done ? c.success : c.foreground,
-                size: 13,
-                weight: FontWeight.w700,
               ),
             ),
           ],

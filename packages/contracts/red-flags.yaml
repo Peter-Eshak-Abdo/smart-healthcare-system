@@ -1,3 +1,5 @@
+# NOT USED at run time: an early draft kept for history. The live rules are in
+# backend-api/src/ai/triage/red-flags.ts; change them there.
 version: 2026.11.1
 rules:
   - id: RF-CARDIAC-01

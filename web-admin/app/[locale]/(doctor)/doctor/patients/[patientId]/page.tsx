@@ -14,6 +14,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { AddAllergy } from '@/components/patient/AddAllergy';
 import { apiFetch } from '@/lib/api/client';
 import { formatCairoDateTime } from '@/lib/format/date';
 
@@ -29,8 +30,9 @@ export default function DoctorPatientSummaryPage() {
   const prefix = isEn ? '/en' : '';
   const queryClient = useQueryClient();
   const tCrit = useTranslations('doctor.criticalBanner');
+  const tSeverity = useTranslations('patientPortal.severity');
 
-  const [encounterType, setEncounterType] = useState<'outpatient' | 'inpatient' | 'telehealth' | 'emergency'>('outpatient');
+  const [encounterType, setEncounterType] = useState<'outpatient' | 'inpatient' | 'teleconsult' | 'emergency'>('outpatient');
   const [chiefComplaint, setChiefComplaint] = useState('');
   const [bloodType, setBloodType] = useState<'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-' | 'unknown'>('O+');
   const [verifiedLab, setVerifiedLab] = useState(true);
@@ -173,7 +175,7 @@ export default function DoctorPatientSummaryPage() {
                       {a.allergen ? (isEn ? a.allergen.name.en : a.allergen.name.ar) : a.free_text}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {a.severity} · {a.source}
+                      {tSeverity(a.severity)}
                       {a.reaction ? ` · ${a.reaction}` : ''}
                     </p>
                   </div>
@@ -205,6 +207,12 @@ export default function DoctorPatientSummaryPage() {
               ))}
             </div>
           )}
+          {summary.grant.scope === 'read_write' ? (
+            <AddAllergy
+              endpoint={`/v1/doctor/patients/${params.patientId}/allergies`}
+              onAdded={() => void queryClient.invalidateQueries({ queryKey: ['doctor-patient-summary', params.patientId] })}
+            />
+          ) : null}
         </section>
 
         <section className="sh-glass rounded-2xl p-5">
@@ -305,14 +313,14 @@ export default function DoctorPatientSummaryPage() {
               value={encounterType}
               onChange={(e) =>
                 setEncounterType(
-                  e.target.value as 'outpatient' | 'inpatient' | 'telehealth' | 'emergency',
+                  e.target.value as 'outpatient' | 'inpatient' | 'teleconsult' | 'emergency',
                 )
               }
               className="w-full rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
             >
               <option value="outpatient">{isEn ? 'Outpatient clinic' : 'عيادة خارجية'}</option>
               <option value="inpatient">{isEn ? 'Inpatient' : 'محجوز بالمستشفى'}</option>
-              <option value="telehealth">{isEn ? 'Telehealth' : 'كشف عن بُعد'}</option>
+              <option value="teleconsult">{isEn ? 'Telehealth' : 'كشف عن بُعد'}</option>
               <option value="emergency">{isEn ? 'Emergency' : 'طوارئ'}</option>
             </select>
             <textarea

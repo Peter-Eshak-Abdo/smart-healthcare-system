@@ -10,18 +10,16 @@ import { consumeAiQuota } from '../../ai/quota-guard.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
-  type ConsentDoc,
   type PatientDoc,
 } from '../../firebase/firestore-types.js';
+import { requireAiConsent } from '../../ai/consent.js';
 import { requirePermission } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { ageBandOf } from '../emergency/routes.js';
-import { isMinorPatient } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
-import { evaluateRedFlagsFallback } from './red-flags.js';
-import { evaluateRedFlags } from '../../ai/triage/red-flags.js';
+import { evaluateConversation, evaluateRedFlags } from '../../ai/triage/red-flags.js';
 
 const DISCLAIMER = {
   ar: 'هذه إرشادات عامة وليست تشخيصاً طبياً أو بديلاً عن استشارة الطبيب.',
@@ -63,22 +61,7 @@ export function assistantRoutes(deps: AppDeps): Router {
         const { locale } = res.locals.validated!.body as { locale: 'ar' | 'en' };
         const db = requireDb(deps);
 
-        const patSnap = await db.collection(COLLECTIONS.patients).doc(auth.userId).get();
-        if (!patSnap.exists) throw new AppError('RESOURCE_NOT_FOUND');
-        const pat = patSnap.data() as PatientDoc;
-        if (isMinorPatient(pat.date_of_birth)) {
-          throw new AppError('RBAC_FORBIDDEN', { detail: 'minor_account' });
-        }
-
-        const consentSnap = await db
-          .collection(COLLECTIONS.consents)
-          .where('patient_id', '==', auth.userId)
-          .where('type', '==', 'ai_assistant')
-          .get();
-        const hasConsent = consentSnap.docs.some((d) => (d.data() as ConsentDoc).granted === true);
-        if (!hasConsent) {
-          throw new AppError('RBAC_FORBIDDEN', { detail: 'consent_required' });
-        }
+        await requireAiConsent(db, auth.userId, 'ai_assistant');
 
         const sessionId = randomUUID();
         const createdAt = new Date().toISOString();
@@ -153,8 +136,8 @@ export function assistantRoutes(deps: AppDeps): Router {
         }
 
         const msgCol = sessionRef.collection('messages');
-        const recentSnap = await msgCol.orderBy('created_at', 'asc').limit(20).get();
-        const history = recentSnap.docs.slice(-10).map((d) => {
+        const recentSnap = await msgCol.orderBy('created_at', 'desc').limit(10).get();
+        const history = [...recentSnap.docs].reverse().map((d) => {
           const m = d.data() as AssistantMessageDoc;
           return {
             role: m.role,
@@ -229,12 +212,15 @@ export function assistantRoutes(deps: AppDeps): Router {
             patient_context: {
               age_band: ageBandOf(pat.date_of_birth),
               sex: pat.sex,
-              pregnant: null,
+              // ICD-10 chapter O and the pregnancy-supervision codes.
+              pregnant: conditions.some((c) => /^(O|Z3[3-6])/i.test(c)) ? true : null,
               allergies,
               conditions,
               activeMedications,
               knownNames: [auth.fullName].filter(Boolean),
             },
+            db,
+            role: auth.role,
           });
 
           replyLevel = aiTriage.triage.level;
@@ -252,12 +238,12 @@ export function assistantRoutes(deps: AppDeps): Router {
           specReason = aiTriage.specialty_reason;
           followUpQuestions = aiTriage.follow_up_questions;
         } catch {
-          const fb = evaluateRedFlagsFallback(body.text);
-          replyLevel = fb.level;
-          redFlag = fb.matched && fb.level === 'emergency';
+          const fb = evaluateConversation(history, body.text);
+          replyLevel = fb.highestLevel ?? 'soon';
+          redFlag = fb.highestLevel === 'emergency';
           ruleIds = fb.ruleIds;
-          source = fb.matched ? 'rules' : 'fallback';
-          specCode = redFlag ? 'emergency_medicine' : 'general_practice';
+          source = fb.highestLevel ? 'rules' : 'fallback';
+          specCode = fb.specialtyCode;
           replyText =
             session.locale === 'ar'
               ? redFlag

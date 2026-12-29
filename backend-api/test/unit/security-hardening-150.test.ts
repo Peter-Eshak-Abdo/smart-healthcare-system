@@ -114,16 +114,16 @@ describe('150-point security & edge-case hardening (backend)', () => {
     expect(() => assertVisionImage('image/jpeg', tooBig)).toThrow();
   });
 
-  it('SEC-37: refuses missing BIOMETRIC_TRANSFORM_SECRET in production', () => {
+  it('SEC-37: refuses missing BIOMETRIC_TRANSFORM_SECRET in production', async () => {
     const prev = process.env.APP_ENV;
     process.env.APP_ENV = 'production';
     try {
-      expect(() =>
+      await expect(
         analyzeFaceBiometric(
           { BIOMETRIC_TRANSFORM_SECRET: undefined, BIOMETRIC_TRANSFORM_KEY_VERSION: 1 },
           { mode: 'enroll', livenessMode: 'active', frames: [] },
         ),
-      ).toThrow(/BIOMETRIC_TRANSFORM_SECRET/);
+      ).rejects.toThrow(/BIOMETRIC_TRANSFORM_SECRET/);
     } finally {
       process.env.APP_ENV = prev;
     }

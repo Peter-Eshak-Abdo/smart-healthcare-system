@@ -112,7 +112,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patientFaceEnrolCta => 'Enroll Face ID';
 
   @override
-  String get patientFaceHint => 'Turn your head slightly';
+  String get patientFaceHint =>
+      'Hold the phone at eye level, in good light, with no mask or sunglasses';
 
   @override
   String get patientActiveRx => 'Active Prescriptions';
@@ -654,7 +655,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalBack => 'Back to sign-up';
 
   @override
-  String get legalUpdated => 'Last updated: 29 November 2026';
+  String get legalUpdated => 'Last updated: 29 December 2026';
 
   @override
   String get legalDraftNote =>
@@ -780,7 +781,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS3P =>
-      'Only you. A doctor sees your record when you give them a share code, for the period you choose. A pharmacist sees only the prescription being dispensed. A paramedic sees only your emergency profile (blood type, allergies, chronic conditions, emergency contacts); every such access is logged and you are notified.';
+      'Only you. A doctor sees your record when you give them a share code or start a visit you booked with them, for a limited time. A pharmacist sees only the prescription being dispensed. A paramedic sees only your emergency profile (blood type, allergies, chronic conditions, current medicines, emergency contacts); every such access is logged and you are notified.';
 
   @override
   String get legalPrivacyS4H => '4. How we protect it';
@@ -794,7 +795,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P =>
-      'Identifying details are removed before any question reaches an AI service, and dangerous symptoms are handled locally and routed to emergency help immediately.';
+      'Nothing goes to an AI service until you agree. Agree to the assistant and an outside service, which may be outside Egypt, answers your questions, explains your prescriptions and summarises your record for your doctor, after we remove your name and numbers. Scanner photos need a separate agreement because the photo is sent as it is. You can withdraw both at any time in your security settings. Dangerous symptoms are handled on our side and routed to emergency help immediately.';
 
   @override
   String get legalPrivacyS6H => '6. Your rights';
@@ -808,7 +809,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS7P =>
-      'We follow Egypt’s Personal Data Protection Law No. 151 of 2020.';
+      'We build to the principles of Egypt’s Personal Data Protection Law No. 151 of 2020. This is a graduation project: it does not hold a Data Protection Centre licence, so do not enter real patient data.';
 
   @override
   String get legalPrivacyS8H => '8. Contact';
@@ -1005,7 +1006,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantConsentBody =>
-      'The assistant gives general information — it does not diagnose or prescribe. Identifying details are removed before anything reaches the AI, and dangerous symptoms send you straight to emergency help (123).';
+      'The assistant gives general information. It does not diagnose or prescribe, and dangerous symptoms send you straight to emergency help (123). If you agree, an outside AI service, which may be outside Egypt, answers your questions, explains your prescriptions and summarises your record for your doctor. Your name and numbers are removed first. You can stop this at any time in your security settings.';
 
   @override
   String get assistantConsentAccept => 'I agree, start';
@@ -1074,4 +1075,343 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyRxCount => 'Prescriptions';
+
+  @override
+  String get sexMale => 'Male';
+
+  @override
+  String get sexFemale => 'Female';
+
+  @override
+  String get patientFaceConsent =>
+      'By continuing you agree that SmartHealth stores a protected face template so emergency staff can identify you. You can delete it at any time.';
+
+  @override
+  String get patientFacePoseStraight => 'Look straight at the camera';
+
+  @override
+  String get patientFacePoseLeft => 'Turn your head to the left';
+
+  @override
+  String get patientFacePoseRight => 'Turn your head to the right';
+
+  @override
+  String get patientFaceChecking => 'Checking your photos…';
+
+  @override
+  String get patientFaceHintCloser => 'Move closer to the camera.';
+
+  @override
+  String get patientFaceHintLight => 'Too dark. Find better light.';
+
+  @override
+  String get patientFaceHintGlare => 'Too bright. Move out of direct light.';
+
+  @override
+  String get patientFaceHintStill => 'The photo was blurred. Hold still.';
+
+  @override
+  String get erReasonUnconscious => 'Unconscious';
+
+  @override
+  String get erReasonUnableToCommunicate => 'Unable to communicate';
+
+  @override
+  String get erReasonAltered => 'Altered mental status';
+
+  @override
+  String get erReasonLanguage => 'Language barrier';
+
+  @override
+  String get erReasonOther => 'Other';
+
+  @override
+  String get apptTitle => 'Appointments';
+
+  @override
+  String get medTitle => 'My medicines';
+
+  @override
+  String get apptMine => 'My appointments';
+
+  @override
+  String get apptNone => 'You have no upcoming appointments.';
+
+  @override
+  String get apptPast => 'Past appointments';
+
+  @override
+  String get apptBook => 'Book a doctor';
+
+  @override
+  String get apptSearch => 'Doctor, clinic or specialty';
+
+  @override
+  String get apptSpecialty => 'Specialty';
+
+  @override
+  String get apptGovernorate => 'Governorate';
+
+  @override
+  String get apptAll => 'All';
+
+  @override
+  String get apptNoDoctors => 'No doctor matches this search.';
+
+  @override
+  String apptFee(String fee) {
+    return '$fee EGP';
+  }
+
+  @override
+  String get apptChoose => 'Choose a time';
+
+  @override
+  String get apptNoSlots => 'No free times this week.';
+
+  @override
+  String get apptEarlier => 'Earlier';
+
+  @override
+  String get apptLater => 'Later';
+
+  @override
+  String get apptReason => 'Reason for the visit (optional)';
+
+  @override
+  String get apptShare =>
+      'Let this doctor open my medical record for 24 hours, starting when the visit starts.';
+
+  @override
+  String get apptConfirm => 'Confirm booking';
+
+  @override
+  String get apptBack => 'Back';
+
+  @override
+  String get apptBooked => 'Booked. We will remind you 2 hours before.';
+
+  @override
+  String get apptMoved => 'Your appointment was moved.';
+
+  @override
+  String get apptCancel => 'Cancel';
+
+  @override
+  String get apptCancelConfirm => 'Yes, cancel it';
+
+  @override
+  String get apptKeep => 'Keep it';
+
+  @override
+  String get apptMove => 'Change time';
+
+  @override
+  String get apptCheckIn => 'I have arrived';
+
+  @override
+  String apptQueue(String n) {
+    return 'Your number is $n';
+  }
+
+  @override
+  String apptAhead(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '# people before you',
+      one: '1 person before you',
+      zero: 'You are next',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apptStatusBooked => 'Booked';
+
+  @override
+  String get apptStatusCheckedIn => 'Waiting';
+
+  @override
+  String get apptStatusInConsultation => 'With the doctor';
+
+  @override
+  String get apptStatusCompleted => 'Completed';
+
+  @override
+  String get apptStatusCancelled => 'Cancelled';
+
+  @override
+  String get apptStatusNoShow => 'Missed';
+
+  @override
+  String get medToday => 'Today\'s doses';
+
+  @override
+  String get medNoDoses => 'No doses today.';
+
+  @override
+  String get medTaken => 'Taken';
+
+  @override
+  String get medSkip => 'Skip';
+
+  @override
+  String get medUndo => 'Undo';
+
+  @override
+  String get medStatusDue => 'Due';
+
+  @override
+  String get medStatusTaken => 'Taken';
+
+  @override
+  String get medStatusSkipped => 'Skipped';
+
+  @override
+  String get medStatusMissed => 'Not recorded';
+
+  @override
+  String get medMine => 'My reminders';
+
+  @override
+  String get medNoSchedules =>
+      'No reminders yet. They are added by themselves when a pharmacy dispenses your prescription.';
+
+  @override
+  String get medAdd => 'Add a reminder';
+
+  @override
+  String get medName => 'Medicine';
+
+  @override
+  String get medDose => 'Dose';
+
+  @override
+  String get medDosePlaceholder => '1 tablet after food';
+
+  @override
+  String get medTimes => 'Times';
+
+  @override
+  String get medAddTime => 'Add a time';
+
+  @override
+  String medRemoveTime(String time) {
+    return 'Remove $time';
+  }
+
+  @override
+  String get medUntil => 'Until (optional)';
+
+  @override
+  String get medSave => 'Save';
+
+  @override
+  String get medPause => 'Pause';
+
+  @override
+  String get medResume => 'Resume';
+
+  @override
+  String get medDelete => 'Delete';
+
+  @override
+  String get medFromRx => 'From your prescription';
+
+  @override
+  String medEnds(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get medPrices => 'Medicine prices and alternatives';
+
+  @override
+  String get medSearch => 'Medicine name in Arabic or English';
+
+  @override
+  String get medNoResults => 'No medicine found with this name.';
+
+  @override
+  String medPrice(String price) {
+    return '$price EGP';
+  }
+
+  @override
+  String get medNoPrice => 'Price not known';
+
+  @override
+  String get medOffMarket => 'Not on the market';
+
+  @override
+  String get medNeedsRx => 'Prescription only';
+
+  @override
+  String get medAlternatives => 'Show alternatives';
+
+  @override
+  String get medNoAlternatives =>
+      'No product with the same ingredient, strength and form.';
+
+  @override
+  String medPriceNote(String date) {
+    return 'Official prices as of $date. The price printed on the pack is the one that counts.';
+  }
+
+  @override
+  String get medSwapNote =>
+      'Alternatives have the same active ingredient, strength and form. Ask your pharmacist before changing.';
+
+  @override
+  String get apptCancelTitle => 'Cancel this appointment?';
+
+  @override
+  String get errApptSlotTaken =>
+      'Someone else just booked this time. Choose another one.';
+
+  @override
+  String get errApptPatientConflict =>
+      'You already have an appointment at this time.';
+
+  @override
+  String get errApptNotAvailable =>
+      'This time cannot be booked. Choose another one.';
+
+  @override
+  String get errApptLimitReached =>
+      'You already have 5 upcoming appointments. Cancel one to book another.';
+
+  @override
+  String get errApptStateInvalid =>
+      'This is not possible at this stage of the appointment.';
+
+  @override
+  String get aiDataTitle => 'AI and my data';
+
+  @override
+  String get aiDataHint =>
+      'If you agreed to the AI assistant or the smart scanner, your questions, prescriptions and photos may go to an outside AI service. Stop this at any time. Safety checks and emergency advice keep working.';
+
+  @override
+  String get aiDataStop => 'Stop sending my data to AI';
+
+  @override
+  String get aiDataStopped =>
+      'Done. Nothing more is sent unless you agree again.';
+
+  @override
+  String get allergyAdd => 'Add an allergy';
+
+  @override
+  String get allergyName => 'Allergic to what?';
+
+  @override
+  String get allergyPlaceholder => 'For example: penicillin, peanuts';
+
+  @override
+  String get allergySeverity => 'How serious';
+
+  @override
+  String get allergyReaction => 'What happens? (optional)';
 }
