@@ -12,6 +12,7 @@ import {
   Moon,
   Pill,
   ScanLine,
+  Server,
   ShieldAlert,
   ShieldCheck,
   Sun,
@@ -26,6 +27,7 @@ import { useThemeMode } from '@/components/providers/AppProviders';
 import { IdleLock } from '@/components/shell/IdleLock';
 import { LogoMark } from '@/components/brand/Logo';
 import { OfflineRibbon } from '@/components/common/OfflineRibbon';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { signOutFirebaseBrowser } from '@/lib/firebase/client';
 import { useRxBuilderStore } from '@/stores/rx-builder.store';
 
@@ -144,6 +146,7 @@ export function AppShell({
               { href: `${prefix}/admin/audit`, label: tNavAdm('audit'), icon: <FileText className="h-4 w-4" /> },
               { href: `${prefix}/admin/emergency-review`, label: tNavAdm('emergencyReview'), icon: <ShieldAlert className="h-4 w-4" /> },
               { href: `${prefix}/admin/security-flags`, label: tNavAdm('securityFlags'), icon: <ShieldCheck className="h-4 w-4" /> },
+              { href: `${prefix}/admin/system`, label: tNavAdm('system'), icon: <Server className="h-4 w-4" /> },
             ];
 
   // Longest matching nav href wins, so /doctor/patients/123 highlights "Patients", not "Dashboard".
@@ -209,6 +212,7 @@ export function AppShell({
             </div>
 
             <div className="flex items-center gap-2">
+              <NotificationBell />
               <div className="flex items-center rounded-xl border border-border bg-muted p-1">
                 <button
                   type="button"
@@ -310,7 +314,7 @@ export function AppShell({
             aria-label={portal}
             className="no-print sh-glass fixed inset-x-3 bottom-3 z-40 flex items-stretch gap-1 overflow-x-auto rounded-2xl p-1 shadow-xl [scrollbar-width:none] md:hidden"
           >
-            {/* Every destination stays reachable (the admin portal has six); the strip scrolls instead of dropping items. */}
+            {/* Every destination stays reachable (the admin portal has seven); the strip scrolls instead of dropping items. */}
             {navItems.map((item) => {
               const active = currentNav?.href === item.href;
               return (

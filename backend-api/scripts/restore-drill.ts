@@ -1,7 +1,8 @@
 /* eslint-disable no-console */
 /**
  * Disaster drill on the local emulators: back up, delete EVERYTHING, restore, compare every record.
- * It refuses to run without the emulators, because it really deletes the whole database.
+ * It refuses to run without the emulators, because it really deletes the whole database. Accounts come back
+ * without passwords (as in a real restore), so empty the emulators and seed again before signing in.
  *
  *   npx tsx scripts/restore-drill.ts      # needs a seeded emulator, see AGENTS.md
  */

@@ -109,6 +109,7 @@ export async function signOutFirebaseBrowser(): Promise<void> {
     await fbSignOut(auth).catch(() => undefined);
   }
   await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => undefined);
+  await import('@/lib/notifications/push').then((m) => m.unlinkPush()).catch(() => undefined);
   try {
     window.sessionStorage.clear();
   } catch {
