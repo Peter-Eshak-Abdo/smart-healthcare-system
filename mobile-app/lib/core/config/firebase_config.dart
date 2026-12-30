@@ -139,6 +139,19 @@ class FirebaseConfig {
     );
   }
 
+  /// Emails a reset link. An unknown address is not reported, so nobody can test who has an account.
+  static Future<void> sendPasswordReset(String email) async {
+    await initializeSafely();
+    if (!_initialized && Firebase.apps.isEmpty) {
+      throw FirebaseAuthException(code: 'not-configured');
+    }
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'user-not-found') rethrow;
+    }
+  }
+
   static Future<void> signOut() async {
     if (!_initialized && Firebase.apps.isEmpty) return;
     try {

@@ -9,6 +9,7 @@ import 'core/providers/app_providers.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/sh_surfaces.dart';
 import 'features/auth/presentation/account_status_screen.dart';
+import 'features/auth/presentation/forgot_password_screen.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/register_screen.dart';
 import 'features/common/legal_screen.dart';
@@ -37,6 +38,7 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
       const Set<String> publicPaths = <String>{
         '/login',
         '/register',
+        '/forgot-password',
         '/card',
         '/terms',
         '/privacy',
@@ -68,6 +70,11 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
         path: '/register',
         builder: (BuildContext context, GoRouterState state) =>
             const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (BuildContext context, GoRouterState state) =>
+            ForgotPasswordScreen(initialEmail: state.extra as String? ?? ''),
       ),
       GoRoute(
         path: '/pending',

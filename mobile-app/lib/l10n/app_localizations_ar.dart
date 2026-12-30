@@ -229,6 +229,29 @@ class AppLocalizationsAr extends AppLocalizations {
       'ماسح QR المباشر مش متاح على النظام ده. اكتب كود الروشتة SH1. يدوي تحت.';
 
   @override
+  String get authForgotPassword => 'نسيت كلمة السر؟';
+
+  @override
+  String get authResetTitle => 'استرجاع كلمة السر';
+
+  @override
+  String get authResetBody =>
+      'اكتب بريدك الإلكتروني وهنبعتلك لينك تعمل بيه كلمة سر جديدة.';
+
+  @override
+  String get authResetSend => 'ابعت اللينك';
+
+  @override
+  String get authResetSent =>
+      'لو البريد ده مسجّل عندنا، هيوصلك لينك خلال دقايق. بص كمان في الرسائل غير المرغوبة (Spam).';
+
+  @override
+  String get authResetAgain => 'ابعت تاني';
+
+  @override
+  String get authBackToLogin => 'العودة لتسجيل الدخول';
+
+  @override
   String get authNoAccount => 'معندكش حساب؟';
 
   @override

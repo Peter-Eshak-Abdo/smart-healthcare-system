@@ -16,13 +16,13 @@ import { RxSeal } from '@/components/three/RxSeal';
 import { apiFetch } from '@/lib/api/client';
 import { isApiErrorCode } from '@/lib/api/errors';
 import { fetchRxJwks, verifyPickupTokenSignatureLocally } from '@/lib/crypto/jwks';
-import { API_BASE_URL } from '@/lib/env';
+import { BROWSER_API_BASE } from '@/lib/env';
 
 type VerifySuccess = z.infer<typeof VerifyPrescriptionResponseSchema>;
 type VerifySmsPending = z.infer<typeof VerifySmsPendingResponseSchema>;
 type VerifyResponse = VerifySuccess | VerifySmsPending;
 
-const API_BASE = API_BASE_URL;
+const API_BASE = BROWSER_API_BASE;
 
 export default function PharmacyVerifyPage() {
   const locale = useLocale() as 'ar' | 'en';

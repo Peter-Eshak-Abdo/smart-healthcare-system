@@ -230,6 +230,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Live QR camera scanner is unavailable on this platform. Enter the SH1. token manually below.';
 
   @override
+  String get authForgotPassword => 'Forgot your password?';
+
+  @override
+  String get authResetTitle => 'Reset your password';
+
+  @override
+  String get authResetBody =>
+      'Enter your email address and we will send you a link to choose a new password.';
+
+  @override
+  String get authResetSend => 'Send the link';
+
+  @override
+  String get authResetSent =>
+      'If this address has an account, a link will arrive within a few minutes. Check your spam folder too.';
+
+  @override
+  String get authResetAgain => 'Send again';
+
+  @override
+  String get authBackToLogin => 'Back to sign in';
+
+  @override
   String get authNoAccount => 'Don\'t have an account?';
 
   @override

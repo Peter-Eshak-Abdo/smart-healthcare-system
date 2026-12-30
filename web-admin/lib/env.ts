@@ -23,6 +23,12 @@ function cleanUrl(raw: string | undefined, fallback: string): string {
 }
 
 export const API_BASE_URL = cleanUrl(process.env.NEXT_PUBLIC_API_BASE_URL, 'http://localhost:4000');
+/**
+ * Where the browser sends API calls: this site's own address, which `next.config.ts` forwards to
+ * API_BASE_URL. Some networks (seen in Egypt) drop every connection to *.onrender.com, which made
+ * sign-in fail for everyone on them; the site itself is always reachable. It also needs no CORS.
+ */
+export const BROWSER_API_BASE = '';
 export const APP_VERSION = cleanEnv(process.env.NEXT_PUBLIC_APP_VERSION) || '1.0.0';
 export const AUTH_EMULATOR_HOST = cleanEnv(process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST);
 

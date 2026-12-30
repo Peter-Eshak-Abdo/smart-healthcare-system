@@ -173,7 +173,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               prefixIcon: const Icon(Icons.lock_outline, size: 20),
             ),
           ),
-          const SizedBox(height: 20),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              key: const Key('go-forgot'),
+              onPressed: _loading
+                  ? null
+                  : () => context.push('/forgot-password', extra: _emailCtrl.text.trim()),
+              child: Text(l10n.authForgotPassword),
+            ),
+          ),
+          const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: _loading ? null : _signIn,
             icon: _loading

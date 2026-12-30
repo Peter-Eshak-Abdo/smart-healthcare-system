@@ -391,6 +391,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true, // long labels shrink instead of overflowing on small phones
                     initialValue: _sex,
                     decoration: InputDecoration(labelText: l10n.authSex),
                     items: <DropdownMenuItem<String>>[
@@ -409,6 +410,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   const SizedBox(height: 12),
                   if (!_isStaff)
                     DropdownButtonFormField<String>(
+                      isExpanded: true, // long labels shrink instead of overflowing on small phones
                       initialValue: _bloodType,
                       decoration: InputDecoration(
                         labelText: l10n.authBloodType,
@@ -439,6 +441,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String?>(
+                      isExpanded: true, // long labels shrink instead of overflowing on small phones
                       initialValue: _specialty,
                       decoration: InputDecoration(
                         labelText: l10n.authSpecialty,
@@ -459,50 +462,60 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ],
                   const SizedBox(height: 8),
-                  CheckboxListTile(
-                    key: const Key('reg-terms'),
-                    contentPadding: EdgeInsetsDirectional.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: _acceptTerms,
-                    onChanged: (bool? v) =>
-                        setState(() => _acceptTerms = v ?? false),
-                    title: Text.rich(
-                      key: const Key('reg-terms-links'),
-                      TextSpan(
-                        children: <InlineSpan>[
-                          TextSpan(text: '${l10n.legalAcceptPrefix} '),
-                          TextSpan(
-                            text: l10n.legalReadTerms,
-                            style: TextStyle(
-                              color: colors.primary,
-                              fontWeight: FontWeight.w700,
+                  // Its own Material, so the tap ripple is painted above the glass card.
+                  Material(
+                    type: MaterialType.transparency,
+                    child: CheckboxListTile(
+                      key: const Key('reg-terms'),
+                      contentPadding: EdgeInsetsDirectional.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _acceptTerms,
+                      onChanged: (bool? v) =>
+                          setState(() => _acceptTerms = v ?? false),
+                      title: Text.rich(
+                        key: const Key('reg-terms-links'),
+                        TextSpan(
+                          children: <InlineSpan>[
+                            TextSpan(text: '${l10n.legalAcceptPrefix} '),
+                            TextSpan(
+                              text: l10n.legalReadTerms,
+                              style: TextStyle(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              recognizer: _termsTap,
                             ),
-                            recognizer: _termsTap,
-                          ),
-                          TextSpan(text: ' ${l10n.legalAnd} '),
-                          TextSpan(
-                            text: l10n.legalReadPrivacy,
-                            style: TextStyle(
-                              color: colors.primary,
-                              fontWeight: FontWeight.w700,
+                            TextSpan(text: ' ${l10n.legalAnd} '),
+                            TextSpan(
+                              text: l10n.legalReadPrivacy,
+                              style: TextStyle(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              recognizer: _privacyTap,
                             ),
-                            recognizer: _privacyTap,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 12),
                   Row(
                     children: <Widget>[
-                      OutlinedButton(
-                        onPressed: _submitting
-                            ? null
-                            : () => setState(() => _step = 0),
-                        child: Text(l10n.authBack),
+                      // Themed buttons ask for infinite width, so every button in a Row must be flexible.
+                      // Without this the whole row fails to lay out and release builds draw nothing.
+                      Expanded(
+                        child: OutlinedButton(
+                          key: const Key('reg-back'),
+                          onPressed: _submitting
+                              ? null
+                              : () => setState(() => _step = 0),
+                          child: Text(l10n.authBack),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
+                        flex: 2,
                         child: FilledButton(
                           key: const Key('reg-submit'),
                           onPressed: _submitting ? null : _submit,

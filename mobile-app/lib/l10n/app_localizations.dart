@@ -518,6 +518,48 @@ abstract class AppLocalizations {
   /// **'ماسح QR المباشر مش متاح على النظام ده. اكتب كود الروشتة SH1. يدوي تحت.'**
   String get platformScannerUnavailable;
 
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟'**
+  String get authForgotPassword;
+
+  /// No description provided for @authResetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع كلمة السر'**
+  String get authResetTitle;
+
+  /// No description provided for @authResetBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب بريدك الإلكتروني وهنبعتلك لينك تعمل بيه كلمة سر جديدة.'**
+  String get authResetBody;
+
+  /// No description provided for @authResetSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت اللينك'**
+  String get authResetSend;
+
+  /// No description provided for @authResetSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو البريد ده مسجّل عندنا، هيوصلك لينك خلال دقايق. بص كمان في الرسائل غير المرغوبة (Spam).'**
+  String get authResetSent;
+
+  /// No description provided for @authResetAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت تاني'**
+  String get authResetAgain;
+
+  /// No description provided for @authBackToLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة لتسجيل الدخول'**
+  String get authBackToLogin;
+
   /// No description provided for @authNoAccount.
   ///
   /// In ar, this message translates to:

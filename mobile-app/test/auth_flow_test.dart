@@ -106,6 +106,25 @@ void main() {
     expect(find.text('اكتب رقم موبايل صحيح، مثلاً 01001234567'), findsOneWidget);
   });
 
+  testWidgets('password reset opens with the typed email and checks it', (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: SmartHealthApp()));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('login-email')), 'not-an-email');
+    await tester.ensureVisible(find.byKey(const Key('go-forgot')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('go-forgot')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('استرجاع كلمة السر'), findsOneWidget);
+    expect(find.text('not-an-email'), findsWidgets);
+    await tester.ensureVisible(find.byKey(const Key('reset-send')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('reset-send')));
+    await tester.pumpAndSettle();
+    expect(find.text('اكتب بريد إلكتروني صحيح'), findsOneWidget);
+    expect(find.byKey(const Key('reset-sent')), findsNothing);
+  });
+
   testWidgets('signed-out user cannot open the patient portal', (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: SmartHealthApp()));
     await tester.pumpAndSettle();

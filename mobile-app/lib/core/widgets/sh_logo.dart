@@ -57,20 +57,22 @@ class ShLogo extends StatelessWidget {
         ShLogoMark(variant: variant, size: size),
         if (!compact) ...<Widget>[
           const SizedBox(width: 12),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                variant == ShLogoVariant.emergency ? '$name ER' : name,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Text(
-                sub,
-                textDirection: TextDirection.ltr,
-                style: TextStyle(fontSize: 12, color: colors.mutedForeground),
-              ),
-            ],
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  variant == ShLogoVariant.emergency ? '$name ER' : name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text(
+                  sub,
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(fontSize: 12, color: colors.mutedForeground),
+                ),
+              ],
+            ),
           ),
         ],
       ],
