@@ -55,7 +55,7 @@ function rx(...parts: string[]): RegExp {
 const NEAR = '(?:\\s+\\S+){0,3}\\s+';
 const W = '[\\p{L}]*';
 
-const PAIN_AR = `(?:وجع|الم|واجع${W}|بيوجع${W}|بتوجع${W}|موجوع${W}|بيالم${W}|ضغط|كتمه|كاتم${W}|طابق${W}|عصره|تقل|نغز${W}|حرقان|سكاكين)`;
+const PAIN_AR = `(?:وجع|الم|واجع${W}|بيوجع${W}|بتوجع${W}|موجوع${W}|بيالم${W}|ضغط|كتمه|كاتم${W}|طابق${W}|عصره|تقل|نغز${W}|حرقان|سكاكين|بيتقطع|بتتقطع|بيتعصر)`;
 const CHEST_AR = `(?:ال)?(?:صدر|صدري|صدره|صدرها|صدرك|قلبي|قلبه|قلبها)`;
 const CHEST_PAIN = rx(
   `${PAIN_AR}${NEAR}${CHEST_AR}`,
@@ -65,11 +65,19 @@ const CHEST_PAIN = rx(
   'chest(?:\\s+\\S+){0,2}\\s+(?:pain|pressure|tightness|hurts?|hurting|aches?|heavy)',
   '(?:pain|pressure|tightness|ache|aching)\\s+(?:in|on|across)\\s+(?:my|the|his|her)?\\s*chest',
   'crushing chest',
+  '(?:clutching|holding|grabbing) (?:my|his|her|the) chest',
+  'chest\\s+(?:\\S+\\s+)?(?:feels?|is)\\s+(?:\\S+\\s+)?(?:tight|heavy)',
+  // "حد قاعد على صدري": the classic way to describe pressure.
+  `(?:قاعد|قاعده|واقف|تقيل|حجر|جبل)\\s+علي\\s+${CHEST_AR}`,
 );
 const SEVERE = rx(
   'شديد', 'شديده', 'جامد', 'جامده', 'اوي', 'قوي', 'قويه', 'رهيب', 'رهيبه', 'فظيع', 'فظيعه', 'بموت', 'هموت', 'بيموت', 'مش قادر', 'مش قادره', 'فجاه', 'مفاجي',
   'severe', 'severely', 'crushing', 'terrible', 'unbearable', 'worst', 'intense', 'sudden', 'suddenly', 'really bad', 'so bad',
 );
+/** The person names the emergency instead of describing it. An old event ("من سنتين") does not count. */
+const OLD = '(?!\\s+(?:من|قبل|زمان|قديم|قديمه|years|last|in 20))';
+const HAS_IT = '(?:عندي|عنده|عندها|جالي|جاله|جالها|جاتلي|جاتله|جاتلها|جالو|جتله|جتلي|جتلها)';
+
 const HEART_SIGNS = rx(
   `عرق${W}`, `بعرق${W}`, `دراع${W}`, `كتف${W}`, 'فكي', 'فك', 'فكه', 'نهجان', `بنهج${W}`, `نفس`, 'نفسي', 'تنفس', `تنميل${W}`, `دوخ${W}`, 'دايخ', 'ترجيع', `برجع${W}`, 'غثيان',
   'sweat', 'sweats', 'sweating', 'sweaty', 'arm', 'jaw', 'shoulder', 'breath', 'breathless', 'breathing', 'nausea', 'dizzy', 'fainting',
@@ -96,9 +104,9 @@ const RULES: RedFlagRule[] = [
     crisis: true,
     all: [
       rx(
-        `(?:ه|ها|ب|ا)?نتحر`, 'الانتحار', 'انتحار', 'اقتل نفسي', 'هقتل نفسي', 'اموت نفسي', 'هموت نفسي', 'ازاي اموت', 'اخلص من حياتي', 'انهي حياتي',
+        `(?:ه|ها|ب|ا)?نتحر`, 'الانتحار', 'انتحار', 'اقتل نفسي', 'هقتل نفسي', 'اموت نفسي', 'هموت نفسي', 'ازاي اموت', 'اخلص من حياتي', `مش\\s+(?:طايق|طايقه)\\s+(?:حياتي|الدنيا|العيشه)`, `حياتي(?:\\s+\\S+){0,2}\\s+اخلص\\s+منها`, 'انهي حياتي',
         `(?<!مش\\s)(?<!ما\\s)(?:عايز|عايزه|عاوز|عاوزه|نفسي)\\s+${DEATH_AR}`, `مش\\s+(?:عايز|عايزه|عاوز|عاوزه)\\s+اعيش`, 'مبقاش عندي سبب اعيش',
-        '(?:اوذي|اذي|اجرح|بجرح|باذي|ايذاء)\\s+نفسي',
+        '(?:اوذي|ا?اذي|اجرح|بجرح|باذي|ايذاء)\\s+نفسي',
         'kill(?:ing)? myself', 'suicide', 'suicidal', 'end(?:ing)? my life', '(?<!dont )want to die', 'dont want to live', '(?:hurt|harm)(?:ing)? myself', 'self harm', 'no reason to live',
       ),
     ],
@@ -117,15 +125,29 @@ const RULES: RedFlagRule[] = [
       'EMERGENCY: Severe chest pain, or chest pain with sweating, breathlessness or arm/jaw pain, can be a heart attack. Call 123 now or go to the nearest ER. Do not drive yourself.',
   },
   {
+    id: 'RF-CARDIAC-02',
+    level: 'emergency',
+    specialtyCode: 'emergency_medicine',
+    all: [
+      rx(
+        `(?:ازمه|ذبحه|سكته)\\s+(?:قلبيه|صدريه)${OLD}`, `${HAS_IT}\\s+(?:جلطه|ازمه)${OLD}`, `جلطه\\s+(?:في\\s+|ف\\s+)?(?:ال)?قلب${OLD}`,
+        `(?:having|had|has|have) (?:a |an )?heart attack${OLD}`, '^heart attack$', 'cardiac arrest', 'قلبه\\s+وقف', 'قلبها\\s+وقف',
+      ),
+    ],
+    replyAr: `تنبيه طوارئ: لو فيه شك في جلطة أو أزمة قلبية، كل دقيقة بتفرق. ${EMERGENCY_123_AR} متسوقش بنفسك، وخلّي المريض مرتاح ومعاه حد.`,
+    replyEn:
+      'EMERGENCY: If this may be a heart attack or a clot, every minute counts. Call 123 now. Do not drive yourself, keep the person resting and do not leave them alone.',
+  },
+  {
     id: 'RF-STROKE-01',
     level: 'emergency',
     specialtyCode: 'emergency_medicine',
     all: [
       rx(
         `(?:وش|وشي|وشه|وشها|بقي|بقه|بقها|فمه|فمها)\\s+(?:\\S+\\s+)?(?:مايل|مايله|معوج|اتعوج|مال|واقع)`,
-        `${CANT_AR}\\s+(?:اتكلم|يتكلم|تتكلم|احرك|يحرك|تحرك)${W}`,
+        `${CANT_AR}\\s+(?:اتكلم|يتكلم|تتكلم|انطق|ينطق|تنطق|احرك|يحرك|تحرك)${W}`,
         '(?:كلامي|كلامه|كلامها|لساني|لسانه|لسانها)\\s+(?:بقي\\s+)?(?:تقيل|مش مفهوم|ملخبط)',
-        '(?:ضعف|تنميل|خدر)\\s+(?:\\S+\\s+)?(?:مفاجي|فجاه)', '(?:نص|نصف)\\s+(?:جسمي|جسمه|جسمها|الجسم|وشي)', 'جلطه\\s+(?:في\\s+)?(?:ال)?(?:مخ|دماغ|دماغيه)',
+        '(?:ضعف|تنميل|خدر)\\s+(?:\\S+\\s+)?(?:مفاجي|فجاه)', '(?:نص|نصف)\\s+(?:جسمي|جسمه|جسمها|الجسم|وشي)', 'جلطه\\s+(?:في\\s+)?(?:ال)?(?:مخ|دماغ|دماغيه)', `شلل\\s+(?:\\S+\\s+)?(?:نصفي|مفاجي|فجاه)`,
         'face (?:is )?(?:droop|drooping|drooped)', 'droop(?:y|ing) face', 'facial droop', 'slurr(?:ed|ing)(?: \\S+)? speech', 'speech is slurred',
         '(?:cant|cannot|unable to) (?:speak|talk|move)', 'sudden (?:weakness|numbness)', '(?:one|left|right) side of (?:my|his|her|the) (?:body|face)', 'stroke',
       ),
@@ -140,6 +162,8 @@ const RULES: RedFlagRule[] = [
     all: [
       rx(
         `${CANT_AR}\\s+(?:اتنفس|يتنفس|تتنفس|اخد\\s+نفس${W}|ياخد\\s+نفس${W}|تاخد\\s+نفس${W}|اخد\\s+(?:ال)?نفس|يخد\\s+نفس${W})`,
+        '(?:مش|بطل|بطلت|وقف|وقفت|مبقاش|مبقتش)\\s+(?:بيتنفس|بتتنفس|بيعرف\\s+يتنفس|يتنفس|تتنفس|تنفس)', 'مبيتنفسش', 'مبتتنفسش', 'مابيتنفسش', 'مفيش\\s+نفس',
+        `(?:بنهج|بينهج|بتنهج|نهجان)\\s+(?:\\S+\\s+){0,3}?(?:قاعد|قاعده|نايم|نايمه)`, '(?:بيشرق|بتشرق|شرق|شرقان|زور)\\s+(?:\\S+\\s+){0,2}?(?:مش|ازرق|زرق)',
         'بتخنق', 'بيتخنق', 'بتتخنق', 'اتخنق', '(?:شفايف|شفايفي|شفايفه|شفايفها|وشه|وشها)\\s+(?:\\S+\\s+)?(?:زرقا|ازرق|زرق|بتزرق)', '(?:نفسه|نفسها|نفسي)\\s+(?:\\S+\\s+)?(?:وقف|بيقف|مقطوع|بيقطع)',
         '(?:ضيق|صعوبه)\\s+(?:في\\s+)?(?:ال)?تنفس\\s+(?:شديد|شديده|جامد|رهيب)',
         '(?:cant|cannot|can not|unable to|struggling to|hard to|barely) (?:breathe|breath|catch my breath)', '(?:severe|extreme) (?:shortness of breath|difficulty breathing|trouble breathing)',
@@ -158,8 +182,11 @@ const RULES: RedFlagRule[] = [
         `(?:زور|زوري|زوره|زورها|لسان|لساني|لسانه|لسانها|شفايف|شفايفي|شفايفه|وش|وشي|وشه|وشها)\\s+(?:\\S+\\s+)?(?:وارم|وارمه|ورم|ورمت|بيورم|اتنفخ|منفوخ)`,
         `(?:ورم|تورم)\\s+(?:في\\s+)?(?:ال)?(?:زور|لسان|شفايف|وش|حلق)${W}`, 'حساسيه\\s+(?:شديده|جامده|مفرطه)', 'صدمه\\s+(?:حساسيه|تحسسيه)',
         '(?:throat|tongue|lips?|face) (?:is |are )?(?:swelling|swollen|swelled)', '(?:swelling|swollen) (?:of |in )?(?:my |the |his |her )?(?:throat|tongue|lips?|face)', 'anaphyla(?:xis|ctic)', 'severe allerg(?:y|ic reaction)',
+        '(?:زوري|زوره|زورها|حلقي|حلقه)\\s+(?:بيقفل|بيقفل\\s+عليا|قفل|اتقفل|بيضيق)', 'throat (?:is |feels like it is )?(?:closing|tightening)',
       ),
-      rx('[اتي]?تنفس', 'نفس', 'نفسي', 'نفسه', 'نفسها', 'طفح', 'ارتكاريا', `هرش${W}`, 'صدمه', 'breath', 'breathe', 'breathing', 'rash', 'hives', 'anaphyla(?:xis|ctic)', 'dizzy'),
+      rx('[اتي]?تنفس', 'نفس', 'نفسي', 'نفسه', 'نفسها', 'طفح', 'ارتكاريا', `هرش${W}`, 'صدمه', 'breath', 'breathe', 'breathing', 'rash', 'hives', 'anaphyla(?:xis|ctic)', 'dizzy',
+        // What set it off is as telling as the rash.
+        'حساسيه', `(?:بعد|من)\\s+(?:\\S+\\s+)?(?:حقنه|دوا|الدوا|اكل|اكله|كلت|كل|اكلت|لدغه|قرصه|بنسلين|مضاد)`, 'after (?:\\S+ ){0,2}(?:eating|injection|shot|sting|nuts?|peanuts?|penicillin|antibiotics?)', 'allerg(?:y|ic)', 'closing'),
     ],
     replyAr: `تنبيه طوارئ: تورم الوش أو اللسان أو الزور مع ضيق نفس أو طفح علامة صدمة تحسسية. ${EMERGENCY_123_AR} لو معاك حقنة أدرينالين موصوفة استخدمها.`,
     replyEn: 'EMERGENCY: Swelling of the face, tongue or throat with breathing trouble or a rash can be anaphylaxis. Call 123 now. Use a prescribed adrenaline pen if you have one.',
@@ -170,7 +197,7 @@ const RULES: RedFlagRule[] = [
     specialtyCode: 'emergency_medicine',
     all: [
       rx(
-        'نزيف\\s+(?:\\S+\\s+)?(?:شديد|جامد|كتير|رهيب|مش\\s+بيقف|مبيقفش|مش\\s+راضي\\s+يقف)', '(?:دم|الدم)\\s+(?:مش\\s+(?:بيقف|راضي\\s+يقف)|مبيقفش)', `(?:بنزف|بينزف|بتنزف|ينزف)`,
+        'نزيف\\s+(?:\\S+\\s+)?(?:شديد|جامد|كتير|رهيب|مش\\s+بيقف|مبيقفش|مش\\s+راضي\\s+يقف)', '(?:دم|الدم)\\s+(?:مش\\s+(?:بيقف|راضي\\s+يقف)|مبيقفش)', '(?:ال)?دم\\s+كتير\\s+(?:من|نازل|بينزل)', '(?:براز|برازي|برازه|برازها)\\s+(?:\\S+\\s+)?(?:اسود|فيه\\s+دم\\s+كتير)', '(?:black|tarry) (?:tarry )?stools?', `(?:بنزف|بينزف|بتنزف|ينزف)`,
         `(?:برجع|بيرجع|بترجع|رجعت|رجع|ترجيع|بكح|بيكح|بتكح|بستفرغ|بيستفرغ)\\s+(?:\\S+\\s+)?دم`,
         '(?:heavy|severe|uncontrolled) bleeding', 'bleeding (?:heavily|a lot)', '(?:wont|doesnt|cant|will not) stop (?:the )?bleeding', 'bleeding (?:wont|doesnt|will not) stop', '(?:vomiting|throwing up|coughing up|coughing) blood', 'blood in (?:my )?vomit',
       ),
@@ -214,7 +241,7 @@ const RULES: RedFlagRule[] = [
       rx('حامل', 'حمل', 'حملي', 'pregnant', 'pregnancy'),
       rx(
         'نزيف', 'بنزف', `(?:نزل|نازل|بينزل|نزول)\\s+(?:\\S+\\s+)?دم`, 'دم\\s+(?:نازل|بينزل)', `${PAIN_AR}\\s+(?:\\S+\\s+){0,3}?(?:شديد|شديده|جامد|رهيب|اوي)`, 'مغص\\s+(?:شديد|جامد)', `(?:مش|مبقاش)\\s+(?:بيتحرك|حاسه\\s+بحركه${W})`, 'صداع\\s+(?:شديد|جامد)', `زغلل${W}`, 'نزلت\\s+(?:ال)?ميه',
-        'bleeding', 'severe (?:\\S+ )?(?:pain|cramps|headache)', '(?:baby|it) (?:is )?(?:not|stopped) moving', 'blurred vision', 'waters? broke',
+        'bleeding', 'severe (?:\\S+ )?(?:pain|cramps|headache)', '(?:baby|it) (?:is )?(?:not|stopped) moving', 'blurred vision', 'waters? broke', '(?:ال)?(?:ميه|مايه)\\s+(?:نزلت|نزلت\\s+عليا|اتفجرت)', `زغلل${W}`,
       ),
     ],
     replyAr: 'تنبيه طوارئ: النزيف أو الألم الشديد أو قلة حركة الجنين أثناء الحمل محتاج كشف فوري. روحي أقرب طوارئ نسا وتوليد أو اتصلي بـ 123.',
@@ -233,6 +260,64 @@ const RULES: RedFlagRule[] = [
     ],
     replyAr: `تنبيه طوارئ: السخونية أو الخمول أو رفض الرضاعة عند الرضيع محتاجة كشف فوري. ${EMERGENCY_123_AR}`,
     replyEn: 'EMERGENCY: Fever, floppiness or refusing feeds in a young baby needs to be seen right away. Go to the nearest ER or call 123.',
+  },
+  {
+    id: 'RF-TRAUMA-01',
+    level: 'emergency',
+    specialtyCode: 'emergency_medicine',
+    all: [
+      rx(
+        '(?:اتكهرب|اتكهربت|بيتكهرب|كهربا\\s+مسكت|صعقه\\s+كهربا|صعق\\s+كهرباي)', `(?:عمل|عملت|عملنا|في|ف)\\s+حادث(?:ه|ت)?(?:\\s+(?:عربيه|موتوسيكل|طريق|سير))?${OLD}`,
+        `حادثه?\\s+(?:عربيه|موتوسيكل|طريق|سير)${OLD}`, 'عربيه\\s+خبطت', 'خبطته\\s+عربيه', 'خبطتها\\s+عربيه', '(?:العضم|عضم|العظم|عظم)\\s+(?:باين|طالع|بارز)', 'كسر\\s+مفتوح',
+        '(?:وقع|وقعت|سقط|سقطت)\\s+من\\s+(?:الدور|دور|البلكونه|بلكونه|السطح|سطح|السلم|ارتفاع)', '(?:اتطعن|اتطعنت|طعنه|طلق\\s+ناري|رصاصه|اتضرب\\s+بالنار)', '(?:صباعه|ايده|رجله|صباعي|ايدي|رجلي)\\s+اتقطع(?:ت)?',
+        `(?:حرق|حروق)\\s+(?:\\S+\\s+)?(?:كبير|كبيره|شديد|شديده|جامد|جامده|درجه\\s+(?:تانيه|تالته|ثانيه|ثالثه))`, '(?:حرق|حروق)\\s+(?:\\S+\\s+)?(?:في|ف)\\s+(?:وش|الوش|وشي|وشه|وشها)', '(?:اتحرق|اتحرقت|ولع|ولعت)\\s+(?:\\S+\\s+)?(?:بالنار|بميه\\s+(?:سخنه|مغليه)|بزيت)', 'بيغرق', 'غرق', 'غرقت',
+        'electrocuted', 'electric shock', `(?:car|road|motorbike|motorcycle|traffic) (?:accident|crash)${OLD}`, 'hit by a (?:car|bus|truck|motorbike)', '(?:severe|bad|large|deep|third degree|chemical) burns?', 'open fracture', 'bone (?:is )?(?:sticking out|showing|visible)',
+        'stabbed', '(?:was|been|got) shot(?! of)', 'gunshot', 'fell from (?:a |the )?(?:\\S+ )?(?:height|balcony|roof|floor|ladder|window)', 'drown(?:ed|ing)', 'severed',
+      ),
+    ],
+    replyAr: `تنبيه طوارئ: الإصابات دي محتاجة إسعاف فوراً. ${EMERGENCY_123_AR} متحركش المصاب إلا لو المكان خطر، وافصل الكهربا قبل ما تلمسه، والحرق عليه ميه جارية ٢٠ دقيقة من غير تلج ولا معجون.`,
+    replyEn:
+      'EMERGENCY: This kind of injury needs an ambulance. Call 123 now. Do not move the person unless the place is dangerous, cut the power before touching them, and cool a burn under running water for 20 minutes, never with ice.',
+  },
+  {
+    id: 'RF-BITE-01',
+    level: 'emergency',
+    specialtyCode: 'emergency_medicine',
+    all: [
+      rx(
+        '(?:لدغه|لدغني|لدغته|لدغها|لدغتني|قرصه|قرصني|قرصته|قرصتني|عضه|عضني|عضته|لسعه|لسعني|لسعته)\\s+(?:\\S+\\s+)?(?:تعبان|التعبان|ثعبان|حيه|كوبرا|عقرب|عقربه|العقرب)',
+        `(?:تعبان|ثعبان|عقرب|عقربه|كوبرا)\\s+(?:لدغ|قرص|عض|لسع)${W}`,
+        '(?:snake|scorpion|cobra|viper) (?:bite|bit|sting|stung)', '(?:bitten|stung|bit) by (?:a |the )?(?:snake|scorpion|cobra|viper)',
+      ),
+    ],
+    replyAr: `تنبيه طوارئ: لدغة التعبان أو العقرب محتاجة مصل بسرعة. ${EMERGENCY_123_AR} خلّي مكان اللدغة ثابت وأوطى من القلب، ومتربطش ومتشقش ومتمصش السم.`,
+    replyEn: 'EMERGENCY: A snake or scorpion bite may need antivenom quickly. Call 123 now. Keep the limb still and below the heart. Do not cut, suck or tie it.',
+  },
+  {
+    id: 'RF-DIABETES-01',
+    level: 'emergency',
+    specialtyCode: 'emergency_medicine',
+    all: [
+      rx('سكر', 'سكري', 'سكره', 'سكرها', 'انسولين', 'sugar', 'glucose', 'insulin', 'diabet(?:es|ic)'),
+      rx(
+        'غيبوبه', `مبرجل${W}`, 'ملخبط', 'ملخبطه', `بيخرف${W}`, `بتخرف${W}`, 'مش\\s+مركز', 'مش\\s+مركزه', 'مش\\s+(?:بيرد|بترد|واعي|واعيه)', `عرق\\s+(?:ساقع|بارد)`, `بيرتعش${W}`, `بيترعش${W}`, `بترتعش${W}`, `بترعش${W}`,
+        'coma', 'confused', 'confusion', 'cold sweat', 'shaking', 'not making sense',
+      ),
+    ],
+    replyAr: `تنبيه طوارئ: سكر عالي أو واطي مع لخبطة أو رعشة أو عرق ساقع خطر. ${EMERGENCY_123_AR} لو المريض واعي والسكر واطي اديله عصير أو سكر، ولو مش واعي متحطش حاجة في بقه.`,
+    replyEn:
+      'EMERGENCY: High or low blood sugar with confusion, shaking or a cold sweat is dangerous. Call 123 now. If the sugar is low and the person is awake, give juice or sugar; if not, put nothing in their mouth.',
+  },
+  {
+    id: 'RF-MENING-01',
+    level: 'emergency',
+    specialtyCode: 'emergency_medicine',
+    all: [
+      rx('(?:رقبتي|رقبته|رقبتها|الرقبه)\\s+(?:\\S+\\s+)?(?:متخشبه|ناشفه|متيبسه|مش\\s+بتتحرك)', 'تيبس\\s+(?:في\\s+)?(?:ال)?رقبه', 'stiff neck', 'neck (?:is |feels )?stiff'),
+      rx('سخن', 'سخنه', 'سخونيه', 'سخونه', 'حراره', 'حرارته', 'حرارتها', 'حرارتي', 'طفح', 'fever', 'feverish', 'rash'),
+    ],
+    replyAr: `تنبيه طوارئ: سخونية مع رقبة متخشبة أو طفح ممكن تكون التهاب سحائي. ${EMERGENCY_123_AR}`,
+    replyEn: 'EMERGENCY: Fever with a stiff neck or a rash can be meningitis. Call 123 now or go to the nearest ER.',
   },
   {
     id: 'RF-HEAD-01',
@@ -286,6 +371,10 @@ const RULES: RedFlagRule[] = [
 const NEGATED =
   /(?:^|\s)(?:مفيش|مافيش|مفيهوش|ماعنديش|معنديش|ماعندوش|معندوش|ماعندهاش|بدون|من غير|no|not|without|dont have|doesnt have|havent|never|deny|denies)(?:\s+(?:اي|any|a|the|had|have|and|و|عندي))*\s*$/;
 
+/** "What are the symptoms of a stroke", "how do I protect my son from poisoning": asking, not having. */
+const ASKING =
+  /(?:^|\s)(?:what (?:is|are)(?: \S+){0,2} (?:symptoms|signs|causes) of|how (?:can i|do i|to) (?:prevent|avoid|protect)|(?:ازاي|كيف|عايز|عايزه)\s+(?:احمي|امنع|اتجنب|اقي|اوقي|اعرف\s+(?:اعراض|اسباب|علامات)))(?:\s|$)/u;
+
 /** Splits on punctuation and "but", so "مفيش سخونية بس صدري واجعني" only denies the fever. */
 function clauses(text: string): string[] {
   return normalize(text)
@@ -296,7 +385,7 @@ function clauses(text: string): string[] {
 
 function present(re: RegExp, parts: string[]): boolean {
   return parts.some((part) =>
-    [...part.matchAll(re)].some((m) => !NEGATED.test(part.slice(0, m.index))),
+    [...part.matchAll(re)].some((m) => !NEGATED.test(part.slice(0, m.index)) && !ASKING.test(part.slice(0, m.index))),
   );
 }
 

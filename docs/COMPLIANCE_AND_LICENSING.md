@@ -93,7 +93,7 @@ Without AI consent, the same functions answer from rules on our own server and n
 | Assistant conversations | 90 days | Delete |
 | AI cache | 30 days | Delete |
 | Share codes, one-time codes, sessions | Minutes to days; they stop working by themselves | Delete old rows monthly |
-| Backups | 35 days | Overwritten |
+| Backups | 3 months at most (7 daily, 4 weekly, 3 monthly) | Deleted |
 
 Rules for the team:
 

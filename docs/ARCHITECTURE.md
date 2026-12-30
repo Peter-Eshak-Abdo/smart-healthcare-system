@@ -65,7 +65,7 @@ sign-in only. So every permission, limit and audit entry is in one place.
 
 ## 3. Data
 
-Firestore, 42 collections. Names are in `COLLECTIONS` (`backend-api/src/firebase/firestore-types.ts`), next to the type of each document.
+Firestore, 46 collections. Names are in `COLLECTIONS` (`backend-api/src/firebase/firestore-types.ts`), next to the type of each document.
 
 ```mermaid
 erDiagram
@@ -102,7 +102,9 @@ erDiagram
 | Emergency | `emergency_sessions` `emergency_contacts` |
 | Reference | `drug_reference` `drug_interactions` `icd10_reference` `allergens_reference` `specialties_reference` |
 | AI | `assistant_sessions` `ai_cache` `ai_usage_metrics` |
-| Operations | `system_logs` `audit_meta` `security_flags` `pending_approvals` `idempotency_keys` `outbox_events` `verify_sessions` `dispense_leases` |
+| Messages | `notifications` (90 days) `push_tokens` `outbox_events` |
+| Backups | `backups` `backup_chunks` |
+| Operations | `system_logs` `audit_meta` `security_flags` `pending_approvals` `idempotency_keys` `verify_sessions` `dispense_leases` |
 
 **Where two people could collide**
 
@@ -174,7 +176,9 @@ flowchart TB
 
 - **RAG:** `ai:index` builds embeddings (`gemini-embedding-001`) for the medicine and triage data in `src/ai/datasets`. Search joins BM25 with embeddings and
   works with BM25 alone when there is no key. Nothing is answered from memory when no source is found.
-- **Models:** `llm-router.ts` tries the keys in turn (`GEMINI_API_KEYS`), then the next model, then Groq, then a local answer. Names are settings (`GEMINI_*`, `GROQ_*`).
+- **Models:** `llm-router.ts` tries every key (`GEMINI_API_KEYS`, `ai/key-pool.ts`), then the next model, then Groq, then a local answer. Names are settings (`GEMINI_*`, `GROQ_*`).
+- **Keys:** a per-minute limit rests a key for the time Google asks (or a minute), a used-up day until midnight Pacific time, a refused key for an hour. Any other error is not blamed
+  on the key. Logs and the admin page show a key only as `AIza...XXXX`.
 - **Cost:** local answers first, a cache, short prompts, capped output, and limits per person and day (25 messages, 8 photos, 60 for a doctor, 40 for a pharmacist).
 - **"Agent":** the assistant is a fixed pipeline. The model has no tools and cannot read or change data by itself; this is a deliberate limit.
 
@@ -184,7 +188,7 @@ flowchart TB
 |---|---|
 | Sign-in | Firebase Authentication; authenticator codes for staff (`STAFF_MFA_REQUIRED`); a session epoch ends all sessions at once |
 | Sensitive actions | Passkey (WebAuthn), a device key in the mobile app, or the password again; valid for 5 minutes |
-| Roles | 32 permissions in `security/permissions.ts`. The administrator has no medical one |
+| Roles | 33 permissions in `security/permissions.ts`. The administrator has no medical one |
 | Patient's permission | Each doctor needs a live grant (read, or read and write). Revoking ends all grants of that doctor |
 | Encryption | AES-256-GCM on `*_enc` fields, tied to table, column and row. Keys come from the environment and have ids, so they can be changed |
 | National ID | Encrypted, and found through a keyed hash |
@@ -206,7 +210,33 @@ Who may do what:
 
 Known limits are listed in `HANDOFF.md` section 4.
 
-## 7. Deployment
+## 7. Messages, backups and health
+
+```mermaid
+sequenceDiagram
+  participant H as Route handler
+  participant N as notifications
+  participant O as outbox_events
+  participant W as Outbox worker
+  participant F as Firebase Cloud Messaging
+  participant D as Browser or phone
+  H->>N: Write the inbox entry (same batch as the change)
+  H->>O: Queue the push message
+  W->>O: Claim
+  W->>F: Title, text and data with the page to open
+  F->>D: Open app: toast. Closed app: system notification
+  D->>H: Tap opens the page, the entry is marked as read
+  F-->>W: Dead address: removed
+```
+
+- The inbox is the source of truth. Push only announces it, so a blocked or lost push loses nothing: the bell asks again every 45 seconds.
+- A push address is saved only after sign-in and removed on sign-out and suspension, so the next person on a shared computer sees nothing.
+- Texts live in one list (`integrations/notification-catalog.ts`) in both languages and never hold a name, a medicine or a diagnosis.
+- **Backups** (`backend-api/src/backup`): once a day the API saves every record and account in one compressed file, encrypted with a key derived from `KEK_*`, reads it back
+  and keeps 7 daily, 4 weekly and 3 monthly files. Restoring is a command, never a button: `runbooks/backup-restore.md`.
+- **Health** (`/v1/admin/system-health`): database, Redis, keys, signing, AI keys, push, SMS, queue and backups, on the admin page "System & backups".
+
+## 8. Deployment
 
 | Part | Where | Trigger |
 |---|---|---|
