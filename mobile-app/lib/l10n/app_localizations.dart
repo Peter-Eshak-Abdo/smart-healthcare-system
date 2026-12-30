@@ -2719,6 +2719,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بيحصل إيه؟ (اختياري)'**
   String get allergyReaction;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش إشعارات لسه. رسايل الحجز والروشتات والأمان هتظهر هنا.'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxReadAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم الكل مقروء'**
+  String get inboxReadAll;
+
+  /// No description provided for @inboxOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get inboxOpen;
+
+  /// No description provided for @inboxUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get inboxUnread;
+
+  /// No description provided for @pushOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّي الموبايل ينبّهك حتى والتطبيق مقفول. الرسالة عمرها ما فيها اسم أو دوا أو تشخيص.'**
+  String get pushOffer;
+
+  /// No description provided for @pushTurnOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل التنبيهات'**
+  String get pushTurnOn;
+
+  /// No description provided for @pushBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات مقفولة من إعدادات الجهاز. افتحها من هناك عشان توصلك.'**
+  String get pushBlocked;
 }
 
 class _AppLocalizationsDelegate

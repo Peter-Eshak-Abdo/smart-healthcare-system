@@ -1437,4 +1437,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allergyReaction => 'What happens? (optional)';
+
+  @override
+  String get inboxTitle => 'Notifications';
+
+  @override
+  String get inboxEmpty =>
+      'Nothing yet. Messages about bookings, prescriptions and security appear here.';
+
+  @override
+  String get inboxReadAll => 'Mark all as read';
+
+  @override
+  String get inboxOpen => 'Open';
+
+  @override
+  String get inboxUnread => 'New';
+
+  @override
+  String get pushOffer =>
+      'Get alerts even when the app is closed. They never show a name, a medicine or a diagnosis.';
+
+  @override
+  String get pushTurnOn => 'Turn on alerts';
+
+  @override
+  String get pushBlocked =>
+      'Alerts are blocked in the device settings. Allow them there to receive them.';
 }

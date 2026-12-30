@@ -7,6 +7,7 @@ import '../../../core/theme/sh_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 import 'sign_out_button.dart';
+import '../../notifications/notification_bell.dart';
 
 enum AccountStatusKind { pendingLicence, webPortalOnly }
 
@@ -53,7 +54,7 @@ class _AccountStatusScreenState extends ConsumerState<AccountStatusScreen> {
     final bool pending = widget.kind == AccountStatusKind.pendingLicence;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appName), actions: const <Widget>[SignOutButton()]),
+      appBar: AppBar(title: Text(l10n.appName), actions: const <Widget>[NotificationBell(), SignOutButton()]),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

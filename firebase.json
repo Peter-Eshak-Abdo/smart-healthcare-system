@@ -41,7 +41,7 @@
         ]
       },
       {
-        "source": "{/,/index.html,/flutter_bootstrap.js,/flutter.js,/main.dart.js,/flutter_service_worker.js,/version.json,/manifest.json}",
+        "source": "{/,/index.html,/flutter_bootstrap.js,/flutter.js,/main.dart.js,/flutter_service_worker.js,/version.json,/manifest.json,/boot.js,/firebase-messaging-sw.js}",
         "headers": [
           {
             "key": "Cache-Control",
@@ -100,7 +100,7 @@
           },
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://smart-healthcare-system-web-admin.vercel.app https://*.onrender.com https://www.gstatic.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+            "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://smart-healthcare-system-web-admin.vercel.app https://*.onrender.com https://www.gstatic.com https://fonts.gstatic.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
           }
         ]
       }

@@ -12,6 +12,7 @@ import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
 import 'patient_widgets.dart';
+import '../../../core/widgets/home_or_back_button.dart';
 
 /// Today's doses, the reminders behind them, and official medicine prices with alternatives.
 class MedicinesScreen extends ConsumerStatefulWidget {
@@ -65,7 +66,7 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
     final AppLocalizations l = AppLocalizations.of(context);
     final bool loading = _doses == null && _error == null;
     return Scaffold(
-      appBar: AppBar(title: Text(l.medTitle)),
+      appBar: AppBar(leading: const HomeOrBackButton(), title: Text(l.medTitle)),
       body: ShAdaptiveBody(
         maxWidth: 720,
         child: RefreshIndicator(

@@ -1418,4 +1418,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allergyReaction => 'بيحصل إيه؟ (اختياري)';
+
+  @override
+  String get inboxTitle => 'الإشعارات';
+
+  @override
+  String get inboxEmpty =>
+      'مفيش إشعارات لسه. رسايل الحجز والروشتات والأمان هتظهر هنا.';
+
+  @override
+  String get inboxReadAll => 'علّم الكل مقروء';
+
+  @override
+  String get inboxOpen => 'افتح';
+
+  @override
+  String get inboxUnread => 'جديد';
+
+  @override
+  String get pushOffer =>
+      'خلّي الموبايل ينبّهك حتى والتطبيق مقفول. الرسالة عمرها ما فيها اسم أو دوا أو تشخيص.';
+
+  @override
+  String get pushTurnOn => 'شغّل التنبيهات';
+
+  @override
+  String get pushBlocked =>
+      'التنبيهات مقفولة من إعدادات الجهاز. افتحها من هناك عشان توصلك.';
 }

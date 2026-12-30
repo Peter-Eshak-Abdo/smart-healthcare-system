@@ -485,5 +485,13 @@
   "allergyName": "Allergic to what?",
   "allergyPlaceholder": "For example: penicillin, peanuts",
   "allergySeverity": "How serious",
-  "allergyReaction": "What happens? (optional)"
+  "allergyReaction": "What happens? (optional)",
+  "inboxTitle": "Notifications",
+  "inboxEmpty": "Nothing yet. Messages about bookings, prescriptions and security appear here.",
+  "inboxReadAll": "Mark all as read",
+  "inboxOpen": "Open",
+  "inboxUnread": "New",
+  "pushOffer": "Get alerts even when the app is closed. They never show a name, a medicine or a diagnosis.",
+  "pushTurnOn": "Turn on alerts",
+  "pushBlocked": "Alerts are blocked in the device settings. Allow them there to receive them."
 }

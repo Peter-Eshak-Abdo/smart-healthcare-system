@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/config/firebase_config.dart';
 import 'core/providers/app_providers.dart';
+import 'core/services/push_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/sh_surfaces.dart';
 import 'features/auth/presentation/account_status_screen.dart';
@@ -15,6 +17,8 @@ import 'features/auth/presentation/register_screen.dart';
 import 'features/common/legal_screen.dart';
 import 'features/common/status_screens.dart';
 import 'features/emergency_card/presentation/offline_emergency_card_screen.dart';
+import 'features/notifications/inbox_screen.dart';
+import 'features/notifications/notification_center.dart';
 import 'features/paramedic/presentation/er_profile_screen.dart';
 import 'features/paramedic/presentation/er_scan_screen.dart';
 import 'features/patient/presentation/appointments_screen.dart';
@@ -48,6 +52,7 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
       const List<String> protectedPrefixes = <String>[
         '/pending',
         '/web-only',
+        '/notifications',
         '/p/',
         '/er/',
         '/rx/',
@@ -132,6 +137,11 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
             const PatientShell(initialTab: 3),
       ),
       GoRoute(
+        path: '/notifications',
+        builder: (BuildContext context, GoRouterState state) =>
+            const InboxScreen(),
+      ),
+      GoRoute(
         path: '/p/appointments',
         builder: (BuildContext context, GoRouterState state) =>
             const AppointmentsScreen(),
@@ -188,16 +198,23 @@ class SmartHealthApp extends ConsumerStatefulWidget {
 class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     with WidgetsBindingObserver {
   bool _privacyBlur = false;
+  late final Future<void> Function() _stopPush;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _stopPush = ref.read(pushServiceProvider).listen(
+          onMessage: () => ref.read(pushArrivedProvider.notifier).state++,
+          // The router sends a signed-out person to the sign-in page.
+          onOpen: (String route) => ref.read(routerProvider).go(route),
+        );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_stopPush());
     super.dispose();
   }
 

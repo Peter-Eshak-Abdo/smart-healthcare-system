@@ -19,6 +19,7 @@ import '../../auth/presentation/sign_out_button.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/network/uuid.dart';
+import '../../notifications/notification_bell.dart';
 
 class ErScanScreen extends ConsumerStatefulWidget {
   const ErScanScreen({super.key});
@@ -238,7 +239,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.modeParamedic),
-        actions: const <Widget>[SignOutButton()],
+        actions: const <Widget>[NotificationBell(), SignOutButton()],
       ),
       body: ShAdaptiveBody(
         child: SafeArea(

@@ -12,6 +12,7 @@ import '../../auth/presentation/sign_out_button.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/rx_authenticity_seal.dart';
+import '../../notifications/notification_bell.dart';
 
 class RxScanScreen extends ConsumerStatefulWidget {
   const RxScanScreen({super.key});
@@ -150,7 +151,7 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.modePharmacist),
-        actions: const <Widget>[SignOutButton()],
+        actions: const <Widget>[NotificationBell(), SignOutButton()],
       ),
       body: ShAdaptiveBody(
         child: SafeArea(

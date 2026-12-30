@@ -42,34 +42,6 @@
     @media (prefers-reduced-motion:reduce){#sh-splash svg{animation:none}}
     #sh-splash small{font-weight:500;font-size:13px;color:#9CA3AF}
   </style>
-  <script>
-    // Returning visitors may still run an older Flutter service worker that serves a cached app shell.
-    // Unregister every worker and drop its caches once, then reload so the fresh build is used.
-    (function () {
-      if (!('serviceWorker' in navigator) || sessionStorage.getItem('sh-sw-cleaned')) return;
-      navigator.serviceWorker.getRegistrations().then(function (regs) {
-        if (!regs.length) return;
-        sessionStorage.setItem('sh-sw-cleaned', '1');
-        return Promise.all(regs.map(function (r) { return r.unregister(); }))
-          .then(function () { return window.caches ? caches.keys() : []; })
-          .then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); })
-          .then(function () { location.reload(); });
-      }).catch(function () { /* never block startup */ });
-    })();
-    // Normalise stray path prefixes (e.g. https://host/asdc#/login) to the app root so the URL is
-    // always <origin>/#/route, which is the only form the hash router and Firebase Hosting serve.
-    (function () {
-      try {
-        var base = document.querySelector('base') ? new URL(document.querySelector('base').href).pathname : '/';
-        if (location.pathname !== base && location.pathname !== base + 'index.html') {
-          history.replaceState(null, '', base + location.search + (location.hash || '#/login'));
-        }
-        if (!location.hash || location.hash === '#') {
-          history.replaceState(null, '', base + location.search + '#/login');
-        }
-      } catch (e) { /* never block startup */ }
-    })();
-  </script>
 </head>
 <body>
   <div id="sh-splash" role="status" aria-label="SmartHealth">
@@ -82,23 +54,7 @@
     <div>سمارت هيلث</div>
     <small>SmartHealth</small>
   </div>
-  <script>
-    // Remove the splash once Flutter has painted its first frame.
-    window.addEventListener('flutter-first-frame', function () {
-      var el = document.getElementById('sh-splash');
-      if (!el) return;
-      el.style.opacity = '0';
-      setTimeout(function () { el.remove(); }, 400);
-    });
-  </script>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <script src="flutter_bootstrap.js" async></script>
+  <!-- Loads Firebase, then flutter_bootstrap.js. -->
+  <script src="boot.js"></script>
 </body>
 </html>
