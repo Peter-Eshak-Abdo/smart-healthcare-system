@@ -9,7 +9,12 @@ import argon2 from 'argon2';
 import { Router } from 'express';
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
-import { requireDb, requireDoctorGrant } from '../../firebase/firestore-helpers.js';
+import {
+  enqueueOutboxNotification,
+  requireDb,
+  requireDoctorGrant,
+  writeNotification,
+} from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
   type DrugReferenceDoc,
@@ -370,6 +375,12 @@ export function prescriptionRoutes(deps: AppDeps): Router {
           };
           batch.set(db.collection(COLLECTIONS.medicalRecords).doc(itemDoc.id), medRecord);
         }
+        writeNotification(db, (ref, data) => batch.create(ref, data), {
+          user_id: body.patient_id,
+          channel: 'push',
+          template: 'rx_issued',
+          payload: { prescription_id: rxId },
+        });
         await batch.commit();
 
         await writeAuditLog(db, auth, {
@@ -454,6 +465,12 @@ export function prescriptionRoutes(deps: AppDeps): Router {
           resourceId: id,
           patientId,
           metadata: { reason_code: body.reason_code },
+        });
+        await enqueueOutboxNotification(db, {
+          user_id: patientId,
+          channel: 'push',
+          template: 'rx_cancelled',
+          payload: { prescription_id: id },
         });
 
         const detail = await loadPrescriptionDetail(db, deps, id, 'doctor');

@@ -1,4 +1,4 @@
-import express, { type Express } from 'express';
+import express, { type Express, type Request } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { createAppDeps, type AppDeps } from './app-deps.js';
 import type { AppEnv } from './config/env.js';
@@ -23,6 +23,8 @@ import { doctorRoutes } from './modules/doctor/routes.js';
 import { emergencyRoutes } from './modules/emergency/routes.js';
 import { medicationRoutes } from './modules/medications/routes.js';
 import { meRoutes } from './modules/me/routes.js';
+import { notificationRoutes } from './modules/notifications/routes.js';
+import { operationsRoutes } from './modules/operations/routes.js';
 import { patientRoutes } from './modules/patients/routes.js';
 import { faceVerificationRoutes } from './modules/pharmacy/face-verification.js';
 import { pharmacyRoutes } from './modules/pharmacy/routes.js';
@@ -35,6 +37,9 @@ export interface BuildAppOptions {
   deps?: AppDeps;
   biometricAnalyzer?: BiometricAnalyzerPort;
 }
+
+const clientAddress = (req: Request): string =>
+  req.header('x-forwarded-for')?.split(',')[0]?.trim().slice(0, 45) || (req.ip ?? 'unknown');
 
 export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   const deps = opts.deps ?? createAppDeps(env);
@@ -60,11 +65,11 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   app.use(...securityHeadersMiddleware());
   app.use(corsMiddleware(deps.env));
   // 4. Flood guard per IP, before any body parsing or token verification. It is deliberately generous
-  //    (a hospital shares one address); the per-user and per-action buckets below are the strict ones.
+  //    (a hospital shares one address, and so do all visitors of the web portal); the per-user and per-action buckets below are the strict ones.
   app.use(
     rateLimit({
       windowMs: 60_000,
-      limit: 1200,
+      limit: 3000,
       standardHeaders: 'draft-7',
       legacyHeaders: false,
       handler: (_req, _res, next) => next(new AppError('RATE_LIMITED', { detail: 'ip_flood_guard' })),
@@ -81,7 +86,14 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
 
   // 6. Public registration, limited per IP. Signed-in /auth routes use the per-user bucket instead:
   //    a hospital shares one address, so a per-IP limit there would lock out its whole staff.
-  app.use('/v1/auth/register', deps.rateLimit.middleware('auth_ip', (req) => req.ip ?? 'unknown'));
+  //    The web portal forwards its calls, so many people arrive from one address: that address gets a
+  //    wide limit, and the person behind it (first X-Forwarded-For entry) the strict one. The entry can
+  //    be faked, but only up to the wide limit.
+  app.use(
+    '/v1/auth/register',
+    deps.rateLimit.middleware('auth_connection', (req) => req.ip ?? 'unknown'),
+    deps.rateLimit.middleware('auth_ip', clientAddress),
+  );
   app.use('/v1', publicAuthRoutes(deps));
 
   // 7. Authentication -> AuthContext validation
@@ -101,6 +113,7 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
     authRoutes(deps),
     passkeyRoutes(deps),
     meRoutes(deps),
+    notificationRoutes(deps),
     patientRoutes(deps),
     biometricRoutes(deps, opts.biometricAnalyzer),
     accessRoutes(deps),
@@ -115,6 +128,7 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
     assistantRoutes(deps),
     aiRoutes(deps),
     adminRoutes(deps),
+    operationsRoutes(deps),
   );
 
   // 10-11. 404 + RFC 9457 Problem Details error handler

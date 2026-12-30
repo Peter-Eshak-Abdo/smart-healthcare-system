@@ -1,11 +1,11 @@
-import { randomUUID } from 'node:crypto';
-import type { Firestore } from 'firebase-admin/firestore';
+import type { Firestore, Transaction } from 'firebase-admin/firestore';
 import type { Logger } from 'pino';
 import {
   COLLECTIONS,
   type AppointmentDoc,
   type MedicationScheduleDoc,
 } from '../firebase/firestore-types.js';
+import { writeNotification } from '../firebase/firestore-helpers.js';
 import { nextDose } from '../modules/medications/schedule.js';
 
 const BATCH = 200;
@@ -34,16 +34,8 @@ export async function processReminders(db: Firestore, now: Date = new Date()): P
       .get(),
   ]);
 
-  const queue = (user_id: string, template: string, payload: Record<string, unknown>) => ({
-    id: randomUUID(),
-    user_id,
-    channel: 'push',
-    template,
-    payload,
-    status: 'pending',
-    attempts: 0,
-    created_at: nowIso,
-  });
+  const queue = (tx: Transaction, user_id: string, template: string, payload: Record<string, unknown>) =>
+    writeNotification(db, (ref, data) => tx.create(ref, data), { user_id, channel: 'push', template, payload }, nowIso);
   let sent = 0;
 
   for (const { ref } of doses.docs) {
@@ -53,8 +45,7 @@ export async function processReminders(db: Firestore, now: Date = new Date()): P
       const onTime = now.getTime() - Date.parse(s.next_due_at) <= TOO_LATE_MS;
       tx.update(ref, { next_due_at: nextDose(s, now) });
       if (!onTime) return 0;
-      const event = queue(s.patient_id, 'medication_reminder', { schedule_id: s.id, due_at: s.next_due_at });
-      tx.create(db.collection(COLLECTIONS.outboxEvents).doc(event.id), event);
+      queue(tx, s.patient_id, 'medication_reminder', { schedule_id: s.id, due_at: s.next_due_at });
       return 1;
     });
   }
@@ -64,8 +55,7 @@ export async function processReminders(db: Firestore, now: Date = new Date()): P
       if (a?.status !== 'booked' || !a.reminder_at || a.reminder_at > nowIso) return 0;
       tx.update(ref, { reminder_at: null });
       if (a.starts_at <= nowIso) return 0;
-      const event = queue(a.patient_id, 'appointment_reminder', { appointment_id: a.id });
-      tx.create(db.collection(COLLECTIONS.outboxEvents).doc(event.id), event);
+      queue(tx, a.patient_id, 'appointment_reminder', { appointment_id: a.id });
       return 1;
     });
   }

@@ -17,7 +17,7 @@ import {
 } from '@smarthealth/contracts';
 import { Router } from 'express';
 import type { AppDeps } from '../../app-deps.js';
-import { requireDb } from '../../firebase/firestore-helpers.js';
+import { enqueueOutboxNotification, requireDb } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
   type EmergencySessionDoc,
@@ -29,6 +29,7 @@ import {
 } from '../../firebase/firestore-types.js';
 import { requirePermission, requireRecentAuth } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
+import { removePushTokens } from '../notifications/routes.js';
 import { verifyAuditChain, writeAuditLog } from '../../security/audit.js';
 import { toCsvRow } from '../../shared/csv.js';
 import { AppError } from '../../shared/errors.js';
@@ -216,6 +217,7 @@ export function adminRoutes(deps: AppDeps): Router {
           session_epoch: user.session_epoch + 1,
         });
         await deps.firebaseAdmin.signOutUserGlobal(id);
+        if (body.status !== 'active') await removePushTokens(db, id);
         await deps.authContext.invalidate(id);
 
         await writeAuditLog(db, auth, {
@@ -376,6 +378,14 @@ export function adminRoutes(deps: AppDeps): Router {
           reason: body.reason,
           metadata: { license_status: body.license_status },
         });
+        if (body.license_status !== snap.data()?.license_status) {
+          await enqueueOutboxNotification(db, {
+            user_id: id,
+            channel: 'push',
+            template: body.license_status === 'verified' ? 'account_approved' : 'account_licence_changed',
+            payload: {},
+          });
+        }
         res.status(200).json({
           id,
           license_status: body.license_status,

@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { explainPrescription } from '../../src/ai/clinical/prescription-explainer.js';
 import { runDynamicClinicalSafety } from '../../src/ai/clinical/safety-engine.js';
 import { summarizePatientHistory } from '../../src/ai/clinical/summarizer.js';
-import { LlmRouter, resetKeyCooldownsForTest } from '../../src/ai/llm-router.js';
+import { resetKeyPoolForTest } from '../../src/ai/key-pool.js';
+import { LlmRouter } from '../../src/ai/llm-router.js';
 import {
   detectChronicAnomalies,
   detectPrescriptionFraud,
@@ -112,7 +113,7 @@ describe('Ultra-Low-Token AI 7 Pillars', () => {
   });
 
   it('Key pool rotates on simulated 429 and falls back to Groq -> Local RAG cleanly', async () => {
-    resetKeyCooldownsForTest();
+    resetKeyPoolForTest();
 
     class TestRouter extends LlmRouter {
       readonly geminiCalls: string[] = [];

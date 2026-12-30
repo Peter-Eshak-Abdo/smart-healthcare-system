@@ -4,7 +4,8 @@ import { getApps } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 import type { Logger } from 'pino';
 import type { AppEnv } from '../config/env.js';
-import { COLLECTIONS, type UserDoc } from '../firebase/firestore-types.js';
+import { COLLECTIONS, type PushTokenDoc, type UserDoc } from '../firebase/firestore-types.js';
+import { renderCopy, routeOf, type Locale } from './notification-catalog.js';
 import type { RedisClientLike } from './redis.js';
 
 export interface NotificationDispatchItem {
@@ -34,64 +35,33 @@ export interface SmsSender {
   send(toE164: string, message: string): Promise<void>;
 }
 
-type Locale = 'ar' | 'en';
-
-/**
- * Push/SMS copy never contains PHI: no names, diagnoses, drugs or doses. The only secret ever sent
- * is the one-time dispense code the patient has to read out to the pharmacist.
- */
-const COPY: Record<string, Record<Locale, { title: string; body: string }>> = {
-  emergency_break_glass: {
-    ar: { title: 'تنبيه أمان', body: 'تم الاطلاع على ملفك الطبي في حالة طوارئ. افتح سمارت هيلث للتفاصيل.' },
-    en: { title: 'Security alert', body: 'Your medical profile was accessed in an emergency. Open SmartHealth for details.' },
-  },
-  emergency_profile_accessed: {
-    ar: { title: 'تنبيه أمان', body: 'تم الاطلاع على ملفك الطبي للطوارئ. افتح سمارت هيلث للتفاصيل.' },
-    en: { title: 'Security alert', body: 'Your emergency medical profile was accessed. Open SmartHealth for details.' },
-  },
-  rx_dispensed: {
-    ar: { title: 'الروشتة اتصرفت', body: 'روشتتك اتصرفت. افتح سمارت هيلث للتفاصيل.' },
-    en: { title: 'Prescription dispensed', body: 'Your prescription has been dispensed. Open SmartHealth for details.' },
-  },
-  doctor_grant_activated: {
-    ar: { title: 'إذن وصول جديد', body: 'دكتور فتح ملفك بإذن منك. افتح سمارت هيلث لو مش انت اللي وافقت.' },
-    en: { title: 'New access grant', body: 'A doctor access grant was activated on your account.' },
-  },
-  access_grant_created: {
-    ar: { title: 'إذن وصول جديد', body: 'تم تفعيل إذن وصول لدكتور على حسابك.' },
-    en: { title: 'New access grant', body: 'A doctor access grant was activated on your SmartHealth account.' },
-  },
-  appointment_booked: {
-    ar: { title: 'الحجز اتأكد', body: 'ميعاد الكشف اتحجز. افتح سمارت هيلث للتفاصيل.' },
-    en: { title: 'Appointment booked', body: 'Your appointment is confirmed. Open SmartHealth for details.' },
-  },
-  appointment_reminder: {
-    ar: { title: 'ميعادك قرّب', body: 'عندك كشف قريب. افتح سمارت هيلث للتفاصيل.' },
-    en: { title: 'Upcoming appointment', body: 'You have an appointment soon. Open SmartHealth for details.' },
-  },
-  medication_reminder: {
-    ar: { title: 'ميعاد الدواء', body: 'جه ميعاد جرعتك. افتح سمارت هيلث عشان تشوفها وتسجلها.' },
-    en: { title: 'Medicine time', body: 'A dose is due. Open SmartHealth to see it and mark it.' },
-  },
-  appointment_cancelled_by_clinic: {
-    ar: { title: 'الحجز اتلغى', body: 'العيادة لغت ميعادك. افتح سمارت هيلث واحجز ميعاد تاني.' },
-    en: { title: 'Appointment cancelled', body: 'The clinic cancelled your appointment. Open SmartHealth to book another.' },
-  },
-};
-
-const FALLBACK_COPY: Record<Locale, { title: string; body: string }> = {
-  ar: { title: 'سمارت هيلث', body: 'عندك إشعار أمان جديد. افتح التطبيق.' },
-  en: { title: 'SmartHealth', body: 'SmartHealth security notification' },
-};
-
-export function renderCopy(template: string, locale: Locale): { title: string; body: string } {
-  return COPY[template]?.[locale] ?? FALLBACK_COPY[locale];
-}
-
 export function renderOtpSms(rxNumber: string, otp: string, locale: Locale): string {
   return locale === 'ar'
     ? `سمارت هيلث: كود صرف الروشتة ${rxNumber} هو ${otp}. ادّيه للصيدلي بس، وبيخلص بعد 5 دقايق.`
     : `SmartHealth: your dispense code for ${rxNumber} is ${otp}. Share it only with the pharmacist. It expires in 5 minutes.`;
+}
+
+/**
+ * Asks FCM to check a message without sending it, so a switched-off API or a revoked key shows up on
+ * the health page before a patient misses something. The answer is kept for ten minutes.
+ */
+let pushState: { at: number; state: 'ok' | 'down' } | null = null;
+export async function pushServiceState(
+  env: Pick<AppEnv, 'FCM_ENABLED' | 'FIREBASE_PROJECT_ID'>,
+): Promise<{ state: 'ok' | 'down' | 'off'; detail: string | null }> {
+  const app = getApps()[0];
+  // Firebase treats `demo-` projects as local ones: there is no FCM behind them.
+  if (env.FCM_ENABLED === false || !app || env.FIREBASE_PROJECT_ID?.startsWith('demo-')) {
+    return { state: 'off', detail: 'not_configured' };
+  }
+  if (!pushState || Date.now() - pushState.at > 600_000) {
+    const state = await getMessaging(app)
+      .send({ topic: 'health-check', data: { probe: '1' } }, true)
+      .then(() => 'ok' as const)
+      .catch(() => 'down' as const);
+    pushState = { at: Date.now(), state };
+  }
+  return { state: pushState.state, detail: pushState.state === 'ok' ? null : 'rejected' };
 }
 
 /** Default push transport: FCM through the Firebase Admin app the API already initialised. */
@@ -104,7 +74,10 @@ export function createFcmPushSender(logger: Logger): PushSender {
         tokens,
         notification: { title: message.title, body: message.body },
         data: message.data,
-        android: { priority: 'high' },
+        android: { priority: 'high', notification: { channelId: 'smarthealth' } },
+        apns: { payload: { aps: { sound: 'default' } } },
+        // The browser drops the message if it cannot be shown within a day.
+        webpush: { headers: { Urgency: 'high', TTL: '86400' } },
       });
       const invalidTokens: string[] = [];
       result.responses.forEach((r, i) => {
@@ -200,24 +173,40 @@ export function createNotifier(deps: NotifierDeps): NotifierPort {
     }
     const user = await loadUser(item.user_id);
     const locale: Locale = user?.preferred_locale ?? 'ar';
-    const devSnap = await db.collection(COLLECTIONS.devices).where('user_id', '==', item.user_id).get();
-    const targets = devSnap.docs
-      .map((d) => ({ id: d.id, ...(d.data() as { fcm_token?: string; revoked_at?: string | null }) }))
-      .filter((d) => typeof d.fcm_token === 'string' && d.fcm_token.length > 0 && !d.revoked_at);
-    if (targets.length === 0) {
+    const [devices, pushTokens] = await Promise.all([
+      db.collection(COLLECTIONS.devices).where('user_id', '==', item.user_id).get(),
+      db.collection(COLLECTIONS.pushTokens).where('user_id', '==', item.user_id).get(),
+    ]);
+    const tokens = new Set<string>();
+    for (const d of devices.docs) {
+      const row = d.data() as { fcm_token?: string | null; revoked_at?: string | null };
+      if (row.fcm_token && !row.revoked_at) tokens.add(row.fcm_token);
+    }
+    for (const d of pushTokens.docs) tokens.add((d.data() as PushTokenDoc).token);
+    if (tokens.size === 0) {
       logger.info({ notification_id: item.id, template: item.template }, 'No push-capable device for user');
       return;
     }
-    const copy = renderCopy(item.template, locale);
-    const { invalidTokens } = await pushSender.sendToTokens(
-      targets.map((t) => t.fcm_token!),
-      { ...copy, data: { template: item.template } },
-    );
-    for (const dead of targets.filter((t) => invalidTokens.includes(t.fcm_token!))) {
-      await db.collection(COLLECTIONS.devices).doc(dead.id).set({ fcm_token: null }, { merge: true });
-    }
+    const route = routeOf(item.template);
+    const { invalidTokens } = await pushSender.sendToTokens([...tokens], {
+      ...renderCopy(item.template, locale),
+      // `notification` makes the system show it when the app is closed; `data` tells the app where to go.
+      data: {
+        template: item.template,
+        notification_id: item.id,
+        route_web: route.web,
+        route_mobile: route.mobile,
+      },
+    });
+    const dead = new Set(invalidTokens);
+    await Promise.all([
+      ...devices.docs
+        .filter((d) => dead.has(String(d.data().fcm_token)))
+        .map((d) => d.ref.set({ fcm_token: null }, { merge: true })),
+      ...pushTokens.docs.filter((d) => dead.has((d.data() as PushTokenDoc).token)).map((d) => d.ref.delete()),
+    ]);
     logger.info(
-      { notification_id: item.id, template: item.template, devices: targets.length },
+      { notification_id: item.id, template: item.template, devices: tokens.size },
       'Push notification delivered without PHI payload',
     );
   }
@@ -258,10 +247,9 @@ export function createNotifier(deps: NotifierDeps): NotifierPort {
     async send(item) {
       if (item.channel === 'push') return sendPush(item);
       if (item.channel === 'sms') return sendSms(item);
-      logger.info(
-        { notification_id: item.id, channel: item.channel, template: item.template },
-        'Channel has no transport yet; marked delivered',
-      );
+      // `in_app`: the inbox entry was written together with this event, so nothing is left to send.
     },
   };
 }
+
+export { renderCopy } from './notification-catalog.js';

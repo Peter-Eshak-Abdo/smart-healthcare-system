@@ -226,6 +226,24 @@ import {
   SendAssistantMessageRequestSchema,
 } from '../src/schemas/assistant.js';
 
+import {
+  MarkNotificationsReadRequestSchema,
+  NotificationsQuerySchema,
+  NotificationsResponseSchema,
+  NotificationsUnreadResponseSchema,
+  PushTokenIdParamSchema,
+  RegisterPushTokenRequestSchema,
+  RegisterPushTokenResponseSchema,
+} from '../src/schemas/notifications.js';
+import {
+  AdminSystemHealthResponseSchema,
+  BackupDtoSchema,
+  BackupIdParamSchema,
+  BackupsResponseSchema,
+  CreateBackupRequestSchema,
+  VerifyBackupResponseSchema,
+} from '../src/schemas/operations.js';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(__dirname, '../openapi');
 const outFile = path.join(outDir, 'smarthealth.v1.yaml');
@@ -978,6 +996,108 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     tags: ['Admin'],
     security: authSec,
     responses: { 200: { description: 'KPI metrics', ...jsonBody(AdminMetricsResponseSchema) } },
+  });
+
+  // Notifications
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/notifications',
+    summary: 'Newest notifications of the signed-in user',
+    tags: ['Notifications'],
+    security: authSec,
+    request: { query: NotificationsQuerySchema },
+    responses: { 200: { description: 'Notifications', ...jsonBody(NotificationsResponseSchema) }, 401: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/notifications/unread-count',
+    summary: 'How many notifications are unread (cheap enough to poll)',
+    tags: ['Notifications'],
+    security: authSec,
+    responses: { 200: { description: 'Unread count', ...jsonBody(NotificationsUnreadResponseSchema) }, 401: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/notifications/read',
+    summary: 'Mark notifications as read',
+    tags: ['Notifications'],
+    security: authSec,
+    request: { body: jsonBody(MarkNotificationsReadRequestSchema) },
+    responses: { 200: { description: 'Unread count', ...jsonBody(NotificationsUnreadResponseSchema) }, 422: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'put',
+    path: '/v1/notifications/push-tokens',
+    summary: 'Link this browser or phone to the signed-in user for push messages',
+    tags: ['Notifications'],
+    security: authSec,
+    request: { body: jsonBody(RegisterPushTokenRequestSchema) },
+    responses: { 200: { description: 'Linked', ...jsonBody(RegisterPushTokenResponseSchema) }, 422: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'delete',
+    path: '/v1/notifications/push-tokens/{tokenId}',
+    summary: 'Unlink a browser or phone',
+    tags: ['Notifications'],
+    security: authSec,
+    request: { params: PushTokenIdParamSchema },
+    responses: { 204: { description: 'Unlinked (also when it was not linked)' } },
+  });
+
+  // Operations: health monitor and backups
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/admin/system-health',
+    summary: 'State of every service the platform depends on',
+    tags: ['Admin'],
+    security: authSec,
+    responses: { 200: { description: 'Health', ...jsonBody(AdminSystemHealthResponseSchema) }, 403: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/admin/backups',
+    summary: 'Backup history and retention policy',
+    tags: ['Admin'],
+    security: authSec,
+    responses: { 200: { description: 'Backups', ...jsonBody(BackupsResponseSchema) }, 403: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/admin/backups',
+    summary: 'Start an encrypted backup now (it finishes in the background)',
+    tags: ['Admin'],
+    security: authSec,
+    request: { body: jsonBody(CreateBackupRequestSchema) },
+    responses: {
+      202: { description: 'Started', ...jsonBody(BackupDtoSchema) },
+      403: PROBLEM_RESPONSE,
+      409: PROBLEM_RESPONSE,
+    },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/admin/backups/{backupId}/verify',
+    summary: 'Read a backup back, decrypt it and compare it with its manifest',
+    tags: ['Admin'],
+    security: authSec,
+    request: { params: BackupIdParamSchema },
+    responses: { 200: { description: 'Result', ...jsonBody(VerifyBackupResponseSchema) }, 404: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/admin/backups/{backupId}/download',
+    summary: 'Download the encrypted backup file',
+    tags: ['Admin'],
+    security: authSec,
+    request: { params: BackupIdParamSchema },
+    responses: {
+      200: {
+        description: 'Encrypted file (.shbk)',
+        content: { 'application/octet-stream': { schema: { type: 'string', format: 'binary' } } },
+      },
+      403: PROBLEM_RESPONSE,
+      404: PROBLEM_RESPONSE,
+    },
   });
 
   // Patient Prescriptions detail + pickup token

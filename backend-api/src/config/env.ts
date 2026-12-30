@@ -101,6 +101,11 @@ export const EnvSchema = z
       .string()
       .optional()
       .transform((v) => v !== 'false'),
+    /** The API makes a backup every day by itself. `false` switches that off. */
+    BACKUP_DAILY: z
+      .string()
+      .optional()
+      .transform((v) => v !== 'false'),
     SMS_PROVIDER: z.enum(['none', 'twilio', 'webhook']).default('none'),
     TWILIO_ACCOUNT_SID: z.string().min(10).optional(),
     TWILIO_AUTH_TOKEN: z.string().min(10).optional(),

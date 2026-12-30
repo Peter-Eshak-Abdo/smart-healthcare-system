@@ -472,12 +472,11 @@ export function appointmentRoutes(deps: AppDeps): Router {
           patientId: auth.userId,
           metadata: { doctor_id: schedule.id, facility_id: schedule.facility_id, share_record: body.share_record },
         });
-        await enqueueOutboxNotification(db, {
-          user_id: auth.userId,
-          channel: 'push',
-          template: 'appointment_booked',
-          payload: { appointment_id: id },
-        });
+        await enqueueOutboxNotification(
+          db,
+          { user_id: auth.userId, channel: 'push', template: 'appointment_booked', payload: { appointment_id: id } },
+          { user_id: schedule.id, channel: 'push', template: 'appointment_new', payload: { appointment_id: id } },
+        );
         res.status(201).json(await toDto(db, doc));
       } catch (err) {
         next(err);
@@ -531,6 +530,12 @@ export function appointmentRoutes(deps: AppDeps): Router {
           patientId: auth.userId,
           metadata: { from: current.starts_at, to: updated.starts_at },
         });
+        await enqueueOutboxNotification(db, {
+          user_id: current.doctor_id,
+          channel: 'push',
+          template: 'appointment_moved',
+          payload: { appointment_id: appointmentId },
+        });
         res.status(200).json(await toDto(db, updated));
       } catch (err) {
         next(err);
@@ -550,7 +555,16 @@ export function appointmentRoutes(deps: AppDeps): Router {
         try {
           const { appointmentId } = res.locals.validated!.params as { appointmentId: string };
           const db = requireDb(deps);
-          res.status(200).json(await toDto(db, await changeStatus(db, res.locals.auth!, appointmentId, status)));
+          const a = await changeStatus(db, res.locals.auth!, appointmentId, status);
+          if (status === 'cancelled') {
+            await enqueueOutboxNotification(db, {
+              user_id: a.doctor_id,
+              channel: 'push',
+              template: 'appointment_cancelled_by_patient',
+              payload: { appointment_id: a.id },
+            });
+          }
+          res.status(200).json(await toDto(db, a));
         } catch (err) {
           next(err);
         }

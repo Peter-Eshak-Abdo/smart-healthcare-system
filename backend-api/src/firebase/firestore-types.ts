@@ -55,6 +55,10 @@ export const COLLECTIONS = {
   specialtiesReference: 'specialties_reference',
   idempotencyKeys: 'idempotency_keys',
   outboxEvents: 'outbox_events',
+  notifications: 'notifications',
+  pushTokens: 'push_tokens',
+  backups: 'backups',
+  backupChunks: 'backup_chunks',
   securityFlags: 'security_flags',
   pendingApprovals: 'pending_approvals',
   verifySessions: 'verify_sessions',
@@ -372,6 +376,24 @@ export interface DrugInteractionDoc {
   management_ar: string;
   management_en: string;
   source: string;
+}
+
+/** One line of a user's inbox. The text comes from the notification catalog, so nothing private is stored. */
+export interface NotificationDoc {
+  id: string;
+  user_id: string;
+  template: string;
+  read_at: string | null;
+  created_at: string;
+}
+
+/** The document id is the SHA-256 of the token, so one browser can belong to one user only. */
+export interface PushTokenDoc {
+  id: string;
+  user_id: string;
+  token: string;
+  platform: 'web' | 'android' | 'ios';
+  updated_at: string;
 }
 
 export interface SystemLogDoc {

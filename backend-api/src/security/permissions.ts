@@ -32,7 +32,8 @@ export type Permission =
   | 'audit:read'
   | 'emergency_session:review'
   | 'drug_catalog:read'
-  | 'drug_catalog:manage';
+  | 'drug_catalog:manage'
+  | 'system:manage';
 
 export const ROLE_PERMISSIONS = {
   patient: [
@@ -87,6 +88,7 @@ export const ROLE_PERMISSIONS = {
     'facility:manage',
     'drug_catalog:read',
     'drug_catalog:manage',
+    'system:manage',
   ],
 } as const satisfies Record<AppRole, readonly Permission[]>;
 

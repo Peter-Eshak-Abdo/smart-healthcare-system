@@ -5,6 +5,7 @@ import { AppError } from '../shared/errors.js';
 
 export type RateBucket =
   | 'auth_ip'
+  | 'auth_connection'
   | 'global_user'
   | 'emergency_identify_min'
   | 'emergency_identify_hour'
@@ -26,6 +27,7 @@ interface BucketConfig {
 
 const BUCKET_CONFIGS: Record<RateBucket, BucketConfig> = {
   auth_ip: { points: 10, duration: 60, blockDuration: 60 },
+  auth_connection: { points: 60, duration: 60 },
   global_user: { points: 300, duration: 60, blockDuration: 60 },
   emergency_identify_min: { points: 5, duration: 60, blockDuration: 60 },
   emergency_identify_hour: { points: 20, duration: 3600, blockDuration: 3600 },
