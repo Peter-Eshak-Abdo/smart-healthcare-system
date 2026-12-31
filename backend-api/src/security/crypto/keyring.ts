@@ -1,5 +1,6 @@
 import { createPrivateKey, createPublicKey, type KeyObject } from 'node:crypto';
 import type { AppEnv } from '../../config/env.js';
+import { normalizePemKey } from './pem.js';
 
 export interface Ed25519PublicKey {
   kid: string;
@@ -43,6 +44,25 @@ export function cryptoReadiness(keyring: Pick<Keyring, 'currentKekId' | 'getKek'
   return { ok: missing.length === 0, missing };
 }
 
+/**
+ * Names (never values) of the signing keys that are missing or cannot be read. Without them no prescription can be
+ * signed and no emergency card issued, but signing up and reading records still work.
+ */
+export function signingReadiness(keyring: Pick<Keyring, 'rxKey' | 'emergencyCardKey'>): string[] {
+  const bad: string[] = [];
+  try {
+    void keyring.rxKey;
+  } catch {
+    bad.push('RX_SIGNING_PRIVATE_KEY');
+  }
+  try {
+    void keyring.emergencyCardKey;
+  } catch {
+    bad.push('EMERGENCY_CARD_SIGNING_PRIVATE_KEY');
+  }
+  return bad;
+}
+
 function decodeKey32(b64: string, name: string): Buffer {
   const buf = Buffer.from(b64, 'base64');
   if (buf.length !== 32) {
@@ -55,8 +75,7 @@ function loadEd25519Pair(kid: string, privatePem: string | undefined, name: stri
   if (!privatePem) {
     throw new Error(`Missing ${name} private key in environment`);
   }
-  const normalized = privatePem.replace(/\\n/g, '\n');
-  const privateKey = createPrivateKey(normalized);
+  const privateKey = createPrivateKey(normalizePemKey(privatePem));
   const publicKey = createPublicKey(privateKey);
   return { kid, privateKey, publicKey };
 }

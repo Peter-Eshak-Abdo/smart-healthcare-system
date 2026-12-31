@@ -1,7 +1,7 @@
 import { buildApp } from './app.js';
 import { createAppDeps } from './app-deps.js';
 import { loadEnv } from './config/env.js';
-import { cryptoReadiness } from './security/crypto/keyring.js';
+import { cryptoReadiness, signingReadiness } from './security/crypto/keyring.js';
 import { keyFingerprint } from './shared/seed-guard.js';
 import { createNotifier } from './integrations/notifier.js';
 import { setAiLogger } from './ai/key-pool.js';
@@ -21,6 +21,11 @@ if (!crypto.ok) {
     { missing: crypto.missing },
     'ENCRYPTION KEYS MISSING: patient sign-up and every PHI read/write will fail until these env vars are set',
   );
+}
+
+const unusable = signingReadiness(deps.keyring);
+if (unusable.length > 0) {
+  deps.logger.error({ missing: unusable }, 'SIGNING KEYS MISSING OR UNREADABLE: no prescription or emergency card can be signed');
 }
 
 const outboxHandle = deps.db

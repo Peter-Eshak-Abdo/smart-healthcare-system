@@ -9,6 +9,7 @@ import { getAuth, type Auth, type DecodedIdToken } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { getStorage, type Storage } from 'firebase-admin/storage';
 import type { AppEnv } from '../config/env.js';
+import { normalizePemKey } from '../security/crypto/pem.js';
 
 export interface FirebaseAccountSummary {
   email: string | null;
@@ -45,17 +46,6 @@ export interface FirebaseBundle {
   db: Firestore | null;
   storage: Storage | null;
   adminPort: FirebaseAdminPort;
-}
-
-function normalizePemKey(raw: string): string {
-  let cleaned = raw.trim();
-  if (
-    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
-    (cleaned.startsWith("'") && cleaned.endsWith("'"))
-  ) {
-    cleaned = cleaned.slice(1, -1).trim();
-  }
-  return cleaned.replace(/\\\\n/g, '\n').replace(/\\n/g, '\n').replace(/\r/g, '');
 }
 
 function parseServiceAccount(env: AppEnv): ServiceAccount | null {
