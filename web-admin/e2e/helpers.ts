@@ -38,7 +38,8 @@ export async function sidewaysScroll(page: Page): Promise<number> {
 /** Saves a picture for the documentation when E2E_SHOTS names a folder. */
 export async function shot(page: Page, name: string): Promise<void> {
   const folder = process.env.E2E_SHOTS;
-  if (!folder) return;
+  if (!folder || name.includes('tablet')) return;
+  await page.evaluate(() => document.querySelector('.firebase-emulator-warning')?.remove());
   await page.waitForTimeout(900); // entrance animations
   await page.screenshot({ path: `${folder}/${name}.png` });
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { Activity, Building2, ClipboardList, Stethoscope, Pill } from 'lucide-react';
+import { Activity, Building2, ClipboardList, Stethoscope, Pill, UserRound } from 'lucide-react';
 import { LogoMark } from '@/components/brand/Logo';
 import { MedicalIdCard3D } from '@/components/three/MedicalIdCard3D';
 
@@ -21,38 +21,47 @@ export default async function HomePage({
 
   const portals = [
     {
+      href: `${prefix}/patient`,
+      title: isEn ? 'Patient portal' : 'بوابة المريض',
+      badge: isEn ? 'My record' : 'ملفي الطبي',
+      description: isEn
+        ? 'See your record and prescriptions, book a visit, follow your medicines, and decide who may open your file.'
+        : 'شوف ملفك وروشتاتك، احجز كشف، تابع مواعيد دواك، وقرّر مين يفتح ملفك.',
+      icon: UserRound,
+    },
+    {
       href: `${prefix}/doctor`,
-      title: isEn ? 'Doctor Clinical Portal' : 'بوابة الدكتور والعيادات',
+      title: isEn ? 'Doctor portal' : 'بوابة الدكتور والعيادات',
       badge: tNavDoc('dashboard'),
       description: isEn
-        ? 'Redeem patient share codes, document encounters, check live drug safety, and sign Ed25519 e-prescriptions.'
+        ? 'Open a patient’s file with a share code, record the visit, check medicines for danger, and sign prescriptions.'
         : 'افتح ملفات المرضى بكود المشاركة، وثّق الكشف، افحص التفاعلات الدوائية، ووقّع الروشتات إلكترونياً.',
       icon: Stethoscope,
     },
     {
       href: `${prefix}/pharmacy`,
-      title: isEn ? 'Pharmacist Dispensing Desk' : 'بوابة الصيدلي وصرف الدواء',
+      title: isEn ? 'Pharmacist portal' : 'بوابة الصيدلي وصرف الدواء',
       badge: tNavPh('verify'),
       description: isEn
-        ? 'Verify SH1. signatures, acquire dispense leases, record full/partial dispensing, and substitute equivalents.'
+        ? 'Check that a prescription is genuine, then record what was dispensed, all or part of it.'
         : 'تحقق من توقيع الروشتة الإلكتروني، احجز الصرف، وسجّل الصرف الكلي أو الجزئي بأمان.',
       icon: Pill,
     },
     {
       href: `${prefix}/er`,
-      title: isEn ? 'Emergency Room Console' : 'وحدة الطوارئ (High Contrast)',
+      title: isEn ? 'Emergency console' : 'وحدة الطوارئ',
       badge: tNavEr('console'),
       description: isEn
-        ? 'Break-glass emergency identification via Face AI, SHEC1. QR card, or National ID with closed profile scope.'
+        ? 'Identify a patient by face, emergency card or National ID, and see only the critical facts.'
         : 'دخول طوارئ سريع بالوجه أو كارت الطوارئ أو الرقم القومي لعرض الملف الحرج فقط.',
       icon: Activity,
     },
     {
       href: `${prefix}/admin`,
-      title: isEn ? 'Zero-PHI Governance & Audit' : 'لوحة الإدارة وسجل الرقابة',
+      title: isEn ? 'Administration and audit' : 'لوحة الإدارة وسجل الرقابة',
       badge: tNavAdm('overview'),
       description: isEn
-        ? 'Manage staff licences, two-person role approvals, facilities, SHA-256 audit chain integrity, and ER review.'
+        ? 'Review licences, facilities, the audit log, emergency openings, system health and backups. No medical data.'
         : 'إدارة تراخيص الطاقم الطبي، اعتماد الصلاحيات، المنشآت، وفحص سلامة سجل التدقيق.',
       icon: Building2,
     },
@@ -88,18 +97,24 @@ export default async function HomePage({
         <div className="space-y-5 lg:col-span-7">
           <span className="sh-glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold text-brand-cyan">
             <ClipboardList className="h-3.5 w-3.5" />
-            {isEn ? 'Zero-Trust Clinical Platform · AAL2 Enforced' : 'منصة طبية مؤمّنة · تحقق ثنائي إلزامي'}
+            {isEn ? 'You decide who opens your file' : 'إنت اللي بتقرّر مين يفتح ملفك'}
           </span>
           <h2 className="text-3xl font-extrabold leading-tight text-foreground sm:text-4xl">
             {isEn
-              ? 'Unified National Health Record, Cryptographic E-Prescriptions & Break-Glass ER'
-              : 'سجل طبي موحّد، روشتات موقّعة رقمياً، ودخول طوارئ ذكي'}
+              ? 'One medical record, signed prescriptions and help in an emergency'
+              : 'ملف طبي واحد، روشتات موقّعة رقمياً، ومساعدة وقت الطوارئ'}
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground">
             {isEn
-              ? 'Every clinical action requires MFA verification, verified medical licensure, and immutable SHA-256 audit logging.'
-              : 'كل إجراء طبي يخضع للتحقق بخطوتين، سريان الترخيص المهني، والتوثيق الفوري في سجل التدقيق غير القابل للتعديل.'}
+              ? 'Doctors and pharmacists work only after their licence is reviewed, and every opening of a file is written in a log that shows any change.'
+              : 'الدكتور والصيدلي بيشتغلوا بعد مراجعة الترخيص، وكل فتح لملف بيتسجّل في سجل بيكشف أي تعديل.'}
           </p>
+          <Link
+            href={`${prefix}/register` as never}
+            className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95"
+          >
+            {tAuth('createAccount')}
+          </Link>
         </div>
         <div className="lg:col-span-5">
           <MedicalIdCard3D
@@ -111,7 +126,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {portals.map((portal) => {
           const Icon = portal.icon;
           return (

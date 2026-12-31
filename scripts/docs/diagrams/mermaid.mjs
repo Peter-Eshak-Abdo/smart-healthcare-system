@@ -577,4 +577,55 @@ export default {
   FB --> E2E["Playwright on both live sites"]
   E2E -->|a test fails| DEV
   E2E -->|all pass| OK["Release"]`,
+
+  failover: `flowchart TB
+  Q["Question that passed the rules,<br/>names and numbers removed"] --> K{"Is a key free<br/>for the best model?"}
+  K -->|yes| G["Gemini 3.5 Flash-Lite<br/>with this key"]
+  G -->|limit, refusal<br/>or fault| R["Rest the key if it is to blame:<br/>per minute: about one minute<br/>per day: until midnight Pacific<br/>refused: one hour"]
+  R -->|next key| K
+  K -->|no key left| M["Smaller model:<br/>Gemini 3.1 Flash-Lite"]
+  M -->|no key left| GR["Other provider:<br/>Groq gpt-oss-20b"]
+  GR -->|failure| L["Answer from our own<br/>rules and data"]
+  G -->|answer| V{"Reply rules"}
+  M -->|answer| V
+  GR -->|answer| V
+  V -->|breaks a rule| L
+  V -->|passes| P["Patient reads the answer"]
+  L --> P`,
+
+  'sequence-notification': `sequenceDiagram
+  autonumber
+  participant H as Module, for example prescriptions
+  participant D as Firestore
+  participant W as Outbox worker
+  participant F as Cloud Messaging
+  participant B as Browser or phone
+  actor U as User
+  H->>D: Change, inbox entry and queued message in one batch
+  W->>D: Claim the queued message
+  W->>D: Read the push addresses of this user
+  W->>F: Title, text and target page, no medical words
+  alt Open
+    F->>B: onMessage
+    B->>U: Toast, and the bell counts up
+  else Background
+    F->>B: Service worker or system
+    B->>U: System notification
+  else Closed
+    F->>B: Service worker or system starts
+    B->>U: System notification
+  end
+  U->>B: Tap
+  B->>B: Open the page
+  B->>H: Mark as read
+  F-->>W: This address no longer exists
+  W->>D: Delete the address`,
+
+  'test-levels': `flowchart TB
+  E["Browser journeys, Playwright<br/>five roles, desktop and phone, both sites"]
+  I["API tests, Vitest and Supertest<br/>real routes on an in-memory database"]
+  C["Component and widget tests<br/>Testing Library, flutter_test"]
+  U["Unit tests<br/>rules, signatures, encryption, time"]
+  S["Static checks<br/>types, ESLint, contracts, contrast, CodeQL"]
+  E --- I --- C --- U --- S`,
 };

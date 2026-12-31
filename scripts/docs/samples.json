@@ -1,0 +1,907 @@
+{
+ "register": {
+  "method": "POST",
+  "path": "/v1/auth/register",
+  "status": 201,
+  "request": {
+   "role": "pharmacist",
+   "email": "new.6396f6@example.test",
+   "phone": "+201005235188",
+   "password": "Example-Pass-2026",
+   "confirm_password": "Example-Pass-2026",
+   "full_name": "صيدلي جديد",
+   "date_of_birth": "1992-04-10",
+   "sex": "male",
+   "preferred_locale": "ar",
+   "accept_terms": true,
+   "license_number": "EG-PH-20242"
+  },
+  "response": {
+   "user_id": "fOP99mm8b2qGwbQrM7njETXXTzfu",
+   "role": "pharmacist",
+   "status": "active",
+   "license_status": "pending",
+   "mrn": null,
+   "created_at": "2026-12-31T08:39:59.281Z"
+  },
+  "headers": []
+ },
+ "register-duplicate": {
+  "method": "POST",
+  "path": "/v1/auth/register",
+  "status": 409,
+  "request": {
+   "role": "pharmacist",
+   "email": "new.6396f6@example.test",
+   "phone": "+201009238361",
+   "password": "Example-Pass-2026",
+   "confirm_password": "Example-Pass-2026",
+   "full_name": "صيدلي جديد",
+   "date_of_birth": "1992-04-10",
+   "sex": "male",
+   "preferred_locale": "ar",
+   "accept_terms": true,
+   "license_number": "EG-PH-55555"
+  },
+  "response": {
+   "type": "https://docs.smarthealth.app/errors/CONFLICT_VERSION",
+   "title": "Resource version conflict",
+   "status": 409,
+   "code": "CONFLICT_VERSION",
+   "detail": "email_already_registered",
+   "instance": "/v1/auth/register",
+   "request_id": "c227ab8f-307d-4910-8f97-29941892c680",
+   "errors": [
+    {
+     "path": "email",
+     "code": "custom",
+     "message": "email_already_registered"
+    }
+   ]
+  },
+  "headers": []
+ },
+ "me": {
+  "method": "GET",
+  "path": "/v1/me",
+  "status": 200,
+  "response": {
+   "id": "KOP9JFgld8gUb89hwO0il1S3psOv",
+   "role": "patient",
+   "status": "active",
+   "full_name": "منى محمد حسن",
+   "email": "mona.patient@smarthealth.eg",
+   "phone": "+201054501177",
+   "preferred_locale": "ar",
+   "mfa": {
+    "enrolled": false,
+    "aal": "aal1"
+   },
+   "patient": {
+    "mrn": "SH-EG000102",
+    "onboarded": true,
+    "is_minor": false
+   },
+   "practitioner": null,
+   "permissions": [
+    "profile:read:self",
+    "profile:update:self",
+    "... 12 more"
+   ]
+  },
+  "headers": []
+ },
+ "critical-info": {
+  "method": "GET",
+  "path": "/v1/patients/me/critical-info",
+  "status": 200,
+  "response": {
+   "blood_type": {
+    "value": "O+",
+    "source": "clinician_confirmed",
+    "confirmed_at": "2026-12-31T08:20:12.568Z"
+   },
+   "allergies": [
+    {
+     "id": "0b7c1e8a-5f0e-4d6a-9a51-6d7e2a0c0102",
+     "allergen_type": "drug_class",
+     "allergen": {
+      "code": "CLS-PENICILLINS",
+      "name": {
+       "en": "Penicillins",
+       "ar": "البنسلين ومشتقاته"
+      }
+     },
+     "free_text": null,
+     "severity": "severe",
+     "reaction": "Urticaria and bronchospasm",
+     "source": "clinician_confirmed",
+     "recorded_at": "2026-12-31T08:20:12.568Z"
+    },
+    {
+     "id": "b6e41344-4d84-496b-b990-cf882981f18a",
+     "allergen_type": "food",
+     "allergen": null,
+     "free_text": "فول سوداني",
+     "severity": "moderate",
+     "reaction": "طفح جلدي وهرش",
+     "source": "patient_reported",
+     "recorded_at": "2026-12-31T08:20:52.862Z"
+    }
+   ],
+   "chronic_conditions": [
+    {
+     "id": "4a136937-95ef-4fa3-aa3a-1e4499d67666",
+     "icd10_code": "E11.9",
+     "name": {
+      "en": "Type 2 diabetes mellitus without complications",
+      "ar": "مرض السكري من النوع الثاني"
+     },
+     "status": "active",
+     "source": "clinician_confirmed"
+    },
+    {
+     "id": "b59d8051-40fc-4e17-80bf-3f2b0ab74c35",
+     "icd10_code": "I10",
+     "name": {
+      "en": "Essential (primary) hypertension",
+      "ar": "ارتفاع ضغط الدم الأولي"
+     },
+     "status": "active",
+     "source": "clinician_confirmed"
+    }
+   ],
+   "current_medications": [
+    {
+     "drug": {
+      "id": "drug-paracetamol-500",
+      "display": "Panadol 500mg Tab (Paracetamol (Acetaminophen) 500 mg)"
+     },
+     "dose_text": "500 mg · twice_daily",
+     "since": "2026-12-31",
+     "until": "2027-01-03",
+     "source": "prescription"
+    },
+    {
+     "drug": {
+      "id": "drug-paracetamol-500",
+      "display": "Panadol 500mg Tab (Paracetamol (Acetaminophen) 500 mg)"
+     },
+     "dose_text": "500 mg · twice_daily",
+     "since": "2026-12-31",
+     "until": "2027-01-03",
+     "source": "prescription"
+    },
+    "... 9 more"
+   ]
+  },
+  "headers": []
+ },
+ "rx-check": {
+  "method": "POST",
+  "path": "/v1/prescriptions/check",
+  "status": 200,
+  "request": {
+   "patient_id": "KOP9JFgld8gUb89hwO0il1S3psOv",
+   "items": [
+    {
+     "client_key": "a",
+     "drug_id": "drug-amox-clav-1000"
+    }
+   ]
+  },
+  "response": {
+   "checks_status": "complete",
+   "engine_version": "rules-v3",
+   "dataset_version": "smarthealth-rag-v1",
+   "alerts": [
+    {
+     "alert_key": "DAC:CLS-PENICILLINS",
+     "type": "drug_allergy",
+     "severity": "contraindicated",
+     "item_keys": [
+      "a"
+     ],
+     "title": {
+      "en": "Class allergy (penicillins)",
+      "ar": "حساسية من مجموعة (البنسلين ومشتقاته)"
+     },
+     "message": {
+      "en": "This medicine belongs to penicillins, and the patient has a recorded severe allergy to it.",
+      "ar": "الدواء من مجموعة البنسلين ومشتقاته والمريض عنده حساسية مسجلة (شديدة) منها."
+     },
+     "management": {
+      "en": "Avoid prescribing and select a safe alternative class.",
+      "ar": "تجنب وصف هذا الدواء واختر بديلاً من فئة أخرى."
+     },
+     "source": "rules:allergy",
+     "requires_override": true,
+     "previously_reviewed": null
+    }
+   ]
+  },
+  "headers": []
+ },
+ "doctors": {
+  "method": "GET",
+  "path": "/v1/doctors?specialty=cardiology",
+  "status": 200,
+  "response": {
+   "data": [
+    {
+     "id": "synth-doc-0024",
+     "full_name": "د. حبيبة عادل عطية",
+     "specialty": {
+      "code": "cardiology",
+      "name": {
+       "en": "Cardiology",
+       "ar": "قلب وأوعية دموية"
+      }
+     },
+     "facility": {
+      "id": "fac-kasr-hospital-01",
+      "name": "مستشفى القصر العيني التعليمي",
+      "address": "شارع القصر العيني، القاهرة"
+     },
+     "governorate": "القاهرة",
+     "fee_egp": 650,
+     "slot_minutes": 20
+    },
+    {
+     "id": "UzmuBRdNThjxNOzijW8ZsFq87yCG",
+     "full_name": "د. نادية محمد المنصوري",
+     "specialty": {
+      "code": "cardiology",
+      "name": {
+       "en": "Cardiology",
+       "ar": "قلب وأوعية دموية"
+      }
+     },
+     "facility": {
+      "id": "fac-scu-hospital-01",
+      "name": "مستشفى جامعة قناة السويس التخصصي",
+      "address": "الطريق الدائري، الإسماعيلية"
+     },
+     "governorate": "الإسماعيلية",
+     "fee_egp": 650,
+     "slot_minutes": 20
+    }
+   ],
+   "facets": {
+    "specialties": [
+     {
+      "code": "ent",
+      "name": {
+       "en": "ENT (Otolaryngology)",
+       "ar": "أنف وأذن وحنجرة"
+      }
+     },
+     {
+      "code": "gastroenterology",
+      "name": {
+       "en": "Gastroenterology",
+       "ar": "جهاز هضمي وكبد"
+      }
+     },
+     "... 20 more"
+    ],
+    "governorates": [
+     "أسيوط",
+     "الإسكندرية",
+     "... 8 more"
+    ]
+   }
+  },
+  "headers": []
+ },
+ "slots": {
+  "method": "GET",
+  "path": "/v1/doctors/synth-doc-0024/slots?from=2027-01-01",
+  "status": 200,
+  "response": {
+   "doctor": {
+    "id": "synth-doc-0024",
+    "full_name": "د. حبيبة عادل عطية",
+    "specialty": {
+     "code": "cardiology",
+     "name": {
+      "en": "Cardiology",
+      "ar": "قلب وأوعية دموية"
+     }
+    },
+    "facility": {
+     "id": "fac-kasr-hospital-01",
+     "name": "مستشفى القصر العيني التعليمي",
+     "address": "شارع القصر العيني، القاهرة"
+    },
+    "governorate": "القاهرة",
+    "fee_egp": 650,
+    "slot_minutes": 20
+   },
+   "days": [
+    {
+     "date": "2027-01-01",
+     "slots": []
+    },
+    {
+     "date": "2027-01-02",
+     "slots": [
+      "2027-01-02T08:00:00.000Z",
+      "2027-01-02T08:20:00.000Z",
+      "... 10 more"
+     ]
+    },
+    "... 5 more"
+   ]
+  },
+  "headers": []
+ },
+ "book": {
+  "method": "POST",
+  "path": "/v1/appointments",
+  "status": 201,
+  "request": {
+   "doctor_id": "synth-doc-0024",
+   "starts_at": "2027-01-02T08:00:00.000Z",
+   "share_record": true
+  },
+  "response": {
+   "id": "45c31bca-4ab7-4b26-991d-c138176a9a7c",
+   "status": "booked",
+   "starts_at": "2027-01-02T08:00:00.000Z",
+   "ends_at": "2027-01-02T08:20:00.000Z",
+   "doctor": {
+    "id": "synth-doc-0024",
+    "full_name": "د. حبيبة عادل عطية",
+    "specialty_code": "cardiology"
+   },
+   "facility": {
+    "name": "مستشفى القصر العيني التعليمي",
+    "address": "شارع القصر العيني، القاهرة"
+   },
+   "fee_egp": 650,
+   "reason": null,
+   "share_record": true,
+   "queue_number": null,
+   "ahead_of_you": null,
+   "cancelled_by": null
+  },
+  "headers": [
+   "Idempotency-Key"
+  ]
+ },
+ "book-again": {
+  "method": "POST",
+  "path": "/v1/appointments",
+  "status": 409,
+  "request": {
+   "doctor_id": "synth-doc-0024",
+   "starts_at": "2027-01-02T08:00:00.000Z",
+   "share_record": true
+  },
+  "response": {
+   "type": "https://docs.smarthealth.app/errors/APPT_SLOT_TAKEN",
+   "title": "Someone else just booked this time",
+   "status": 409,
+   "code": "APPT_SLOT_TAKEN",
+   "instance": "/v1/appointments",
+   "request_id": "50480858-626d-46da-a04a-cc1cc30ee1a2"
+  },
+  "headers": [
+   "Idempotency-Key"
+  ]
+ },
+ "me-pharmacist": {
+  "method": "GET",
+  "path": "/v1/me",
+  "status": 200,
+  "response": {
+   "id": "CiJ5LLE8gei3iRrUAlWvZ6mdJMz9",
+   "role": "pharmacist",
+   "status": "active",
+   "full_name": "د. رانيا عادل صادق",
+   "email": "rania.pharmacist@smarthealth.eg",
+   "phone": "+201290502071",
+   "preferred_locale": "ar",
+   "mfa": {
+    "enrolled": false,
+    "aal": "aal1"
+   },
+   "patient": null,
+   "practitioner": {
+    "type": "pharmacist",
+    "license_number": "EG-PH-40003",
+    "license_status": "verified",
+    "specialty": null,
+    "facilities": [
+     {
+      "id": "fac-cai-pharm-03",
+      "name": "صيدليات سيف — المعادي",
+      "type": "pharmacy"
+     }
+    ],
+    "active_facility_id": "fac-cai-pharm-03"
+   },
+   "permissions": [
+    "profile:read:self",
+    "profile:update:self",
+    "... 3 more"
+   ]
+  },
+  "headers": []
+ },
+ "verify-forged": {
+  "method": "POST",
+  "path": "/v1/pharmacy/prescriptions/verify",
+  "status": 401,
+  "request": {
+   "mode": "pickup_token",
+   "pickup_token": "SH1.eyJhbGciOiJFZERTQSIsImtpZCI6InJ4LTIw...",
+   "pharmacy_id": "fac-cai-pharm-03"
+  },
+  "response": {
+   "type": "https://docs.smarthealth.app/errors/PICKUP_TOKEN_INVALID",
+   "title": "Prescription pickup token is invalid or expired",
+   "status": 401,
+   "code": "PICKUP_TOKEN_INVALID",
+   "instance": "/v1/pharmacy/prescriptions/verify",
+   "request_id": "3323179d-1096-4261-b63b-619e4ea420dc"
+  },
+  "headers": []
+ },
+ "verify": {
+  "method": "POST",
+  "path": "/v1/pharmacy/prescriptions/verify",
+  "status": 200,
+  "request": {
+   "mode": "pickup_token",
+   "pickup_token": "SH1.eyJhbGciOiJFZERTQSIsImtpZCI6InJ4LTIw...",
+   "pharmacy_id": "fac-cai-pharm-03"
+  },
+  "response": {
+   "verification_id": "1d39a19c-f369-4568-94fb-a9f97dbaa6f1",
+   "result": "valid",
+   "valid_until": "2026-12-31T08:55:01.475Z",
+   "server_now": "2026-12-31T08:40:01.568Z",
+   "prescription": {
+    "id": "5a3934a9-69d7-4bf6-b2bd-fcd6cb48ae4d",
+    "rx_number": "RX-2026-632414",
+    "status": "pending",
+    "issued_at": "2026-12-31T08:40:00.620Z",
+    "expires_at": "2027-01-30T08:40:00.620Z",
+    "patient": {
+     "id": "KOP9JFgld8gUb89hwO0il1S3psOv",
+     "mrn": "SH-EG000102",
+     "full_name": "منى محمد حسن",
+     "age": 30,
+     "sex": "female"
+    },
+    "prescriber": {
+     "id": "OyndBTdarl8LooMc0SGzOsKLaCxm",
+     "name": "د. كريم أحمد سامي",
+     "license_number": "EG-MD-90421",
+     "specialty": "internal_medicine",
+     "facility": "عيادة المعادي التخصصية"
+    },
+    "items": [
+     {
+      "id": "93708453-1b61-4c9a-88df-2e44fa0d2e07",
+      "drug": {
+       "id": "drug-paracetamol-500",
+       "brand_name": "Panadol 500mg Tab",
+       "generic_name": "Paracetamol (Acetaminophen)",
+       "strength": "500 mg",
+       "dosage_form": "tablet",
+       "is_controlled": false
+      },
+      "dose": "500 mg",
+      "route": "oral",
+      "frequency": "twice_daily",
+      "duration_days": 3,
+      "quantity_prescribed": 6,
+      "quantity_dispensed": 0,
+      "quantity_remaining": 6,
+      "quantity_unit": "tablet",
+      "instructions": "بعد الأكل",
+      "substitution_allowed": true,
+      "status": "pending"
+     }
+    ],
+    "alerts_summary": [
+     {
+      "alert_key": "DUP:ING-PARACETAMOL",
+      "severity": "moderate",
+      "overridden": false,
+      "reason_code": null,
+      "justification": null
+     }
+    ],
+    "safety_check_bypassed": false,
+    "notes_to_pharmacist": null,
+    "dispensations": [],
+    "signature": {
+     "alg": "EdDSA",
+     "kid": "rx-2026-11",
+     "value_b64": "9jMYc+hUtx0sYF60iFfZZ+CmfCCJIIJVmDNFOHrGwC3szRSQxCXJ1ymB82PKjy4z8TRj+Q+JklkutHUfdmBKAQ=="
+    },
+    "version": 1
+   },
+   "patient_for_pharmacy": {
+    "full_name": "منى محمد حسن",
+    "age": 30,
+    "sex": "female",
+    "allergies": [
+     {
+      "name": "Penicillins",
+      "severity": "severe"
+     },
+     {
+      "name": "فول سوداني",
+      "severity": "moderate"
+     }
+    ]
+   },
+   "prescriber_status": {
+    "license_status": "verified",
+    "note": null
+   },
+   "checks": {
+    "signature": "ok",
+    "payload_integrity": "ok",
+    "expiry": "ok",
+    "status": "ok",
+    "prescriber": "ok"
+   }
+  },
+  "headers": []
+ },
+ "verify-again": {
+  "method": "POST",
+  "path": "/v1/pharmacy/prescriptions/verify",
+  "status": 401,
+  "request": {
+   "mode": "pickup_token",
+   "pickup_token": "SH1.eyJhbGciOiJFZERTQSIsImtpZCI6InJ4LTIw...",
+   "pharmacy_id": "fac-cai-pharm-03"
+  },
+  "response": {
+   "type": "https://docs.smarthealth.app/errors/PICKUP_TOKEN_INVALID",
+   "title": "Prescription pickup token is invalid or expired",
+   "status": 401,
+   "code": "PICKUP_TOKEN_INVALID",
+   "detail": "pickup_token_reused",
+   "instance": "/v1/pharmacy/prescriptions/verify",
+   "request_id": "8cad4d15-cf3a-43aa-aaab-dbe75a26a5ca"
+  },
+  "headers": []
+ },
+ "emergency": {
+  "method": "POST",
+  "path": "/v1/emergency/identify/manual",
+  "status": 200,
+  "request": {
+   "id_document_type": "national_id",
+   "id_document_number": "29605121234567",
+   "reason_code": "unconscious"
+  },
+  "response": {
+   "result": "match",
+   "session": {
+    "id": "9f0714e1-f964-4f4a-88d4-043bc718af30",
+    "expires_at": "2026-12-31T09:40:01.701Z",
+    "low_confidence": false
+   },
+   "patient_preview": {
+    "full_name": "منى محمد حسن",
+    "age": 30,
+    "sex": "female",
+    "mrn_last4": "0102"
+   }
+  },
+  "headers": []
+ },
+ "emergency-profile": {
+  "method": "GET",
+  "path": "/v1/emergency/sessions/:id/profile",
+  "status": 200,
+  "response": {
+   "session": {
+    "id": "9f0714e1-f964-4f4a-88d4-043bc718af30",
+    "expires_at": "2026-12-31T09:40:01.701Z",
+    "low_confidence": false,
+    "method": "manual_search"
+   },
+   "patient": {
+    "full_name": "منى محمد حسن",
+    "age": 30,
+    "sex": "female",
+    "mrn_last4": "0102"
+   },
+   "blood_type": {
+    "value": "O+",
+    "verified": true
+   },
+   "allergies": [
+    {
+     "name": "البنسلين ومشتقاته",
+     "severity": "severe",
+     "verified": true
+    },
+    {
+     "name": "فول سوداني",
+     "severity": "moderate",
+     "verified": false
+    }
+   ],
+   "chronic_conditions": [
+    {
+     "name": "مرض السكري من النوع الثاني",
+     "since_year": null
+    },
+    {
+     "name": "ارتفاع ضغط الدم الأولي",
+     "since_year": null
+    }
+   ],
+   "current_medications": [
+    {
+     "name": "Panadol 500mg Tab (Paracetamol (Acetaminophen) 500 mg)",
+     "dose_text": "500 mg · twice_daily"
+    },
+    {
+     "name": "Panadol 500mg Tab (Paracetamol (Acetaminophen) 500 mg)",
+     "dose_text": "500 mg · twice_daily"
+    },
+    "... 10 more"
+   ],
+   "has_shared_contacts": true,
+   "generated_at": "2026-12-31T08:40:01.803Z"
+  },
+  "headers": [
+   "Accept-Language"
+  ]
+ },
+ "emergency-close": {
+  "method": "POST",
+  "path": "/v1/emergency/sessions/:id/close",
+  "status": 204,
+  "response": null,
+  "headers": []
+ },
+ "assistant-session": {
+  "method": "POST",
+  "path": "/v1/assistant/sessions",
+  "status": 201,
+  "request": {
+   "locale": "ar"
+  },
+  "response": {
+   "session_id": "07a09404-cb04-45e9-9eca-3990e76f7539",
+   "disclaimer": {
+    "ar": "هذه إرشادات عامة وليست تشخيصاً طبياً أو بديلاً عن استشارة الطبيب.",
+    "en": "This is general symptom guidance and is ..."
+   },
+   "created_at": "2026-12-31T08:40:01.941Z"
+  },
+  "headers": []
+ },
+ "assistant": {
+  "method": "POST",
+  "path": "/v1/assistant/sessions/:id/messages",
+  "status": 200,
+  "request": {
+   "text": "صدري بيوجعني وعرقان ومش قادر آخد نفسي",
+   "client_message_id": "45febd1e-dd6d-4c14-90b9-527d9e680c0c"
+  },
+  "response": {
+   "message_id": "721c4966-9430-4b7d-8905-6167aa4a60b5",
+   "triage": {
+    "level": "emergency",
+    "red_flag": true,
+    "red_flag_rule_ids": [
+     "RF-CARDIAC-01",
+     "RF-BREATH-01",
+     "... 1 more"
+    ],
+    "source": "rules"
+   },
+   "reply": {
+    "text": "تنبيه طوارئ: ألم الصدر الشديد أو اللي مع...",
+    "self_care": [],
+    "warning_signs": [
+     "اتصل بالإسعاف 123 فوراً",
+     "لا تقود السيارة بنفسك"
+    ]
+   },
+   "recommended_specialty": {
+    "code": "emergency_medicine",
+    "name": {
+     "en": "Emergency Medicine",
+     "ar": "طب الطوارئ"
+    },
+    "reason": "حالة طوارئ تستدعي تقييماً طبياً فورياً"
+   },
+   "follow_up_questions": [],
+   "disclaimer": "هذه إرشادات عامة وليست تشخيصاً طبياً أو بديلاً عن استشارة الطبيب.",
+   "emergency_action": {
+    "type": "call",
+    "phone": "123",
+    "label": {
+     "ar": "اتصل بالإسعاف 123",
+     "en": "Call ambulance 123"
+    }
+   }
+  },
+  "headers": []
+ },
+ "notifications": {
+  "method": "GET",
+  "path": "/v1/notifications?limit=2",
+  "status": 200,
+  "response": {
+   "data": [
+    {
+     "id": "b6e80a51-bb88-406d-8beb-ce984e44a666",
+     "template": "emergency_break_glass",
+     "title": {
+      "ar": "تنبيه أمان",
+      "en": "Security alert"
+     },
+     "body": {
+      "ar": "تم الاطلاع على ملفك الطبي في حالة طوارئ. افتح سمارت هيلث للتفاصيل.",
+      "en": "Your medical profile was accessed in an emergency. Open SmartHealth for details."
+     },
+     "route": {
+      "web": "/patient/access",
+      "mobile": "/p/profile"
+     },
+     "urgent": true,
+     "read_at": null,
+     "created_at": "2026-12-31T08:40:01.729Z"
+    },
+    {
+     "id": "d80e2d65-908c-468a-8396-1f6f326239b8",
+     "template": "rx_issued",
+     "title": {
+      "ar": "روشتة جديدة",
+      "en": "New prescription"
+     },
+     "body": {
+      "ar": "الدكتور كتبلك روشتة جديدة موقّعة. افتح سمارت هيلث عشان تشوفها.",
+      "en": "Your doctor issued a signed prescription. Open SmartHealth to see it."
+     },
+     "route": {
+      "web": "/patient/prescriptions",
+      "mobile": "/p/history"
+     },
+     "urgent": false,
+     "read_at": null,
+     "created_at": "2026-12-31T08:40:00.675Z"
+    }
+   ],
+   "unread_count": 23
+  },
+  "headers": []
+ },
+ "forbidden": {
+  "method": "GET",
+  "path": "/v1/admin/users",
+  "status": 403,
+  "response": {
+   "type": "https://docs.smarthealth.app/errors/RBAC_FORBIDDEN",
+   "title": "You are not allowed to perform this action",
+   "status": 403,
+   "code": "RBAC_FORBIDDEN",
+   "detail": "missing_permission:user:manage",
+   "instance": "/v1/admin/users",
+   "request_id": "d9750141-23aa-448a-87ab-e8ad6664404e"
+  },
+  "headers": []
+ },
+ "health": {
+  "method": "GET",
+  "path": "/v1/admin/system-health",
+  "status": 200,
+  "response": {
+   "state": "degraded",
+   "checked_at": "2026-12-31T08:40:02.155Z",
+   "version": "1.0.0",
+   "commit": "dev",
+   "uptime_sec": 1192,
+   "memory_mb": 207,
+   "components": [
+    {
+     "name": "database",
+     "latency_ms": 4,
+     "detail": null,
+     "value": null,
+     "state": "ok"
+    },
+    {
+     "name": "cache",
+     "latency_ms": 1,
+     "detail": "in_memory",
+     "value": null,
+     "state": "degraded"
+    },
+    "... 7 more"
+   ],
+   "ai": {
+    "keys": [
+     {
+      "key": "AIza...E8EU",
+      "state": "ready",
+      "reason": null,
+      "retry_at": null
+     }
+    ],
+    "calls": {
+     "gemini": 2,
+     "groq": 0,
+     "deterministic_fallback": 0
+    },
+    "last_success_at": "2026-12-31T08:35:45.273Z",
+    "backup_provider": false
+   }
+  },
+  "headers": []
+ },
+ "backups": {
+  "method": "GET",
+  "path": "/v1/admin/backups",
+  "status": 200,
+  "response": {
+   "data": [],
+   "policy": {
+    "interval_hours": 24,
+    "keep_daily": 7,
+    "keep_weekly": 4,
+    "keep_monthly": 3,
+    "rpo_hours": 24,
+    "rto_minutes": 30
+   }
+  },
+  "headers": []
+ },
+ "audit": {
+  "method": "GET",
+  "path": "/v1/admin/audit-integrity",
+  "status": 200,
+  "response": {
+   "verified_at": "2026-12-31T08:40:02.186Z",
+   "last_event_id": "28e85b0f-2bc9-40d2-bc06-24a7eb0022e0",
+   "status": "ok",
+   "broken_at_event_id": null
+  },
+  "headers": []
+ },
+ "failover-log": [
+  {
+   "level": "warn",
+   "provider": "gemini",
+   "key": "AIza...a1B2",
+   "model": "gemini-3.5-flash-lite",
+   "failure": "per_day",
+   "retry_at": "2027-01-01T08:00:00.255Z",
+   "msg": "AI key is resting; moving on to the next key"
+  },
+  {
+   "level": "warn",
+   "provider": "gemini",
+   "key": "AIza...c3D4",
+   "model": "gemini-3.5-flash-lite",
+   "failure": "per_minute",
+   "retry_at": "2026-12-31T08:40:36.287Z",
+   "msg": "AI key is resting; moving on to the next key"
+  },
+  {
+   "level": "warn",
+   "provider": "gemini",
+   "key": "AIza...e5F6",
+   "model": "gemini-3.5-flash-lite",
+   "failure": "rejected",
+   "retry_at": "2026-12-31T09:40:02.287Z",
+   "msg": "AI key is resting; moving on to the next key"
+  }
+ ]
+}

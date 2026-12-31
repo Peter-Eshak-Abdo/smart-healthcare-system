@@ -96,7 +96,7 @@ const DEATH_AR = 'اموت(?!\\s+(?:من|في))';
 
 const EMERGENCY_123_AR = 'اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ.';
 
-const RULES: RedFlagRule[] = [
+export const RULES: RedFlagRule[] = [
   {
     id: 'RF-SUICIDE-01',
     level: 'emergency',

@@ -24,7 +24,7 @@ for (const s of JSON.parse(readFileSync('scripts/docs/snippets.json', 'utf8')).f
   while (end < all.length && !(all[end].startsWith(indent) && /^[}\])]/.test(all[end].slice(indent.length)) && !/[({[]$/.test(all[end]) && !/=> ?\{$/.test(all[end]))) end += 1;
   const cut = end - start + 1 > MAX;
   const rows = all.slice(start, cut ? start + MAX : end + 1).map((l) => (l.startsWith(indent) ? l.slice(indent.length) : l.trimStart()));
-  const lexer = s.file.endsWith('.dart') ? 'dart' : s.file.endsWith('.js') ? 'javascript' : 'typescript';
+  const lexer = s.file.endsWith('.dart') ? 'dart' : s.file.endsWith('.js') ? 'javascript' : s.file.endsWith('.css') ? 'css' : 'typescript';
   const p = spawnSync('python', ['-X', 'utf8', '-m', 'pygments', '-f', 'html', '-l', lexer, '-O', 'style=one-dark,noclasses=True,nowrap=True,stripnl=False'], { input: rows.join('\n'), encoding: 'utf8' });
   if (p.status !== 0) throw new Error(p.stderr);
   const code = p.stdout.replace(/\n$/, '').split('\n');

@@ -395,7 +395,8 @@ export function prescriptionRoutes(deps: AppDeps): Router {
         const detail = await loadPrescriptionDetail(db, deps, rxId, 'doctor');
         res.status(201).json({
           ...detail,
-          verification_code_hint: `Show this code if you have no phone: ${paperCode}`,
+          verification_code_hint:
+            getRequestLocale() === 'ar' ? `من غير موبايل، وري الصيدلي الكود ده: ${paperCode}` : `Without a phone, show this code: ${paperCode}`,
         });
       } catch (err) {
         next(err);

@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import { RxAuthenticitySeal, type RxSealState } from '@/components/three/RxAuthenticitySeal';
 
 const MAP: Record<'verifying' | 'valid' | 'invalid' | 'expired', RxSealState> = {
@@ -22,6 +23,7 @@ export function RxSeal({
   kid?: string;
   rxNumber?: string;
 }) {
+  const ar = useLocale() === 'ar';
   const isValid = status === 'valid';
   const isInvalid = status === 'invalid';
 
@@ -39,12 +41,12 @@ export function RxSeal({
       <div className="text-start">
         <p className="text-sm font-bold">
           {isValid
-            ? 'Ed25519 Signature Verified'
+            ? ar ? 'التوقيع سليم (Ed25519)' : 'Ed25519 signature verified'
             : isInvalid
-              ? 'Signature Tamper Detected'
+              ? ar ? 'التوقيع مش سليم' : 'Signature does not match'
               : status === 'expired'
-                ? 'Expired Artifact'
-                : 'Verifying Signature'}
+                ? ar ? 'منتهية الصلاحية' : 'Expired'
+                : ar ? 'بنراجع التوقيع' : 'Verifying the signature'}
         </p>
         <p className="clinical-num font-mono text-xs text-muted-foreground">
           {rxNumber ? `${rxNumber} · ` : ''}

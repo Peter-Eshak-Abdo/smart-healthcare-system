@@ -57,12 +57,12 @@ can be personally liable.
 - **Not encrypted field by field:** name, email, date of birth, blood type, and allergy, illness and medicine codes. Safety checks and
   search need them; they rely on Google's encryption and on access control.
 - **National ID search** uses a keyed hash, never the number itself.
-- **Access:** 32 permissions in 5 roles, plus the patient's permission for each doctor. Administrators have no medical permission.
+- **Access:** 33 permissions in 5 roles, plus the patient's permission for each doctor. Administrators have no medical permission.
   The database refuses every direct connection from a browser or phone.
 - **Audit:** every sensitive action is written to a chained log; changing or removing an entry is detected.
 - **Accounts:** Firebase Authentication; authenticator codes for staff (`STAFF_MFA_REQUIRED=true` makes them compulsory and is **off by default**);
   passkeys, or the password again, for sensitive actions.
-- **Face data:** the photo is deleted after a template is made; the template is transformed with a secret, encrypted, and erased when consent is withdrawn.
+- **Face data:** the photo is deleted after a template is made; the template is transformed with a secret (so a stolen one is useless elsewhere and can be replaced) and erased when consent is withdrawn.
 
 Details: `ARCHITECTURE.md` and `QUALITY-SECURITY-MATRIX-150.md`.
 

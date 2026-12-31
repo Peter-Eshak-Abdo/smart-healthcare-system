@@ -1,5 +1,7 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
+
 export type MotionTier = 'A' | 'B' | 'C' | 'E';
 
 export function detectMotionTier(options: { isEmergency?: boolean } = {}): MotionTier {
@@ -13,4 +15,16 @@ export function detectMotionTier(options: { isEmergency?: boolean } = {}): Motio
     return 'C';
   }
   return 'A';
+}
+
+const never = () => () => undefined;
+
+/** The same check for rendering: server and first paint agree on 'B', then the real answer follows. */
+export function useMotionTier(options: { isEmergency?: boolean } = {}): MotionTier {
+  const emergency = options.isEmergency ?? false;
+  return useSyncExternalStore(
+    never,
+    () => detectMotionTier({ isEmergency: emergency }),
+    () => (emergency ? 'E' : 'B'),
+  );
 }

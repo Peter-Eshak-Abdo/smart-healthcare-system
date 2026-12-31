@@ -2,7 +2,7 @@
 
 import { motion } from 'motion/react';
 import { useId } from 'react';
-import { detectMotionTier } from '@/lib/motion/tier';
+import { useMotionTier } from '@/lib/motion/tier';
 
 export type RxSealState = 'verifying' | 'authentic' | 'offline' | 'failed' | 'grey';
 
@@ -43,7 +43,7 @@ export function RxAuthenticitySeal({
 }) {
   const id = useId().replace(/:/g, '');
   const tint = TINT[state];
-  const still = detectMotionTier() === 'C' || state === 'grey';
+  const still = useMotionTier() === 'C' || state === 'grey';
   const settled = state === 'authentic' || state === 'failed';
 
   return (

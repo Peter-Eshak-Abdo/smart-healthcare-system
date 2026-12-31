@@ -101,7 +101,7 @@ describe('Web-Admin Clinical & Security Components', () => {
 
   it('renders 3D Medical ID Card and Ed25519 RxSeal cleanly', () => {
     const { container } = render(
-      <>
+      withIntl(<>
         <MedicalIdCard3D
           fullName="سارة علي"
           mrn="SH-EG-000205"
@@ -111,7 +111,7 @@ describe('Web-Admin Clinical & Security Components', () => {
         />
         <RxSeal status="valid" kid="rx-1" rxNumber="RX-2026-000101" />
         <RxSeal status="invalid" />
-      </>,
+      </>),
     );
     expect(container.textContent).toContain('SH-EG-000205');
     expect(container.textContent).toContain('Ed25519');

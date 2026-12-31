@@ -13,6 +13,13 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await page.goto('/login');
       await expect(page.locator('#login-email')).toBeVisible();
       await shot(page, `web-login-${device}`);
+      for (const [name, path] of [['landing', '/'], ['landing-en', '/en'], ['signup-step1', '/register'], ['privacy', '/privacy']] as const) {
+        await page.goto(path);
+        // Not 'networkidle': a cancelled link prefetch can stay open and it never comes.
+        await expect(page.locator('h1').first()).toBeVisible();
+        expect(await sidewaysScroll(page), path).toBeLessThanOrEqual(2);
+        await shot(page, `web-${name}-${device}`);
+      }
       for (const path of ['/patient', '/doctor', '/pharmacy', '/er', '/admin']) {
         await page.goto(path);
         await page.waitForURL(/\/login\?next=/);
@@ -93,6 +100,8 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await signIn(page, 'mona.patient@smarthealth.eg', '/patient');
       await expect(page.getByTestId('blood-type')).toContainText('O+');
       await shot(page, `web-patient-home-${device}`);
+      await page.getByTestId('notification-bell').click();
+      await shot(page, `web-notifications-${device}`);
       for (const part of ['prescriptions', 'appointments', 'medicines', 'history', 'access', 'contacts', 'assistant', 'scanner', 'security']) {
         await page.goto(`/patient/${part}`);
         await page.waitForLoadState('networkidle');

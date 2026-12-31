@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { detectMotionTier } from '@/lib/motion/tier';
+import { useMotionTier } from '@/lib/motion/tier';
 
 export type AiOrbState =
   | 'idle'
@@ -45,7 +45,7 @@ export function AiOrb3D({
   size?: number;
   label?: string;
 }) {
-  const tier = detectMotionTier({ isEmergency: state === 'emergency' });
+  const tier = useMotionTier({ isEmergency: state === 'emergency' });
   const still = tier === 'C' || tier === 'E' || state === 'unavailable';
   const tint = TINT[state];
   const period = PERIOD[state];

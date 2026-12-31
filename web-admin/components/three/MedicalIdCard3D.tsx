@@ -3,7 +3,8 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { QrCode, ShieldAlert, ShieldCheck } from 'lucide-react';
 import type { PointerEvent } from 'react';
-import { detectMotionTier } from '@/lib/motion/tier';
+import { useTranslations } from 'next-intl';
+import { useMotionTier } from '@/lib/motion/tier';
 
 export function MedicalIdCard3D({
   fullName,
@@ -18,7 +19,8 @@ export function MedicalIdCard3D({
   allergies: string[];
   emergencyMode?: boolean;
 }) {
-  const tier = detectMotionTier({ isEmergency: emergencyMode });
+  const t = useTranslations('er');
+  const tier = useMotionTier({ isEmergency: emergencyMode });
   const interactive = tier === 'A';
 
   const rx = useMotionValue(0);
@@ -84,7 +86,7 @@ export function MedicalIdCard3D({
             ))
           ) : (
             <span className="rounded-full bg-success-surface text-success px-2.5 py-0.5 text-xs">
-              No recorded severe allergies
+              {t('noAllergies')}
             </span>
           )}
         </div>
