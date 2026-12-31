@@ -60,6 +60,7 @@ export function adminRoutes(deps: AppDeps): Router {
         const query = res.locals.validated!.query as {
           role?: string;
           status?: string;
+          license_status?: string;
           query?: string;
           limit: number;
         };
@@ -69,10 +70,28 @@ export function adminRoutes(deps: AppDeps): Router {
         if (query.role) q = q.where('role', '==', query.role);
         if (query.status) q = q.where('status', '==', query.status);
         const scanLimit = query.query ? Math.max(windowSize(paging), 500) : windowSize(paging);
-        const snap = await q.limit(scanLimit).get();
-        let users = snap.docs.map((d) => d.data() as UserDoc);
-        if (query.query) {
-          const needle = query.query.toLowerCase();
+        const needle = query.query?.toLowerCase();
+        let users: UserDoc[];
+        if (query.license_status) {
+          // Asked from the licences: a page of all users would miss most of the staff who wait.
+          const licences = await db
+            .collection(COLLECTIONS.practitioners)
+            .where('license_status', '==', query.license_status)
+            .limit(500)
+            .get();
+          const found = await Promise.all(licences.docs.map((d) => db.collection(COLLECTIONS.users).doc(d.id).get()));
+          users = found
+            .flatMap((d) => (d.exists ? [d.data() as UserDoc] : []))
+            .filter((u) => (!query.role || u.role === query.role) && (!query.status || u.status === query.status))
+            .sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? ''));
+        } else {
+          users = (await q.limit(scanLimit).get()).docs.map((d) => d.data() as UserDoc);
+          if (needle?.includes('@') && !users.some((u) => u.email?.toLowerCase() === needle)) {
+            // The scan stops after some hundred users; a complete address is found wherever it is.
+            users.push(...(await q.where('email', '==', needle).limit(1).get()).docs.map((d) => d.data() as UserDoc));
+          }
+        }
+        if (needle) {
           users = users.filter(
             (u) =>
               u.full_name.toLowerCase().includes(needle) ||
