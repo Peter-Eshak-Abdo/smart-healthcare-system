@@ -11,8 +11,8 @@
    "cells": [
     "passed",
     "passed",
-    "pending",
-    "pending"
+    "open",
+    "open"
    ]
   },
   {
@@ -20,8 +20,8 @@
    "cells": [
     "passed",
     "passed",
-    "pending",
-    "pending"
+    "open",
+    "open"
    ]
   },
   {
@@ -29,8 +29,8 @@
    "cells": [
     "passed",
     "passed",
-    "pending",
-    "pending"
+    "open",
+    "open"
    ]
   },
   {
@@ -38,8 +38,8 @@
    "cells": [
     "passed",
     "led to portal",
-    "pending",
-    "pending"
+    "open",
+    "open"
    ]
   },
   {
@@ -47,8 +47,8 @@
    "cells": [
     "passed",
     "passed",
-    "pending",
-    "pending"
+    "open",
+    "open"
    ]
   },
   {
@@ -56,8 +56,8 @@
    "cells": [
     "passed",
     "passed",
-    "pending",
-    "pending"
+    "open",
+    "open"
    ]
   },
   {
@@ -65,8 +65,8 @@
    "cells": [
     "passed",
     "led to portal",
-    "pending",
-    "pending"
+    "open",
+    "open"
    ]
   }
  ],
@@ -92,7 +92,7 @@
   {
    "name": "Browser journeys, local",
    "tool": "Playwright",
-   "result": "pending",
+   "result": "95 of 95",
    "command": "`npx playwright test`"
   },
   {

@@ -24,13 +24,14 @@ cd mobile-app && flutter pub get && flutter gen-l10n && flutter analyze --fatal-
 ```
 
 ## Browser tests
-With the three local servers from `AGENTS.md` running, in `web-admin`:
+With the three local servers from `AGENTS.md` and `node scripts/serve-hosting.mjs 5050` (the built Flutter site) running, in `web-admin`:
 ```
 npx playwright test --workers=2 --reporter=line          # all specs, about 6 minutes
 npx playwright test care-journey -g mobile               # one journey, one size
 ```
 - They cover desktop, tablet and phone sizes and fail on any console error, HTTP error or sideways scroll.
 - Signing out ends every session of that account. A spec that signs out needs accounts no other spec uses.
+- Live sites and pictures: `E2E_*` variables, see `AI_HANDOFF.md` section 5. Record results in `docs/qa_e2e_report.md` and `scripts/docs/qa.json`.
 - Restart the API after backend changes first; it does not reload in emulator mode.
 - With other emulator ports, set `EMULATOR_PROJECT_ID`, `FIREBASE_AUTH_EMULATOR_HOST` and `FIRESTORE_EMULATOR_HOST` for every command.
 - The first visit to a page compiles it, so a timeout on a cold start is not yet a failure: run that spec again.

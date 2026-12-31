@@ -1,1 +1,1 @@
-The live columns are filled after each deployment by the same tests with the addresses of the live sites.
+"Open" means that the journey has not yet been run on that site with this version. The same tests are repeated there after each deployment; the file `docs/qa_e2e_report.md` in the repository holds the current state.

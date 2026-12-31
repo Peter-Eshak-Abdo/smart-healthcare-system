@@ -54,7 +54,8 @@ function watch(page: Page): string[] {
 async function audit(page: Page, path: string, problems: string[]) {
   await page.goto(path);
   await page.waitForLoadState('networkidle').catch(() => undefined);
-  const body = await page.locator('body').innerText();
+  // Addresses such as e2e.doctor.desktop.1@example.test look like a key but are data.
+  const body = (await page.locator('body').innerText()).replace(/\S+@\S+/g, '');
   const raw = body.match(/\b(auth|errors|nav|patient|admin|doctor|pharmacy|er|common)\.[a-zA-Z_]+(\.[a-zA-Z_]+)*\b/);
   if (raw) problems.push(`raw i18n key on ${path}: ${raw[0]}`);
   if (/حصلت مشكلة مش متوقعة|Something went wrong/.test(body)) problems.push(`error boundary on ${path}`);
