@@ -14,8 +14,8 @@ Updated 31 December 2026. How to repeat it: `AI_HANDOFF.md`, section 5.
 | Suite | Result |
 |---|---|
 | API, `npm test -w backend-api` | 409 of 409 |
-| Web components, `npm test -w web-admin` | 106 of 106 |
-| Flutter, `flutter test` | 118 of 118, analyzer clean |
+| Web components, `npm test -w web-admin` | 107 of 107 |
+| Flutter, `flutter test` | 120 of 120, analyzer clean |
 | Browser, `npx playwright test` | 95 of 95 (5.9 minutes, two at a time) |
 | Restore drill, weekly on GitHub | Passed |
 | Lint, types, builds, contracts, contrast, design sync, CodeQL, `npm audit` | Passed |
@@ -104,6 +104,8 @@ separated by commas). Until then every answer comes from Groq.
 | Live only: a used-up daily database limit looked like "internal error", and the service spent reads without need | 503 with the reason; the message worker asks less often; a good audit check is shown for ten minutes |
 | Live data: Mona could not be found by National ID (her ID was stored under an older key) | Her search value was made again by the live service |
 | Live data: no doctor could be booked, because the data was older than the booking function | `demo:journey` now also enters clinic hours |
+| A blood type that nobody recorded was shown as a giant "unknown", in the emergency profile even as "patient-reported" | It says "not recorded", with tests for web and app |
+| The visit test wrote into the record of Fatma, a demo patient, and so it could not notice that a diagnosis joins the chronic list only when the doctor ticks it | The tests use patients of their own; `demo:clean` puts the demo records back |
 | Two tests were wrong, not the product: a random National ID with a governorate that does not exist, and an email address taken for a missing text | Tests corrected |
 
 ## 6. Not tested

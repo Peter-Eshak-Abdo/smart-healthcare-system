@@ -15,8 +15,11 @@ are as they are, and how to release, test and rebuild the book.
 | Graduation book | `docs/Smart-Healthcare-System-Documentation.docx` and `.pdf` |
 | Demo accounts | `docs/DEMO-ACCOUNTS.md` |
 
-State on 31 December 2026: the live API and portal run commit `c0d0827` (#73); the patient site was last deployed the same day at 12:35 (Cairo) with
-the code of #69. Still open: one full live repeat after the daily database limit starts anew (`docs/qa_e2e_report.md`, section 4).
+State on 31 December 2026: Vercel and Render follow `main`. The patient site and the Android app 1.1.0 are built from the commit of the tag
+`v1.1.0`. Still open: one full live repeat after the daily database limit starts anew (`docs/qa_e2e_report.md`, section 4).
+
+For people who test by hand, `info.md` has links, accounts and steps. `README.md` is the public face; its pictures and animations lie in
+`docs/assets/readme`, so that it does not depend on other sites. `social-preview.png` there is for GitHub → Settings → Social preview (only by hand).
 
 ## 2. Decisions and their reasons
 
@@ -57,7 +60,16 @@ the code of #69. Still open: one full live repeat after the daily database limit
    npx firebase-tools deploy --only hosting --project smart-healthcare-system-cce19
    ```
    `API_BASE_URL` must be the Vercel address, not Render. A `v*` tag does the same through `deploy-prod.yml`.
-5. Run the browser tests on the live sites (section 5). A failure means: fix, deploy, run all again.
+5. Android app: raise `version` in `mobile-app/pubspec.yaml` and `appVersion` in `api_client.dart`, then build with the **Android** values of
+   section 7 and publish. The name of the file must stay `smarthealth.apk`, because the public link uses it:
+   ```
+   cd mobile-app && flutter build apk --release --dart-define-from-file=<path>/defines-android.json
+   cp build/app/outputs/flutter-apk/app-release.apk smarthealth.apk && sha256sum smarthealth.apk
+   gh release create v<version> smarthealth.apk --latest --title "SmartHealth <version>" --notes-file <notes>
+   ```
+   It is signed with the Android debug key of the owner's computer (`~/.android/debug.keystore`), like 1.0.x, so a phone takes it as an update.
+   Built on another computer, the old app must be removed first. The Play Store needs a key of its own.
+6. Run the browser tests on the live sites (section 5). A failure means: fix, deploy, run all again.
 
 Undo: `docs/runbooks/rollback.md`. Lost data: `docs/runbooks/backup-restore.md`.
 
@@ -79,6 +91,11 @@ npx playwright test roles patient-site patient-journey --workers=1 && npx playwr
 The medicines of the demo patient end after 30 days. Renew her story, and give demo doctors clinic hours, with:
 ```
 DEMO_FORCE=1 DEMO_API_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app FIREBASE_WEB_API_KEY=<public web key> npm run demo:journey -w backend-api
+```
+The tests write into patients of their own (`newPatient()` in `e2e/api.ts`) and use Dr. Sherif. If demo records got untidy all the same, for
+example after a rehearsal, put them back (first without `--apply`, to look):
+```
+DEMO_API_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app FIREBASE_WEB_API_KEY=<public web key> npm run demo:clean -w backend-api -- --apply
 ```
 **Is it the site or the network?** On 31 December connections from the team's network to `*.web.app` broke for minutes (`ERR_CONNECTION_RESET`,
 during the TLS handshake), while Vercel and other Google addresses answered. The same tests from GitHub's network tell the two apart; failure
@@ -131,7 +148,7 @@ npx firebase-tools apps:sdkconfig ANDROID 1:279948304041:android:20a2141d827bee4
 # copy defines.json to defines-android.json; FIREBASE_APP_ID = mobilesdk_app_id, FIREBASE_API_KEY = current_key from that answer
 cd mobile-app && flutter build apk --release --dart-define-from-file=<path>/defines-android.json
 ```
-Install the APK on a phone, sign in, allow notifications, and book an appointment from a second device. The APK on GitHub Releases is older than this version.
+Install the APK on a phone, sign in, allow notifications, and book an appointment from a second device. The APK on GitHub Releases (from 1.1.0 on) is built this way. Steps for the three states: `info.md`, section 3.10.
 
 **4. The rest** is in `docs/HANDOFF.md`, section 4. The most important: medical rules were not reviewed by a pharmacist, and no real patient data may
 be entered.
