@@ -263,6 +263,8 @@ Never put a key into a file of this repository: it is public.
 - [ ] One hour before: open `/v1/ready` until all parts say `ok`
 - [ ] Open both sites on the network of the room, several times. If the patient site hangs: Vercel for everything, or a phone as hotspot
 - [ ] One browser profile per role, already signed in; the app installed, the emergency card opened once
+- [ ] **The Android app shows black when the phone is mirrored, recorded or photographed by a screenshot.** It protects medical data on purpose. For the projector use the
+      patient site in a browser, and hand the phone around or film it with a camera
 - [ ] Order of the demonstration and likely questions: [docs/HANDOFF.md](docs/HANDOFF.md), section 6
 
 ### After the defence: change the public passwords
@@ -294,6 +296,7 @@ Everybody is signed out, and the accounts left by the browser tests are closed. 
 | `/health` does not open | The network blocks `onrender.com` | Use `/v1/ready` on Vercel |
 | "محاولات كتير" | More than ten sign-ins or five emergency searches in a minute | Wait one minute |
 | No free times for a doctor | Clinic hours: Sunday to Thursday 17:00–21:00, Saturday 10:00–14:00 | Choose another day, or set hours as in 3.4 |
+| Mirrored phone or screenshot is black | Protection of medical data in the app | Show the patient site in a browser |
 | "App not installed" on Android | An older copy with another signature | Remove the old app, install again |
 | No notification | Not allowed, battery saver, or force-stopped | See 3.10 |
 
