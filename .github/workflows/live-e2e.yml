@@ -45,3 +45,10 @@ jobs:
           echo "E2E_FIREBASE_API_KEY=$key" >> "$GITHUB_ENV"
       - run: npx playwright test ${{ matrix.spec }} -g "desktop|mobile" --reporter=line
         working-directory: web-admin
+      # Pictures only: a trace would hold the sessions of the demo accounts.
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-${{ matrix.spec }}
+          path: web-admin/test-results/**/*.png
+          retention-days: 7

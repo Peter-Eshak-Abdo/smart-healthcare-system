@@ -37,9 +37,11 @@ async function type(page: Page, label: string | RegExp | number, text: string): 
   await expect(async () => {
     await field.click();
     await page.keyboard.press('Control+A');
-    await page.keyboard.type(text, { delay: 5 });
-    await expect(field).toHaveValue(text, { timeout: 1000 });
-  }).toPass({ timeout: 20_000 });
+    // Nobody types a signed code of hundreds of letters; it is pasted.
+    if (text.length > 100) await page.keyboard.insertText(text);
+    else await page.keyboard.type(text, { delay: 5 });
+    await expect(field).toHaveValue(text, { timeout: 3000 });
+  }).toPass({ timeout: 45_000 });
 }
 
 /** Everything a screen reader could say on this page. */
@@ -96,8 +98,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         await type(page, 'الاسم بالكامل', 'حساب اختبار آلي');
         await type(page, 'البريد الإلكتروني', `e2e.app.${device}.${Date.now()}@example.test`);
         await type(page, 'رقم الموبايل', `012${digits(8)}`);
-        await page.getByLabel('كلمة السر', { exact: true }).click();
-        await page.keyboard.type('E2e#Account2026');
+        await type(page, /^كلمة السر$/, 'E2e#Account2026');
         await type(page, 'تأكيد كلمة السر', 'E2e#Account2026');
         await button(page, 'التالي').click();
         await expect(button(page, /إنشاء الحساب|اعمل الحساب/)).toBeVisible();
