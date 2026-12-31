@@ -18,6 +18,7 @@ import {
   AdminAddFacilityMemberResponseSchema,
   AdminApprovalResponseSchema,
   AdminAuditEventsResponseSchema,
+  AdminAuditIntegrityQuerySchema,
   AdminAuditIntegrityResponseSchema,
   AdminAuditQuerySchema,
   AdminEmergencySessionsQuerySchema,
@@ -951,6 +952,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     summary: 'Verify SHA-256 hash chain integrity of audit log',
     tags: ['Admin'],
     security: authSec,
+    request: { query: AdminAuditIntegrityQuerySchema },
     responses: { 200: { description: 'Integrity result', ...jsonBody(AdminAuditIntegrityResponseSchema) } },
   });
   registry.registerPath({

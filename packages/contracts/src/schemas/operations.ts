@@ -100,6 +100,14 @@ export const AdminSystemHealthResponseSchema = z
     uptime_sec: z.number().int().nonnegative(),
     memory_mb: z.number().int().nonnegative(),
     components: z.array(HealthComponentSchema),
+    /** Documents this server has read since the daily limit of the free plan started anew. */
+    database_reads: z
+      .object({
+        today: z.number().int().nonnegative(),
+        saved_today: z.number().int().nonnegative(),
+        daily_limit: z.number().int().positive(),
+      })
+      .strict(),
     ai: z
       .object({
         keys: z.array(AiKeyStatusSchema),

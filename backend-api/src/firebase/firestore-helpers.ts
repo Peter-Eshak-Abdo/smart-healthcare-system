@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DocumentData, DocumentReference, Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../app-deps.js';
+import { fresh } from './cached-firestore.js';
 import { COLLECTIONS, type AccessGrantDoc, type NotificationDoc } from './firestore-types.js';
 import { AppError } from '../shared/errors.js';
 
@@ -49,7 +50,8 @@ export async function requireDoctorGrant(
   doctorId: string,
   requiredScope?: 'read_write',
 ): Promise<AccessGrantDoc> {
-  const grant = await getActiveDoctorGrant(db, patientId, doctorId);
+  // A patient who has just ended the access must be obeyed at once.
+  const grant = await getActiveDoctorGrant(fresh(db), patientId, doctorId);
   if (!grant) {
     throw new AppError('ACCESS_GRANT_REQUIRED');
   }

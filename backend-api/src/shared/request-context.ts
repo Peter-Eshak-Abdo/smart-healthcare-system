@@ -6,6 +6,8 @@ export interface RequestContextStore {
   locale: Locale;
   ip?: string | undefined;
   userAgent?: string | undefined;
+  /** Database reads that this request has cost so far. */
+  dbReads?: number;
 }
 
 export const requestContext = new AsyncLocalStorage<RequestContextStore>();

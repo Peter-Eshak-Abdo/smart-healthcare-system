@@ -13,12 +13,38 @@ const BATCH = 200;
 const TOO_LATE_MS = 60 * 60_000;
 
 /**
+ * When the next reminder is due. This question is the same every minute, so the cache answers it until somebody
+ * books, cancels or changes a medicine; the question "what is due now" would be a new one each time.
+ */
+async function isAnythingDue(db: Firestore, nowIso: string): Promise<boolean> {
+  const [dose, visit] = await Promise.all([
+    db
+      .collection(COLLECTIONS.medicationSchedules)
+      .where('active', '==', true)
+      .where('next_due_at', '>', '')
+      .orderBy('next_due_at', 'asc')
+      .limit(1)
+      .get(),
+    db
+      .collection(COLLECTIONS.appointments)
+      .where('status', '==', 'booked')
+      .where('reminder_at', '>', '')
+      .orderBy('reminder_at', 'asc')
+      .limit(1)
+      .get(),
+  ]);
+  const next = [dose.docs[0]?.data().next_due_at, visit.docs[0]?.data().reminder_at] as Array<string | undefined>;
+  return next.some((at) => at !== undefined && at <= nowIso);
+}
+
+/**
  * Queues every reminder that has come due. Each one is claimed and queued in one transaction, so two
  * API instances running this at the same moment still send it once. The text never names the medicine
  * or the clinic, because it shows on a locked screen.
  */
 export async function processReminders(db: Firestore, now: Date = new Date()): Promise<number> {
   const nowIso = now.toISOString();
+  if (!(await isAnythingDue(db, nowIso))) return 0;
   const [doses, visits] = await Promise.all([
     db
       .collection(COLLECTIONS.medicationSchedules)

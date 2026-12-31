@@ -4,17 +4,32 @@ import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import type { Logger } from 'pino';
 import type { AppEnv } from '../config/env.js';
+import { requestContext } from '../shared/request-context.js';
 
 export function httpLoggerMiddleware(logger: Logger): RequestHandler {
   return pinoHttp({
     logger,
     genReqId: (_req, res) => String(res.locals.requestId ?? ''),
+    customProps: () => ({ db_reads: requestContext.getStore()?.dbReads ?? 0 }),
     customLogLevel: (_req, res, err) => {
       if (err || res.statusCode >= 500) return 'error';
       if (res.statusCode >= 400) return 'warn';
       return 'info';
     },
   });
+}
+
+/** On a developer's computer each answer says what it cost, for `npm run db:reads`. */
+export function readCountHeader(): RequestHandler {
+  return (_req, res, next) => {
+    const context = requestContext.getStore();
+    const writeHead = res.writeHead.bind(res) as (...args: unknown[]) => typeof res;
+    res.writeHead = ((...args: unknown[]) => {
+      res.setHeader('X-Db-Reads', String(context?.dbReads ?? 0));
+      return writeHead(...args);
+    }) as typeof res.writeHead;
+    next();
+  };
 }
 
 export function securityHeadersMiddleware(): RequestHandler[] {

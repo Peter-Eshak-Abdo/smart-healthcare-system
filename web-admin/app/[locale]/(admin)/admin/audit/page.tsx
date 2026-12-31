@@ -4,7 +4,7 @@ import type {
   AdminAuditEventsResponseSchema,
   AdminAuditIntegrityResponseSchema,
 } from '@smarthealth/contracts';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Download, ShieldCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -23,6 +23,7 @@ const API_BASE = BROWSER_API_BASE;
 export default function AdminAuditPage() {
   const locale = useLocale() as 'ar' | 'en';
   const isEn = locale === 'en';
+  const client = useQueryClient();
   const tAdm = useTranslations('admin');
   const [actionFilter, setActionFilter] = useState('');
   const [outcomeFilter, setOutcomeFilter] = useState('');
@@ -30,6 +31,11 @@ export default function AdminAuditPage() {
   const integrityQuery = useQuery({
     queryKey: ['admin-audit-integrity'],
     queryFn: () => apiFetch<AuditIntegrity>('/v1/admin/audit-integrity', { locale }),
+  });
+
+  const checkAll = useMutation({
+    mutationFn: () => apiFetch<AuditIntegrity>('/v1/admin/audit-integrity?full=true', { locale }),
+    onSuccess: (result) => client.setQueryData(['admin-audit-integrity'], result),
   });
 
   const eventsQuery = useQuery({
@@ -62,7 +68,7 @@ export default function AdminAuditPage() {
     <div className="space-y-5">
       {integrityQuery.data && (
         <div
-          className={`flex items-center justify-between rounded-2xl border p-4 text-sm font-bold ${
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-4 text-sm font-bold ${
             integrityQuery.data.status === 'ok'
               ? 'border-success/40 bg-success/10 text-success dark:text-success'
               : 'border-destructive bg-destructive/15 text-destructive'
@@ -82,8 +88,16 @@ export default function AdminAuditPage() {
                   })}
             </span>
           </span>
-          <span className="text-xs opacity-75">
-            {formatCairoDateTime(integrityQuery.data.verified_at, locale)}
+          <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs">
+            <span>{tAdm('auditCheckedAll', { time: formatCairoDateTime(integrityQuery.data.full_check_at, locale) })}</span>
+            <button
+              type="button"
+              onClick={() => checkAll.mutate()}
+              disabled={checkAll.isPending}
+              className="min-h-11 rounded-xl border border-current px-3 disabled:opacity-60"
+            >
+              {checkAll.isPending ? tAdm('auditChecking') : tAdm('auditCheckAll')}
+            </button>
           </span>
         </div>
       )}

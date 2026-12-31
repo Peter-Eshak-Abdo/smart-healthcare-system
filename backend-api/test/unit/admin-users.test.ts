@@ -45,11 +45,11 @@ describe('finding people among many users', () => {
 describe('checking the audit log', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('shows a good result again for ten minutes, but never a broken one', async () => {
+  it('reads only new entries between two whole checks, and a broken log from the start every time', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-02T10:00:00Z') });
     const w = new World();
     const admin = w.user('admin');
-    const status = async () => (await w.call('get', '/admin/audit-integrity', admin)).body.status as string;
+    const status = async (query = '') => (await w.call('get', `/admin/audit-integrity${query}`, admin)).body.status as string;
     await writeAuditLog(w.db.asFirestore(), null, { action: 'A', resourceType: 't' });
     await writeAuditLog(w.db.asFirestore(), null, { action: 'B', resourceType: 't' });
     expect(await status()).toBe('ok');
@@ -58,10 +58,32 @@ describe('checking the audit log', () => {
     const entry = w.db.collection(COLLECTIONS.systemLogs).doc(first!.id);
     await entry.update({ action: 'X' });
     expect(await status()).toBe('ok');
-    vi.setSystemTime(new Date('2027-01-02T10:10:01Z'));
+    // The button of the audit page, and the check twelve hours later, read every entry.
+    expect(await status('?full=true')).toBe('broken');
     expect(await status()).toBe('broken');
 
     await entry.update({ action: 'A' });
     expect(await status()).toBe('ok');
+    await entry.update({ action: 'X' });
+    vi.setSystemTime(new Date('2027-01-02T22:00:01Z'));
+    expect(await status()).toBe('broken');
+  });
+
+  it('notices a new entry that was changed, or removed, without a whole check', async () => {
+    const w = new World();
+    const admin = w.user('admin');
+    const check = async () => (await w.call('get', '/admin/audit-integrity', admin)).body;
+    const db = w.db.asFirestore();
+    for (const action of ['A', 'B']) await writeAuditLog(db, null, { action, resourceType: 't' });
+    const first = await check();
+    await writeAuditLog(db, null, { action: 'C', resourceType: 't' });
+    const second = await check();
+    expect([first.status, second.status]).toEqual(['ok', 'ok']);
+    expect(second.full_check_at).toBe(first.full_check_at);
+
+    await writeAuditLog(db, null, { action: 'D', resourceType: 't' });
+    const last = w.db.rows<{ id: string; action: string }>(COLLECTIONS.systemLogs).find((r) => r.action === 'D')!;
+    await w.db.collection(COLLECTIONS.systemLogs).doc(last.id).delete();
+    expect((await check()).status).toBe('broken');
   });
 });

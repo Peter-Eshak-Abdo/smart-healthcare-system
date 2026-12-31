@@ -2,6 +2,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
 import { getKnowledgeBase } from '../../ai/rag/retriever.js';
 import { aad } from '../../security/crypto/field-cipher.js';
+import { fresh } from '../../firebase/cached-firestore.js';
 import {
   COLLECTIONS,
   type DrugReferenceDoc,
@@ -67,7 +68,8 @@ export async function runClinicalSafetyCheck(
     locale: 'ar' | 'en';
   },
 ): Promise<SafetyCheckResult> {
-  const recSnap = await db
+  // An allergy that was added a second ago on another server must count.
+  const recSnap = await fresh(db)
     .collection(COLLECTIONS.medicalRecords)
     .where('patient_id', '==', input.patientId)
     .get();

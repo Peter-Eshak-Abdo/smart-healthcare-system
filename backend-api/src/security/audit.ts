@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
+import { fresh } from '../firebase/cached-firestore.js';
 import { COLLECTIONS, type SystemLogDoc } from '../firebase/firestore-types.js';
 import type { AuthLocals } from './auth-context.js';
 import { getRequestId, requestContext } from '../shared/request-context.js';
@@ -108,18 +109,32 @@ export async function writeAuditLog(
   });
 }
 
-export async function verifyAuditChain(db: Firestore): Promise<{
+/** The last entry that a check found in order; the next check can go on from there. */
+export interface AuditCheckpoint {
+  seq: number;
+  hash: string;
+  event_id: string | null;
+}
+
+/** Follows the chain from the first entry, or from a checkpoint, up to the newest entry. */
+export async function verifyAuditChain(
+  database: Firestore,
+  from?: AuditCheckpoint,
+): Promise<{
   verified_at: string;
   last_event_id: string | null;
   status: 'ok' | 'broken';
   broken_at_event_id: string | null;
+  checkpoint: AuditCheckpoint | null;
 }> {
+  const db = fresh(database);
   const verifiedAt = new Date().toISOString();
   const result = (status: 'ok' | 'broken', lastEventId: string | null, brokenAt: string | null) => ({
     verified_at: verifiedAt,
     last_event_id: lastEventId,
     status,
     broken_at_event_id: brokenAt,
+    checkpoint: status === 'ok' ? { seq: expectedSeq - 1, hash: expectedPrev, event_id: lastEventId } : null,
   });
 
   // Read the head first: entries appended while we walk the chain are newer than it, never older.
@@ -127,10 +142,10 @@ export async function verifyAuditChain(db: Firestore): Promise<{
   const headSeq = headSnap.exists ? Number(headSnap.data()?.seq ?? 0) : 0;
   const headHash = headSnap.exists ? String(headSnap.data()?.last_hash ?? GENESIS_HASH) : null;
 
-  let expectedPrev = GENESIS_HASH;
-  let expectedSeq = 1;
-  let lastEventId: string | null = null;
-  let hashAtHead: string | null = headSeq === 0 ? GENESIS_HASH : null;
+  let expectedPrev = from?.hash ?? GENESIS_HASH;
+  let expectedSeq = (from?.seq ?? 0) + 1;
+  let lastEventId = from?.event_id ?? null;
+  let hashAtHead: string | null = headSeq === expectedSeq - 1 ? expectedPrev : null;
 
   for (;;) {
     const snap = await db

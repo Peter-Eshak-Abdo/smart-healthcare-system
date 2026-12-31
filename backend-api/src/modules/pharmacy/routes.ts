@@ -12,6 +12,7 @@ import argon2 from 'argon2';
 import { Router } from 'express';
 import type { Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
+import { fresh } from '../../firebase/cached-firestore.js';
 import { enqueueOutboxNotification, requireDb } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
@@ -102,7 +103,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
             };
         requireFacilityMembership(auth, body.pharmacy_id);
         await deps.rateLimit.assertNotBlocked('rx_verify_fail', auth.userId);
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
 
         const facSnap = await db.collection(COLLECTIONS.facilities).doc(body.pharmacy_id).get();
         const pharmacyName = facSnap.exists
@@ -378,7 +379,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
         const auth = res.locals.auth!;
         const { id } = res.locals.validated!.params as { id: string };
         const { verification_id } = res.locals.validated!.query as { verification_id: string };
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
 
         const ctxSnap = await db.collection(COLLECTIONS.verifySessions).doc(verification_id).get();
         if (!ctxSnap.exists) throw new AppError('RBAC_FORBIDDEN');
@@ -423,7 +424,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
         const auth = res.locals.auth!;
         const { id } = res.locals.validated!.params as { id: string };
         const body = res.locals.validated!.body as { verification_id: string; force: boolean };
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
 
         const ctxSnap = await db.collection(COLLECTIONS.verifySessions).doc(body.verification_id).get();
         if (!ctxSnap.exists) throw new AppError('RBAC_FORBIDDEN');
@@ -476,7 +477,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
       try {
         const auth = res.locals.auth!;
         const { id } = res.locals.validated!.params as { id: string };
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
         const ref = db.collection(COLLECTIONS.dispenseLeases).doc(id);
         const snap = await ref.get();
         if (snap.exists) {
@@ -507,7 +508,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
           reason: string;
           failure_type: string;
         };
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
         const flagId = randomUUID();
         const reportedAt = new Date().toISOString();
 
@@ -568,7 +569,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
           counselling_given: boolean;
           notes?: string | null;
         };
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
 
         const ctxSnap = await db.collection(COLLECTIONS.verifySessions).doc(body.verification_id).get();
         if (!ctxSnap.exists) throw new AppError('RBAC_FORBIDDEN', { detail: 'verification_context_expired' });

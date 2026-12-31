@@ -49,6 +49,8 @@ const maintenanceHandle =
     ? startMaintenanceWorker({ ...deps, db: deps.db })
     : null;
 
+const readMeterHandle = deps.readMeter.start(deps.redis, deps.logger);
+
 const port = Number(process.env.PORT) || env.PORT || 4000;
 const server = app.listen(port, '0.0.0.0', () => {
   deps.logger.info(
@@ -64,6 +66,7 @@ async function shutdown(signal: string): Promise<void> {
   reminderHandle?.stop();
   maintenanceHandle?.stop();
   server.close(async () => {
+    await readMeterHandle.stop();
     await deps.close();
     process.exit(0);
   });

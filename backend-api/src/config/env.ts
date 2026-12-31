@@ -106,6 +106,11 @@ export const EnvSchema = z
       .string()
       .optional()
       .transform((v) => v !== 'false'),
+    /** `false` reads the database every time, to compare or to look for a fault. */
+    FIRESTORE_CACHE: z
+      .string()
+      .optional()
+      .transform((v) => v !== 'false'),
     SMS_PROVIDER: z.enum(['none', 'twilio', 'webhook']).default('none'),
     TWILIO_ACCOUNT_SID: z.string().min(10).optional(),
     TWILIO_AUTH_TOKEN: z.string().min(10).optional(),

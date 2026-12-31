@@ -55,7 +55,7 @@ export function HealthMonitor() {
   const query = useQuery({
     queryKey: ['admin-system-health'],
     queryFn: () => apiFetch<AdminSystemHealth>('/v1/admin/system-health', { locale }),
-    refetchInterval: 20_000,
+    refetchInterval: 60_000,
   });
 
   if (query.error) return <ProblemAlert error={query.error} />;
@@ -80,6 +80,10 @@ export function HealthMonitor() {
             [
               ['uptime', duration(health.uptime_sec)],
               ['memory', `${health.memory_mb} MB`],
+              [
+                'databaseReads',
+                `${health.database_reads.today.toLocaleString('en')} / ${health.database_reads.daily_limit.toLocaleString('en')}`,
+              ],
               ['version', `${health.version} (${health.commit.slice(0, 7)})`],
             ] as const
           ).map(([key, value]) => (

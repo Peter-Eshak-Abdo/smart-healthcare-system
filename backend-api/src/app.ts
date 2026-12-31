@@ -9,6 +9,7 @@ import { requestIdMiddleware } from './middleware/request-id.js';
 import {
   corsMiddleware,
   httpLoggerMiddleware,
+  readCountHeader,
   securityHeadersMiddleware,
 } from './middleware/security-headers.js';
 import { accessRoutes } from './modules/access/routes.js';
@@ -61,6 +62,7 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   app.use(requestIdMiddleware());
   // 2. Structured HTTP request logging with PHI redaction
   app.use(httpLoggerMiddleware(deps.logger));
+  if (env.APP_ENV === 'local') app.use(readCountHeader());
   // 3. Helmet + HSTS + no-store + CORS allowlist
   app.use(...securityHeadersMiddleware());
   app.use(corsMiddleware(deps.env));
