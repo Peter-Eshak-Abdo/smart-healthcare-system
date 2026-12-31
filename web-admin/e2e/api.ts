@@ -54,13 +54,40 @@ async function stepUp(call: Call, purpose: string): Promise<string> {
   return (await call('POST', '/v1/auth/step-up/verify', { challenge_id, device_id, signature_b64 })).step_up_token as string;
 }
 
-/** Dr. Karim signs a new prescription for Mona (he has access after `demo:journey`). Returns her pickup code. */
+/**
+ * A patient of our own. What the tests write into a record stays there, and on the live sites the records of the demo
+ * patients are the ones shown to people. `demo:accounts` closes these accounts again.
+ */
+export async function newPatient(): Promise<{ email: string; call: Call }> {
+  const some = (n: number) => Array.from({ length: n }, () => crypto.randomInt(10)).join('');
+  const email = `e2e.patient.api.${Date.now()}@example.test`;
+  const res = await fetch(`${API}/v1/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Client': 'web/1.0.0' },
+    body: JSON.stringify({
+      role: 'patient', email, phone: `010${some(8)}`, password: DEMO_PASSWORD, confirm_password: DEMO_PASSWORD,
+      full_name: 'نور محمد (اختبار)', national_id: `290052001${some(5)}`, date_of_birth: '1990-05-20', sex: 'female', accept_terms: true,
+    }),
+  });
+  if (!res.ok) throw new Error(`register -> ${res.status} ${(await res.text()).slice(0, 300)}`);
+  return { email, call: await as(email) };
+}
+
+/** The doctor of the tests; Dr. Karim's lists stay as the demonstration needs them. */
+export const TEST_DOCTOR = 'sherif.peds@smarthealth.eg';
+
+/** A new patient gives the doctor access, and the doctor signs a prescription. Returns the pickup code. */
 export async function signedPrescription(): Promise<{ rxNumber: string; token: string; tampered: string }> {
-  const [patient, doctor] = await Promise.all([as('mona.patient@smarthealth.eg'), as('karim.doctor@smarthealth.eg')]);
-  const patient_id = (await patient('GET', '/v1/me')).id as string;
+  const [{ call: patient }, doctor] = await Promise.all([newPatient(), as(TEST_DOCTOR)]);
+  const me = await patient('GET', '/v1/me');
+  const patient_id = me.id as string;
+  const { code } = await patient(
+    'POST', '/v1/patients/me/share-codes', { grant_duration_days: 1, scope: 'read_write' }, { 'X-Step-Up-Token': await stepUp(patient, 'pickup_token') },
+  );
+  await doctor('POST', '/v1/doctor/access/redeem', { patient_mrn: me.patient.mrn, code });
   const visit = await doctor('POST', `/v1/doctor/patients/${patient_id}/encounters`, {
     encounter_type: 'outpatient',
-    facility_id: 'fac-cairo-clinic-01',
+    facility_id: 'fac-ism-general-01',
     chief_complaint: 'صداع بسيط',
   });
   const items = [

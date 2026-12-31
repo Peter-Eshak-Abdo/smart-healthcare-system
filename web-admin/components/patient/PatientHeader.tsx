@@ -11,6 +11,7 @@ type PatientSummary = z.infer<typeof DoctorPatientSummaryResponseSchema>;
 export function PatientHeader({ summary }: { summary: PatientSummary }) {
   const locale = useLocale() as 'ar' | 'en';
   const t = useTranslations('doctor');
+  const tOverview = useTranslations('patientPortal.overview');
   const tSex = useTranslations('patientPortal.sex');
   const tSeverity = useTranslations('patientPortal.severity');
   const { patient, critical, restricted_record_count, grant } = summary;
@@ -47,14 +48,20 @@ export function PatientHeader({ summary }: { summary: PatientSummary }) {
           >
             <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('criticalBanner.bloodType')}:</span>
-            <bdi className="clinical-num font-mono">{critical.blood_type.value}</bdi>
-            <span className="text-muted-foreground font-normal">
-              (
-              {critical.blood_type.source === 'clinician_confirmed'
-                ? t('criticalBanner.confirmed')
-                : t('criticalBanner.selfReported')}
-              )
-            </span>
+            {critical.blood_type.value === 'unknown' ? (
+              <span>{tOverview('unknownBlood')}</span>
+            ) : (
+              <>
+                <bdi className="clinical-num font-mono">{critical.blood_type.value}</bdi>
+                <span className="text-muted-foreground font-normal">
+                  (
+                  {critical.blood_type.source === 'clinician_confirmed'
+                    ? t('criticalBanner.confirmed')
+                    : t('criticalBanner.selfReported')}
+                  )
+                </span>
+              </>
+            )}
           </div>
 
           {restricted_record_count > 0 ? (

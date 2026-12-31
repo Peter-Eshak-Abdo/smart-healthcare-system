@@ -8,6 +8,7 @@ import 'package:smarthealth_mobile/core/widgets/medical_id_card_3d.dart';
 import 'package:smarthealth_mobile/core/widgets/rx_authenticity_seal.dart';
 import 'package:smarthealth_mobile/core/widgets/sh_motion.dart';
 import 'package:smarthealth_mobile/core/widgets/smart_vision_scanner.dart';
+import 'package:smarthealth_mobile/features/paramedic/presentation/er_profile_screen.dart';
 
 Widget host(Widget child, {ShThemeMode mode = ShThemeMode.dark}) => MaterialApp(
   theme: AppTheme.build(mode),
@@ -104,6 +105,34 @@ void main() {
     await t.pump(); // start the flip
     await t.pump(const Duration(milliseconds: 700));
     expect(find.textContaining('Emergency QR'), findsOneWidget);
+  });
+
+  testWidgets('a blood type that is not recorded is never shown as if it were one', (WidgetTester t) async {
+    await t.pumpWidget(
+      host(
+        const SingleChildScrollView(
+          child: Column(
+            children: <Widget>[
+              SizedBox(
+                width: 360,
+                child: MedicalIdCard3D(
+                  fullName: 'نور محمد',
+                  mrn: 'SH-EG-000103',
+                  bloodType: 'unknown',
+                  allergies: <String>[],
+                  qrPayload: 'SHEC1.test',
+                ),
+              ),
+              ErBanner(bloodType: 'unknown', bloodTypeVerified: false, allergies: <String>[]),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('unknown'), findsNothing);
+    expect(find.text('?'), findsNWidgets(2));
+    expect(find.textContaining(RegExp('not recorded|مش مسجلة')), findsOneWidget);
+    expect(find.textContaining(RegExp('patient-reported|من كلام المريض')), findsNothing);
   });
 
   testWidgets('all four themes build a complete ThemeData', (WidgetTester t) async {

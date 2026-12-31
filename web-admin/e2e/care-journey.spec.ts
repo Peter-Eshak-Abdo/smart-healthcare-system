@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { newPatient, TEST_DOCTOR } from './api';
 import { DEMO_PASSWORD, shot, sidewaysScroll, signIn, VIEWPORTS, watch } from './helpers';
 
 /** One visit across three people: an allergy is recorded, stops the wrong medicine, and the right one is dispensed. */
@@ -14,7 +15,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       : `لاتكس ${device} ${Date.now() % 100000}`;
 
     // The patient writes down an allergy that is not in the list.
-    await signIn(patient, 'fatma.patient@smarthealth.eg', '/patient');
+    await signIn(patient, (await newPatient()).email, '/patient');
     const mrn = (await patient.getByTestId('patient-mrn').filter({ hasText: 'SH-' }).textContent())!.trim();
     await patient.getByTestId('allergy-add').click();
     const form = patient.getByTestId('allergy-form');
@@ -33,7 +34,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
     await patient.getByTestId('share-code').scrollIntoViewIfNeeded();
     await shot(patient, `web-patient-share-code-${device}`);
 
-    await signIn(doctor, 'karim.doctor@smarthealth.eg', '/doctor');
+    await signIn(doctor, TEST_DOCTOR, '/doctor');
     await doctor.goto('/doctor/access/redeem');
     await doctor.locator('#redeem-mrn').fill(mrn);
     await doctor.locator('[id^=redeem-code]:is(input)').first().click();
@@ -59,6 +60,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
     await doctor.waitForURL(/\/encounters\/[^/]+$/);
     await doctor.getByPlaceholder('ابحث بالكود أو اسم المرض...').fill('E11');
     await doctor.getByRole('button', { name: /E11\.9/ }).click();
+    await doctor.getByRole('checkbox', { name: 'أضف للأمراض المزمنة' }).check();
     await doctor.getByRole('button', { name: 'تثبيت التشخيص' }).click();
     await expect(doctor.getByText('تم تسجيل التشخيص بنجاح.')).toBeVisible();
     expect(await sidewaysScroll(doctor)).toBeLessThanOrEqual(2);
