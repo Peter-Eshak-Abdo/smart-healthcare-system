@@ -41,7 +41,7 @@
   },
   "overrides": {
     "@firebase/app": "0.16.8",
-    "minimatch": "11.0.19",
+    "minimatch": "11.0.31",
     "cross-spawn": "7.1.2",
     "websocket-driver": "0.8.3",
     "@grpc/grpc-js": "1.14.7",
