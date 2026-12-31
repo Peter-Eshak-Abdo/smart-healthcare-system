@@ -1,6 +1,6 @@
 # Test evidence: both sites
 
-Updated 31 December 2026. How to repeat it: `AI_HANDOFF.md`, section 5.
+Updated 31 December 2026. How to repeat it: `AI_HANDOFF.md`, section 6.
 
 ## 1. State
 
@@ -110,7 +110,7 @@ separated by commas). Until then every answer comes from Groq.
 
 ## 6. Not tested
 
-- Push on a real Android phone (the app is registered in Firebase; see `AI_HANDOFF.md`, section 7). SMS: no provider is connected.
+- Push on a real Android phone (the app is registered in Firebase; see `AI_HANDOFF.md`, section 8). SMS: no provider is connected.
 - An answer from Gemini with a valid key; Groq was tested.
 - Restoring on the real project, heavy load, a screen reader, an iPhone.
 - People outside the team did not take part.

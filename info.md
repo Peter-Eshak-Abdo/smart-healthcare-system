@@ -246,8 +246,32 @@ The free plan allows **50,000 reads a day**. When they are used up, nobody can s
 
 - [ ] **No automatic browser tests the day before the defence or on the day.** One full run costs a large part of a day.
 - [ ] They never start by themselves. By hand, after 10:00, at most once a day: `gh workflow run live-e2e.yml`
-- [ ] Testing by hand is fine. Only do not reload the administrator's pages again and again: checking the audit chain reads the whole log.
+- [ ] Testing by hand is fine: since version 1.2.0 a page that was open before costs almost nothing. Administrator → **النظام والنسخ** shows the reads of today.
+- [ ] Only the button **Check the whole log again** on the audit page reads the whole audit log. Once is enough. In Arabic: **افحص السجل كله من جديد**.
+- [ ] After a change made directly in the Firebase console, the sites may show the old value for up to 15 minutes (up to an hour when most of the daily limit is used). Restarting the API in Render shows it at once.
 - [ ] No limit at all: change the project to the Blaze plan in the Firebase console (needs a payment card; the free amount stays free).
+
+### Speed and reads since version 1.2.0
+
+| | 1.1.0 | 1.2.0 |
+|---|---|---|
+| Database reads on a day with 32 visits | 34,700 | 9,557 (**72 % less**) |
+| Reads of an hour without visitors | 240 | 18 |
+| Script on the emergency and prescription pages | 394 and 396 KB | 272 and 297 KB |
+| Wait before the second AI provider is asked | 8 to 16 s | 3 to 4.5 s |
+| Android download | 86 MB | @APK@ MB |
+
+How it was measured, and what we took from other projects: [docs/github_research_improvements.md](docs/github_research_improvements.md).
+
+### Open tasks on GitHub
+
+| Issues | What |
+|---|---|
+| [#77](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/77) [#78](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/78) [#79](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/79) [#80](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/80) [#81](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/81) | Before the defence: clean demo records, last live run, operation checklist, notifications on a phone, README names |
+| [#82](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/82) [#83](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/83) [#84](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/84) | After it, first: one app file per processor, shorter QR codes, fixed test questions for the assistant |
+| [#85](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/85) [#86](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/86) [#87](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/87) [#88](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/88) [#89](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/89) [#90](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/90) | Then: medicine interactions, FHIR export, Arabic spellings, stronger face check, speed and accessibility checks, safer builds |
+| [#91](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/91) [#92](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/92) | Later: answer memory for several servers, only the texts a page shows |
+| [#24](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/24) [#27](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/27) | Older: legacy penicillin rows, Firebase Storage |
 
 ### New Gemini keys in Render
 
@@ -269,7 +293,7 @@ Never put a key into a file of this repository: it is public.
 
 ### After the defence: change the public passwords
 
-The demo password is public, administrators included. With the live values in `backend-api/.env` (details: [AI_HANDOFF.md](AI_HANDOFF.md), section 7), in Git Bash:
+The demo password is public, administrators included. With the live values in `backend-api/.env` (details: [AI_HANDOFF.md](AI_HANDOFF.md), section 8), in Git Bash:
 
 ```bash
 npm run demo:accounts -w backend-api        # only counts the accounts

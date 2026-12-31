@@ -29,6 +29,13 @@ android {
         versionName = flutter.versionName
     }
 
+    // Compressed native code makes the download about half as large.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
