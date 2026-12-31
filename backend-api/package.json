@@ -22,6 +22,7 @@
     "demo:journey": "node scripts/demo-journey.mjs",
     "backup": "tsx scripts/backup.ts",
     "backup:drill": "tsx scripts/restore-drill.ts",
+    "demo:accounts": "tsx scripts/demo-accounts.ts",
     "cleanup:legacy-allergies": "tsx scripts/cleanup-legacy-allergies.ts"
   },
   "dependencies": {
