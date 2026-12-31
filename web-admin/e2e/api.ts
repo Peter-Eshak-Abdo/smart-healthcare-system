@@ -1,0 +1,95 @@
+import crypto from 'node:crypto';
+import { DEMO_PASSWORD } from './helpers';
+
+/** Calls the API as a demo user would, to prepare data that a browser test then uses. */
+const API = process.env.E2E_API_BASE_URL ?? 'http://localhost:4000';
+/** The public web key of the Firebase project; the emulator accepts anything. */
+const KEY = process.env.E2E_FIREBASE_API_KEY;
+const IDENTITY = KEY
+  ? 'https://identitytoolkit.googleapis.com/v1'
+  : `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'}/identitytoolkit.googleapis.com/v1`;
+export const LIVE = Boolean(KEY);
+
+type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+export type Call = (method: string, path: string, body?: unknown, headers?: Record<string, string>) => Promise<Json>;
+
+export async function as(email: string, password = DEMO_PASSWORD): Promise<Call> {
+  const res = await fetch(`${IDENTITY}/accounts:signInWithPassword?key=${KEY ?? 'emulator'}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, returnSecureToken: true }),
+  });
+  const { idToken, error } = (await res.json()) as { idToken?: string; error?: { message: string } };
+  if (!idToken) throw new Error(`${email}: ${error?.message}`);
+  return async (method, path, body, headers = {}) => {
+    const r = await fetch(API + path, {
+      method,
+      headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json', 'X-Client': 'web/1.0.0', ...headers },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const text = await r.text();
+    if (!r.ok) throw new Error(`${method} ${path} -> ${r.status} ${text.slice(0, 300)}`);
+    return text ? (JSON.parse(text) as Json) : {};
+  };
+}
+
+/** Confirms a sensitive action with a throw-away device key, like the mobile app does. */
+async function stepUp(call: Call, purpose: string): Promise<string> {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const device_id = crypto.randomUUID();
+  await call('POST', '/v1/auth/devices', {
+    device_id,
+    platform: 'web',
+    model: 'browser-test',
+    public_key_spki_b64: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'),
+    key_algorithm: 'ES256',
+    biometric_bound: false,
+  });
+  const { nonce_b64, challenge_id } = await call('POST', '/v1/auth/step-up/challenge', { device_id, purpose });
+  const zero = Buffer.from([0]);
+  const message = Buffer.concat([
+    Buffer.from('SH-STEPUP-v1'), zero, Buffer.from(nonce_b64, 'base64'), zero, Buffer.from(purpose), zero, Buffer.from(device_id),
+  ]);
+  const signature_b64 = crypto.sign('sha256', message, privateKey).toString('base64');
+  return (await call('POST', '/v1/auth/step-up/verify', { challenge_id, device_id, signature_b64 })).step_up_token as string;
+}
+
+/** Dr. Karim signs a new prescription for Mona (he has access after `demo:journey`). Returns her pickup code. */
+export async function signedPrescription(): Promise<{ rxNumber: string; token: string; tampered: string }> {
+  const [patient, doctor] = await Promise.all([as('mona.patient@smarthealth.eg'), as('karim.doctor@smarthealth.eg')]);
+  const patient_id = (await patient('GET', '/v1/me')).id as string;
+  const visit = await doctor('POST', `/v1/doctor/patients/${patient_id}/encounters`, {
+    encounter_type: 'outpatient',
+    facility_id: 'fac-cairo-clinic-01',
+    chief_complaint: 'صداع بسيط',
+  });
+  const items = [
+    {
+      client_key: 'panadol', drug_id: 'drug-paracetamol-500', dose: '500 mg', route: 'oral', frequency: 'twice_daily',
+      duration_days: 3, quantity: 6, quantity_unit: 'tablet', instructions: 'بعد الأكل', substitution_allowed: true,
+    },
+  ];
+  const { alerts } = await doctor('POST', '/v1/prescriptions/check', { patient_id, items: items.map(({ client_key, drug_id }) => ({ client_key, drug_id })) });
+  const overrides = (alerts as Json[])
+    .filter((a) => a.requires_override)
+    .map((a) => ({ alert_key: a.alert_key, reason_code: 'monitored_setting', justification: 'Reviewed with the patient in a test visit; benefit outweighs risk.' }));
+  const rx = await doctor(
+    'POST', '/v1/prescriptions', { patient_id, encounter_id: visit.id, items, overrides }, { 'Idempotency-Key': crypto.randomUUID() },
+  );
+  const token = (
+    await patient('POST', `/v1/patients/me/prescriptions/${rx.id}/pickup-tokens`, undefined, { 'X-Step-Up-Token': await stepUp(patient, 'pickup_token') })
+  ).pickup_token as string;
+  // Changing one letter in the middle breaks the Ed25519 signature.
+  const at = Math.floor(token.length / 2);
+  const tampered = token.slice(0, at) + (token[at] === 'A' ? 'B' : 'A') + token.slice(at + 1);
+  return { rxNumber: rx.rx_number as string, token, tampered };
+}
+
+/** The newest reset code the Auth emulator "sent". A live project sends a real e-mail instead. */
+export async function emulatorResetLink(email: string): Promise<string> {
+  const host = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099';
+  const project = process.env.EMULATOR_PROJECT_ID ?? 'demo-smarthealth';
+  const res = await fetch(`http://${host}/emulator/v1/projects/${project}/oobCodes`);
+  const { oobCodes } = (await res.json()) as { oobCodes: { email: string; requestType: string; oobLink: string }[] };
+  return oobCodes.filter((c) => c.email === email && c.requestType === 'PASSWORD_RESET').at(-1)!.oobLink;
+}

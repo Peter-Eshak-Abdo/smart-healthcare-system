@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * Patient web portal on real data. Prerequisite: `npm run demo:journey -w backend-api` has built the
  * demo patient's history (visits, prescriptions dispensed / partially / cancelled, doctor access,
- * paramedic break-glass, contacts).
+ * paramedic break-glass, contacts). After `--seed-lite` add DEMO_FORCE=1, because that data already holds one prescription.
  */
 const PASSWORD = process.env.SEED_DEMO_PASSWORD ?? 'SmartHealth@2026!';
 

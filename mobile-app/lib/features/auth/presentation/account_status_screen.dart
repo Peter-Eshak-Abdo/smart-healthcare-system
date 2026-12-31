@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:smarthealth_mobile/core/widgets/problem_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/firebase_config.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
@@ -91,6 +93,14 @@ class _AccountStatusScreenState extends ConsumerState<AccountStatusScreen> {
                       onPressed: _checking ? null : _checkAgain,
                       icon: const Icon(Icons.refresh_rounded),
                       label: Text(l10n.authCheckAgain),
+                    ),
+                  ] else ...<Widget>[
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      key: const Key('open-web-portal'),
+                      onPressed: () => launchUrl(Uri.parse(FirebaseConfig.webPortalUrl)),
+                      icon: const Icon(Icons.open_in_new_rounded),
+                      label: Text(l10n.authOpenPortal),
                     ),
                   ],
                 ],

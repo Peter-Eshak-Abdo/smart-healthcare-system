@@ -493,5 +493,9 @@
   "inboxUnread": "New",
   "pushOffer": "Get alerts even when the app is closed. They never show a name, a medicine or a diagnosis.",
   "pushTurnOn": "Turn on alerts",
-  "pushBlocked": "Alerts are blocked in the device settings. Allow them there to receive them."
+  "pushBlocked": "Alerts are blocked in the device settings. Allow them there to receive them.",
+  "scannerNoCamera": "The camera is not available. Allow it in the browser or phone settings, or type the code.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "authOpenPortal": "Open the web portal"
 }

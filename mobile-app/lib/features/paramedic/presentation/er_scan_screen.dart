@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smarthealth_mobile/core/widgets/problem_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/platform/platform_services.dart';
 import '../../../core/platform/temp_file_cleaner.dart';
@@ -20,6 +19,7 @@ import '../../../core/widgets/sh_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/network/uuid.dart';
 import '../../notifications/notification_bell.dart';
+import '../../../core/widgets/qr_scanner.dart';
 
 class ErScanScreen extends ConsumerStatefulWidget {
   const ErScanScreen({super.key});
@@ -314,13 +314,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
                     height: 280,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: MobileScanner(
-                        onDetect: (BarcodeCapture capture) {
-                          final String? val =
-                              capture.barcodes.firstOrNull?.rawValue;
-                          if (val != null) _identifyCardQr(val);
-                        },
-                      ),
+                      child: ShQrScanner(onCode: _identifyCardQr),
                     ),
                   )
                 else

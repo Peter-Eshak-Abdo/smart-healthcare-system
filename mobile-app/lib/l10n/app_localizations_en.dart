@@ -1464,4 +1464,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pushBlocked =>
       'Alerts are blocked in the device settings. Allow them there to receive them.';
+
+  @override
+  String get scannerNoCamera =>
+      'The camera is not available. Allow it in the browser or phone settings, or type the code.';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get authOpenPortal => 'Open the web portal';
 }

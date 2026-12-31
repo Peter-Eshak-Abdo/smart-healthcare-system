@@ -37,6 +37,12 @@ class FirebaseConfig {
     defaultValue: '/downloads/smarthealth.apk',
   );
 
+  /// Where doctors and administrators work.
+  static const String webPortalUrl = String.fromEnvironment(
+    'WEB_PORTAL_URL',
+    defaultValue: 'https://smart-healthcare-system-web-admin.vercel.app',
+  );
+
   /// `host:port` of the Firebase Auth emulator for local demos / tests, e.g. `10.0.2.2:9099`.
   static final String authEmulatorHost =
       clean(const String.fromEnvironment('FIREBASE_AUTH_EMULATOR_HOST'));

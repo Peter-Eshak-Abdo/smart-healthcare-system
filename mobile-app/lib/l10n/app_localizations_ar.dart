@@ -1445,4 +1445,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pushBlocked =>
       'التنبيهات مقفولة من إعدادات الجهاز. افتحها من هناك عشان توصلك.';
+
+  @override
+  String get scannerNoCamera =>
+      'الكاميرا مش متاحة. اسمح بيها من إعدادات المتصفح أو الموبايل، أو اكتب الكود بإيدك.';
+
+  @override
+  String get showPassword => 'اظهر كلمة السر';
+
+  @override
+  String get hidePassword => 'اخفي كلمة السر';
+
+  @override
+  String get authOpenPortal => 'افتح بوابة الويب';
 }

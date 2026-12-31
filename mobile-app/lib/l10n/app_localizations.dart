@@ -2767,6 +2767,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التنبيهات مقفولة من إعدادات الجهاز. افتحها من هناك عشان توصلك.'**
   String get pushBlocked;
+
+  /// No description provided for @scannerNoCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا مش متاحة. اسمح بيها من إعدادات المتصفح أو الموبايل، أو اكتب الكود بإيدك.'**
+  String get scannerNoCamera;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'اظهر كلمة السر'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخفي كلمة السر'**
+  String get hidePassword;
+
+  /// No description provided for @authOpenPortal.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح بوابة الويب'**
+  String get authOpenPortal;
 }
 
 class _AppLocalizationsDelegate

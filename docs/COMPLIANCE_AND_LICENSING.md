@@ -197,6 +197,7 @@ The sources disagree on two points: the last day of the grace period (31 October
 | `lightningcss` | MPL-2.0 | Build tool only |
 | `caniuse-lite` data | CC-BY-4.0 | Attribution |
 | Flutter and its packages | Mostly BSD-3-Clause, MIT, Apache-2.0 | The app must show Flutter's licence page; **no screen opens it yet**. Not checked package by package |
+| zxing-wasm (QR reading in the browser) | MIT | `mobile-app/web/vendor/zxing/LICENSE` |
 | YuNet face detector | MIT | `backend-api/models/face/LICENSE-yunet-MIT.txt` |
 | SFace recognition model | Apache-2.0 | `backend-api/models/face/LICENSE-sface-Apache-2.0.txt` |
 | Egyptian medicine names and prices | CC0 ([karem505/egyptian-drug-database](https://github.com/karem505/egyptian-drug-database), 20 June 2026) | None, but it is **not an official EDA price list**; the date is always shown |

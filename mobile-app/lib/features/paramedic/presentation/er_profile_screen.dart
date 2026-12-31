@@ -133,13 +133,20 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
     final bool btVerified = btRaw is Map<Object?, Object?> && btRaw['verified'] == true;
     final bool ar = Localizations.localeOf(context).languageCode == 'ar';
 
+    String severity(Object? code) => switch (code) {
+      'mild' => l10n.severityMild,
+      'moderate' => l10n.severityModerate,
+      'severe' => l10n.severitySevere,
+      'anaphylaxis' => l10n.severityAnaphylaxis,
+      _ => '$code',
+    };
     final Object? allergiesRaw = _profile?['allergies'];
     final List<String> allergies = allergiesRaw is List
         ? allergiesRaw
               .whereType<Map<Object?, Object?>>()
               .map(
                 (Map<Object?, Object?> a) =>
-                    '${a['name'] ?? ''} (${a['severity'] ?? ''})',
+                    '${a['name'] ?? ''} (${severity(a['severity'])})',
               )
               .toList()
         : const <String>[];
