@@ -49,19 +49,6 @@ String _time(Object? iso) {
   return '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 }
 
-String _frequency(String f, bool ar) => switch (f) {
-      'once_daily' => ar ? 'مرة في اليوم' : 'once daily',
-      'twice_daily' => ar ? 'مرتين في اليوم' : 'twice daily',
-      'three_times_daily' => ar ? '3 مرات في اليوم' : '3 times daily',
-      'four_times_daily' => ar ? '4 مرات في اليوم' : '4 times daily',
-      'every_x_hours' => ar ? 'كل كام ساعة' : 'every few hours',
-      'at_bedtime' => ar ? 'قبل النوم' : 'at bedtime',
-      'as_needed' => ar ? 'عند اللزوم' : 'as needed',
-      'once' => ar ? 'مرة واحدة' : 'once',
-      'weekly' => ar ? 'مرة في الأسبوع' : 'weekly',
-      _ => f,
-    };
-
 /// Patient dashboard: medical ID, key medical info, share-with-doctor, prescriptions (details,
 /// pickup code, AI guide), doctors with access and "who opened my record" — all from the API.
 class PatientHomeScreen extends ConsumerStatefulWidget {
@@ -508,7 +495,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                               children: <Widget>[
                                 ShBdi(_map(m['drug'])['display']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
                                 Text(
-                                  '${(m['dose_text']?.toString() ?? '').split(' · ').map((String p) => _frequency(p, _ar)).join(' · ')}'
+                                  '${doseLabel(m['dose_text'], _ar)}'
                                   '${m['until'] != null ? ' · ${l10n.patientUntil} ${_date(m['until'], 'ar')}' : ''}',
                                   style: TextStyle(color: colors.mutedForeground, fontSize: 12.5),
                                 ),
@@ -887,7 +874,7 @@ class _RxItemTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text('${item['dose'] ?? ''} · ${_frequency(item['frequency']?.toString() ?? '', ar)} · ${item['duration_days']} ${ar ? 'يوم' : 'days'}'),
+          Text('${item['dose'] ?? ''} · ${frequencyLabel(item['frequency']?.toString() ?? '', ar)} · ${item['duration_days']} ${ar ? 'يوم' : 'days'}'),
           if ((item['instructions']?.toString() ?? '').isNotEmpty)
             Text(item['instructions'].toString(), style: TextStyle(color: colors.primary)),
           const SizedBox(height: 6),

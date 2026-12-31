@@ -9,6 +9,7 @@ import { Clock, Droplets, Phone, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { z } from 'zod';
+import { DoseText } from '@/components/clinical/DoseText';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { Muted, SkeletonRows } from '@/components/patient/ui';
 import { MedicalIdCard3D } from '@/components/three/MedicalIdCard3D';
@@ -153,7 +154,7 @@ export function EmergencyProfile({ sessionId, onClosed }: { sessionId: string; o
                   title={t('medications')}
                   items={data.current_medications.map((m) => (
                     <span key={m.name}>
-                      <bdi>{m.name}</bdi> · <bdi className="clinical-num">{m.dose_text}</bdi>
+                      <bdi>{m.name}</bdi> · <DoseText value={m.dose_text} />
                     </span>
                   ))}
                 />

@@ -101,6 +101,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await expect(page.getByTestId('blood-type')).toContainText('O+');
       await shot(page, `web-patient-home-${device}`);
       await page.getByTestId('notification-bell').click();
+      await page.waitForLoadState('networkidle');
       await shot(page, `web-notifications-${device}`);
       for (const part of ['prescriptions', 'appointments', 'medicines', 'history', 'access', 'contacts', 'assistant', 'scanner', 'security']) {
         await page.goto(`/patient/${part}`);
@@ -143,6 +144,8 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await medic.getByTestId('er-id-number').fill('29605121234567');
       await medic.getByTestId('er-id-submit').click();
       await expect(medic.getByTestId('er-blood')).toContainText('O+');
+      // Codes such as "twice_daily" are for programs, not for a crew in a hurry.
+      await expect(medic.locator('main')).not.toContainText(/[a-z]+_[a-z]+/);
       await shot(medic, `web-er-profile-${device}`);
       await medic.getByTestId('er-close').click();
       expect(problems.flat()).toEqual([]);
@@ -152,6 +155,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
     test('admin: approvals, audit log, health and backups', async ({ page }) => {
       const problems = watch(page);
       await signIn(page, 'admin@smarthealth.eg', '/admin');
+      await page.waitForLoadState('networkidle');
       await shot(page, `web-admin-home-${device}`);
       await page.goto('/admin/users');
       await expect(page.getByTestId('pending-staff')).toBeVisible();

@@ -77,7 +77,7 @@ void main() {
           <String, Object?>{'name': <String, Object?>{'ar': 'ضغط', 'en': 'Hypertension'}},
         ],
         'current_medications': <Object?>[
-          <String, Object?>{'drug': <String, Object?>{'id': 'd', 'display': 'Concor'}, 'dose_text': '5mg'},
+          <String, Object?>{'drug': <String, Object?>{'id': 'd', 'display': 'Concor'}, 'dose_text': '5mg · twice_daily'},
         ],
       },
       contacts: <String, Object?>{
@@ -94,7 +94,7 @@ void main() {
     expect((d['contacts']! as List<Object?>).map((Object? c) => (c! as Map<String, Object?>)['name']), <String>['أ', 'ب']); // hidden one dropped
     expect(((d['allergies']! as List<Object?>)[1]! as Map<String, Object?>)['name'], 'فول سوداني');
     expect(d['conditions'], <String>['ضغط']);
-    expect(d['medications'], <String>['Concor 5mg']);
+    expect(d['medications'], <String>['Concor 5mg · مرتين في اليوم']);
   });
 
   testWidgets('shows REAL stored data (not a hard-coded blood type) in Tier E black/red/yellow/white', (WidgetTester t) async {

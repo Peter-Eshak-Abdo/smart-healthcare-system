@@ -113,6 +113,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       ] as const) {
         await go(page, route);
         await sees(page, text);
+        await page.waitForLoadState('networkidle');
         await shot(page, `app-${route.replace(/\W+/g, '-').slice(1)}-${device}`);
       }
       // Opened directly, a page still offers a way home.
@@ -120,6 +121,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await page.waitForURL((u) => u.hash === '#/p/home');
       await button(page, /^الإشعارات/).click();
       await sees(page, /الإشعارات/);
+      await page.waitForLoadState('networkidle');
       await shot(page, `app-inbox-${device}`);
       await page.reload();
       await page.waitForSelector('#sh-splash', { state: 'detached' });

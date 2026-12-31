@@ -13,6 +13,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { z } from 'zod';
+import { DoseText } from '@/components/clinical/DoseText';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { AddAllergy } from '@/components/patient/AddAllergy';
 import { apiFetch } from '@/lib/api/client';
@@ -258,7 +259,7 @@ export default function DoctorPatientSummaryPage() {
                   <bdi>{m.drug.display}</bdi>
                 </span>
                 <span className="clinical-num text-xs text-muted-foreground">
-                  <bdi>{m.dose_text}</bdi>
+                  <DoseText value={m.dose_text} />
                 </span>
               </div>
             ))}
