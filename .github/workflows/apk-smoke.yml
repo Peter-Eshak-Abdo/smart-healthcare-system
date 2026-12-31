@@ -40,7 +40,7 @@ jobs:
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           { yes || true; } | "$sdk/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
           echo no | "$sdk/avdmanager" create avd -n smoke -k "$IMAGE" -d pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > emulator.log 2>&1 &
           timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
       - name: Install, start, and look
         run: |
@@ -49,10 +49,14 @@ jobs:
           "$adb" logcat -c
           "$adb" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
           sleep 40
-          "$adb" exec-out screencap -p > start.png
+          for try in 1 2 3; do
+            "$adb" shell screencap -p /data/local/tmp/start.png && "$adb" pull /data/local/tmp/start.png . && [ -s start.png ] && break
+            sleep 10
+          done
           "$adb" logcat -d > logcat.txt
           "$adb" shell dumpsys package "$PKG" | grep versionName
           grep -E "FATAL EXCEPTION|E/flutter|E flutter" logcat.txt && { echo "::error::The app reported an error"; exit 1; }
+          [ -s start.png ] || { echo "::error::No picture of the screen"; exit 1; }
           "$adb" shell pidof "$PKG" || { echo "::error::The app is not running any more"; exit 1; }
       - name: Keep the picture and the log
         if: always()
