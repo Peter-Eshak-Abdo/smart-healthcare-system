@@ -10,7 +10,7 @@ class ApiClient {
     required String baseUrl,
     required this._tokenProvider,
     required this._localeProvider,
-    this.appVersion = '1.0.0',
+    this.appVersion = '1.1.0',
     Dio? dio,
   }) : _dio =
            dio ??

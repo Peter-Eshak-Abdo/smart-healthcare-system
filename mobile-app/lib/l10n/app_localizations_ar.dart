@@ -486,6 +486,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errFieldInvalid => 'مش صحيح، راجعه';
 
   @override
+  String get errDatabaseQuota => 'النظام وصل لحد الاستخدام اليومي';
+
+  @override
   String get errEncryptionNotConfigured => 'إنشاء الحسابات متوقف مؤقتاً عندنا';
 
   @override
@@ -592,6 +595,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get helpWeakPassword =>
       'استخدم 8 حروف أو أكتر، والأحسن تخلط حروف وأرقام ورموز.';
+
+  @override
+  String get helpDatabaseQuota =>
+      'خطة قاعدة البيانات المجانية ليها حد يومي واتخطيناه. بياناتك سليمة ومفيش حاجة اتمسحت. الحد بيتجدد كل يوم الساعة 10 الصبح بتوقيت القاهرة.';
 
   @override
   String get helpEncryption =>

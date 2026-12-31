@@ -1016,6 +1016,12 @@ abstract class AppLocalizations {
   /// **'مش صحيح، راجعه'**
   String get errFieldInvalid;
 
+  /// No description provided for @errDatabaseQuota.
+  ///
+  /// In ar, this message translates to:
+  /// **'النظام وصل لحد الاستخدام اليومي'**
+  String get errDatabaseQuota;
+
   /// No description provided for @errEncryptionNotConfigured.
   ///
   /// In ar, this message translates to:
@@ -1195,6 +1201,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استخدم 8 حروف أو أكتر، والأحسن تخلط حروف وأرقام ورموز.'**
   String get helpWeakPassword;
+
+  /// No description provided for @helpDatabaseQuota.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة قاعدة البيانات المجانية ليها حد يومي واتخطيناه. بياناتك سليمة ومفيش حاجة اتمسحت. الحد بيتجدد كل يوم الساعة 10 الصبح بتوقيت القاهرة.'**
+  String get helpDatabaseQuota;
 
   /// No description provided for @helpEncryption.
   ///

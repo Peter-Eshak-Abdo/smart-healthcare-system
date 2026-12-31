@@ -88,6 +88,20 @@ void main() {
       expect(p.actions, <ProblemAction>[ProblemAction.retry]);
     });
 
+    test('503 database_quota_exceeded -> says the daily limit is used up and when it returns', () {
+      const ApiException e = ApiException(
+        statusCode: 503,
+        code: 'INTERNAL_ERROR',
+        message: 'database_quota_exceeded',
+      );
+      final DescribedProblem p = describeProblem(e, ar);
+      expect(p.title, ar.errDatabaseQuota);
+      expect(p.help, ar.helpDatabaseQuota);
+      expect(p.help, contains('10'));
+      expect(p.category, ProblemCategory.maintenance);
+      expect(p.actions, <ProblemAction>[ProblemAction.retry]);
+    });
+
     test('email already registered -> conflict with a sign-in action', () {
       const ApiException e = ApiException(
         statusCode: 409,
