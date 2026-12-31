@@ -28,11 +28,18 @@ async function open(page: Page, route = '/login'): Promise<string[]> {
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name }).first();
 
-/** Types like a person: Flutter reads the keyboard, not the value of the field. */
+/**
+ * Types like a person: Flutter reads the keyboard, not the value of the field. It opens the field a moment after the
+ * tap and loses keys that come before, so look at what arrived and type again, as a person would.
+ */
 async function type(page: Page, label: string | RegExp | number, text: string): Promise<void> {
-  await (typeof label === 'number' ? page.locator('input').nth(label) : page.getByLabel(label).last()).click();
-  await page.keyboard.press('Control+A');
-  await page.keyboard.type(text, { delay: 5 });
+  const field = typeof label === 'number' ? page.locator('input').nth(label) : page.getByLabel(label).last();
+  await expect(async () => {
+    await field.click();
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type(text, { delay: 5 });
+    await expect(field).toHaveValue(text, { timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Everything a screen reader could say on this page. */

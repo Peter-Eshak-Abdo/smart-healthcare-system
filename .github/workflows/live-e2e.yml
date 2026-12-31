@@ -1,0 +1,47 @@
+name: Live E2E
+
+# Browser journeys on the public sites, from a network that is not ours: some networks break connections to
+# *.web.app or *.onrender.com, and this run tells such a fault from a fault of the site.
+# Start by hand (it uses the demo accounts and creates accounts at example.test):
+#   gh workflow run live-e2e.yml
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/live-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency: live-e2e
+
+jobs:
+  journeys:
+    name: ${{ matrix.spec }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      # The journeys share the demo accounts, and signing out ends every session of an account.
+      max-parallel: 1
+      matrix:
+        spec: [patient-site, roles, patient-journey, care-journey]
+    env:
+      ONNXRUNTIME_NODE_INSTALL: skip
+      E2E_WEB_BASE_URL: https://smart-healthcare-system-web-admin.vercel.app
+      E2E_API_BASE_URL: https://smart-healthcare-system-web-admin.vercel.app
+      E2E_APP_BASE_URL: https://smart-healthcare-system-cce19.web.app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+      - run: npm ci --ignore-scripts
+      - name: Read the public web key that the site itself hands out
+        run: |
+          key=$(curl -fsS --retry 3 "$E2E_APP_BASE_URL/__/firebase/init.json" | jq -er .apiKey)
+          echo "::add-mask::$key"
+          echo "E2E_FIREBASE_API_KEY=$key" >> "$GITHUB_ENV"
+      - run: npx playwright test ${{ matrix.spec }} -g "desktop|mobile" --reporter=line
+        working-directory: web-admin
