@@ -17,6 +17,7 @@
  *
  * Story (patient: منى محمد حسن, 30y, penicillin allergy, demo national ID 29605121234567):
  *   - patient: consents, two emergency contacts, a food allergy, shares her record with Dr. Karim
+ *   - doctors: clinic hours, if they have none, so that patients can book
  *   - doctor: chronic-care visit (hypertension + type 2 diabetes) -> 3-drug prescription
  *             acute visit (sore throat) -> Augmentin is BLOCKED by her penicillin allergy, so
  *             Zithromax + Panadol are prescribed instead; a Brufen prescription is cancelled
@@ -154,6 +155,26 @@ if (!myPatients.some((p) => p.patient_id === patientId)) {
   log('🔗', `record shared with Dr. Karim for 90 days (code ${share.code})`);
 } else {
   log('🔗', 'Dr. Karim already has access');
+}
+
+// ---- 2b. clinic hours, without which nobody can book ------------------------------------------
+for (const [name, fee_egp] of [['karim.doctor', 300], ['nadia.cardio', 450], ['sherif.peds', 250], ['heba.neuro', 400], ['youssef.ortho', 350]]) {
+  try {
+    const token = await signIn(`${name}@smarthealth.eg`);
+    const { schedule, facilities } = await api(token, 'GET', '/v1/doctor/schedule');
+    if (schedule || !facilities?.length) continue;
+    await api(token, 'PUT', '/v1/doctor/schedule', {
+      facility_id: facilities[0].id,
+      accepting_bookings: true,
+      fee_egp,
+      slot_minutes: 20,
+      weekly: [...[0, 1, 2, 3, 4].map((weekday) => ({ weekday, start: '17:00', end: '21:00' })), { weekday: 6, start: '10:00', end: '14:00' }],
+      closed_dates: [],
+    });
+    log('🕐', `clinic hours for ${name}`);
+  } catch (e) {
+    log('🕐', `no clinic hours for ${name}: ${e.message}`);
+  }
 }
 
 // ---- 3. clinical visits & prescriptions ------------------------------------------------------

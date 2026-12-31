@@ -46,6 +46,8 @@ export function errorHandlerMiddleware(logger: Logger, db: Firestore | null): Er
       });
     }
 
+    // A route may have allowed caching before it failed; the error itself must never be stored.
+    res.setHeader('Cache-Control', 'no-store, private');
     res
       .status(appErr.status)
       .type('application/problem+json')

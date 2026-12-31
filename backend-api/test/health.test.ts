@@ -33,6 +33,14 @@ describe('system endpoints', () => {
     });
   });
 
+  it('an error is never stored by a cache, even on a route whose answers may be', async () => {
+    const broken = '-----BEGIN PRIVATE KEY-----\nnot a key\n-----END PRIVATE KEY-----\n';
+    const faulty = buildApp(createTestEnv({ RX_SIGNING_PRIVATE_KEY: broken }));
+    const res = await request(faulty).get('/v1/.well-known/rx-jwks.json');
+    expect(res.status).toBe(500);
+    expect(res.headers['cache-control']).toBe('no-store, private');
+  });
+
   it('GET /v1/.well-known/emergency-card-jwks.json exposes Ed25519 verification key', async () => {
     const res = await request(app).get('/v1/.well-known/emergency-card-jwks.json');
     expect(res.status).toBe(200);
