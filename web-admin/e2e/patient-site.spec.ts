@@ -153,7 +153,12 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       expect(page.url()).toMatch(/#\/rx\/scan$/);
       await shot(page, `app-pharmacy-forged-${device}`);
       await type(page, 0, token);
-      await button(page, 'تأكيد الصرف').click();
+      // Flutter takes over pasted text a moment after the field shows it; a press before that sends the forged code again.
+      await expect(async () => {
+        const sent = page.waitForRequest((r) => r.url().endsWith('/verify') && (r.postData() ?? '').includes(token), { timeout: 3000 });
+        await button(page, 'تأكيد الصرف').click();
+        await sent;
+      }).toPass({ timeout: 20_000 });
       await sees(page, /روشتة أصلية/);
       await shot(page, `app-pharmacy-genuine-${device}`);
     });

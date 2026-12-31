@@ -2,6 +2,9 @@
 
 Updated 31 December 2026. How to repeat it: `AI_HANDOFF.md`, section 6.
 
+**Version 1.2.0:** all 95 browser tests passed on local servers with the built portal and the built patient site. The live sites were not tested again,
+to protect the daily database limit; issue #78 covers that run.
+
 ## 1. State
 
 | Where | Portal (Vercel) | Patient site (Firebase) |

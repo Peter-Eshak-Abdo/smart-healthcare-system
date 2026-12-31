@@ -132,6 +132,11 @@ pictures are attached to the run. Clean up the test data afterwards. **Not more 
 ```
 gh workflow run live-e2e.yml
 ```
+On this team's computer (8 GB): `firebase-tools` 16 needs Java 25, version 15.37 runs with the installed Java 21. The APK builds with little memory after
+`export GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx1100m -Dorg.gradle.workers.max=1"` and `flutter build apk --release --no-android-gradle-daemon …`.
+Build the portal (`npm run dev:emulator -w web-admin -- build`, then `-- start`): the browser tests run faster on it than on the development server.
+About seven forged codes lock a pharmacist out for a while; restart the local API to go on.
+
 The emulator does not check the direction of an index, and it accepts any key: test new queries and new keys live.
 
 `E2E_SHOTS=<folder>` also saves pictures. After a restore drill the demo accounts have no passwords: seed again.

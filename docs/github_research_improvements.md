@@ -40,7 +40,7 @@ Firestore bills. `test/unit/read-budget.test.ts` fails when the numbers grow aga
 | Fonts loaded in advance | 12 files, 333 KB | 5 files, 166 KB |
 | List of 50 users from the API | 11.8 KB | 1.5 KB |
 | Wait before the second AI provider is asked, if the first is silent | 8 to 16 s | 3 s (4.5 s for the larger model) |
-| Android download | 86 MB | @APK@ MB |
+| Android download | 86 MB | 39 MB |
 
 **No cache can promise that the limit is never reached:** a crowd, an attack, or a server that restarts all day still costs reads. Three more things
 protect the day: answers are kept four times longer once 80 % of the limit is used, the administrator sees today's reads on the system page, and the

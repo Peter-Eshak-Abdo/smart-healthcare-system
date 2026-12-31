@@ -58,7 +58,11 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         await page.locator('input[name="accept_terms"]').check();
         await shot(page, `web-signup-${role}-${device}`);
         await create.click();
-        await page.waitForURL(role === 'patient' ? /\/patient$/ : /\/pending-approval$/);
+        // The API allows ten sign-ups a minute from one address. Too fast? Wait and press again, as the page says.
+        await expect(async () => {
+          if (await page.getByText('محاولات كتير').isVisible()) await create.click();
+          await expect(page).toHaveURL(role === 'patient' ? /\/patient$/ : /\/pending-approval$/, { timeout: 10_000 });
+        }).toPass({ intervals: [20_000], timeout: 100_000 });
 
         if (role !== 'patient') return;
         // The same address again: a clear message, not a dead end.

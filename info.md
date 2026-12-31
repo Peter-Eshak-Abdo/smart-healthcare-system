@@ -259,7 +259,7 @@ The free plan allows **50,000 reads a day**. When they are used up, nobody can s
 | Reads of an hour without visitors | 240 | 18 |
 | Script on the emergency and prescription pages | 394 and 396 KB | 272 and 297 KB |
 | Wait before the second AI provider is asked | 8 to 16 s | 3 to 4.5 s |
-| Android download | 86 MB | @APK@ MB |
+| Android download | 86 MB | 39 MB |
 
 How it was measured, and what we took from other projects: [docs/github_research_improvements.md](docs/github_research_improvements.md).
 
