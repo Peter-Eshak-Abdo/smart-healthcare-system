@@ -438,6 +438,24 @@ String _loc(Object? v, {bool ar = true}) {
   return v?.toString() ?? '';
 }
 
+/// How often a medicine is taken, in words.
+String frequencyLabel(String f, bool ar) => switch (f) {
+      'once_daily' => ar ? 'مرة في اليوم' : 'once daily',
+      'twice_daily' => ar ? 'مرتين في اليوم' : 'twice daily',
+      'three_times_daily' => ar ? '3 مرات في اليوم' : '3 times daily',
+      'four_times_daily' => ar ? '4 مرات في اليوم' : '4 times daily',
+      'every_x_hours' => ar ? 'كل كام ساعة' : 'every few hours',
+      'at_bedtime' => ar ? 'قبل النوم' : 'at bedtime',
+      'as_needed' => ar ? 'عند اللزوم' : 'as needed',
+      'once' => ar ? 'مرة واحدة' : 'once',
+      'weekly' => ar ? 'مرة في الأسبوع' : 'weekly',
+      _ => f,
+    };
+
+/// "500 mg · twice_daily" as the API stores it, with the frequency in words.
+String doseLabel(Object? text, bool ar) =>
+    (text?.toString() ?? '').split(' · ').map((String p) => frequencyLabel(p, ar)).join(' · ');
+
 /// Flattens critical-info + contacts + profile into the small JSON the offline card renders.
 /// Only contacts the patient allowed paramedics to see are included, ordered by priority.
 Map<String, Object?> buildEmergencyDisplay({
@@ -472,7 +490,7 @@ Map<String, Object?> buildEmergencyDisplay({
         .toList(),
     'conditions': maps(critical['chronic_conditions']).map((Map<Object?, Object?> c) => _loc(c['name'])).toList(),
     'medications': maps(critical['current_medications'])
-        .map((Map<Object?, Object?> m) => '${(m['drug'] is Map ? (m['drug']! as Map<Object?, Object?>)['display'] : '') ?? ''} ${m['dose_text'] ?? ''}'.trim())
+        .map((Map<Object?, Object?> m) => '${(m['drug'] is Map ? (m['drug']! as Map<Object?, Object?>)['display'] : '') ?? ''} ${doseLabel(m['dose_text'], true)}'.trim())
         .toList(),
     'contacts': shared,
   };

@@ -16,6 +16,8 @@ import {
 export const AdminUsersQuerySchema = PaginationQuerySchema.extend({
   role: AppRoleSchema.optional(),
   status: AccountStatusSchema.optional(),
+  /** Staff with this licence status, the longest wait first. */
+  license_status: LicenseStatusSchema.optional(),
   query: z.string().trim().min(1).max(100).optional(),
 }).strict();
 

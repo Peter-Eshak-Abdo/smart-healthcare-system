@@ -9471,6 +9471,17 @@ paths:
           in: query
         - schema:
             type: string
+            enum:
+              - pending
+              - verified
+              - suspended
+              - revoked
+              - expired
+          required: false
+          name: license_status
+          in: query
+        - schema:
+            type: string
             minLength: 1
             maxLength: 100
           required: false

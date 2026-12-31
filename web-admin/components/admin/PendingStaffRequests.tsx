@@ -42,7 +42,7 @@ export function PendingStaffRequests() {
   const { data } = useQuery({
     queryKey: ['admin-pending-licences'],
     queryFn: () =>
-      apiFetch<{ data: AdminUserRow[] }>('/v1/admin/users?limit=100', { locale }),
+      apiFetch<{ data: AdminUserRow[] }>('/v1/admin/users?license_status=pending&status=active&limit=100', { locale }),
   });
 
   const review = useMutation({
@@ -63,7 +63,7 @@ export function PendingStaffRequests() {
     onError: (err) => setError(err),
   });
 
-  const pending = (data?.data ?? []).filter((u) => u.practitioner?.license_status === 'pending');
+  const pending = (data?.data ?? []).filter((u) => u.status === 'active' && u.practitioner?.license_status === 'pending');
   if (pending.length === 0 && error === null) return null;
 
   return (
