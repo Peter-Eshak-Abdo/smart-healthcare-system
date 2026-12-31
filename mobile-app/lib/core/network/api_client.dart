@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import 'answer_cache.dart';
 import 'api_exception.dart';
 
 class ApiClient {
@@ -43,13 +44,22 @@ class ApiClient {
   final Future<String?> Function() _tokenProvider;
   final String Function() _localeProvider;
   final String appVersion;
+  final AnswerCache _answers = AnswerCache();
+
+  /// Before a refresh that the user asked for: the next answers come from the server.
+  void forgetAnswers() => _answers.forget();
 
   Future<Map<String, Object?>> getJson(
     String path, {
     Map<String, Object?>? query,
     Map<String, String>? headers,
   }) async {
-    return _request('GET', path, query: query, headers: headers);
+    return _answers.get(
+      path,
+      user: await _tokenProvider(),
+      key: '${_localeProvider()} ${Uri(path: path, queryParameters: query?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')))}',
+      load: () => _request('GET', path, query: query, headers: headers),
+    );
   }
 
   Future<Map<String, Object?>> postJson(
@@ -116,6 +126,7 @@ class ApiClient {
         queryParameters: query,
         options: Options(method: method, headers: headers),
       );
+      if (method != 'GET') _answers.forget();
       final Object? raw = response.data;
       if (raw is Map<String, Object?>) {
         return raw;

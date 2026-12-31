@@ -2,6 +2,7 @@
 
 import type { ProblemDetails } from '@smarthealth/contracts';
 import { getFirebaseIdToken } from '@/lib/firebase/client';
+import { announceChange } from './changes';
 import { ApiRequestError } from './errors';
 import { BROWSER_API_BASE, APP_VERSION } from '@/lib/env';
 
@@ -60,12 +61,9 @@ async function readJson(res: Response): Promise<unknown> {
 const problem = async (res: Response) =>
   new ApiRequestError(res.status, ((await readJson(res)) as Partial<ProblemDetails> | undefined) ?? {});
 
-/** Sent after every saved change; the cached answers of other pages may show the old state. */
-export const DATA_CHANGED = 'sh:data-changed';
-
 export async function apiFetch<T>(path: string, opts: ApiCallOptions = {}): Promise<T> {
   const res = await send(path, opts);
-  if (res.ok && opts.method && opts.method !== 'GET') window.dispatchEvent(new Event(DATA_CHANGED));
+  if (res.ok && opts.method && opts.method !== 'GET') announceChange();
   if (res.status === 204) {
     return undefined as T;
   }

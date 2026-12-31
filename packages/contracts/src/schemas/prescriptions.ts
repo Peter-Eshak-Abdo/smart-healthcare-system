@@ -1,3 +1,4 @@
+import { isMeaningfulJustification } from '../justification.js';
 import { z } from 'zod';
 import {
   AlertSeveritySchema,
@@ -112,21 +113,6 @@ export const IssuePrescriptionItemInputSchema = z
     (v) => (v.frequency === 'every_x_hours') === (v.frequency_interval_hours !== null && v.frequency_interval_hours !== undefined),
     'frequency_interval_hours is required strictly when frequency is every_x_hours',
   );
-
-const REPEATED_CHAR_RE = /(.)\1{4,}/u;
-
-export function isMeaningfulJustification(text: string): boolean {
-  const trimmed = text.trim();
-  if (trimmed.length < 15) return false;
-  if (REPEATED_CHAR_RE.test(trimmed)) return false;
-  const distinctWords = new Set(
-    trimmed
-      .split(/\s+/)
-      .map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase())
-      .filter((w) => w.length >= 2),
-  );
-  return distinctWords.size >= 3;
-}
 
 export const AlertOverrideInputSchema = z
   .object({

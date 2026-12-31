@@ -1,8 +1,9 @@
 'use client';
 
-import { motion } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { FileText, FlaskConical, Pill } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Decoration } from '@/components/three/Decoration';
 import { useMotionTier } from '@/lib/motion/tier';
 
 export type VisionMode = 'lab' | 'paperRx' | 'medicineBox';
@@ -72,13 +73,15 @@ export function SmartVisionScanner({
             />
           ))}
           {!still ? (
-            <motion.span
-              aria-hidden="true"
-              className="absolute inset-x-2 h-0.5 rounded bg-primary shadow-[0_0_12px_var(--primary)]"
-              initial={{ top: '4%' }}
-              animate={{ top: ['4%', '96%', '4%'] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-            />
+            <Decoration>
+              <motion.span
+                aria-hidden="true"
+                className="absolute inset-x-2 h-0.5 rounded bg-primary shadow-[0_0_12px_var(--primary)]"
+                initial={{ top: '4%' }}
+                animate={{ top: ['4%', '96%', '4%'] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            </Decoration>
           ) : (
             <span aria-hidden="true" className="absolute inset-x-2 top-1/2 h-0.5 rounded bg-primary" />
           )}

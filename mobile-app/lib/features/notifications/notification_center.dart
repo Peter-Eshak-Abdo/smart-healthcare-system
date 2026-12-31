@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/platform/app_visible.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/push_service.dart';
 
@@ -80,6 +81,7 @@ class NotificationCenter extends StateNotifier<InboxState> {
   }
 
   Future<void> refresh() async {
+    if (!isAppVisible) return;
     try {
       final Map<String, Object?> json = await _api.getJson('/v1/notifications/unread-count');
       final int now = (json['unread_count']! as num).toInt();
@@ -88,6 +90,8 @@ class NotificationCenter extends StateNotifier<InboxState> {
       _counted = true;
       state = state.copyWith(unread: now);
       if (!grew) return;
+      // Somebody did something for this user, such as a new prescription: show it on the next screen.
+      _api.forgetAnswers();
       final AppNotification? newest = (await load()).where((AppNotification n) => !n.read).firstOrNull;
       if (mounted && newest != null) state = state.copyWith(fresh: newest);
     } catch (_) {

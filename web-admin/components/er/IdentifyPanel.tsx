@@ -1,11 +1,7 @@
 'use client';
 
-import {
-  EGYPT_GOVERNORATES,
-  normalizeNationalId,
-  parseEgyptianNationalId,
-  type EmergencyIdentifyResponseSchema,
-} from '@smarthealth/contracts';
+import type { EmergencyIdentifyResponseSchema } from '@smarthealth/contracts';
+import { EGYPT_GOVERNORATES, normalizeNationalId, parseEgyptianNationalId } from '@smarthealth/contracts/egyptian-id';
 import { useMutation } from '@tanstack/react-query';
 import { Camera, IdCard, QrCode, SearchX } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';

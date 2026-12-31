@@ -17,7 +17,6 @@ import {
   X,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import QRCode from 'qrcode';
 import { useState } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { useStepUp } from '@/components/patient/StepUpProvider';
@@ -112,7 +111,8 @@ function RxRow({ rx, index }: { rx: RxSummary; index: number }) {
         method: 'POST',
         headers: { 'X-Step-Up-Token': token },
       });
-      setQr(await QRCode.toDataURL(res.qr_payload, { width: 320, margin: 1, errorCorrectionLevel: 'M' }));
+      const { toDataURL } = await import('qrcode');
+      setQr(await toDataURL(res.qr_payload, { width: 320, margin: 1, errorCorrectionLevel: 'M' }));
       setQrVersion((v) => v + 1);
     } catch (e) {
       if (!(e instanceof StepUpCancelledError)) setError(e);

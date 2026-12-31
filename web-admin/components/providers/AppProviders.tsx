@@ -2,7 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { DATA_CHANGED } from '@/lib/api/client';
+import { DATA_CHANGED } from '@/lib/api/changes';
 import { startSessionCookieSync } from '@/lib/firebase/client';
 
 export type ThemeMode = 'light' | 'dark' | 'emergency' | 'sunlight';

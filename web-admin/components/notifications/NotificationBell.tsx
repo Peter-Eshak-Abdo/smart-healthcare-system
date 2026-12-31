@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
+import { announceChange } from '@/lib/api/changes';
 import { apiFetch } from '@/lib/api/client';
 import { formatCairoDateTime } from '@/lib/format/date';
 import { linkPush, pushState, type PushState } from '@/lib/notifications/push';
@@ -76,6 +77,8 @@ export function NotificationBell() {
     const before = lastCount.current;
     lastCount.current = count;
     if (before === null || count <= before) return;
+    // Somebody did something for this user, such as a new prescription: the pages behind may be old.
+    announceChange();
     void client.invalidateQueries({ queryKey: LIST });
     let current = true;
     loadList()

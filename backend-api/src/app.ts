@@ -1,3 +1,4 @@
+import compression from 'compression';
 import express, { type Express, type Request } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { createAppDeps, type AppDeps } from './app-deps.js';
@@ -63,6 +64,8 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   // 2. Structured HTTP request logging with PHI redaction
   app.use(httpLoggerMiddleware(deps.logger));
   if (env.APP_ENV === 'local') app.use(readCountHeader());
+  // Lists shrink to about a fifth. No answer depends on a cookie, so the size of an answer gives nothing away.
+  app.use(compression());
   // 3. Helmet + HSTS + no-store + CORS allowlist
   app.use(...securityHeadersMiddleware());
   app.use(corsMiddleware(deps.env));

@@ -16,6 +16,16 @@
       "import": "./dist/errors.js",
       "default": "./dist/errors.js"
     },
+    "./egyptian-id": {
+      "types": "./dist/egyptian-id.d.ts",
+      "import": "./dist/egyptian-id.js",
+      "default": "./dist/egyptian-id.js"
+    },
+    "./justification": {
+      "types": "./dist/justification.d.ts",
+      "import": "./dist/justification.js",
+      "default": "./dist/justification.js"
+    },
     "./openapi": {
       "types": "./openapi/smarthealth.v1.d.ts",
       "import": "./openapi/smarthealth.v1.yaml",

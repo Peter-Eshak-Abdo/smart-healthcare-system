@@ -77,6 +77,30 @@ const currentModel = (id: string): string => RETIRED_MODELS[id] ?? id;
 const groqStatus = (err: unknown): number | null =>
   Number(/Groq HTTP (\d{3})/.exec(err instanceof Error ? err.message : '')?.[1]) || null;
 
+/** How long Gemini may be silent before the backup provider is asked too. */
+const PATIENCE_MS: Record<ModelTier, number> = { tier1: 3_000, tier2: 4_500 };
+
+interface Search {
+  tier: ModelTier;
+  temperature: number;
+  maxTokens: number;
+  timeoutMs: number;
+  deadline: number;
+  inputTokens: number;
+  /** Aborted as soon as an answer is chosen, which also ends the call that lost. */
+  done: AbortController;
+}
+
+const pause = <V>(ms: number, value: V, signal: AbortSignal): Promise<V> =>
+  new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(value), ms);
+    signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+  });
+
+/** The first result that is not null, or null when there is none. The promises never reject. */
+const firstAnswer = <V>(answers: Array<Promise<V | null>>): Promise<V | null> =>
+  Promise.any(answers.map(async (a) => (await a) ?? Promise.reject(new Error('no answer')))).catch(() => null);
+
 export class LlmRouter {
   private readonly geminiKeys: string[];
   private readonly tier1GeminiModels: string[];
@@ -122,92 +146,38 @@ export class LlmRouter {
     return this.geminiKeys.length > 0 || Boolean(this.groqApiKey);
   }
 
+  /**
+   * Gemini answers first. If it has said nothing after a few seconds, the backup provider is asked as well and the
+   * first usable answer wins, so that one slow provider is hardly noticed. The rules on this server answer when both
+   * fail or the time is over.
+   */
   async generateStructured<T>(opts: LlmGenerateOptions<T>): Promise<LlmRouterResult<T>> {
     const tier = opts.tier ?? 'tier1';
-    const temperature = opts.temperature ?? 0.2;
-    // Hidden reasoning counts towards the limit, and a cut-off JSON reply is useless.
-    const maxTokens = Math.max(opts.maxTokens ?? 0, 900);
     const timeoutMs = opts.timeoutMs ?? 8_000;
-
-    const inputText = `${opts.systemPrompt}\n${opts.messages.map((m) => m.content).join('\n')}`;
-    const estInputTokens = estimateTokens(inputText);
+    const search: Search = {
+      tier,
+      temperature: opts.temperature ?? 0.2,
+      // Hidden reasoning counts towards the limit, and a cut-off JSON reply is useless.
+      maxTokens: Math.max(opts.maxTokens ?? 0, 900),
+      timeoutMs,
+      deadline: Date.now() + timeoutMs * 1.5,
+      inputTokens: estimateTokens(`${opts.systemPrompt}\n${opts.messages.map((m) => m.content).join('\n')}`),
+      done: new AbortController(),
+    };
     const hasImage = opts.messages.some((m) => Boolean(m.imageBase64));
 
-    const geminiModels = tier === 'tier1' ? this.tier1GeminiModels : this.tier2GeminiModels;
-    // One slow provider must not use up the patient's patience: the whole search has a time limit.
-    const deadline = Date.now() + timeoutMs * 2;
-
-    // 1. Primary: Gemini. The best model is tried on every key before a smaller model is used, starting
-    //    with the key that worked last and going round the circle from there.
-    models: for (const model of geminiModels) {
-      const start = poolStart(this.geminiKeys.length);
-      for (let i = 0; i < this.geminiKeys.length; i += 1) {
-        const index = (start + i) % this.geminiKeys.length;
-        const apiKey = this.geminiKeys[index]!;
-        const now = Date.now();
-        if (now >= deadline) break models;
-        if (blockedUntil(apiKey, model) > now) continue;
-        try {
-          const rawText = await this.callGemini(
-            apiKey,
-            model,
-            opts.systemPrompt,
-            opts.messages,
-            temperature,
-            maxTokens,
-            Math.min(timeoutMs, deadline - now),
-          );
-          const parsed = extractJsonObject(rawText);
-          const validated = opts.schema.safeParse(parsed);
-          if (validated.success) {
-            noteCall('gemini', index);
-            return {
-              data: validated.data,
-              provider: 'gemini',
-              model,
-              inputTokens: estInputTokens + (hasImage ? 258 : 0),
-              outputTokens: estimateTokens(rawText),
-            };
-          }
-          continue models; // The model answered in the wrong shape; another key would not change that.
-        } catch (err) {
-          // Used-up quota or a rejected key: the next key may still work. Anything else (timeout,
-          // overloaded model, cut-off reply) is about the model, so try the next one.
-          if (noteFailure(apiKey, model, err) === 'other') continue models;
-        }
-      }
+    const gemini = this.askGemini(opts, search, hasImage);
+    let answer: LlmRouterResult<T> | null;
+    if (!this.groqApiKey || hasImage) {
+      answer = await gemini; // The backup provider reads text only.
+    } else {
+      const patience = Math.min(PATIENCE_MS[tier], timeoutMs / 2);
+      const early = await Promise.race([gemini, pause(patience, 'slow' as const, search.done.signal)]);
+      answer = early === 'slow' || early === null ? await firstAnswer([gemini, this.askGroq(opts, search)]) : early;
     }
+    search.done.abort();
+    if (answer) return answer;
 
-    // 2. Secondary: Groq API (text-only fallback)
-    if (this.groqApiKey && !hasImage) {
-      const groqModel = tier === 'tier1' ? this.groqTier1Model : this.groqTier2Model;
-      try {
-        const rawText = await this.callGroq(
-          groqModel,
-          opts.systemPrompt,
-          opts.messages,
-          temperature,
-          maxTokens,
-          timeoutMs,
-        );
-        const parsed = extractJsonObject(rawText);
-        const validated = opts.schema.safeParse(parsed);
-        if (validated.success) {
-          noteCall('groq');
-          return {
-            data: validated.data,
-            provider: 'groq',
-            model: groqModel,
-            inputTokens: estInputTokens,
-            outputTokens: estimateTokens(rawText),
-          };
-        }
-      } catch (err) {
-        aiLogger.warn({ provider: 'groq', status: groqStatus(err) }, 'Backup AI provider failed');
-      }
-    }
-
-    // 3. Tier 3: Zero-Cost Deterministic Local Fallback
     noteCall('deterministic_fallback');
     return {
       data: opts.fallback(),
@@ -218,6 +188,83 @@ export class LlmRouter {
     };
   }
 
+  /**
+   * The best model is tried on every key before a smaller model is used, starting with the key that worked last and
+   * going round the circle from there.
+   */
+  private async askGemini<T>(opts: LlmGenerateOptions<T>, search: Search, hasImage: boolean): Promise<LlmRouterResult<T> | null> {
+    const isOver = () => search.done.signal.aborted || Date.now() >= search.deadline;
+    models: for (const model of search.tier === 'tier1' ? this.tier1GeminiModels : this.tier2GeminiModels) {
+      const start = poolStart(this.geminiKeys.length);
+      for (let i = 0; i < this.geminiKeys.length; i += 1) {
+        const index = (start + i) % this.geminiKeys.length;
+        const apiKey = this.geminiKeys[index]!;
+        if (isOver()) return null;
+        if (blockedUntil(apiKey, model) > Date.now()) continue;
+        try {
+          const rawText = await this.callGemini(
+            apiKey,
+            model,
+            opts.systemPrompt,
+            opts.messages,
+            search.temperature,
+            search.maxTokens,
+            Math.min(search.timeoutMs, search.deadline - Date.now()),
+            search.done.signal,
+          );
+          const validated = opts.schema.safeParse(extractJsonObject(rawText));
+          // The model answered in the wrong shape; another key would not change that.
+          if (!validated.success) continue models;
+          if (search.done.signal.aborted) return null;
+          noteCall('gemini', index);
+          return {
+            data: validated.data,
+            provider: 'gemini',
+            model,
+            inputTokens: search.inputTokens + (hasImage ? 258 : 0),
+            outputTokens: estimateTokens(rawText),
+          };
+        } catch (err) {
+          if (search.done.signal.aborted) return null; // The backup provider was faster; nothing is wrong with the key.
+          // Used-up quota or a rejected key: the next key may still work. Anything else (timeout,
+          // overloaded model, cut-off reply) is about the model, so try the next one.
+          if (noteFailure(apiKey, model, err) === 'other') continue models;
+        }
+      }
+    }
+    return null;
+  }
+
+  private async askGroq<T>(opts: LlmGenerateOptions<T>, search: Search): Promise<LlmRouterResult<T> | null> {
+    const model = search.tier === 'tier1' ? this.groqTier1Model : this.groqTier2Model;
+    try {
+      const rawText = await this.callGroq(
+        model,
+        opts.systemPrompt,
+        opts.messages,
+        search.temperature,
+        search.maxTokens,
+        search.timeoutMs,
+        search.done.signal,
+      );
+      const validated = opts.schema.safeParse(extractJsonObject(rawText));
+      if (!validated.success || search.done.signal.aborted) return null;
+      noteCall('groq');
+      return {
+        data: validated.data,
+        provider: 'groq',
+        model,
+        inputTokens: search.inputTokens,
+        outputTokens: estimateTokens(rawText),
+      };
+    } catch (err) {
+      if (!search.done.signal.aborted) {
+        aiLogger.warn({ provider: 'groq', status: groqStatus(err) }, 'Backup AI provider failed');
+      }
+      return null;
+    }
+  }
+
   protected async callGemini(
     apiKey: string,
     model: string,
@@ -226,6 +273,7 @@ export class LlmRouter {
     temperature: number,
     maxTokens: number,
     timeoutMs: number,
+    done?: AbortSignal,
   ): Promise<string> {
     const client = new GoogleGenAI({ apiKey });
     const contents = messages.map((m) => {
@@ -247,7 +295,9 @@ export class LlmRouter {
     });
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const stop = () => controller.abort();
+    const timer = setTimeout(stop, timeoutMs);
+    done?.addEventListener('abort', stop, { once: true });
     try {
       const response = await Promise.race([
         client.models.generateContent({
@@ -272,6 +322,7 @@ export class LlmRouter {
       return text;
     } finally {
       clearTimeout(timer);
+      done?.removeEventListener('abort', stop);
     }
   }
 
@@ -282,6 +333,7 @@ export class LlmRouter {
     temperature: number,
     maxTokens: number,
     timeoutMs: number,
+    done?: AbortSignal,
   ): Promise<string> {
     if (!this.groqApiKey) throw new Error('Groq API key not configured');
 
@@ -302,6 +354,7 @@ export class LlmRouter {
           ...messages.map((m) => ({ role: m.role, content: m.content })),
         ],
       }),
+      ...(done ? { signal: done } : {}),
       headersTimeout: timeoutMs,
       bodyTimeout: timeoutMs,
     });

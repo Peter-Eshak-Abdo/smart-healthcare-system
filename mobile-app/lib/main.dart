@@ -26,9 +26,9 @@ Future<void> main() async {
     return true;
   };
 
-  try {
-    await Hive.initFlutter();
-  } catch (_) {}
-  await FirebaseConfig.initializeSafely();
+  await Future.wait(<Future<void>>[
+    Hive.initFlutter().catchError((Object _) {}),
+    FirebaseConfig.initializeSafely(),
+  ]);
   runApp(const ProviderScope(child: SmartHealthApp()));
 }
