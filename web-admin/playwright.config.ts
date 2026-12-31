@@ -20,5 +20,6 @@ export default defineConfig({
     headless: true,
     locale: 'ar-EG',
     trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
 });
