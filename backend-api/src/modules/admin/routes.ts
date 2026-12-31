@@ -712,6 +712,7 @@ export function adminRoutes(deps: AppDeps): Router {
           .collection(COLLECTIONS.systemLogs)
           .where('action', '==', 'ASSISTANT_RED_FLAG')
           .where('occurred_at', '>=', since)
+          .orderBy('occurred_at', 'desc') // the direction of the index; the emulator does not check this
           .count()
           .get(),
       ]);

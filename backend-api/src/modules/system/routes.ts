@@ -1,4 +1,4 @@
-import { cryptoReadiness } from '../../security/crypto/keyring.js';
+import { cryptoReadiness, signingReadiness } from '../../security/crypto/keyring.js';
 import { Router } from 'express';
 import type { AppDeps } from '../../app-deps.js';
 import { COLLECTIONS } from '../../firebase/firestore-types.js';
@@ -40,14 +40,14 @@ export function systemRoutes(deps: AppDeps): Router {
       aiOk = await deps.aiReadiness.ping().catch(() => false);
     }
 
-    const crypto = cryptoReadiness(deps.keyring);
-    const ready = dbOk && redisOk && crypto.ok;
+    const missing = [...cryptoReadiness(deps.keyring).missing, ...signingReadiness(deps.keyring)];
+    const ready = dbOk && redisOk && missing.length === 0;
     res.status(ready ? 200 : 503).json({
       db: dbOk ? 'ok' : 'down',
       redis: redisOk ? 'ok' : 'down',
       ai: aiOk ? 'ok' : 'degraded',
       // Key NAMES only (e.g. "KEK_K1"), never values.
-      crypto: crypto.ok ? 'ok' : { missing: crypto.missing },
+      crypto: missing.length === 0 ? 'ok' : { missing },
     });
   });
 

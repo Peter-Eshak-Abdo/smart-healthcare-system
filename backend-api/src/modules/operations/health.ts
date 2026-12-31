@@ -7,7 +7,7 @@ import { BACKUP_POLICY, lastGoodBackup } from '../../backup/service.js';
 import { COLLECTIONS } from '../../firebase/firestore-types.js';
 import { createSmsSender, pushServiceState } from '../../integrations/notifier.js';
 import { InMemoryRedis } from '../../integrations/redis.js';
-import { cryptoReadiness, type Ed25519KeyPair } from '../../security/crypto/keyring.js';
+import { cryptoReadiness, signingReadiness, type Ed25519KeyPair } from '../../security/crypto/keyring.js';
 
 type Component = AdminSystemHealth['components'][number];
 type Check = Partial<Omit<Component, 'name'>> & { state: HealthState };
@@ -56,6 +56,7 @@ export async function checkSystemHealth(deps: AppDeps): Promise<AdminSystemHealt
       if (!env.RX_SIGNING_PRIVATE_KEY || !env.EMERGENCY_CARD_SIGNING_PRIVATE_KEY) {
         return { state: 'down', detail: 'missing' };
       }
+      if (signingReadiness(deps.keyring).length > 0) return { state: 'down', detail: 'rejected' };
       const ok = canSign(deps.keyring.rxKey) && canSign(deps.keyring.emergencyCardKey);
       return ok ? { state: 'ok' } : { state: 'down', detail: 'rejected' };
     }),
