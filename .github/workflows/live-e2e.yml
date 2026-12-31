@@ -2,13 +2,11 @@ name: Live E2E
 
 # Browser journeys on the public sites, from a network that is not ours: some networks break connections to
 # *.web.app or *.onrender.com, and this run tells such a fault from a fault of the site.
-# Start by hand (it uses the demo accounts and creates accounts at example.test):
-#   gh workflow run live-e2e.yml
+# Start by hand: gh workflow run live-e2e.yml
+# It uses the demo accounts, creates accounts at example.test, and spends part of the 50,000 database reads that the
+# free plan allows each day. Not more than one run a day, and none on the day of a presentation.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/live-e2e.yml"
 
 permissions:
   contents: read

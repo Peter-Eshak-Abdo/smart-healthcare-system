@@ -40,6 +40,7 @@ const BY_KEY: Record<string, { category: ErrorCategory; actions: ErrorAction[] }
   API_UNREACHABLE: { category: 'network', actions: ['retry'] },
   OFFLINE: { category: 'network', actions: ['retry'] },
   encryption_not_configured: { category: 'maintenance', actions: ['retry', 'home'] },
+  database_quota_exceeded: { category: 'maintenance', actions: ['retry', 'home'] },
   INTERNAL_ERROR: { category: 'server', actions: ['retry'] },
   AI_SERVICE_UNAVAILABLE: { category: 'maintenance', actions: ['retry'] },
   FIREBASE_NOT_CONFIGURED: { category: 'maintenance', actions: ['home'] },

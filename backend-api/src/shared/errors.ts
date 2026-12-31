@@ -12,6 +12,10 @@ function mapFirestoreError(err: unknown): AppError | null {
   }
   const code = (err as { code?: unknown }).code;
   // gRPC status codes used by Firestore Admin SDK: 6 = ALREADY_EXISTS, 9 = FAILED_PRECONDITION, 10 = ABORTED
+  // 8 = RESOURCE_EXHAUSTED: the free plan of Firestore allows 50,000 reads a day. Say "try later", not "we broke".
+  if (code === 8) {
+    return new AppError('INTERNAL_ERROR', { statusOverride: 503, detail: 'database_quota_exceeded', cause: err });
+  }
   if (code === 6) {
     return new AppError('CONFLICT_VERSION', { statusOverride: 409, detail: 'already_exists' });
   }

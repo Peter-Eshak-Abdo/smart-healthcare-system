@@ -610,11 +610,20 @@ export function adminRoutes(deps: AppDeps): Router {
     }
   });
 
+  // The check reads every entry of the log, and two pages ask for it. A good result is shown again for ten minutes,
+  // with the time of the check; a broken chain is always checked again.
+  let lastGoodCheck: Awaited<ReturnType<typeof verifyAuditChain>> | null = null;
   router.get('/admin/audit-integrity', requirePermission('audit:read'), async (_req, res, next) => {
     try {
       const db = requireDb(deps);
-      const result = await verifyAuditChain(db);
-      res.status(200).json(result);
+      if (!lastGoodCheck || Date.now() - Date.parse(lastGoodCheck.verified_at) > 10 * 60_000) {
+        lastGoodCheck = null;
+        const result = await verifyAuditChain(db);
+        if (result.status === 'ok') lastGoodCheck = result;
+        res.status(200).json(result);
+        return;
+      }
+      res.status(200).json(lastGoodCheck);
     } catch (err) {
       next(err);
     }

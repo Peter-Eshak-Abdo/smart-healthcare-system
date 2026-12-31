@@ -54,7 +54,8 @@ export function startOutboxWorker(
   db: Firestore,
   notifier: NotifierPort,
   logger: Logger,
-  intervalMs = 10_000,
+  // Each question costs a read even when nothing waits: every 10 s used a sixth of the free daily reads.
+  intervalMs = 30_000,
 ): { stop: () => void } {
   const timer = setInterval(() => {
     void processOutboxBatch(db, notifier, logger).catch((err) => {
