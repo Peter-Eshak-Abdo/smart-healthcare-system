@@ -493,6 +493,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errFieldInvalid => 'not valid, please check it';
 
   @override
+  String get errDatabaseQuota => 'The system has reached its daily limit';
+
+  @override
   String get errEncryptionNotConfigured => 'Sign-up is temporarily unavailable';
 
   @override
@@ -603,6 +606,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpWeakPassword =>
       'Use 8+ characters; mixing letters, numbers and symbols is best.';
+
+  @override
+  String get helpDatabaseQuota =>
+      'The free database plan has a daily limit and it was passed. Your data is safe and nothing was deleted. The limit starts anew every day at 10:00 in the morning, Cairo time.';
 
   @override
   String get helpEncryption =>

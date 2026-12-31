@@ -80,13 +80,13 @@
   {
    "name": "Web components",
    "tool": "Vitest",
-   "result": "106 of 106",
+   "result": "107 of 107",
    "command": "`npm test -w web-admin`"
   },
   {
    "name": "Application",
    "tool": "flutter_test",
-   "result": "118 of 118",
+   "result": "120 of 120",
    "command": "`flutter test`"
   },
   {

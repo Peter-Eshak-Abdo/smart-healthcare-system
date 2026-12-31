@@ -289,7 +289,7 @@ class _Front extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: ShBdi(
-                          bloodType,
+                          bloodType == 'unknown' ? '?' : bloodType,
                           style: ShFonts.numberStyle(
                             color: const Color(0xFFB91C1C),
                             size: 26,

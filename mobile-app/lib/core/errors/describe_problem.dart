@@ -83,6 +83,7 @@ ProblemCategory _categoryFor(String key, Object error) {
     case 'NETWORK_OFFLINE':
       return ProblemCategory.network;
     case 'encryption_not_configured':
+    case 'database_quota_exceeded':
     case 'AI_SERVICE_UNAVAILABLE':
     case 'FIREBASE_NOT_CONFIGURED':
       return ProblemCategory.maintenance;
@@ -171,6 +172,8 @@ String _helpFor(String key, ProblemCategory c, AppLocalizations l) {
       return l.helpWeakPassword;
     case 'encryption_not_configured':
       return l.helpEncryption;
+    case 'database_quota_exceeded':
+      return l.helpDatabaseQuota;
     case 'profile_not_found':
       return l.helpProfileMissing;
     case 'FIREBASE_NOT_CONFIGURED':
@@ -203,6 +206,8 @@ String _title(String key, Object error, ProblemCategory c, AppLocalizations l) {
       return l.errOfflineTitle;
     case 'encryption_not_configured':
       return l.errEncryptionNotConfigured;
+    case 'database_quota_exceeded':
+      return l.errDatabaseQuota;
     case 'dob_mismatch_with_national_id':
       return l.errDobMismatch;
     case 'LICENSE_NOT_VALID':

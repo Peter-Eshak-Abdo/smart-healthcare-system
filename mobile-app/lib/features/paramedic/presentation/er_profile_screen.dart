@@ -160,7 +160,7 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
               : ListView(
                   padding: const EdgeInsetsDirectional.all(16),
                   children: <Widget>[
-                    _ErBanner(bloodType: bt, bloodTypeVerified: btVerified, allergies: allergies),
+                    ErBanner(bloodType: bt, bloodTypeVerified: btVerified, allergies: allergies),
                     const SizedBox(height: 14),
                     if (_actionError != null) ...<Widget>[
                       Container(
@@ -256,8 +256,9 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
 
 /// Top-of-screen tactical banner: blood type in giant type and, when the patient has recorded
 /// allergies, an unmistakable anaphylaxis warning. Colour is never the only signal (icon + text).
-class _ErBanner extends StatelessWidget {
-  const _ErBanner({
+class ErBanner extends StatelessWidget {
+  const ErBanner({
+    super.key,
     required this.bloodType,
     required this.bloodTypeVerified,
     required this.allergies,
@@ -272,6 +273,7 @@ class _ErBanner extends StatelessWidget {
     final ShColors c = context.shColors;
     final bool ar = Localizations.localeOf(context).languageCode == 'ar';
     final bool hasAllergies = allergies.isNotEmpty;
+    final bool known = bloodType != 'unknown';
     return Container(
       padding: const EdgeInsetsDirectional.all(16),
       decoration: BoxDecoration(
@@ -291,7 +293,7 @@ class _ErBanner extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: ShBdi(
-                  bloodType,
+                  known ? bloodType : '?',
                   style: ShFonts.numberStyle(
                     color: c.background,
                     size: 56,
@@ -305,7 +307,9 @@ class _ErBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      bloodTypeVerified
+                      !known
+                          ? (ar ? 'فصيلة الدم مش مسجلة' : 'Blood type not recorded')
+                          : bloodTypeVerified
                           ? (ar ? 'فصيلة الدم (مؤكدة طبياً)' : 'Blood type (clinician verified)')
                           : (ar
                               ? 'فصيلة الدم — من كلام المريض'

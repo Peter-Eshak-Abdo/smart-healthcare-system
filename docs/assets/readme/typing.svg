@@ -1,0 +1,79 @@
+<!-- https://github.com/DenverCoder1/readme-typing-svg/ -->
+<svg xmlns='http://www.w3.org/2000/svg'
+    xmlns:xlink='http://www.w3.org/1999/xlink'
+    viewBox='0 0 820 48'
+    style='background-color: #00000000;'
+    width='820px' height='48px'>
+
+    
+                                <path id='path0'>
+                            <!-- Single line -->
+                                <animate id='d0' attributeName='d' begin='0s;d4.end'
+                    dur='4100ms' fill='remove'
+                    values='m0,24 h0 ; m0,24 h820 ; m0,24 h820 ; m0,24 h0' keyTimes='0;0.62439024390244;0.84390243902439;1' />
+                    </path>
+    <text font-family='"Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif' fill='#2F81F7' font-size='24'
+        dominant-baseline='middle'
+        x='50%' text-anchor='middle'
+        letter-spacing='normal'>
+        <textPath xlink:href='#path0'>
+            Five roles, one medical record
+        </textPath>
+    </text>
+                <path id='path1'>
+                            <!-- Single line -->
+                                <animate id='d1' attributeName='d' begin='d0.end'
+                    dur='4100ms' fill='remove'
+                    values='m0,24 h0 ; m0,24 h820 ; m0,24 h820 ; m0,24 h0' keyTimes='0;0.62439024390244;0.84390243902439;1' />
+                    </path>
+    <text font-family='"Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif' fill='#2F81F7' font-size='24'
+        dominant-baseline='middle'
+        x='50%' text-anchor='middle'
+        letter-spacing='normal'>
+        <textPath xlink:href='#path1'>
+            Prescriptions signed with Ed25519
+        </textPath>
+    </text>
+                <path id='path2'>
+                            <!-- Single line -->
+                                <animate id='d2' attributeName='d' begin='d1.end'
+                    dur='4100ms' fill='remove'
+                    values='m0,24 h0 ; m0,24 h820 ; m0,24 h820 ; m0,24 h0' keyTimes='0;0.62439024390244;0.84390243902439;1' />
+                    </path>
+    <text font-family='"Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif' fill='#2F81F7' font-size='24'
+        dominant-baseline='middle'
+        x='50%' text-anchor='middle'
+        letter-spacing='normal'>
+        <textPath xlink:href='#path2'>
+            AI assistant with RAG and automatic failover
+        </textPath>
+    </text>
+                <path id='path3'>
+                            <!-- Single line -->
+                                <animate id='d3' attributeName='d' begin='d2.end'
+                    dur='4100ms' fill='remove'
+                    values='m0,24 h0 ; m0,24 h820 ; m0,24 h820 ; m0,24 h0' keyTimes='0;0.62439024390244;0.84390243902439;1' />
+                    </path>
+    <text font-family='"Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif' fill='#2F81F7' font-size='24'
+        dominant-baseline='middle'
+        x='50%' text-anchor='middle'
+        letter-spacing='normal'>
+        <textPath xlink:href='#path3'>
+            Emergency profile in seconds: ID, card or face
+        </textPath>
+    </text>
+                <path id='path4'>
+                            <!-- Single line -->
+                                <animate id='d4' attributeName='d' begin='d3.end'
+                    dur='4100ms' fill='remove'
+                    values='m0,24 h0 ; m0,24 h820 ; m0,24 h820 ; m0,24 h0' keyTimes='0;0.62439024390244;0.84390243902439;1' />
+                    </path>
+    <text font-family='"Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif' fill='#2F81F7' font-size='24'
+        dominant-baseline='middle'
+        x='50%' text-anchor='middle'
+        letter-spacing='normal'>
+        <textPath xlink:href='#path4'>
+            Arabic and English, web, Android and offline card
+        </textPath>
+    </text>
+</svg>

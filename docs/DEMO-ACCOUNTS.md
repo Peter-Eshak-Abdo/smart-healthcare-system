@@ -8,6 +8,8 @@ All **20 core interactive demo accounts** below are provisioned in **Firebase Au
 
 ---
 
+> **Testing by hand?** [info.md](../info.md) has the same accounts with their National IDs, the right site for each role and click-by-click steps.
+
 ## 1. Patients (5 Demo Accounts) "https://smart-healthcare-system-cce19.web.app"
 
 | #   | Name (AR)           | Email                           | MRN           | Key Demo Scenario                                                                                      |
