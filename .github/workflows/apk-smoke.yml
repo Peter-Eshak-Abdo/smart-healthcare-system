@@ -1,0 +1,73 @@
+name: APK Smoke Test
+
+# Installs the published Android app on an emulator, starts it and checks that it stays open.
+# Start by hand after each release: gh workflow run apk-smoke.yml -f tag=v1.1.0
+# It only opens the start page, so it does not spend database reads.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        default: v1.1.0
+  push:
+    branches-ignore: [main]
+    paths:
+      - ".github/workflows/apk-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Install and start
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TAG: ${{ inputs.tag || 'v1.1.0' }}
+      PKG: app.smarthealth.smarthealth_mobile
+      IMAGE: system-images;android-34;google_apis;x86_64
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download the published app
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern smarthealth.apk && sha256sum smarthealth.apk
+      - name: Start an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          # Without this, avdmanager writes the device where the emulator does not look.
+          export ANDROID_AVD_HOME="$HOME/.android/avd" && mkdir -p "$ANDROID_AVD_HOME"
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          { yes || true; } | "$sdk/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
+          echo no | "$sdk/avdmanager" create avd -n smoke -k "$IMAGE" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > emulator.log 2>&1 &
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+      - name: Install, start, and look
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$adb" install smarthealth.apk
+          "$adb" logcat -c
+          "$adb" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+          sleep 40
+          # The app forbids screenshots (FLAG_SECURE), so read the texts on the screen instead.
+          for try in 1 2 3; do
+            "$adb" shell uiautomator dump /sdcard/screen.xml && "$adb" pull /sdcard/screen.xml . || true
+            grep -q "package=\"$PKG\"" screen.xml && grep -oP '(text|content-desc)="\K[^"]+' screen.xml > texts.txt && break
+            sleep 10
+          done
+          "$adb" logcat -d > logcat.txt
+          "$adb" shell dumpsys package "$PKG" | grep versionName
+          grep -E "FATAL EXCEPTION|E/flutter|E flutter" logcat.txt && { echo "::error::The app reported an error"; exit 1; }
+          echo "Texts on the screen:"; cat texts.txt || true
+          [ -s texts.txt ] || { echo "::error::The app shows no text"; exit 1; }
+          "$adb" shell pidof "$PKG" || { echo "::error::The app is not running any more"; exit 1; }
+      - name: Keep the texts and the log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk-smoke
+          path: |
+            screen.xml
+            logcat.txt
+            emulator.log
+          if-no-files-found: ignore
