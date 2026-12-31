@@ -65,7 +65,9 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
    ```
    cd mobile-app && flutter build apk --release --dart-define-from-file=<path>/defines-android.json
    cp build/app/outputs/flutter-apk/app-release.apk smarthealth.apk && sha256sum smarthealth.apk
-   gh release create v<version> smarthealth.apk --latest --title "SmartHealth <version>" --notes-file <notes>
+   gh release create v<version> smarthealth.apk --prerelease --title "SmartHealth <version>" --notes-file <notes>
+   gh workflow run apk-smoke.yml -f tag=v<version>                 # installs and starts it on an emulator; look at the picture
+   gh release edit v<version> --prerelease=false --latest
    ```
    It is signed with the Android debug key of the owner's computer (`~/.android/debug.keystore`), like 1.0.x, so a phone takes it as an update.
    Built on another computer, the old app must be removed first. The Play Store needs a key of its own.
