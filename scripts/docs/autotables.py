@@ -114,7 +114,7 @@ def t_versions():
     return [["Library", "Version", "Part", "Used for"]] + [[n, str(v[p][n]).lstrip("^"), part[p], use] for n, p, use in pick]
 
 
-def t_benchmark():
+def t_benchmark_speed():
     f = lambda x: f"{x:.3f} ms" if x < 1 else f"{x:.1f} ms"
     return [["Operation", "Runs", "Median", "95 of 100 are faster than"]] + [[r["name"], str(r["runs"]), f(r["p50"]), f(r["p95"])] for r in BENCH.get("rows", [])]
 
@@ -166,3 +166,38 @@ def tree(path):
 
     walk(node, "", 0)
     return "\n".join(out)
+
+
+def _names(folder, pattern, regex):
+    import re
+    rows = [["File", "What is tested"]]
+    for p in sorted((ROOT / folder).rglob(pattern)):
+        if "node_modules" in p.parts:
+            continue
+        found = re.findall(regex, p.read_text("utf8"))
+        short = re.sub(r"(\.test\.tsx?|_test\.dart)$", "", p.name).replace("-", " ").replace("_", " ")
+        names = [re.sub(r"\$\{[^}]*\}|\$\w+|\"?%[sdijo]\"?", "...", n[1]).replace("\\'", "'").strip() for n in found]
+        for k in range(0, len(names), 6):
+            rows.append([short if k == 0 else f"{short} (continued)", "; ".join(names[k:k + 6])])
+    return rows
+
+
+t_names_backend = lambda: _names("backend-api/test", "*.test.ts", r"\bit(?:\.each\([^)]*\))?\(\s*(['\"`])(.+?)(?<!\\)\1")
+t_names_web = lambda: _names("web-admin/tests", "*.test.ts*", r"\bit(?:\.each\([^)]*\))?\(\s*(['\"`])(.+?)(?<!\\)\1")
+t_names_mobile = lambda: _names("mobile-app/test", "*_test.dart", r"\btest(?:Widgets)?\(\s*(['\"])(.+?)(?<!\\)\1")
+
+
+def _edge(number):
+    text = (ROOT / "docs" / "EDGE_CASES_200.md").read_text("utf8")
+    part = text.split(f"## {number}. ")[1].split("\n## ")[0]
+    rows = [[c.strip() for c in ln.strip().strip("|").split(" | ")] for ln in part.split("\n") if ln.startswith("|") and "---" not in ln]
+    return [["No.", "Situation", "What the system does", "Proof"]] + [r[:4] for r in rows[1:] if len(r) >= 4]
+
+
+t_edge_drugs = lambda: _edge(3)
+t_edge_pharmacy = lambda: _edge(4)
+t_code_size.__doc__ = "Counted by collect.mts."
+
+
+def t_e2e_list():
+    return [["Journey", "What happens", "Desktop", "Phone"]] + [[j["name"], j["steps"], j["desktop"], j["mobile"]] for j in QA.get("journeys", [])]
