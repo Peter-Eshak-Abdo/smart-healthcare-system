@@ -114,3 +114,57 @@ describe('AI key pool', () => {
     setAiLogger({ warn: () => undefined, info: () => undefined });
   });
 });
+
+/** Gemini and the backup provider with chosen speeds, in milliseconds. */
+class SlowRouter extends LlmRouter {
+  stopped = 0;
+  constructor(private readonly gemini: number, private readonly groq: number | null) {
+    super({ GEMINI_API_KEYS: KEYS[0]!, GROQ_API_KEY: 'groq-test-123456' });
+  }
+  private answer(ms: number, who: string, done?: AbortSignal): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => resolve(JSON.stringify({ who })), ms);
+      done?.addEventListener('abort', () => {
+        clearTimeout(timer);
+        this.stopped += 1;
+        reject(new Error('aborted'));
+      });
+    });
+  }
+  protected override callGemini(...args: Parameters<LlmRouter['callGemini']>): Promise<string> {
+    return this.answer(this.gemini, 'gemini', args[7]);
+  }
+  protected override callGroq(...args: Parameters<LlmRouter['callGroq']>): Promise<string> {
+    return this.groq === null ? Promise.reject(new Error('Groq HTTP 503')) : this.answer(this.groq, 'groq', args[6]);
+  }
+  ask() {
+    return this.generateStructured({
+      systemPrompt: 's',
+      messages: [{ role: 'user', content: 'hi' }],
+      schema: z.object({ who: z.string() }),
+      fallback: () => ({ who: 'rules' }),
+      timeoutMs: 200, // patience is half of it
+    });
+  }
+}
+
+describe('a slow provider', () => {
+  beforeEach(() => resetKeyPoolForTest());
+
+  it('is left alone while it is quick enough', async () => {
+    expect((await new SlowRouter(20, 0).ask()).provider).toBe('gemini');
+  });
+
+  it('is overtaken by the backup provider, stopped, and not blamed for it', async () => {
+    const router = new SlowRouter(180, 5);
+    const started = performance.now();
+    expect((await router.ask()).data.who).toBe('groq');
+    expect(performance.now() - started).toBeLessThan(170);
+    expect(router.stopped).toBeGreaterThan(0);
+    expect(keyPoolStatus([KEYS[0]!]).keys[0]!.state).toBe('ready');
+  });
+
+  it('may still answer when the backup provider fails', async () => {
+    expect((await new SlowRouter(150, null).ask()).provider).toBe('gemini');
+  });
+});

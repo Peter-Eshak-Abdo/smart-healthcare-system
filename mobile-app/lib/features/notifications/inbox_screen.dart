@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/providers/app_providers.dart';
 import '../../core/services/push_service.dart';
 import '../../core/theme/sh_colors.dart';
 import '../../core/widgets/home_or_back_button.dart';
@@ -70,7 +71,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       body: ShAdaptiveBody(
         maxWidth: 720,
         child: RefreshIndicator(
-          onRefresh: _load,
+          onRefresh: () {
+            ref.read(apiClientProvider).forgetAnswers();
+            return _load();
+          },
           child: ListView(
             padding: const EdgeInsetsDirectional.all(16),
             children: <Widget>[

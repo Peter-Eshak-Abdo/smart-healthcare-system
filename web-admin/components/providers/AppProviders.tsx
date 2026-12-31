@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { DATA_CHANGED } from '@/lib/api/changes';
 import { startSessionCookieSync } from '@/lib/firebase/client';
 
 export type ThemeMode = 'light' | 'dark' | 'emergency' | 'sunlight';
@@ -39,7 +40,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 0,
+            // Going back to a page within half a minute shows it at once. A saved change ends that; see below.
+            staleTime: 30_000,
             gcTime: 5 * 60 * 1000,
             retry: 1,
             refetchOnWindowFocus: false,
@@ -47,6 +49,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
         },
       }),
   );
+
+  useEffect(() => {
+    const markOld = () => void queryClient.invalidateQueries({ refetchType: 'none' });
+    window.addEventListener(DATA_CHANGED, markOld);
+    return () => window.removeEventListener(DATA_CHANGED, markOld);
+  }, [queryClient]);
 
   const [theme, setThemeState] = useState<ThemeMode>('dark');
   const [fontScale, setFontScaleState] = useState<FontScale>('1');

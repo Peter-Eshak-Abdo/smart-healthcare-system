@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/time/cairo_time.dart';
 import '../../../core/widgets/problem_card.dart';
@@ -70,7 +71,10 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
       body: ShAdaptiveBody(
         maxWidth: 720,
         child: RefreshIndicator(
-          onRefresh: _load,
+          onRefresh: () {
+            ref.read(apiClientProvider).forgetAnswers();
+            return _load();
+          },
           child: ListView(
             padding: const EdgeInsetsDirectional.all(16),
             children: <Widget>[

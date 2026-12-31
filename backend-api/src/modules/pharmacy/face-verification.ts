@@ -6,6 +6,7 @@ import { z } from 'zod';
 import type { AppDeps } from '../../app-deps.js';
 import type { AppEnv } from '../../config/env.js';
 import { cosineSimilarity } from '../../firebase/biometric-match.js';
+import { fresh } from '../../firebase/cached-firestore.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
@@ -73,7 +74,7 @@ export function faceVerificationRoutes(deps: AppDeps): Router {
         }
 
         requireFacilityMembership(auth, pharmacyId);
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
 
         const rxSnap = await db
           .collection(COLLECTIONS.prescriptions)

@@ -110,6 +110,7 @@ const health = (over: object = {}) => ({
   uptime_sec: 93_784,
   memory_mb: 180,
   components: COMPONENTS.map((name) => ({ name, state: 'ok', latency_ms: 12, detail: null, value: 1 })),
+  database_reads: { today: 1234, saved_today: 5678, daily_limit: 50_000 },
   ai: {
     keys: [
       { key: 'AIza...aaaa', state: 'ready', reason: null, retry_at: null },

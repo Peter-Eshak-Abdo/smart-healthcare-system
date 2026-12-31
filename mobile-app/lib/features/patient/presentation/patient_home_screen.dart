@@ -378,7 +378,10 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
     final List<Json> meds = _list(_critical?['current_medications']);
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () {
+        ref.read(apiClientProvider).forgetAnswers();
+        return _load();
+      },
       child: ListView(
         key: const Key('patient-home'),
         padding: const EdgeInsets.all(16),

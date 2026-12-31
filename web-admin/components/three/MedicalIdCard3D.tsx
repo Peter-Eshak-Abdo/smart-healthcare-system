@@ -1,9 +1,11 @@
 'use client';
 
-import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
+import { useMotionValue, useSpring, useTransform } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { QrCode, ShieldAlert, ShieldCheck } from 'lucide-react';
 import type { PointerEvent } from 'react';
 import { useTranslations } from 'next-intl';
+import { Decoration } from '@/components/three/Decoration';
 import { useMotionTier } from '@/lib/motion/tier';
 
 export function MedicalIdCard3D({
@@ -44,53 +46,55 @@ export function MedicalIdCard3D({
   };
 
   return (
-    <div className="[perspective:1000px]">
-      <motion.div
-        onPointerMove={onPointerMove}
-        onPointerLeave={resetTilt}
-        {...(interactive ? { style: { rotateX: smoothRx, rotateY: smoothRy } } : {})}
-        className="relative overflow-hidden rounded-3xl sh-holo p-5 text-foreground shadow-2xl"
-      >
-        {interactive ? (
-          <motion.div
-            aria-hidden="true"
-            style={{ insetInlineStart: foilOffset }}
-            className="pointer-events-none absolute inset-y-0 w-1/3 bg-brand-cyan/20 blur-xl"
-          />
-        ) : null}
+    <Decoration>
+      <div className="[perspective:1000px]">
+        <motion.div
+          onPointerMove={onPointerMove}
+          onPointerLeave={resetTilt}
+          {...(interactive ? { style: { rotateX: smoothRx, rotateY: smoothRy } } : {})}
+          className="relative overflow-hidden rounded-3xl sh-holo p-5 text-foreground shadow-2xl"
+        >
+          {interactive ? (
+            <motion.div
+              aria-hidden="true"
+              style={{ insetInlineStart: foilOffset }}
+              className="pointer-events-none absolute inset-y-0 w-1/3 bg-brand-cyan/20 blur-xl"
+            />
+          ) : null}
 
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="flex items-center gap-1 text-xs uppercase tracking-wider text-brand-cyan"><ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden="true" />SmartHealth Medical ID</p>
-            <h3 className="mt-1 text-lg font-bold">{fullName}</h3>
-            <p className="clinical-num mt-0.5 font-mono text-xs opacity-90"><bdi>{mrn}</bdi></p>
-          </div>
-          <div className="flex items-center gap-2 rounded-xl bg-card px-3 py-1.5 text-card-foreground">
-            <QrCode className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span className="clinical-num text-base font-extrabold text-destructive">
-              <bdi>{bloodType}</bdi>
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {allergies.length > 0 ? (
-            allergies.map((al) => (
-              <span
-                key={al}
-                className="inline-flex items-center gap-1 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-destructive-foreground"
-              >
-                <ShieldAlert className="h-3 w-3" aria-hidden="true" />
-                <bdi>{al}</bdi>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="flex items-center gap-1 text-xs uppercase tracking-wider text-brand-cyan"><ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden="true" />SmartHealth Medical ID</p>
+              <h3 className="mt-1 text-lg font-bold">{fullName}</h3>
+              <p className="clinical-num mt-0.5 font-mono text-xs opacity-90"><bdi>{mrn}</bdi></p>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl bg-card px-3 py-1.5 text-card-foreground">
+              <QrCode className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="clinical-num text-base font-extrabold text-destructive">
+                <bdi>{bloodType}</bdi>
               </span>
-            ))
-          ) : (
-            <span className="rounded-full bg-success-surface text-success px-2.5 py-0.5 text-xs">
-              {t('noAllergies')}
-            </span>
-          )}
-        </div>
-      </motion.div>
-    </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {allergies.length > 0 ? (
+              allergies.map((al) => (
+                <span
+                  key={al}
+                  className="inline-flex items-center gap-1 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-destructive-foreground"
+                >
+                  <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+                  <bdi>{al}</bdi>
+                </span>
+              ))
+            ) : (
+              <span className="rounded-full bg-success-surface text-success px-2.5 py-0.5 text-xs">
+                {t('noAllergies')}
+              </span>
+            )}
+          </div>
+        </motion.div>
+      </div>
+    </Decoration>
   );
 }

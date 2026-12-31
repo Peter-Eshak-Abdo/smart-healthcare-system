@@ -56,7 +56,7 @@ sign-in only. So every permission, limit and audit entry is in one place.
 
 1. Request id, log without personal data, security headers (HSTS, no caching), CORS allow-list, 1 MB body limit
 2. Minimum client version (`426` when too old)
-3. Sign-in: verify the Firebase token, load the account (cached up to 30 s), compare role, status and session epoch
+3. Sign-in: verify the Firebase token, load the account (cached up to 5 minutes, cleared at each change of the account), compare role, status and session epoch
 4. Limit per user: 300 a minute, tighter for sensitive actions
 5. Permission of the role (`requirePermission`), then body, query and path validation with the contract schema
 6. In the handler: the patient's grant (`requireDoctorGrant`), pharmacy membership, recent password or passkey (`requireStepUp`)

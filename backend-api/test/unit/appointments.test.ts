@@ -69,13 +69,13 @@ describe('Appointments', () => {
     expect((await find('dentist')).body.data).toHaveLength(0);
     expect(JSON.stringify((await find('test')).body)).not.toMatch(/phone|email|license/);
 
-    w.db.seed(COLLECTIONS.practitioners, doctor, {
-      practitioner_type: 'doctor',
-      license_status: 'suspended',
-      license_expires_at: '2099-01-01',
-    });
-    expect((await find('test')).body.data).toHaveLength(0);
+    const licence = { practitioner_type: 'doctor', license_status: 'suspended', license_expires_at: '2099-01-01' };
+    // Changed outside this server: the search may lag behind, a booking may not.
+    w.db.seed(COLLECTIONS.practitioners, doctor, licence);
     expect((await book(patient, at('09:00'))).status).toBe(404);
+    // Changed by this server, like every suspension: the search follows at once.
+    await w.deps.db!.collection(COLLECTIONS.practitioners).doc(doctor).set(licence);
+    expect((await find('test')).body.data).toHaveLength(0);
   });
 
   it('books a free slot, which then disappears from the list', async () => {

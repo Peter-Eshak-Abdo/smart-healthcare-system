@@ -15,8 +15,8 @@ are as they are, and how to release, test and rebuild the book.
 | Graduation book | `docs/Smart-Healthcare-System-Documentation.docx` and `.pdf` |
 | Demo accounts | `docs/DEMO-ACCOUNTS.md` |
 
-State on 31 December 2026: Vercel and Render follow `main`. The patient site and the Android app 1.1.0 are built from the commit of the tag
-`v1.1.0`. Still open: one full live repeat after the daily database limit starts anew (`docs/qa_e2e_report.md`, section 4).
+State on 31 December 2026: Vercel and Render follow `main`. The patient site and the Android app 1.2.0 are built from the commit of the tag
+`v1.2.0`. Still open: one full live repeat after the daily database limit starts anew (`docs/qa_e2e_report.md`, section 4).
 
 For people who test by hand, `info.md` has links, accounts and steps. `README.md` is the public face; its pictures and animations lie in
 `docs/assets/readme`, so that it does not depend on other sites. `social-preview.png` there is for GitHub → Settings → Social preview (only by hand).
@@ -36,6 +36,10 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
 | Booking uses lock documents | Firestore has no unique constraint |
 | Doctor and admin use the web only | The app shows them a button to the portal |
 | `useMotionTier()` when rendering, `detectMotionTier()` in effects | Device checks while rendering make server and browser disagree (React error 418) |
+| The API keeps database answers in memory (`firebase/cached-firestore.ts`), chosen collections only | 50,000 free reads a day. Each save forgets what it touches |
+| Permissions, consent, safety checks, dispensing and emergency use `fresh(db)` | They must never decide on an old answer. Use it for each new decision of this kind |
+| The backup AI is asked after 3 s of silence, the first good answer wins | A slow provider is hardly noticed; a dead one costs 3 s |
+| Lists in the web portal and the app stay valid for 15 to 30 s | Changing pages costs nothing; `DATA_CHANGED` and `AnswerCache.forget()` empty the memory after each change |
 | QR decoder is part of the site (`mobile-app/web/vendor/zxing`) | The content policy refuses foreign scripts |
 
 ## 3. Settings (names only, never values)
@@ -61,7 +65,7 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
    ```
    `API_BASE_URL` must be the Vercel address, not Render. A `v*` tag does the same through `deploy-prod.yml`.
 5. Android app: raise `version` in `mobile-app/pubspec.yaml` and `appVersion` in `api_client.dart`, then build with the **Android** values of
-   section 7 and publish. The name of the file must stay `smarthealth.apk`, because the public link uses it:
+   section 8 and publish. The name of the file must stay `smarthealth.apk`, because the public link uses it:
    ```
    cd mobile-app && flutter build apk --release --dart-define-from-file=<path>/defines-android.json
    cp build/app/outputs/flutter-apk/app-release.apk smarthealth.apk && sha256sum smarthealth.apk
@@ -75,7 +79,29 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
 
 Undo: `docs/runbooks/rollback.md`. Lost data: `docs/runbooks/backup-restore.md`.
 
-## 5. Tests
+## 5. Speed and database reads
+
+Version 1.2.0 reads 72 % less on a day with 32 visits (34,700 → 9,557). Tables, sources and decisions: `docs/github_research_improvements.md`.
+
+- `npm run db:reads -w backend-api` prints reads per role. `test/unit/read-budget.test.ts` fails when they grow; look there first after a new page or route.
+- A new collection is not remembered until it is listed in `KEEP_SECONDS`. Leave it out when in doubt.
+- Each request logs `db_reads`; a local server also sends `X-Db-Reads`. The day's total is on the administrator's system page.
+- A script or a person who writes **directly** into the database is not noticed by a running API: wait up to an hour or restart it in Render.
+- Something looks old? Set `FIRESTORE_CACHE=false` in Render and compare.
+- One API server only. Before a second one: issue #91.
+- `node web-admin/scripts/page-weight.mjs` lists the script of each page after a build; CI fails above 320 KB.
+
+Open work:
+
+| Issues | What |
+|---|---|
+| [#77](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/77) [#78](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/78) [#79](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/79) [#80](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/80) [#81](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/81) | Before the defence: clean demo records, last live run, operation checklist, notifications on a phone, README names |
+| [#82](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/82) [#83](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/83) [#84](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/84) | After it, first: one app file per processor, shorter QR codes, fixed test questions for the assistant |
+| [#85](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/85) [#86](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/86) [#87](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/87) [#88](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/88) [#89](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/89) [#90](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/90) | Then: medicine interactions, FHIR export, Arabic spellings, stronger face check, speed and accessibility checks, safer builds |
+| [#91](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/91) [#92](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/92) | Later: answer memory for several servers, only the texts a page shows |
+| [#24](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/24) [#27](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/27) | Older: legacy penicillin rows, Firebase Storage |
+
+## 6. Tests
 
 The whole gate is in `CLAUDE.md`. Browser tests need the emulators, the API and the portal; `patient-site.spec.ts` also needs the built Flutter site:
 ```
@@ -106,11 +132,16 @@ pictures are attached to the run. Clean up the test data afterwards. **Not more 
 ```
 gh workflow run live-e2e.yml
 ```
+On this team's computer (8 GB): `firebase-tools` 16 needs Java 25, version 15.37 runs with the installed Java 21. The APK builds with little memory after
+`export GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx1100m -Dorg.gradle.workers.max=1"` and `flutter build apk --release --no-android-gradle-daemon …`.
+Build the portal (`npm run dev:emulator -w web-admin -- build`, then `-- start`): the browser tests run faster on it than on the development server.
+About seven forged codes lock a pharmacist out for a while; restart the local API to go on.
+
 The emulator does not check the direction of an index, and it accepts any key: test new queries and new keys live.
 
 `E2E_SHOTS=<folder>` also saves pictures. After a restore drill the demo accounts have no passwords: seed again.
 
-## 6. The book
+## 7. The book
 
 ```
 npx tsx scripts/docs/collect.mts              # facts from the code   -> scripts/docs/facts.json
@@ -126,7 +157,7 @@ powershell -File scripts/docs/to-pdf.ps1      # contents and page numbers in Wor
 - Pictures: `docs/assets/screenshots`, taken on the live sites with `E2E_SHOTS`.
 - State on 31 December 2026: 170 pages (the limit is 170), 136 figures, 64 numbered tables. If text is added, remove some elsewhere.
 
-## 7. Before real people use it
+## 8. Before real people use it
 
 **1. Demo accounts.** Their password is public, administrators included. They stay open until the defence is over. Then, with the live values in
 `backend-api/.env`:

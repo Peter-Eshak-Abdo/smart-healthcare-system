@@ -308,7 +308,10 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
                   ],
                 )
               : RefreshIndicator(
-                  onRefresh: _load,
+                  onRefresh: () {
+                    ref.read(apiClientProvider).forgetAnswers();
+                    return _load();
+                  },
                   child: ListView(
                     key: const Key('history-list'),
                     padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 100),

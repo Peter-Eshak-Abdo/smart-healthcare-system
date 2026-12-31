@@ -15,6 +15,7 @@ import multer from 'multer';
 import type { AppDeps } from '../../app-deps.js';
 import type { AppEnv } from '../../config/env.js';
 import { matchFaceTemplates } from '../../firebase/biometric-match.js';
+import { fresh } from '../../firebase/cached-firestore.js';
 import { enqueueOutboxNotification, requireDb } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
@@ -108,7 +109,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
   const router = Router();
 
   async function buildClosedProfile(session: EmergencySessionDoc) {
-    const db = requireDb(deps);
+    const db = fresh(requireDb(deps));
     const [patSnap, userSnap, crit, contactsSnap] = await Promise.all([
       db.collection(COLLECTIONS.patients).doc(session.patient_id).get(),
       db.collection(COLLECTIONS.users).doc(session.patient_id).get(),
@@ -172,7 +173,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
       incidentRef?: string | undefined;
     },
   ) {
-    const db = requireDb(deps);
+    const db = fresh(requireDb(deps));
     const patSnap = await db.collection(COLLECTIONS.patients).doc(input.patientId).get();
     if (!patSnap.exists) throw new AppError('RESOURCE_NOT_FOUND');
     const pat = patSnap.data() as PatientDoc;
@@ -285,7 +286,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
           throw mapFaceAnalysisFailure(analysis);
         }
 
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
         const top = await matchFaceTemplates(db, analysis.template.vector, {
           keyVersion: analysis.transform_key_version,
           modelVersion: analysis.model_version,
@@ -430,7 +431,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
           throw new AppError('VALIDATION_FAILED', { statusOverride: 422, detail: 'invalid_emergency_card' });
         }
 
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
         const snap = await db
           .collection(COLLECTIONS.patients)
           .where('mrn', '==', verified.mrn)
@@ -483,7 +484,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
           .blindIndex(`${body.id_document_type}:${documentNumber}`, 'id_document')
           .toString('hex');
 
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
         const snap = await db
           .collection(COLLECTIONS.patients)
           .where('id_document_blind_index', '==', bidx)
@@ -514,7 +515,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
   );
 
   async function requireActiveSession(sessionId: string, paramedicId: string): Promise<EmergencySessionDoc> {
-    const db = requireDb(deps);
+    const db = fresh(requireDb(deps));
     const snap = await db.collection(COLLECTIONS.emergencySessions).doc(sessionId).get();
     if (!snap.exists) throw new AppError('RESOURCE_NOT_FOUND');
     const session = snap.data() as EmergencySessionDoc;
@@ -560,7 +561,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
         const auth = res.locals.auth!;
         const { sessionId } = res.locals.validated!.params as { sessionId: string };
         const session = await requireActiveSession(sessionId, auth.userId);
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
 
         const snap = await db
           .collection(COLLECTIONS.emergencyContacts)
@@ -608,7 +609,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
         const auth = res.locals.auth!;
         const { sessionId } = res.locals.validated!.params as { sessionId: string };
         const session = await requireActiveSession(sessionId, auth.userId);
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
         const ref = db.collection(COLLECTIONS.emergencySessions).doc(session.id);
         const currentExpMs = Math.max(Date.now(), new Date(session.expires_at).getTime());
         const newExpires = new Date(currentExpMs + 30 * 60_000).toISOString();
@@ -649,7 +650,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
         const auth = res.locals.auth!;
         const { sessionId } = res.locals.validated!.params as { sessionId: string };
         const session = await requireActiveSession(sessionId, auth.userId);
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
         await db.collection(COLLECTIONS.emergencySessions).doc(session.id).update({
           closed_at: new Date().toISOString(),
         });
@@ -675,7 +676,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
       try {
         const auth = res.locals.auth!;
         const body = res.locals.validated!.body as { events: Array<{ event_id: string }> };
-        const db = requireDb(deps);
+        const db = fresh(requireDb(deps));
         for (const ev of body.events) {
           await writeAuditLog(db, auth, {
             action: 'OFFLINE_CARD_VIEWED',

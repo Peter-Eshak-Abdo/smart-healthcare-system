@@ -8,6 +8,7 @@ import multer from 'multer';
 import { FACE_MODEL_VERSION } from '../../ai/biometrics/face-models.js';
 import type { AppDeps } from '../../app-deps.js';
 import { eraseFaceTemplates, matchFaceTemplates } from '../../firebase/biometric-match.js';
+import { fresh } from '../../firebase/cached-firestore.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
@@ -111,7 +112,7 @@ export function biometricRoutes(
         }
 
         const db = requireDb(deps);
-        const consentSnap = await db
+        const consentSnap = await fresh(db)
           .collection(COLLECTIONS.consents)
           .where('patient_id', '==', auth.userId)
           .where('type', '==', 'biometric_face')

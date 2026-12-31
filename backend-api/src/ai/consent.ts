@@ -1,5 +1,6 @@
 import type { ConsentType } from '@smarthealth/contracts';
 import type { Firestore } from 'firebase-admin/firestore';
+import { fresh } from '../firebase/cached-firestore.js';
 import { COLLECTIONS, type ConsentDoc, type PatientDoc } from '../firebase/firestore-types.js';
 import { AppError } from '../shared/errors.js';
 import { isMinorPatient } from '../shared/egyptian-id.js';
@@ -15,7 +16,7 @@ export async function requireAiConsent(db: Firestore, patientId: string, type: A
   const patient = (await db.collection(COLLECTIONS.patients).doc(patientId).get()).data() as PatientDoc | undefined;
   if (!patient) throw new AppError('RESOURCE_NOT_FOUND');
   if (isMinorPatient(patient.date_of_birth)) throw new AppError('RBAC_FORBIDDEN', { detail: 'minor_account' });
-  const consents = await db
+  const consents = await fresh(db)
     .collection(COLLECTIONS.consents)
     .where('patient_id', '==', patientId)
     .where('type', '==', type)

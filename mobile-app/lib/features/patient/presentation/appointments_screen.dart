@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/uuid.dart';
+import '../../../core/platform/app_visible.dart';
+import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/time/cairo_time.dart';
 import '../../../core/widgets/problem_card.dart';
@@ -46,7 +48,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
     _loadDoctors();
     // The queue moves while people wait, so an open visit refreshes by itself.
     _poll = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (_mine?.any((Json a) => a['status'] == 'checked_in') ?? false) _loadMine();
+      if (isAppVisible && (_mine?.any((Json a) => a['status'] == 'checked_in') ?? false)) _loadMine();
     });
   }
 
@@ -148,7 +150,10 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
       body: ShAdaptiveBody(
         maxWidth: 720,
         child: RefreshIndicator(
-          onRefresh: () async => Future.wait(<Future<void>>[_loadMine(), _loadDoctors()]),
+          onRefresh: () async {
+            ref.read(apiClientProvider).forgetAnswers();
+            await Future.wait(<Future<void>>[_loadMine(), _loadDoctors()]);
+          },
           child: ListView(
             padding: const EdgeInsetsDirectional.all(16),
             children: <Widget>[

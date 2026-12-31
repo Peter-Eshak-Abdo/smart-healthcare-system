@@ -1,6 +1,7 @@
 import type { AccountStatus, AppRole, LicenseStatus } from '@smarthealth/contracts';
 import type { Firestore } from 'firebase-admin/firestore';
 import type { Redis } from 'ioredis';
+import { fresh } from '../firebase/cached-firestore.js';
 import {
   COLLECTIONS,
   type PractitionerDoc,
@@ -51,10 +52,14 @@ function isLicenceValid(
   return expiresAt >= today;
 }
 
+/** Every change of an account or a licence calls `invalidate`; this is for changes made outside the API. */
+const KEEP_SECONDS = 300;
+
 export function createAuthContextService(
   db: Firestore,
   redis: Redis | RedisLike | null,
 ): AuthContextService {
+  const source = fresh(db);
   return {
     async load(userId: string): Promise<AuthContextRecord | null> {
       const cacheKey = `authctx:${userId}`;
@@ -65,13 +70,13 @@ export function createAuthContextService(
         }
       }
 
-      const userSnap = await db.collection(COLLECTIONS.users).doc(userId).get();
+      const userSnap = await source.collection(COLLECTIONS.users).doc(userId).get();
       if (!userSnap.exists) return null;
       const user = userSnap.data() as UserDoc;
 
       let prac: PractitionerDoc | null = null;
       if (user.role === 'doctor' || user.role === 'pharmacist' || user.role === 'paramedic') {
-        const pracSnap = await db.collection(COLLECTIONS.practitioners).doc(userId).get();
+        const pracSnap = await source.collection(COLLECTIONS.practitioners).doc(userId).get();
         if (pracSnap.exists) {
           prac = pracSnap.data() as PractitionerDoc;
         }
@@ -97,7 +102,7 @@ export function createAuthContextService(
       };
 
       if (redis) {
-        await redis.set(cacheKey, JSON.stringify(mapped), 'EX', 60);
+        await redis.set(cacheKey, JSON.stringify(mapped), 'EX', KEEP_SECONDS);
       }
       return mapped;
     },

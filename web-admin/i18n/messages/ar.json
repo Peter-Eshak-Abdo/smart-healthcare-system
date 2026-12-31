@@ -325,6 +325,9 @@
     "activePatients": "المرضى النشطين",
     "rxIssued7d": "الروشتات (آخر 7 أيام)",
     "dispenseRate": "نسبة الصرف",
+    "auditCheckAll": "افحص السجل كله من جديد",
+    "auditCheckedAll": "السجل كله اتفحص {time}",
+    "auditChecking": "جاري الفحص…",
     "auditIntegrityOk": "سلسلة التدقيق سليمة (SHA-256) ✓",
     "auditIntegrityBroken": "تحذير: تم رصد تعديل في السجل رقم #{seq}",
     "inviteUser": "دعوة عضو جديد",
@@ -923,6 +926,7 @@
   },
   "system": {
     "checking": "بنفحص كل الخدمات…",
+    "databaseReads": "قراءات قاعدة البيانات اليوم",
     "checkedAt": "آخر فحص {time}",
     "uptime": "شغّال من",
     "memory": "الذاكرة",

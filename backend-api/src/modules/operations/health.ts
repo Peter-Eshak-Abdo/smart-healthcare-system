@@ -5,6 +5,7 @@ import { parseGeminiKeyPool } from '../../ai/llm-router.js';
 import type { AppDeps } from '../../app-deps.js';
 import { BACKUP_POLICY, lastGoodBackup } from '../../backup/service.js';
 import { COLLECTIONS } from '../../firebase/firestore-types.js';
+import { DAILY_READ_LIMIT } from '../../firebase/read-meter.js';
 import { createSmsSender, pushServiceState } from '../../integrations/notifier.js';
 import { InMemoryRedis } from '../../integrations/redis.js';
 import { cryptoReadiness, signingReadiness, type Ed25519KeyPair } from '../../security/crypto/keyring.js';
@@ -97,6 +98,7 @@ export async function checkSystemHealth(deps: AppDeps): Promise<AdminSystemHealt
       ? 'degraded'
       : 'ok';
 
+  const reads = deps.readMeter.snapshot();
   return {
     state,
     checked_at: new Date().toISOString(),
@@ -105,6 +107,7 @@ export async function checkSystemHealth(deps: AppDeps): Promise<AdminSystemHealt
     uptime_sec: Math.floor(process.uptime()),
     memory_mb: Math.round(process.memoryUsage().rss / 1_048_576),
     components,
+    database_reads: { today: reads.reads, saved_today: reads.saved, daily_limit: DAILY_READ_LIMIT },
     ai: { ...pool, backup_provider: Boolean(env.GROQ_API_KEY) },
   };
 }

@@ -4,10 +4,12 @@ import type { Firestore } from 'firebase-admin/firestore';
 import type { Storage } from 'firebase-admin/storage';
 import type { Logger } from 'pino';
 import type { AppEnv } from './config/env.js';
+import { createCachedFirestore } from './firebase/cached-firestore.js';
 import {
   createFirebaseBundle,
   type FirebaseAdminPort,
 } from './firebase/firebase-admin.js';
+import { ReadMeter } from './firebase/read-meter.js';
 import { AiClient, type AiClientPort } from './integrations/ai-client.js';
 import { createRedisClient, type RedisClientLike } from './integrations/redis.js';
 import { createRateLimitService, type RateLimitService } from './middleware/rate-limit.js';
@@ -26,7 +28,9 @@ export interface AiReadinessPort {
 export interface AppDeps {
   env: AppEnv;
   logger: Logger;
+  /** Counts its reads and repeats answers from memory; see `cached-firestore.ts`. */
   db: Firestore | null;
+  readMeter: ReadMeter;
   fbAuth: Auth | null;
   storage: Storage | null;
   firebaseAdmin: FirebaseAdminPort;
@@ -58,7 +62,9 @@ export function createAppDeps(
 
   const fb = needsFirebase ? createFirebaseBundle(env) : null;
   const fbApp: App | null = fb?.app ?? null;
-  const db = overrides.db !== undefined ? overrides.db : (fb?.db ?? null);
+  const readMeter = overrides.readMeter ?? new ReadMeter();
+  const rawDb = overrides.db !== undefined ? overrides.db : (fb?.db ?? null);
+  const db = rawDb ? createCachedFirestore(rawDb, { meter: readMeter, enabled: env.FIRESTORE_CACHE }) : null;
   const fbAuth = overrides.fbAuth !== undefined ? overrides.fbAuth : (fb?.auth ?? null);
   const storage = overrides.storage !== undefined ? overrides.storage : (fb?.storage ?? null);
   const firebaseAdmin =
@@ -111,6 +117,7 @@ export function createAppDeps(
     env,
     logger,
     db,
+    readMeter,
     fbAuth,
     storage,
     firebaseAdmin,

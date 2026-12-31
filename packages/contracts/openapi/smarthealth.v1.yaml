@@ -10719,6 +10719,15 @@ paths:
         - Admin
       security:
         - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          required: false
+          name: full
+          in: query
       responses:
         '200':
           description: Integrity result
@@ -10728,6 +10737,9 @@ paths:
                 type: object
                 properties:
                   verified_at:
+                    type: string
+                    format: date-time
+                  full_check_at:
                     type: string
                     format: date-time
                   last_event_id:
@@ -10745,6 +10757,7 @@ paths:
                       - 'null'
                 required:
                   - verified_at
+                  - full_check_at
                   - last_event_id
                   - status
                 additionalProperties: false
@@ -11767,6 +11780,23 @@ paths:
                         - detail
                         - value
                       additionalProperties: false
+                  database_reads:
+                    type: object
+                    properties:
+                      today:
+                        type: integer
+                        minimum: 0
+                      saved_today:
+                        type: integer
+                        minimum: 0
+                      daily_limit:
+                        type: integer
+                        exclusiveMinimum: 0
+                    required:
+                      - today
+                      - saved_today
+                      - daily_limit
+                    additionalProperties: false
                   ai:
                     type: object
                     properties:
@@ -11828,6 +11858,7 @@ paths:
                   - uptime_sec
                   - memory_mb
                   - components
+                  - database_reads
                   - ai
                 additionalProperties: false
         '403':

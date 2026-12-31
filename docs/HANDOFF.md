@@ -54,6 +54,11 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 - Passkeys (fingerprint or face on the user's own device) for sensitive actions.
 - Recording an allergy, for patients (web and app) and doctors. The diagnosis search, which never worked, works.
 
+**Speed (version 1.2.0)**
+
+- The API remembers database answers and forgets them as soon as it saves something: 72 % fewer reads on a day with 32 visits. Permissions, consent, allergy checks, dispensing and emergency openings always read the database.
+- Heavy pages load a quarter to a third less script; API answers are compressed; a silent AI provider costs 3 seconds, no longer 8 to 16.
+
 **Operations**
 
 - Changing encryption keys moved one field out of about twenty; now all. Old prescriptions stay valid when the signing key changes.
@@ -64,9 +69,9 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | 409 passed |
-| Web components | `npm test -w web-admin` | 107 passed |
-| Mobile | `flutter test` in `mobile-app` | 120 passed, analyzer clean |
+| API | `npm test -w backend-api` | 441 passed |
+| Web components | `npm test -w web-admin` | 108 passed |
+| Mobile | `flutter test` in `mobile-app` | 126 passed, analyzer clean |
 | Browser, on a running system | `npx playwright test` in `web-admin` | 95 passed: every role on both sites, on desktop, tablet and phone sizes. Live sites: see `qa_e2e_report.md` |
 | Lint, types, builds, contracts, tokens, contrast | see `CLAUDE.md` | All pass; no pending design changes |
 
@@ -76,7 +81,7 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 
 - An answer from Gemini: Google refuses the key in Render, and Groq answered instead (tested live).
 - A real phone, an iPhone build, a screen reader, and heavy load.
-- Real SMS and push delivery to a phone. The Android app is registered; the steps are in `AI_HANDOFF.md`, section 7.
+- Real SMS and push delivery to a phone. The Android app is registered; the steps are in `AI_HANDOFF.md`, section 8.
 
 ## 4. Known limits
 
@@ -84,11 +89,11 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 |---|---|
 | Legal | No PDPC licence, data officer, permit for data abroad, or EDA answer |
 | Missing by law | No data export, account closure, automatic deletion or parental consent |
-| **Public demo passwords** | `DEMO-ACCOUNTS.md` is public and includes administrators. They exist in the live project, so anyone can sign in. **After the defence run `npm run demo:accounts`** (`AI_HANDOFF.md`, section 7) |
+| **Public demo passwords** | `DEMO-ACCOUNTS.md` is public and includes administrators. They exist in the live project, so anyone can sign in. **After the defence run `npm run demo:accounts`** (`AI_HANDOFF.md`, section 8) |
 | Second factor | Off by default for staff, so that demo accounts work |
 | Face recognition | Thresholds come from 16 photos (same person 0.52–0.82, others up to 0.33). It does not detect a photo held up in an emergency scan, and a replayed video could pass enrolment |
 | Drug rules | A small table, not reviewed by a clinical pharmacist; no maximum dose, child dose or pregnancy check |
-| **Daily limit** | The free Firestore plan allows 50,000 reads and 20,000 writes a day. On 31 December 2026 the live tests used it up and nobody could sign in until the next day. The Blaze plan removes the limit (it needs a payment card; the free amount stays) |
+| **Daily limit** | The free Firestore plan allows 50,000 reads and 20,000 writes a day. On 31 December 2026 the live tests used it up and nobody could sign in until the next day. Version 1.2.0 reads 72 % less on a busy day (`github_research_improvements.md`), but a crowd can still use the limit up. The Blaze plan removes the limit (it needs a payment card; the free amount stays) |
 | Dispensing | The pharmacist sees the allergies, but only the doctor's signature is blocked by them. A prescription signed before an allergy was recorded can still be dispensed |
 | Prices | A public list of 20 June 2026, not from the EDA |
 | Reminders | Need an awake server; the free Render plan sleeps |

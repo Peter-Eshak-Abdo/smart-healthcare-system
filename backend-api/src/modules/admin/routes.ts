@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { FieldValue, type Query } from 'firebase-admin/firestore';
 import {
   AdminAddFacilityMemberRequestSchema,
+  AdminAuditIntegrityQuerySchema,
   AdminAuditQuerySchema,
   AdminEmergencySessionsQuerySchema,
   AdminFacilityInputSchema,
@@ -30,10 +31,13 @@ import {
 import { requirePermission, requireRecentAuth } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
 import { removePushTokens } from '../notifications/routes.js';
-import { verifyAuditChain, writeAuditLog } from '../../security/audit.js';
+import { verifyAuditChain, writeAuditLog, type AuditCheckpoint } from '../../security/audit.js';
 import { toCsvRow } from '../../shared/csv.js';
 import { AppError } from '../../shared/errors.js';
 import { readPageParams, toPage, windowSize } from '../../shared/page-window.js';
+
+const AUDIT_CHECK_KEY = 'audit:last-check:v1';
+const WHOLE_AUDIT_CHECK_MS = 12 * 3_600_000;
 
 export function adminRoutes(deps: AppDeps): Router {
   const router = Router();
@@ -610,24 +614,31 @@ export function adminRoutes(deps: AppDeps): Router {
     }
   });
 
-  // The check reads every entry of the log, and two pages ask for it. A good result is shown again for ten minutes,
-  // with the time of the check; a broken chain is always checked again.
-  let lastGoodCheck: Awaited<ReturnType<typeof verifyAuditChain>> | null = null;
-  router.get('/admin/audit-integrity', requirePermission('audit:read'), async (_req, res, next) => {
-    try {
-      const db = requireDb(deps);
-      if (!lastGoodCheck || Date.now() - Date.parse(lastGoodCheck.verified_at) > 10 * 60_000) {
-        lastGoodCheck = null;
-        const result = await verifyAuditChain(db);
-        if (result.status === 'ok') lastGoodCheck = result;
-        res.status(200).json(result);
-        return;
+  // The whole log is read twice a day and whenever an admin asks for it. In between, a visit reads only the entries
+  // that are new since the last check. A broken chain is always checked again from the start.
+  router.get(
+    '/admin/audit-integrity',
+    requirePermission('audit:read'),
+    validate({ query: AdminAuditIntegrityQuerySchema }),
+    async (_req, res, next) => {
+      try {
+        const db = requireDb(deps);
+        const { full } = res.locals.validated!.query as { full?: 'true' | 'false' };
+        const stored = full === 'true' ? null : await deps.redis.get(AUDIT_CHECK_KEY).catch(() => null);
+        const last = stored ? (JSON.parse(stored) as { at: string; checkpoint: AuditCheckpoint }) : null;
+        const known = last && Date.now() - Date.parse(last.at) < WHOLE_AUDIT_CHECK_MS ? last : null;
+        const { checkpoint, ...result } = await verifyAuditChain(db, known?.checkpoint);
+        const full_check_at = known?.at ?? result.verified_at;
+        await (checkpoint
+          ? deps.redis.set(AUDIT_CHECK_KEY, JSON.stringify({ at: full_check_at, checkpoint }), 'EX', WHOLE_AUDIT_CHECK_MS / 1000)
+          : deps.redis.del(AUDIT_CHECK_KEY)
+        ).catch(() => undefined);
+        res.status(200).json({ ...result, full_check_at });
+      } catch (err) {
+        next(err);
       }
-      res.status(200).json(lastGoodCheck);
-    } catch (err) {
-      next(err);
-    }
-  });
+    },
+  );
 
   router.get(
     '/admin/emergency-sessions',
@@ -730,10 +741,11 @@ export function adminRoutes(deps: AppDeps): Router {
   router.get('/admin/metrics', requirePermission('audit:read'), async (_req, res, next) => {
     try {
       const db = requireDb(deps);
-      const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+      const since = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - 7 * 86_400_000).toISOString();
+      const issued = db.collection(COLLECTIONS.prescriptions).where('issued_at', '>=', since);
       const [patAgg, rxSnap, bioAgg, flagSnap] = await Promise.all([
         db.collection(COLLECTIONS.patients).count().get(),
-        db.collection(COLLECTIONS.prescriptions).where('issued_at', '>=', since).get(),
+        issued.get(),
         // Re-enrolment retires the old template, so active templates equal enrolled patients.
         db.collection(COLLECTIONS.biometricTemplates).where('status', '==', 'active').count().get(),
         db

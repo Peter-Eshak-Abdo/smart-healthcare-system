@@ -325,6 +325,9 @@
     "activePatients": "Active Patients",
     "rxIssued7d": "Rx Issued (7d)",
     "dispenseRate": "Dispense Rate",
+    "auditCheckAll": "Check the whole log again",
+    "auditCheckedAll": "Whole log checked {time}",
+    "auditChecking": "Checking…",
     "auditIntegrityOk": "SHA-256 Hash Chain Verified",
     "auditIntegrityBroken": "Tamper detected at audit sequence #{seq}",
     "inviteUser": "Invite Staff User",
@@ -923,6 +926,7 @@
   },
   "system": {
     "checking": "Checking every service…",
+    "databaseReads": "Database reads today",
     "checkedAt": "Checked {time}",
     "uptime": "Running for",
     "memory": "Memory",

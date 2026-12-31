@@ -215,9 +215,18 @@ export const AdminAuditEventDtoSchema = z
 
 export const AdminAuditEventsResponseSchema = createPageResponseSchema(AdminAuditEventDtoSchema);
 
+export const AdminAuditIntegrityQuerySchema = z
+  .object({
+    /** `true` reads the whole log again. Otherwise only the entries since the last check are read. */
+    full: z.enum(['true', 'false']).optional(),
+  })
+  .strict();
+
 export const AdminAuditIntegrityResponseSchema = z
   .object({
     verified_at: TimestampSchema,
+    /** When every entry of the log was last read from the first one on. */
+    full_check_at: TimestampSchema,
     last_event_id: z.string().nullable(),
     status: z.enum(['ok', 'broken']),
     broken_at_event_id: z.string().nullable().optional(),

@@ -20,6 +20,7 @@
     "ai:index": "tsx src/ai/rag/build-index.ts",
     "dev:emulator": "tsx scripts/emulator.ts",
     "demo:journey": "node scripts/demo-journey.mjs",
+    "db:reads": "cross-env READS_REPORT=1 vitest run test/unit/read-budget.test.ts --silent=false",
     "demo:clean": "node scripts/demo-clean.mjs",
     "backup": "tsx scripts/backup.ts",
     "backup:drill": "tsx scripts/restore-drill.ts",
@@ -32,6 +33,7 @@
     "@smarthealth/contracts": "1.0.0",
     "argon2": "^0.44.0",
     "canonicalize": "^2.0.0",
+    "compression": "^1.8.2",
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.6",
     "firebase-admin": "^14.7.0",
@@ -52,6 +54,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
+    "@types/compression": "^1.8.1",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.5",
     "@types/multer": "^2.0.0",

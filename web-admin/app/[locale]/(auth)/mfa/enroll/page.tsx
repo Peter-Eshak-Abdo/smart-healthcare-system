@@ -9,7 +9,6 @@ import {
 import { QrCode, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import QRCode from 'qrcode';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
@@ -56,7 +55,8 @@ export default function MfaEnrollPage() {
         setTotpSecret(secret);
         const uri = secret.generateQrCodeUrl(user.email ?? 'staff@smarthealth.eg', 'SmartHealth');
         setQrUri(uri);
-        void QRCode.toDataURL(uri, { width: 200, margin: 1 })
+        void import('qrcode')
+          .then(({ toDataURL }) => toDataURL(uri, { width: 200, margin: 1 }))
           .then((url) => {
             if (active) setQrDataUrl(url);
           })

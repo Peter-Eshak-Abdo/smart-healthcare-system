@@ -18,9 +18,9 @@
 [![Release](https://img.shields.io/github/v/release/Peter-Eshak-Abdo/smart-healthcare-system?label=release&color=1d6fd8)](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1d6fd8.svg)](LICENSE)
 
-![API tests](https://img.shields.io/badge/API_tests-409%2F409-2ea44f)
-![Web tests](https://img.shields.io/badge/web_tests-107%2F107-2ea44f)
-![Flutter tests](https://img.shields.io/badge/Flutter_tests-120%2F120-2ea44f)
+![API tests](https://img.shields.io/badge/API_tests-441%2F441-2ea44f)
+![Web tests](https://img.shields.io/badge/web_tests-108%2F108-2ea44f)
+![Flutter tests](https://img.shields.io/badge/Flutter_tests-126%2F126-2ea44f)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -28,7 +28,7 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20FCM-DD2C00?logo=firebase&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-APK-34A853?logo=android&logoColor=white)
 
-<img src="docs/assets/readme/numbers.svg" alt="5 roles, 636 automated tests, 2 live sites and an Android app, AES-256 field encryption, Ed25519 signed prescriptions">
+<img src="docs/assets/readme/numbers.svg" alt="5 roles, 675 automated tests, 2 live sites and an Android app, AES-256 field encryption, Ed25519 signed prescriptions">
 
 </div>
 
@@ -195,9 +195,9 @@ Windows notes and cloud setup: [req.md](req.md). Settings: [env.example](env.exa
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | 409 of 409 |
-| Web | `npm test -w web-admin` | 107 of 107 |
-| Flutter | `cd mobile-app && flutter test` | 120 of 120 |
+| API | `npm test -w backend-api` | 441 of 441 |
+| Web | `npm test -w web-admin` | 108 of 108 |
+| Flutter | `cd mobile-app && flutter test` | 126 of 126 |
 | Browser, local | `cd web-admin && npx playwright test --workers=2` | Every role on desktop, tablet and phone |
 | Browser, live sites | `gh workflow run live-e2e.yml` | [Test report](docs/qa_e2e_report.md) |
 
@@ -223,6 +223,7 @@ docs/           documents, pictures, runbooks
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | System, data, AI and security as built |
 | [HANDOFF.md](docs/HANDOFF.md) | Current state, known limits, defence checklist |
 | [qa_e2e_report.md](docs/qa_e2e_report.md) | Test evidence for both live sites |
+| [github_research_improvements.md](docs/github_research_improvements.md) | Open-source research, measured speed, plans after the defence |
 | [DEMO-ACCOUNTS.md](docs/DEMO-ACCOUNTS.md) | The 20 demo accounts |
 | [COMPLIANCE_AND_LICENSING.md](docs/COMPLIANCE_AND_LICENSING.md) | Egyptian law, consent texts, licences |
 | [USER_STORIES_200.md](docs/USER_STORIES_200.md) · [EDGE_CASES_200.md](docs/EDGE_CASES_200.md) | What it does and what can go wrong, with evidence |

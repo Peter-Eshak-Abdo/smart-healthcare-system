@@ -1,6 +1,6 @@
 'use client';
 
-import { isMeaningfulJustification } from '@smarthealth/contracts';
+import { isMeaningfulJustification } from '@smarthealth/contracts/justification';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { OverrideDraft } from '@/stores/rx-builder.store';

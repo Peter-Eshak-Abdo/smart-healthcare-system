@@ -9,6 +9,8 @@ export interface RedisClientLike {
   quit(): Promise<unknown>;
 }
 
+const MAX_KEYS_IN_MEMORY = 20_000;
+
 /**
  * In-memory Redis subset used ONLY when neither REDIS_URL nor Upstash REST credentials
  * are configured in local/test runs.
@@ -37,8 +39,20 @@ export class InMemoryRedis implements RedisClientLike {
     if (flag === 'NX' && current !== null) {
       return null;
     }
+    this.makeRoom();
     this.store.set(key, { value, expiresAt: Date.now() + seconds * 1000 });
     return 'OK';
+  }
+
+  /** Keys that nobody asks for again would otherwise stay for ever. */
+  private makeRoom(): void {
+    if (this.store.size < MAX_KEYS_IN_MEMORY) return;
+    const now = Date.now();
+    for (const [key, entry] of this.store) if (now > entry.expiresAt) this.store.delete(key);
+    for (const key of this.store.keys()) {
+      if (this.store.size < MAX_KEYS_IN_MEMORY) break;
+      this.store.delete(key);
+    }
   }
 
   async del(...keys: string[]): Promise<number> {

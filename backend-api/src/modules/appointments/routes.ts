@@ -21,6 +21,7 @@ import { Router } from 'express';
 import type { Firestore, Transaction } from 'firebase-admin/firestore';
 import { randomUUID } from 'node:crypto';
 import type { AppDeps } from '../../app-deps.js';
+import { fresh } from '../../firebase/cached-firestore.js';
 import {
   enqueueOutboxNotification,
   getActiveDoctorGrant,
@@ -47,11 +48,13 @@ import { AppError } from '../../shared/errors.js';
 import { overlaps, slotsOn } from './slots.js';
 
 const BOOKING_HORIZON_DAYS = 60;
+/** Three hundred documents: kept in Redis too, because the free server forgets everything whenever it sleeps. */
+const DIRECTORY_KEY = 'doctors:directory:v1';
+const DIRECTORY_SECONDS = 6 * 3600;
 const MIN_NOTICE_MS = 30 * 60_000;
 const MAX_ACTIVE_BOOKINGS = 5;
 const REMINDER_BEFORE_MS = 2 * 3_600_000;
 const RECORD_ACCESS_MS = 24 * 3_600_000;
-const DIRECTORY_TTL_MS = 60_000;
 
 const HOLDS_SLOT: ReadonlySet<AppointmentStatus> = new Set(['booked', 'checked_in', 'in_consultation']);
 
@@ -79,7 +82,8 @@ function foldName(text: string): string {
 
 export function appointmentRoutes(deps: AppDeps): Router {
   const router = Router();
-  let directory: { at: number; rows: DoctorListing[] } | null = null;
+  let directory: { until: number; rows: DoctorListing[] } | null = null;
+  let directoryVersion = 0;
 
   const reasonAad = (id: string) => aad('appointments', 'reason_enc', id);
   const readReason = (a: AppointmentDoc) =>
@@ -111,7 +115,14 @@ export function appointmentRoutes(deps: AppDeps): Router {
   });
 
   async function loadDirectory(db: Firestore): Promise<DoctorListing[]> {
-    if (directory && Date.now() - directory.at < DIRECTORY_TTL_MS) return directory.rows;
+    if (directory && directory.until > Date.now()) return directory.rows;
+    const version = directoryVersion;
+    const keep = (rows: DoctorListing[]) => {
+      if (version === directoryVersion) directory = { until: Date.now() + DIRECTORY_SECONDS * 1000, rows };
+      return rows;
+    };
+    const stored = await deps.redis.get(DIRECTORY_KEY).catch(() => null);
+    if (stored) return keep(JSON.parse(stored) as DoctorListing[]);
     const [snap, names] = await Promise.all([
       db.collection(COLLECTIONS.doctorSchedules).where('accepting_bookings', '==', true).limit(1000).get(),
       specialtyNames(db),
@@ -119,8 +130,10 @@ export function appointmentRoutes(deps: AppDeps): Router {
     const rows = snap.docs
       .map((d) => toListing(d.data() as DoctorScheduleDoc, names))
       .sort((a, b) => a.full_name.localeCompare(b.full_name, 'ar'));
-    directory = { at: Date.now(), rows };
-    return rows;
+    if (version === directoryVersion) {
+      await deps.redis.set(DIRECTORY_KEY, JSON.stringify(rows), 'EX', DIRECTORY_SECONDS).catch(() => undefined);
+    }
+    return keep(rows);
   }
 
   /** A licence can be suspended after the doctor published their hours. */
@@ -280,7 +293,7 @@ export function appointmentRoutes(deps: AppDeps): Router {
 
   /** The patient agreed to this at booking time; access starts only now and ends by itself. */
   async function openRecord(db: Firestore, auth: AuthLocals, a: AppointmentDoc): Promise<void> {
-    const existing = await getActiveDoctorGrant(db, a.patient_id, auth.userId);
+    const existing = await getActiveDoctorGrant(fresh(db), a.patient_id, auth.userId);
     if (existing?.scope === 'read_write') return;
     const now = Date.now();
     const grant: AccessGrantDoc = {
@@ -436,7 +449,7 @@ export function appointmentRoutes(deps: AppDeps): Router {
           share_record: boolean;
         };
         const db = requireDb(deps);
-        const schedule = await loadBookable(db, body.doctor_id);
+        const schedule = await loadBookable(fresh(db), body.doctor_id);
         const slot = resolveSlot(schedule, body.starts_at);
         const id = randomUUID();
         const now = new Date().toISOString();
@@ -497,7 +510,7 @@ export function appointmentRoutes(deps: AppDeps): Router {
         const ref = db.collection(COLLECTIONS.appointments).doc(appointmentId);
         const current = (await ref.get()).data() as AppointmentDoc | undefined;
         if (!current || current.patient_id !== auth.userId) throw new AppError('RESOURCE_NOT_FOUND');
-        const schedule = await loadBookable(db, current.doctor_id);
+        const schedule = await loadBookable(fresh(db), current.doctor_id);
         const slot = resolveSlot(schedule, starts_at);
 
         const updated = await db.runTransaction(async (tx) => {
@@ -715,7 +728,9 @@ export function appointmentRoutes(deps: AppDeps): Router {
           updated_at: new Date().toISOString(),
         };
         await db.collection(COLLECTIONS.doctorSchedules).doc(auth.userId).set(doc);
+        directoryVersion += 1;
         directory = null;
+        await deps.redis.del(DIRECTORY_KEY).catch(() => undefined);
         await writeAuditLog(db, auth, {
           action: 'DOCTOR_SCHEDULE_UPDATED',
           resourceType: 'doctor_schedule',

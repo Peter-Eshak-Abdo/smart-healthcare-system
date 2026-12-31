@@ -2,6 +2,7 @@
 
 import type { ProblemDetails } from '@smarthealth/contracts';
 import { getFirebaseIdToken } from '@/lib/firebase/client';
+import { announceChange } from './changes';
 import { ApiRequestError } from './errors';
 import { BROWSER_API_BASE, APP_VERSION } from '@/lib/env';
 
@@ -62,6 +63,7 @@ const problem = async (res: Response) =>
 
 export async function apiFetch<T>(path: string, opts: ApiCallOptions = {}): Promise<T> {
   const res = await send(path, opts);
+  if (res.ok && opts.method && opts.method !== 'GET') announceChange();
   if (res.status === 204) {
     return undefined as T;
   }

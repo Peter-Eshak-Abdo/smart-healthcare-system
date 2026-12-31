@@ -1,7 +1,7 @@
 name: APK Smoke Test
 
 # Installs the published Android app on an emulator, starts it and checks that it stays open.
-# Start by hand after each release: gh workflow run apk-smoke.yml -f tag=v1.1.0
+# Start by hand after each release: gh workflow run apk-smoke.yml -f tag=v1.2.0
 # It only opens the start page, so it does not spend database reads.
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v1.1.0
+        default: v1.2.0
   push:
     branches-ignore: [main]
     paths:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      TAG: ${{ inputs.tag || 'v1.1.0' }}
+      TAG: ${{ inputs.tag || 'v1.2.0' }}
       PKG: app.smarthealth.smarthealth_mobile
       IMAGE: system-images;android-34;google_apis;x86_64
       GH_TOKEN: ${{ github.token }}
