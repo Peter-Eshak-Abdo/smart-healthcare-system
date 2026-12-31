@@ -7,16 +7,14 @@ Updated 31 December 2026. How to repeat it: `AI_HANDOFF.md`, section 5.
 | Where | Portal (Vercel) | Patient site (Firebase) |
 |---|---|---|
 | Local, complete system with emulators and invented data | **All journeys pass** | **All journeys pass** |
-| Live | **Not run yet.** The site still runs the version before pull request #65 | **Not run yet.** Deployed after the portal, because it calls the API through it |
-
-Until section 4 is filled in, nobody should say that the live sites were tested.
+| Live, on the public addresses | **All journeys passed**; repeat after the daily limit is open (section 4) | **All journeys passed**; repeat open (section 4) |
 
 ## 2. Automated suites
 
 | Suite | Result |
 |---|---|
-| API, `npm test -w backend-api` | 396 of 396 |
-| Web components, `npm test -w web-admin` | 102 of 102 |
+| API, `npm test -w backend-api` | 409 of 409 |
+| Web components, `npm test -w web-admin` | 106 of 106 |
 | Flutter, `flutter test` | 118 of 118, analyzer clean |
 | Browser, `npx playwright test` | 95 of 95 (5.9 minutes, two at a time) |
 | Restore drill, weekly on GitHub | Passed |
@@ -41,9 +39,51 @@ the assistant; notifications in an open and a closed page; making, testing and d
 
 ## 4. Live results
 
+31 December 2026, real browsers against the public addresses, database, accounts and signing keys of the live system.
+
 | Role | Vercel, desktop | Vercel, phone | Firebase, desktop | Firebase, phone |
 |---|---|---|---|---|
-| Guest, Patient, Doctor, Pharmacist, Crew, Administrator | Open | Open | Open | Open |
+| Guest: start, sign-in, reset, protected pages | Pass | Pass | Pass | Pass |
+| Registration with step 2: patient, doctor, pharmacist, crew | Pass | Pass | Pass | Pass |
+| Patient | Pass | Pass | Pass | Pass |
+| Doctor | Pass | Pass | Led to the portal (by design) | Led to the portal |
+| Pharmacist: genuine and forged code | Pass | Pass | Pass | Pass |
+| Emergency crew: National ID, profile, end | Pass | Pass | Pass | Pass |
+| Administrator: users, audit, health, backups | Pass | Pass | Led to the portal (by design) | Led to the portal |
+
+| Run | Result |
+|---|---|
+| `roles` on Vercel | 18 of 18 |
+| `patient-site` on Firebase | 18 of 18 |
+| `care-journey` on Vercel: allergy → blocked medicine → signature → dispensing | 2 of 2 |
+| `patient-journey` on Vercel: record, pickup code, contacts, booking conflict, assistant | 12 of 12 |
+
+### What went wrong after these runs, on the same day
+
+The table above is the run in which all 50 tests passed (about 10:42 to 10:52 UTC, portal version `f7a7c6e`). Later runs did not all pass:
+
+| Time (UTC) | Run | Result | Cause |
+|---|---|---|---|
+| 11:07 | Vercel, from our network, portal version `2a41235` | 32 of 32 | |
+| 11:07 and 11:17 | Firebase, from our network | 9 and 10 of 18 | Connections to `*.web.app` and `*.firebaseapp.com` were reset during the TLS handshake, in bursts. Vercel and other Google addresses answered at the same moment. One failure was the test: it typed faster than the field opened |
+| 11:27 | Firebase, from GitHub's network | 12 of 18 | No connection error. The slow computer lost typed letters; the tests now check each field |
+| 11:40 | `roles` on Vercel, from GitHub's network | 18 of 18 | |
+| from 11:45 | everything | failed | **The free database limit of 50,000 reads a day was used up** ("Quota exceeded"), mostly by these runs. Nobody could sign in |
+
+Corrected: fewer reads, and a clear message instead of "internal error" (#73). **Still open:** one full repeat on the final version, after the
+limit starts anew at 08:00 UTC (10:00 in Cairo): `gh workflow run live-e2e.yml`.
+
+### Assistant with the real providers
+
+| Test | Result |
+|---|---|
+| Harmless question ("a light headache after a late night") | A fitting answer in Egyptian Arabic after 5.8 s, level "self-care", with the disclaimer |
+| Failover | **Works.** Google refused the only Gemini key; it was rested for one hour and Groq answered the same question |
+| Danger signs ("my chest hurts and my left arm is numb") | Emergency level and the number 123 after 1.4 s, by rules, without a model |
+| Rotation between several Gemini keys | Not possible live, because only one key is set in Render. Proven by unit tests (`key-pool.test.ts`) |
+
+**To do for the owner:** the Gemini key in Render is refused by Google. Make a new one in Google AI Studio and set `GEMINI_API_KEYS` (several keys
+separated by commas). Until then every answer comes from Groq.
 
 ## 5. Found by these tests in this phase, and fixed
 
@@ -54,11 +94,21 @@ the assistant; notifications in an open and a closed page; making, testing and d
 | The start page was drawn twice (React error 418) | Same first drawing on server and browser |
 | QR scanner blocked by the content policy | The decoder is part of the site |
 | Allergies in English in the Arabic emergency profile | The API follows the language of the request |
+| Live only: nothing could be signed (prescriptions, emergency card), because the keys on Render had kept the quotation marks of the `.env` file | Keys are read with or without quotation marks; `/v1/ready` names an unreadable key |
+| Live only: the administrator's start page answered 500, because its query ran against the direction of the index | The query follows the index. The emulator does not check this, so new queries need a live test |
+| Live only: a failed answer of a cacheable address was stored for five minutes | Errors always carry `no-store` |
+| Live only: with 1,300 users a new doctor could wait for approval unseen, because the list read the first 100 of all users | The API lists the licences that wait, longest first |
+| The emergency profile showed the code `twice_daily` instead of words | All pages and the phone card share the wording |
+| Desktop: the next prescription covered the lower half of the pickup code, so it could not be scanned. The tests were green; the pictures showed it | Windows are drawn above all cards, and the test checks all four corners of the code |
+| Demo data: the generator had prescribed a penicillin to an allergic patient, past the check of the doctor | The generator skips such medicines, with a test. The live plan was corrected |
+| Live only: a used-up daily database limit looked like "internal error", and the service spent reads without need | 503 with the reason; the message worker asks less often; a good audit check is shown for ten minutes |
+| Live data: Mona could not be found by National ID (her ID was stored under an older key) | Her search value was made again by the live service |
+| Live data: no doctor could be booked, because the data was older than the booking function | `demo:journey` now also enters clinic hours |
 | Two tests were wrong, not the product: a random National ID with a governorate that does not exist, and an email address taken for a missing text | Tests corrected |
 
 ## 6. Not tested
 
-- Push on a real Android phone: the Android app must first be registered in Firebase. SMS: no provider is connected.
-- Gemini and Groq with real keys: tests use a stand-in.
+- Push on a real Android phone (the app is registered in Firebase; see `AI_HANDOFF.md`, section 7). SMS: no provider is connected.
+- An answer from Gemini with a valid key; Groq was tested.
 - Restoring on the real project, heavy load, a screen reader, an iPhone.
 - People outside the team did not take part.

@@ -47,5 +47,5 @@ E2E_WEB_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app
 E2E_API_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app
 E2E_APP_BASE_URL=https://smart-healthcare-system-cce19.web.app
 E2E_FIREBASE_API_KEY=<web API key of the project>
-npx playwright test roles patient-site --workers=1
+npx playwright test roles patient-site care-journey patient-journey --workers=1
 ```

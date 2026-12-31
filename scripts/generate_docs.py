@@ -40,6 +40,16 @@ CACHE = ROOT / "scripts" / "docs" / ".cache"
 NAVY, GREY = RGBColor(0x1E, 0x3A, 0x8A), RGBColor(0x47, 0x55, 0x69)
 LATIN, ARABIC, MONO = "Times New Roman", "Amiri", "Consolas"
 WIDTH, HEIGHT = 6.3, 8.3  # inches a picture may use on a portrait page
+TEAM = [  # Arabic name, English name, student ID; the order is the one the team chose
+    ("مريم ابراهيم فاروق عاشور", "Mariam Ibrahim Farouk Ashour", "232000448"),
+    ("مريم السيد عبدربه", "Mariam El-Sayed Abd Rabbo", "232000079"),
+    ("دارين شادي حسين", "Dareen Shady Hussein", "232000225"),
+    ("بيتر اسحاق عبده جبره", "Peter Eshak Abdo Gabra", "232000203"),
+    ("جون خليل توفيق خليل", "John Khalil Tawfik Khalil", "232000215"),
+    ("بيتر عماد ارمانيوس محارب", "Peter Emad Armanious Mohareb", "232000205"),
+    ("ماهر روماني حلمي فرحان", "Maher Romany Helmy Farhan", "232000375"),
+    ("محمد ساجد حامد عبدالسلام", "Mohamed Saged Hamed Abdelsalam", "232000400"),
+]
 AR = re.compile(r"([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF][\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\s،؛؟«»]*)")
 LATIN_WORD = re.compile(r"([A-Za-z0-9][A-Za-z0-9./+-]*[A-Za-z0-9]|[A-Za-z0-9])")
 TOKEN = re.compile(r"(\*\*.+?\*\*|`[^`]+`)")
@@ -542,48 +552,66 @@ class Book:
             bidi(p, "center")
         return p
 
-    def placeholder(self, text, w=1.7, h=1.5, rtl=False):
-        t = self.d.add_table(rows=1, cols=1)
-        t.style, t.alignment, t.autofit = "Table Grid", WD_TABLE_ALIGNMENT.CENTER, False
-        t.rows[0].height, t.rows[0].cells[0].width = Inches(h), Inches(w)
-        t._tbl.tblGrid.findall(qn("w:gridCol"))[0].set(qn("w:w"), str(int(w * 1440)))
-        t.rows[0].cells[0].vertical_alignment = 1
-        p = t.rows[0].cells[0].paragraphs[0]
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        write(p, text, size=10, color=GREY, rtl=rtl)
-        if rtl:
-            bidi(p, "center")
-
-    def people(self, rows, rtl=False):
-        t = self.d.add_table(rows=0, cols=2)
-        t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    def logos(self, rtl=False):
+        """The logo of the university first in reading direction, then that of the faculty."""
+        t = self.d.add_table(rows=1, cols=2)
+        t.alignment, t.autofit = WD_TABLE_ALIGNMENT.CENTER, False
         if rtl:
             t._tbl.tblPr.append(el("w:bidiVisual"))
-        for r in rows:
-            for cell, v in zip(t.add_row().cells, r):
+        for g in t._tbl.tblGrid.findall(qn("w:gridCol")):
+            g.set(qn("w:w"), str(int(1.9 * 1440)))
+        for cell, (name, alt) in zip(t.rows[0].cells, (("university", "Logo of Suez Canal University"), ("faculty", "Logo of the Faculty of Computers and Information"))):
+            cell.width = Inches(1.9)
+            p = cell.paragraphs[0]
+            p.alignment, p.paragraph_format.line_spacing, p.paragraph_format.space_after = WD_ALIGN_PARAGRAPH.CENTER, 1.0, Pt(0)
+            p.add_run().add_picture(str(ASSETS / "logos" / f"{name}.png"), height=Inches(1.35))._inline.docPr.set("descr", alt)
+
+    def team(self, rtl=False):
+        """Number, name and student ID of each member, in the order of the list."""
+        head = ("م", "الاسم", "الرقم الجامعي") if rtl else ("No.", "Name", "Student ID")
+        rows = [head, *((str(k), m[0 if rtl else 1], m[2]) for k, m in enumerate(TEAM, 1))]
+        widths = (0.5, 3.1, 1.4)
+        t = self.d.add_table(rows=0, cols=3)
+        t.style, t.alignment, t.autofit = "Table Grid", WD_TABLE_ALIGNMENT.CENTER, False
+        if rtl:
+            t._tbl.tblPr.append(el("w:bidiVisual"))
+        borders = el("w:tblBorders")
+        for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+            borders.append(el("w:" + side, val="single", sz=4, space=0, color="CBD5E1"))
+        t._tbl.tblPr.append(borders)
+        for g, w in zip(t._tbl.tblGrid.findall(qn("w:gridCol")), widths):
+            g.set(qn("w:w"), str(int(w * 1440)))
+        for k, r in enumerate(rows):
+            for c, (cell, v, w) in enumerate(zip(t.add_row().cells, r, widths)):
+                cell.width, cell.vertical_alignment = Inches(w), 1
+                if k == 0 or k % 2 == 0:
+                    shade(cell, "1E3A8A" if k == 0 else "F1F5F9")
                 p = cell.paragraphs[0]
-                p.alignment, p.paragraph_format.space_after = WD_ALIGN_PARAGRAPH.CENTER, Pt(3)
-                write(p, v, size=12.5, rtl=rtl)
+                p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(1 if rtl else 2)
+                p.paragraph_format.line_spacing = 1.0
+                p.alignment = WD_ALIGN_PARAGRAPH.LEFT if c == 1 else WD_ALIGN_PARAGRAPH.CENTER
+                write(p, v, size=12.5 if rtl else 11.5, bold=k == 0, color=RGBColor(255, 255, 255) if k == 0 else None, rtl=rtl)
                 if rtl:
-                    bidi(p, "center")
+                    bidi(p, "start" if c == 1 else "center")
 
     def front_title(self, text):
         """A front-matter title that stays out of the chapter numbering but is in the table of contents."""
         self.d.add_heading("", 1).add_run(text)
 
     def cover(self):
-        self.centre("Suez Canal University", 18, True, 0, 2, NAVY)
-        self.centre("Faculty of Computers and Information", 15, True, 0, 14, NAVY)
-        self.placeholder("[University and faculty logo]")
-        self.centre("Smart Healthcare System", 30, True, 30, 4, NAVY)
-        self.centre("Digital Healthcare Platform", 18, False, 0, 8, GREY)
-        self.centre("One identity. One medical record. One secure healthcare system.", 12.5, False, 0, 26, GREY)
-        self.centre("A graduation project submitted in partial fulfilment of the requirements for the degree of Bachelor of Computers and Information", 12, False, 0, 22)
-        self.centre("Prepared by", 13, True, 0, 6, NAVY)
-        self.people([("[Team member 1]", "[Team member 2]"), ("[Team member 3]", "[Team member 4]"), ("[Team member 5]", "[Team member 6]")])
-        self.centre("Supervised by", 13, True, 20, 4, NAVY)
-        self.centre("[Supervisor: title and name]", 12.5)
-        self.centre("Academic Year 2026/2027", 14, True, 26, 0, NAVY)
+        self.logos()
+        self.centre("Suez Canal University", 18, True, 8, 2, NAVY)
+        self.centre("Faculty of Computers and Information", 15, True, 0, 10, NAVY)
+        self.centre("Smart Healthcare System", 30, True, 8, 2, NAVY)
+        self.centre("Digital Healthcare Platform", 17, False, 0, 4, GREY)
+        self.centre("One identity. One medical record. One secure healthcare system.", 12, False, 0, 10, GREY)
+        self.centre("A graduation project submitted in partial fulfilment of the requirements for the degree of Bachelor of Computers and Information", 11.5, False, 0, 10)
+        self.centre("Prepared by", 13, True, 0, 4, NAVY)
+        self.team()
+        self.centre("Supervised by", 13, True, 12, 2, NAVY)
+        self.centre("Dr. Sara Mongy", 13, True, 0, 4)
+        self.centre("Teaching Assistant: **Dr. Mohamed Abdallah**", 12, False, 0, 0)
+        self.centre("Academic Year 2026/2027", 13.5, True, 12, 0, NAVY)
 
     def contents(self):
         for title, code in (("Table of Contents", 'TOC \\o "1-3" \\h \\z \\u'), ("List of Figures", 'TOC \\h \\z \\c "Figure"'), ("List of Tables", 'TOC \\h \\z \\c "Table"')):
@@ -608,17 +636,17 @@ class Book:
         s = self.d.add_section(WD_SECTION.NEW_PAGE)
         self.page(s)
         s.header.is_linked_to_previous = s.footer.is_linked_to_previous = False
-        self.centre("جامعة قناة السويس", 24, True, 0, 2, NAVY, True)
-        self.centre("كلية الحاسبات والمعلومات", 20, True, 0, 14, NAVY, True)
-        self.placeholder("[شعار الجامعة والكلية]", rtl=True)
-        self.centre("نظام الرعاية الصحية الذكي", 30, True, 14, 0, NAVY, True)
-        self.centre("منصة رقمية متكاملة للرعاية الصحية", 18, False, 0, 10, GREY, True)
-        self.centre("مشروع تخرج مقدم ضمن متطلبات الحصول على درجة البكالوريوس في الحاسبات والمعلومات", 14, False, 0, 10, None, True)
-        self.centre("إعداد", 16, True, 0, 2, NAVY, True)
-        self.people([("[اسم الطالب الأول]", "[اسم الطالب الثاني]"), ("[اسم الطالب الثالث]", "[اسم الطالب الرابع]"), ("[اسم الطالب الخامس]", "[اسم الطالب السادس]")], True)
-        self.centre("تحت إشراف", 16, True, 8, 0, NAVY, True)
-        self.centre("[لقب واسم المشرف]", 15, False, 0, 6, None, True)
-        self.centre("مشروع التخرج 2026/2027", 17, True, 10, 0, NAVY, True)
+        self.logos(True)
+        self.centre("جامعة قناة السويس", 22, True, 4, 0, NAVY, True)
+        self.centre("كلية الحاسبات والمعلومات", 18, True, 0, 2, NAVY, True)
+        self.centre("نظام الرعاية الصحية الذكي", 28, True, 0, 0, NAVY, True)
+        self.centre("منصة رقمية متكاملة للرعاية الصحية", 16, False, 0, 2, GREY, True)
+        self.centre("مشروع تخرج مقدم ضمن متطلبات الحصول على درجة البكالوريوس في الحاسبات والمعلومات", 13, False, 0, 2, None, True)
+        self.centre("إعداد", 15, True, 0, 2, NAVY, True)
+        self.team(True)
+        self.centre("تحت إشراف: **د. سارة منجي**", 15, False, 8, 0, None, True)
+        self.centre("المعيد: **د. محمد عبدالله**", 14, False, 0, 0, None, True)
+        self.centre("مشروع التخرج 2026/2027", 16, True, 2, 0, NAVY, True)
 
     def build(self):
         first = self.d.sections[0]

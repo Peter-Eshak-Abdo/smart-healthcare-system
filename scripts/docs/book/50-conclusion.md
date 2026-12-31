@@ -40,10 +40,12 @@ The main technical achievements are:
 | Legal | No licence of the Personal Data Protection Centre, no registered data protection officer, no permit for storing data abroad. Only fictitious data may be used |
 | Rights of the person | No export of all data, no closing of an account by the user, no automatic deletion, no accounts for parents |
 | Medical content | Rules were not reviewed by a clinical pharmacist or emergency physician; no maximum dose, dose for children or check for pregnancy |
+| Daily limit | The free database plan allows 50,000 reads a day; when they are used up, nobody can sign in until the next morning |
+| Dispensing | The pharmacist sees the allergies, but only the signature of the doctor is blocked by them |
 | Face recognition | Tested with 16 photos only; no protection against a photo in front of the camera during an emergency search |
 | Prices | From an open list of 20 June 2026, not from the Drug Authority |
 | Second factor | Available but not compulsory in the demonstration |
-| Messages | No SMS provider; push on Android needs one registration step by the owner |
+| Messages | No SMS provider; push to a real Android phone was not tested |
 | Free plans | The service sleeps when idle; reminders can be late |
 | Users | No study with patients, doctors or pharmacists from outside the team |
 | Not built | Receptionist, waiting time in minutes, stock, medicine requests, video visits, payment |

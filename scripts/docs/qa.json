@@ -11,8 +11,8 @@
    "cells": [
     "passed",
     "passed",
-    "open",
-    "open"
+    "passed",
+    "passed"
    ]
   },
   {
@@ -20,8 +20,8 @@
    "cells": [
     "passed",
     "passed",
-    "open",
-    "open"
+    "passed",
+    "passed"
    ]
   },
   {
@@ -29,8 +29,8 @@
    "cells": [
     "passed",
     "passed",
-    "open",
-    "open"
+    "passed",
+    "passed"
    ]
   },
   {
@@ -38,8 +38,8 @@
    "cells": [
     "passed",
     "led to portal",
-    "open",
-    "open"
+    "passed",
+    "led to portal"
    ]
   },
   {
@@ -47,8 +47,8 @@
    "cells": [
     "passed",
     "passed",
-    "open",
-    "open"
+    "passed",
+    "passed"
    ]
   },
   {
@@ -56,8 +56,8 @@
    "cells": [
     "passed",
     "passed",
-    "open",
-    "open"
+    "passed",
+    "passed"
    ]
   },
   {
@@ -65,8 +65,8 @@
    "cells": [
     "passed",
     "led to portal",
-    "open",
-    "open"
+    "passed",
+    "led to portal"
    ]
   }
  ],
@@ -74,13 +74,13 @@
   {
    "name": "Service",
    "tool": "Vitest, Supertest",
-   "result": "396 of 396",
+   "result": "409 of 409",
    "command": "`npm test -w backend-api`"
   },
   {
    "name": "Web components",
    "tool": "Vitest",
-   "result": "102 of 102",
+   "result": "106 of 106",
    "command": "`npm test -w web-admin`"
   },
   {
@@ -94,6 +94,12 @@
    "tool": "Playwright",
    "result": "95 of 95",
    "command": "`npx playwright test`"
+  },
+  {
+   "name": "Browser journeys, live",
+   "tool": "Playwright",
+   "result": "50 of 50",
+   "command": "`npx playwright test roles patient-site care-journey patient-journey`"
   },
   {
    "name": "Restore drill",
