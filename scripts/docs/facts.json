@@ -2229,11 +2229,15 @@
    },
    {
     "file": "health.test.ts",
-    "tests": 5
+    "tests": 6
    },
    {
     "file": "access-control.test.ts",
     "tests": 23
+   },
+   {
+    "file": "admin-users.test.ts",
+    "tests": 3
    },
    {
     "file": "ai-consent.test.ts",
@@ -2269,7 +2273,7 @@
    },
    {
     "file": "egypt-drugs-seed.test.ts",
-    "tests": 4
+    "tests": 5
    },
    {
     "file": "emergency-identify.test.ts",
@@ -2281,7 +2285,7 @@
    },
    {
     "file": "firestore-error-mapping.test.ts",
-    "tests": 2
+    "tests": 3
    },
    {
     "file": "idempotency-and-errors.test.ts",
@@ -2356,6 +2360,10 @@
     "tests": 7
    },
    {
+    "file": "signing-keys.test.ts",
+    "tests": 2
+   },
+   {
     "file": "stage4-emergency-assistant.test.ts",
     "tests": 4
    },
@@ -2398,6 +2406,14 @@
     "tests": 4
    },
    {
+    "file": "describe-problem.test.ts",
+    "tests": 1
+   },
+   {
+    "file": "dose-text.test.tsx",
+    "tests": 2
+   },
+   {
     "file": "env.test.ts",
     "tests": 2
    },
@@ -2416,6 +2432,10 @@
    {
     "file": "otp-input.test.tsx",
     "tests": 4
+   },
+   {
+    "file": "pending-staff.test.tsx",
+    "tests": 1
    },
    {
     "file": "rtl-and-contrast.test.ts",
@@ -2481,7 +2501,7 @@
    },
    {
     "file": "patient-journey.spec.ts",
-    "tests": 5
+    "tests": 6
    },
    {
     "file": "patient-site.spec.ts",
@@ -2582,23 +2602,23 @@
  "size": {
   "contracts": {
    "files": 26,
-   "lines": 5076
+   "lines": 5078
   },
   "backend": {
-   "files": 103,
-   "lines": 20271
+   "files": 104,
+   "lines": 20339
   },
   "web": {
-   "files": 166,
-   "lines": 18692
+   "files": 171,
+   "lines": 18908
   },
   "mobile": {
    "files": 77,
-   "lines": 21591
+   "lines": 21596
   },
   "tests": {
-   "files": 93,
-   "lines": 10203
+   "files": 98,
+   "lines": 10466
   }
  },
  "versions": {

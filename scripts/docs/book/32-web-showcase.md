@@ -1,6 +1,6 @@
 ## 3.10 Final Web Showcase
 
-The pictures in this section were taken by the automated browser tests while they acted as each role with the demo data. The desktop size is 1440 by 900 pixels and the phone size 390 by 844.
+The pictures in this section were taken by the automated browser tests while they acted as each role on the live site with the demo data. The desktop size is 1440 by 900 pixels and the phone size 390 by 844.
 
 ### 3.10.1 Entrance
 

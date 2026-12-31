@@ -64,8 +64,8 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | 396 passed |
-| Web components | `npm test -w web-admin` | 102 passed |
+| API | `npm test -w backend-api` | 409 passed |
+| Web components | `npm test -w web-admin` | 106 passed |
 | Mobile | `flutter test` in `mobile-app` | 118 passed, analyzer clean |
 | Browser, on a running system | `npx playwright test` in `web-admin` | 95 passed: every role on both sites, on desktop, tablet and phone sizes. Live sites: see `qa_e2e_report.md` |
 | Lint, types, builds, contracts, tokens, contrast | see `CLAUDE.md` | All pass; no pending design changes |
@@ -74,9 +74,9 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 
 **Not tested**
 
-- Gemini and Groq with real keys: tests use a stand-in. Try the assistant once with real keys before the defence.
-- The live sites, a real phone, an iPhone build, a screen reader, and heavy load.
-- Real SMS and push delivery to a phone. Push on Android first needs the Android app registered in Firebase.
+- An answer from Gemini: Google refuses the key in Render, and Groq answered instead (tested live).
+- A real phone, an iPhone build, a screen reader, and heavy load.
+- Real SMS and push delivery to a phone. The Android app is registered; the steps are in `AI_HANDOFF.md`, section 7.
 
 ## 4. Known limits
 
@@ -84,10 +84,12 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 |---|---|
 | Legal | No PDPC licence, data officer, permit for data abroad, or EDA answer |
 | Missing by law | No data export, account closure, automatic deletion or parental consent |
-| **Public demo passwords** | `DEMO-ACCOUNTS.md` is public and includes administrators. If those accounts exist in the live project, anyone can sign in. **Change them or delete them** |
+| **Public demo passwords** | `DEMO-ACCOUNTS.md` is public and includes administrators. They exist in the live project, so anyone can sign in. **After the defence run `npm run demo:accounts`** (`AI_HANDOFF.md`, section 7) |
 | Second factor | Off by default for staff, so that demo accounts work |
 | Face recognition | Thresholds come from 16 photos (same person 0.52–0.82, others up to 0.33). It does not detect a photo held up in an emergency scan, and a replayed video could pass enrolment |
 | Drug rules | A small table, not reviewed by a clinical pharmacist; no maximum dose, child dose or pregnancy check |
+| **Daily limit** | The free Firestore plan allows 50,000 reads and 20,000 writes a day. On 31 December 2026 the live tests used it up and nobody could sign in until the next day. The Blaze plan removes the limit (it needs a payment card; the free amount stays) |
+| Dispensing | The pharmacist sees the allergies, but only the doctor's signature is blocked by them. A prescription signed before an allergy was recorded can still be dispensed |
 | Prices | A public list of 20 June 2026, not from the EDA |
 | Reminders | Need an awake server; the free Render plan sleeps |
 | Backups | Daily and encrypted, but in the same Firebase project: download one each week. Restoring was practised on emulators only |
@@ -96,12 +98,13 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 
 ## 5. For the owner
 
-1. Read and merge the pull request. Merging deploys the API and the web portal.
-2. Deploy the Firestore indexes **before** merging (`runbooks/deploy.md`): booking and reminders need them.
+1. Set new Gemini keys in Render (`GEMINI_API_KEYS`); Google refuses the present one.
+2. Deploy new Firestore indexes **before** merging the code that needs them (`runbooks/deploy.md`).
 3. Issue #24: old `PENICILLIN` rows in the live database (`npm run cleanup:legacy-allergies -w backend-api`). The safety check already understands them.
 4. Issue #27: Firebase Storage is not enabled and needs the Blaze plan. Nothing depends on it.
 5. Dependabot pull requests: CI passes on #51, #52, #55, #57, #59 and #60; it fails on #53, #54, #56 and #58, which need code changes.
-6. CodeQL: 21 alerts are open on `main` and handled in this branch. They should close after the next scan.
+6. CodeQL: one alert is open (#23, `security/audit.ts`). It is a false alarm: the line links audit entries with SHA-256 and holds no password. Close it on GitHub as "false positive".
+   Pull request #64 is part of #65 and can be closed.
 7. Run `npm run keys:dev` for the live service if any key was ever shared.
 
 ## 6. Defence checklist
@@ -117,6 +120,8 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 **One hour before**
 
 - [ ] Open `/v1/ready` to wake Render; all parts `ok`
+- [ ] No live tests since 10:00 on the day before: the database allows 50,000 reads a day, and the limit starts anew at 10:00 (Cairo, winter time)
+- [ ] Open both sites **on the network of the room**, several times. Some networks break connections to `*.web.app` for minutes; then show the patient on the Vercel portal, or use a phone as hotspot
 - [ ] Five browser profiles signed in, one per role; the phone charged, app installed, offline card opened once
 - [ ] Do Not Disturb on; page zoom 110%
 

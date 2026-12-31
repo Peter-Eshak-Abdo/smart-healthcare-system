@@ -15,6 +15,9 @@ are as they are, and how to release, test and rebuild the book.
 | Graduation book | `docs/Smart-Healthcare-System-Documentation.docx` and `.pdf` |
 | Demo accounts | `docs/DEMO-ACCOUNTS.md` |
 
+State on 31 December 2026: the live API and portal run commit `c0d0827` (#73); the patient site was last deployed the same day at 12:35 (Cairo) with
+the code of #69. Still open: one full live repeat after the daily database limit starts anew (`docs/qa_e2e_report.md`, section 4).
+
 ## 2. Decisions and their reasons
 
 | Decision | Reason |
@@ -65,14 +68,27 @@ The whole gate is in `CLAUDE.md`. Browser tests need the emulators, the API and 
 node scripts/serve-hosting.mjs 5050           # mobile-app/build/web with the headers of firebase.json
 cd web-admin && npx playwright test --workers=2 --reporter=line
 ```
-Live (only `roles` and `patient-site`; they use the demo accounts and create accounts at `example.test`):
+Live (`roles`, `patient-site`, `care-journey`, `patient-journey`; they use the demo accounts and create accounts at `example.test`):
 ```
 E2E_WEB_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app
 E2E_API_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app
 E2E_APP_BASE_URL=https://smart-healthcare-system-cce19.web.app
 E2E_FIREBASE_API_KEY=<public web key>
-npx playwright test roles patient-site --workers=1
+npx playwright test roles patient-site patient-journey --workers=1 && npx playwright test care-journey -g "desktop|mobile"
 ```
+The medicines of the demo patient end after 30 days. Renew her story, and give demo doctors clinic hours, with:
+```
+DEMO_FORCE=1 DEMO_API_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app FIREBASE_WEB_API_KEY=<public web key> npm run demo:journey -w backend-api
+```
+**Is it the site or the network?** On 31 December connections from the team's network to `*.web.app` broke for minutes (`ERR_CONNECTION_RESET`,
+during the TLS handshake), while Vercel and other Google addresses answered. The same tests from GitHub's network tell the two apart; failure
+pictures are attached to the run. Clean up the test data afterwards. **Not more than one full live run a day:** each spends part of the
+50,000 free database reads. When they are used up, the API answers 503 `database_quota_exceeded` until 08:00 UTC.
+```
+gh workflow run live-e2e.yml
+```
+The emulator does not check the direction of an index, and it accepts any key: test new queries and new keys live.
+
 `E2E_SHOTS=<folder>` also saves pictures. After a restore drill the demo accounts have no passwords: seed again.
 
 ## 6. The book
@@ -87,9 +103,35 @@ powershell -File scripts/docs/to-pdf.ps1      # contents and page numbers in Wor
 ```
 - Text: `scripts/docs/book/*.md`. Its format is explained at the top of `generate_docs.py`.
 - Test results: `scripts/docs/qa.json` and `scripts/docs/book/41-live-status.md`. Update both after each live run.
-- Still to be filled in by the team: names, supervisor and logos, marked with `[ ]` on both covers. Edit them in `generate_docs.py` (`cover`, `back_cover`).
+- Names, student numbers and supervisors on both covers: `TEAM`, `cover` and `back_cover` in `generate_docs.py`. Logos: `docs/assets/logos`.
+- Pictures: `docs/assets/screenshots`, taken on the live sites with `E2E_SHOTS`.
+- State on 31 December 2026: 170 pages (the limit is 170), 136 figures, 64 numbered tables. If text is added, remove some elsewhere.
 
-## 7. Open points
+## 7. Before real people use it
 
-See `docs/HANDOFF.md` section 4. The most important: demo passwords are public, medical rules were not reviewed by a pharmacist, push on Android needs
-the Android app registered in Firebase, and no real patient data may be entered.
+**1. Demo accounts.** Their password is public, administrators included. They stay open until the defence is over. Then, with the live values in
+`backend-api/.env`:
+```
+npm run demo:accounts -w backend-api                       # counts them, changes nothing
+
+# new password for all demo accounts, everybody signed out, accounts of the browser tests closed
+DEMO_NEW_PASSWORD='<at least 12 characters>' SEED_CONFIRM_PROJECT=smart-healthcare-system-cce19 npm run demo:accounts -w backend-api -- --rotate --apply
+
+# or close them all; needs an active administrator who is not a demo account
+SEED_CONFIRM_PROJECT=smart-healthcare-system-cce19 npm run demo:accounts -w backend-api -- --disable --apply
+```
+Nothing is deleted, because the audit log refers to these accounts.
+
+**2. Gemini key.** Google refuses the one in Render. Set new ones in `GEMINI_API_KEYS`; until then Groq answers.
+
+**3. Push on a real Android phone.** The Android app is registered in Firebase (`1:279948304041:android:20a2141d827bee424ad3b8`, package
+`app.smarthealth.smarthealth_mobile`). It needs no `google-services.json`, because the settings are build values. Still to do by hand:
+```
+npx firebase-tools apps:sdkconfig ANDROID 1:279948304041:android:20a2141d827bee424ad3b8 --project smart-healthcare-system-cce19
+# copy defines.json to defines-android.json; FIREBASE_APP_ID = mobilesdk_app_id, FIREBASE_API_KEY = current_key from that answer
+cd mobile-app && flutter build apk --release --dart-define-from-file=<path>/defines-android.json
+```
+Install the APK on a phone, sign in, allow notifications, and book an appointment from a second device. The APK on GitHub Releases is older than this version.
+
+**4. The rest** is in `docs/HANDOFF.md`, section 4. The most important: medical rules were not reviewed by a pharmacist, and no real patient data may
+be entered.

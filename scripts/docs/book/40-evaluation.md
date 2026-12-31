@@ -38,7 +38,7 @@ The browser tests act as real people: a patient records an allergy, a doctor tri
 
 ### 4.2.3 Matrix of roles and sites
 
-{tab:e2e-matrix} gives the result of the browser journeys for each role. "Local" means the complete system on one computer with the Firebase emulators and invented data. A dash marks a combination that does not exist by design, for example the doctor on the patient site, where the test checks that the doctor is led to the portal.
+{tab:e2e-matrix} gives the result of the browser journeys for each role. "Local" means the complete system on one computer with the Firebase emulators; "live" means the public addresses of {tab:deployed}. Both use invented data. Doctors and administrators work in the portal only, so on the patient site the test checks that they are led there.
 
 [[auto: e2e-matrix | 2.4,1.0,1.0,1.0,1.0]] Browser journeys by role and site
 
@@ -59,6 +59,13 @@ Testing is worth its effort when it finds something. {tab:defects} lists defects
 | A failed medicine check looked like "no danger" | An error was treated as an empty result | Signing is blocked and the reason is shown |
 | Two bookings could take one time | Check and writing were separate steps | Lock documents in one transaction |
 | A withdrawn doctor could still read | Only one of several grants was ended | All grants of the doctor end |
+| Nothing could be signed on the live system | The keys on the host had kept the quotation marks of the settings file | Keys are read with or without them; the readiness check names an unreadable key |
+| The administrator's start page failed on the live system | A query ran against the direction of its index, which the emulator does not check | The query follows the index |
+| A new doctor could wait for approval unseen | The list read the first 100 of 1,300 users in no order; the small local system had fewer | The service lists the waiting licences, the longest wait first |
+| The next prescription covered half of the pickup code on the desktop | A window inside a glass card stays trapped in this card; the test only asked whether the code was visible | Windows are drawn above all cards; the test checks the four corners |
+| The demo data held a penicillin for an allergic patient | The generator wrote past the check of the doctor | The generator skips medicines that match an allergy |
+| The free daily database limit was used up; nobody could sign in | Many test runs on one day, and questions that cost reads without need | Fewer reads; a clear message instead of "internal error" |
+| A failed answer stayed for five minutes | The route allowed caching before it failed | Errors are never cached |
 | The backup drill failed in the cloud | The emulators needed Java 25 | The workflow installs it |
 
 ### 4.2.5 User acceptance testing
@@ -162,7 +169,7 @@ The content security policy permits scripts only from the own site, and those of
 
 ### 4.3.7 Remaining risks
 
-- The public file with demonstration accounts contains their password. This is intended for a demonstration project. Before real use, these accounts must be deleted.
+- The public file with demonstration accounts contains their password. This is intended for a demonstration project. Before real use, these accounts must be closed or given new passwords.
 - Name, email, birth date, blood type and the codes of allergies and illnesses are not encrypted field by field, since checks and searches need them. They rely on the encryption of Google and on access control.
 - A photo held in front of the camera could be matched during an emergency search, because the crew scans once without asking for a movement. The crew must confirm the person, and the opening is reviewed.
 - No external company has tested the system.
