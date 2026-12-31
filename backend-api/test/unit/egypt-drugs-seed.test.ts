@@ -8,8 +8,8 @@ import { loadEnv } from '../../src/config/env.js';
 import { aad, createFieldCipher } from '../../src/security/crypto/field-cipher.js';
 import { createKeyring } from '../../src/security/crypto/keyring.js';
 import { validateEgyptianNationalId } from '../../src/shared/egyptian-id.js';
-import { generateSyntheticEgyptData } from '../../scripts/seed/generate-synthetic-egypt-data.js';
-import { EgyptDrugSchema } from '../../scripts/seed/schemas.js';
+import { generateSyntheticEgyptData, isAllergicTo } from '../../scripts/seed/generate-synthetic-egypt-data.js';
+import { EgyptDrugSchema, type EgyptDrug } from '../../scripts/seed/schemas.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EGYPT_DRUGS_FILE = path.resolve(__dirname, '../../src/ai/datasets/egypt-drugs-dataset.json');
@@ -82,6 +82,18 @@ describe('Real Egyptian Drugs Dataset & Synthetic Seeder', () => {
       locale: 'ar',
     });
     expect(ddiRes.alerts.some((a) => a.type === 'drug_drug' && a.severity === 'major')).toBe(true);
+  });
+
+  it('never invents a prescription that the patient is allergic to', () => {
+    const { patients, prescriptions } = generateSyntheticEgyptData();
+    const catalogue = new Map(
+      (JSON.parse(fs.readFileSync(EGYPT_DRUGS_FILE, 'utf8')) as EgyptDrug[]).map((d) => [d.id, d]),
+    );
+    const allergies = new Map(patients.map((p) => [p.uid, p.allergies]));
+    const wrong = prescriptions.flatMap((rx) =>
+      rx.items.filter((i) => isAllergicTo(allergies.get(rx.patientUid)!, catalogue.get(i.drugId)!)).map((i) => `${rx.rxNumber} ${i.brandName}`),
+    );
+    expect(wrong).toEqual([]);
   });
 
   it('generates deterministic synthetic Egyptian entities with valid National IDs, zero duplicates, and working AES-256-GCM roundtrip', () => {

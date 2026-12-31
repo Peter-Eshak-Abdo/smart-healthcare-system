@@ -142,6 +142,18 @@ function synthName(rng: () => number, gender: 'male' | 'female', twoPart = false
   return { ar: `${f[0]} ${m[0]} ${fam[0]}`, en: `${f[1]} ${m[1]} ${fam[1]}` };
 }
 
+/** The seed writes past the doctor's safety check, so it must not invent a prescription that the check forbids. */
+export function isAllergicTo(
+  allergies: Pick<SyntheticPatient['allergies'][number], 'allergenCode'>[],
+  drug: { genericNameEn: string; drugClasses: string[]; allergyCrossClasses: string[] },
+): boolean {
+  return allergies.some(({ allergenCode: code }) =>
+    code.startsWith('ING-')
+      ? drug.genericNameEn.toLowerCase().includes(code.slice(4).toLowerCase())
+      : drug.drugClasses.includes(code) || drug.allergyCrossClasses.includes(code),
+  );
+}
+
 export function generateSyntheticEgyptData(opts?: {
   seed?: number;
   doctorsCount?: number;
@@ -701,7 +713,7 @@ export function generateSyntheticEgyptData(opts?: {
     for (let k = 0; k < itemCount; k += 1) {
       let drug = prescriptionPool[(i * 7 + k * 13) % prescriptionPool.length]!;
       let tries = 0;
-      while (usedDrugIds.has(drug.id) && tries < 10) {
+      while ((usedDrugIds.has(drug.id) || isAllergicTo(pat.allergies, drug)) && tries < prescriptionPool.length) {
         drug = prescriptionPool[(i * 7 + k * 13 + tries + 1) % prescriptionPool.length]!;
         tries += 1;
       }

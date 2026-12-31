@@ -8,6 +8,7 @@ import {
   MENTAL_HEALTH_HOTLINE,
   type ManualSpecialty,
 } from '@/lib/safety/crisis';
+import { Overlay } from '@/components/common/Overlay';
 
 export interface TrustedContact {
   name: string;
@@ -45,6 +46,7 @@ export function CalmCrisis({
   );
   const btn = 'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-5 text-base font-bold';
   return (
+    <Overlay>
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 p-4 backdrop-blur" data-testid="calm-crisis">
       <div
         ref={ref}
@@ -96,6 +98,7 @@ export function CalmCrisis({
         </p>
       </div>
     </div>
+    </Overlay>
   );
 }
 
@@ -111,6 +114,7 @@ export function SpecialtyPicker({
 }) {
   const ref = useDialogFocus(onClose);
   return (
+    <Overlay>
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center" data-testid="specialty-picker">
       <div
         ref={ref}
@@ -154,5 +158,6 @@ export function SpecialtyPicker({
         </a>
       </div>
     </div>
+    </Overlay>
   );
 }

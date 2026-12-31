@@ -267,7 +267,7 @@ if (existingRx.length === 0 || FORCE) {
   }
 }
 
-// ---- 4. pharmacy (resumable: dispenses whatever is still pending) ------------------------------
+// ---- 4. pharmacy (resumable: dispenses what is still pending, but nothing she is allergic to) ----
 {
   const pharmToken = await signIn('salma.pharmacist@smarthealth.eg');
   const pending = (await api(patientToken, 'GET', '/v1/patients/me/prescriptions?limit=50')).data.filter((r) => r.status === 'pending');
@@ -277,6 +277,10 @@ if (existingRx.length === 0 || FORCE) {
       const t = await api(patientToken, 'POST', `/v1/patients/me/prescriptions/${rx.id}/pickup-tokens`, undefined, { 'X-Step-Up-Token': pickupStepUp });
       const v = await api(pharmToken, 'POST', '/v1/pharmacy/prescriptions/verify', { mode: 'pickup_token', pickup_token: t.pickup_token, pharmacy_id: 'fac-cairo-pharm-01' });
       const items = v.prescription.items.filter((i) => i.status !== 'cancelled' && i.quantity_remaining > 0);
+      if (items.some((i) => /Augmentin|Amox/i.test(JSON.stringify(i.drug)))) {
+        log('⛔', `${rx.rx_number} left alone: it holds a penicillin, and she is allergic`);
+        continue;
+      }
       const hasStatin = items.some((i) => /Lipitor|Atorvastatin/i.test(JSON.stringify(i.drug)));
       const toDispense = hasStatin ? items.filter((i) => !/Lipitor|Atorvastatin/i.test(JSON.stringify(i.drug))) : items;
       await api(pharmToken, 'POST', `/v1/pharmacy/prescriptions/${rx.id}/dispensations`, {

@@ -54,6 +54,14 @@ for (const device of ['desktop', 'mobile'] as const) {
       await page.locator('#stepup-password').fill(PASSWORD);
       await page.getByTestId('step-up-confirm').click();
       await expect(page.getByTestId('pickup-qr').locator('img')).toBeVisible({ timeout: 30_000 });
+      // Visible is not enough: a pharmacy can only scan it when nothing lies on top of any corner.
+      const covered = await page.getByTestId('pickup-qr').locator('img').evaluate((img) => {
+        const { left, right, top, bottom } = img.getBoundingClientRect();
+        return [[left + 9, top + 9], [right - 9, top + 9], [left + 9, bottom - 9], [right - 9, bottom - 9]].filter(
+          ([x, y]) => document.elementFromPoint(x!, y!) !== img,
+        ).length;
+      });
+      expect(covered).toBe(0);
       await shot(page, `web-patient-pickup-${device}`);
     });
 
