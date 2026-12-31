@@ -1,5 +1,6 @@
 'use client';
 
+import { Overlay } from '@/components/common/Overlay';
 import { useQuery } from '@tanstack/react-query';
 import {
   ChevronDown,
@@ -320,6 +321,7 @@ function RxRow({ rx, index }: { rx: RxSummary; index: number }) {
       ) : null}
 
       {qr ? (
+        <Overlay>
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
           role="presentation"
@@ -383,6 +385,7 @@ function RxRow({ rx, index }: { rx: RxSummary; index: number }) {
             <p className="text-xs leading-relaxed text-muted-foreground">{t('rx.pickupHint')}</p>
           </div>
         </div>
+        </Overlay>
       ) : null}
     </li>
   );

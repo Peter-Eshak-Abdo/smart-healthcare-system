@@ -23,6 +23,7 @@ import type { MultiFactorResolver } from 'firebase/auth';
 import { useMotionTier } from '@/lib/motion/tier';
 import { getFirebaseIdToken, syncFirebaseSessionCookie } from '@/lib/firebase/client';
 import { useRxBuilderStore, type DraftRxItem } from '@/stores/rx-builder.store';
+import { Overlay } from '@/components/common/Overlay';
 
 type RefDrugDto = z.infer<typeof RefDrugsResponseSchema>['data'][number];
 type SafetyResponse = z.infer<typeof CheckPrescriptionsResponseSchema>;
@@ -587,6 +588,7 @@ export function RxBuilder({
       ) : null}
 
       {reauthOpen ? (
+        <Overlay>
         <div
           role="dialog"
           aria-modal="true"
@@ -648,6 +650,7 @@ export function RxBuilder({
             </div>
           </div>
         </div>
+        </Overlay>
       ) : null}
     </div>
   );

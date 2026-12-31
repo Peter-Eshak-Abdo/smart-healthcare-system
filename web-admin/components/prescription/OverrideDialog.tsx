@@ -4,6 +4,7 @@ import { isMeaningfulJustification } from '@smarthealth/contracts';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { OverrideDraft } from '@/stores/rx-builder.store';
+import { Overlay } from '@/components/common/Overlay';
 
 const REASON_CODES = [
   'benefit_outweighs_risk',
@@ -44,6 +45,7 @@ export function OverrideDialog({
   const isValid = hasMeaningfulText && acknowledged;
 
   return (
+    <Overlay>
     <div
       role="dialog"
       aria-modal="true"
@@ -128,5 +130,6 @@ export function OverrideDialog({
         </div>
       </div>
     </div>
+    </Overlay>
   );
 }
