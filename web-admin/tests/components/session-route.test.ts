@@ -3,12 +3,9 @@ import { DELETE, POST } from '@/app/api/auth/session/route';
 
 const store = { set: vi.fn(), delete: vi.fn() };
 vi.mock('next/headers', () => ({ cookies: async () => store }));
-vi.mock('@/lib/firebase/admin', () => ({
-  getFirebaseServerAuth: () => ({
-    verifyIdToken: async (token: string) => {
-      if (!token.startsWith('good')) throw new Error('bad token');
-    },
-  }),
+vi.mock('@/lib/firebase/verify-id-token', () => ({
+  checkIdToken: async (token: string) =>
+    token.startsWith('good') ? 'valid' : token.startsWith('offline') ? 'unavailable' : 'invalid',
 }));
 
 const call = (headers: Record<string, string>, idToken = 'good-token-0123456789-0123456789') =>
@@ -43,6 +40,11 @@ describe('web session cookie', () => {
 
   it('refuses a token Firebase does not accept', async () => {
     expect((await call({ origin: 'http://app.test' }, 'forged-token-0123456789-0123456789')).status).toBe(401);
+    expect(store.set).not.toHaveBeenCalled();
+  });
+
+  it('does not blame the user when Google cannot be reached', async () => {
+    expect((await call({ origin: 'http://app.test' }, 'offline-token-0123456789-0123456789')).status).toBe(503);
     expect(store.set).not.toHaveBeenCalled();
   });
 

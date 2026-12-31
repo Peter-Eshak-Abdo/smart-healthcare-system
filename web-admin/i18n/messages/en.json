@@ -36,7 +36,8 @@
       "facilities": "Facilities",
       "audit": "Audit Log",
       "emergencyReview": "ER Review",
-      "securityFlags": "Security Flags"
+      "securityFlags": "Security Flags",
+      "system": "System & backups"
     }
   },
   "auth": {
@@ -107,7 +108,14 @@
     "checkAgain": "Check again",
     "signOut": "Sign out",
     "profileMissing": "This account is not registered yet. Please create an account first.",
-    "accountSuspended": "This account is suspended. Contact the administrator."
+    "accountSuspended": "This account is suspended. Contact the administrator.",
+    "forgotPassword": "Forgot your password?",
+    "resetTitle": "Reset your password",
+    "resetBody": "Enter your email address and we will send you a link to choose a new password.",
+    "resetSend": "Send the link",
+    "resetSending": "Sending the link…",
+    "resetSent": "If this address has an account, a link will arrive within a few minutes. Check your spam folder too.",
+    "resetAgain": "Send again"
   },
   "doctor": {
     "welcome": "Welcome, Doctor",
@@ -898,5 +906,110 @@
   "camera": {
     "unavailable": "Camera unavailable. Use the emergency card or National ID instead.",
     "capture": "Take photo"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bellUnread": "Notifications, {count} unread",
+    "markAll": "Mark all as read",
+    "enable": "Turn on notifications on this device, also when the site is closed",
+    "enabling": "Turning on…",
+    "blocked": "Notifications are blocked in your browser. Allow them for this site in the browser settings.",
+    "loading": "Loading…",
+    "failed": "Could not load your notifications. Please try again.",
+    "empty": "Nothing new. Booking, prescription and security messages appear here.",
+    "dismiss": "Dismiss"
+  },
+  "system": {
+    "checking": "Checking every service…",
+    "checkedAt": "Checked {time}",
+    "uptime": "Running for",
+    "memory": "Memory",
+    "version": "Version",
+    "overall": {
+      "ok": "Everything is working",
+      "degraded": "Working, but something needs attention",
+      "down": "A vital service is down",
+      "off": "Not set up"
+    },
+    "state": {
+      "ok": "Working",
+      "degraded": "Attention",
+      "down": "Down",
+      "off": "Off"
+    },
+    "component": {
+      "database": "Database",
+      "cache": "Fast memory (Redis)",
+      "encryption_keys": "Encryption keys",
+      "signing_keys": "Prescription signing",
+      "ai_assistant": "AI assistant",
+      "push": "Push messages",
+      "sms": "Text messages",
+      "notification_queue": "Message queue",
+      "backups": "Backups"
+    },
+    "detail": {
+      "none": "No problems",
+      "unreachable": "No answer",
+      "not_configured": "Not set up",
+      "slow": "Answers slowly",
+      "in_memory": "Runs inside the server: codes and limits are lost on a restart",
+      "missing": "A key is missing on the server",
+      "rejected": "The service refused the check",
+      "rules_only": "Answers from the built-in rules only",
+      "backup_provider": "Main keys are resting; the second provider answers",
+      "late": "Behind schedule",
+      "never": "No backup yet"
+    },
+    "value": {
+      "database": "{value}",
+      "cache": "{value}",
+      "encryption_keys": "{value}",
+      "signing_keys": "{value}",
+      "push": "{value}",
+      "sms": "{value}",
+      "ai_assistant": "{value, plural, one {# key ready} other {# keys ready}}",
+      "notification_queue": "{value, plural, =0 {Nothing waiting} one {# message waiting} other {# messages waiting}}",
+      "backups": "{value, plural, =0 {Last one less than an hour ago} one {Last one # hour ago} other {Last one # hours ago}}"
+    },
+    "aiKeys": "AI keys",
+    "aiCalls": "Answers since the last start: {gemini} Gemini, {groq} second provider, {rules} built-in rules",
+    "keyReady": "Ready",
+    "keyResting": {
+      "per_minute": "Too many requests; back {time}",
+      "per_day": "Daily limit used up; back {time}",
+      "rejected": "Refused; checked again {time}"
+    },
+    "backup": {
+      "title": "Backups",
+      "about": "Every record and account, compressed and encrypted. Made once a day and read back after each run.",
+      "policy": "Kept: {daily} days, {weekly} weeks, {monthly} months. At most {rpo} hours of work can be lost; the goal for a full restore is {rto} minutes.",
+      "start": "Back up now",
+      "running": "Backing up…",
+      "includeReference": "Include drug and code lists",
+      "none": "No backups yet. The first one starts by itself, or press “Back up now”.",
+      "status": {
+        "completed": "Complete",
+        "running": "Running",
+        "failed": "Failed"
+      },
+      "trigger": {
+        "manual": "By hand",
+        "scheduled": "Daily",
+        "cli": "Command line"
+      },
+      "contents": "{documents} records, {accounts} accounts",
+      "checkedAt": "Read back {time}",
+      "verify": "Test",
+      "verifying": "Testing…",
+      "verified": "This backup can be restored: {documents} records and {accounts} accounts read back in {seconds} s.",
+      "damaged": "This backup cannot be read. Make a new one now.",
+      "download": "Download",
+      "passwordAgain": "Enter your password again to download patient data",
+      "wrongPassword": "That password is not right.",
+      "confirmDownload": "Confirm and download",
+      "restoreTitle": "How to restore",
+      "restoreBody": "A restore can overwrite live records, so it runs from the server’s command line and not from this page. The first command only shows what would change; the second does it."
+    }
   }
 }

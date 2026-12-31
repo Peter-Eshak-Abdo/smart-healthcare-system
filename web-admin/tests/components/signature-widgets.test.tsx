@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AiOrb3D, type AiOrbState } from '../../components/three/AiOrb3D';
 import { CountdownRing } from '../../components/three/CountdownRing';
@@ -38,9 +39,17 @@ describe('signature 3D / motion widgets (web)', () => {
       expect(screen.getByRole('img', { name: `Prescription seal ${state}` })).toBeTruthy();
       unmount();
     }
-    render(<RxSeal status="invalid" rxNumber="RX-2026-000123" />);
+    const seal = (locale: string) => (
+      <NextIntlClientProvider locale={locale} messages={{}}>
+        <RxSeal status="invalid" rxNumber="RX-2026-000123" />
+      </NextIntlClientProvider>
+    );
+    render(seal('ar'));
+    expect(screen.getByText('التوقيع مش سليم')).toBeTruthy();
+    cleanup();
+    render(seal('en'));
     expect(screen.getByRole('img', { name: 'Prescription seal failed' })).toBeTruthy();
-    expect(screen.getByText('Signature Tamper Detected')).toBeTruthy();
+    expect(screen.getByText('Signature does not match')).toBeTruthy();
   });
 
   it('CountdownRing counts down, then expires exactly once', () => {

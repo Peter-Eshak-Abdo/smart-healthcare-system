@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { ApiRequestError } from '@/lib/api/errors';
 import { serverApiFetch } from '@/lib/api/server';
 import { localePrefix } from '@/lib/auth/portal';
-import { getFirebaseServerAuth } from '@/lib/firebase/admin';
+import { checkIdToken } from '@/lib/firebase/verify-id-token';
 
 const STAFF_ROLES: ReadonlySet<AppRole> = new Set(['doctor', 'pharmacist', 'paramedic']);
 
@@ -29,16 +29,9 @@ export async function requireRole(
     redirect(`${prefix}/login` as never);
   }
 
-  const fbAuth = getFirebaseServerAuth();
-  if (fbAuth) {
-    let valid = true;
-    try {
-      await fbAuth.verifyIdToken(idToken, true);
-    } catch {
-      valid = false;
-    }
-    if (!valid) redirect(`${prefix}/login?reason=session` as never);
-  }
+  // Signature, expiry and project only. Revoked and suspended accounts are caught by /v1/me below,
+  // which asks Firebase and the account's session epoch.
+  if ((await checkIdToken(idToken)) === 'invalid') redirect(`${prefix}/login?reason=session` as never);
 
   let me: MeResponse | null = null;
   let failure: ApiRequestError | null = null;

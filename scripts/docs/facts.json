@@ -1,0 +1,3085 @@
+{
+ "permissions": {
+  "patient": [
+   "profile:read:self",
+   "profile:update:self",
+   "patient_record:read:self",
+   "critical_info:read:self",
+   "emergency_contact:manage:self",
+   "access_grant:manage:self",
+   "access_log:read:self",
+   "biometric:enroll:self",
+   "biometric:delete:self",
+   "prescription:read:self",
+   "assistant:use",
+   "appointment:manage:self",
+   "medication:manage:self",
+   "drug_catalog:read"
+  ],
+  "doctor": [
+   "profile:read:self",
+   "profile:update:self",
+   "patient_record:read:granted",
+   "patient_record:write:granted",
+   "prescription:check",
+   "prescription:create",
+   "prescription:cancel:own",
+   "appointment:manage:clinic",
+   "drug_catalog:read"
+  ],
+  "pharmacist": [
+   "profile:read:self",
+   "profile:update:self",
+   "prescription:verify",
+   "prescription:dispense",
+   "drug_catalog:read"
+  ],
+  "paramedic": [
+   "profile:read:self",
+   "profile:update:self",
+   "emergency:identify",
+   "emergency_profile:read:session",
+   "emergency_contact:read:session"
+  ],
+  "admin": [
+   "profile:read:self",
+   "profile:update:self",
+   "user:manage",
+   "role:assign",
+   "license:manage",
+   "audit:read",
+   "emergency_session:review",
+   "facility:manage",
+   "drug_catalog:read",
+   "drug_catalog:manage",
+   "system:manage"
+  ]
+ },
+ "buckets": {
+  "auth_ip": {
+   "points": 10,
+   "duration": 60,
+   "blockDuration": 60
+  },
+  "auth_connection": {
+   "points": 60,
+   "duration": 60
+  },
+  "global_user": {
+   "points": 300,
+   "duration": 60,
+   "blockDuration": 60
+  },
+  "emergency_identify_min": {
+   "points": 5,
+   "duration": 60,
+   "blockDuration": 60
+  },
+  "emergency_identify_hour": {
+   "points": 20,
+   "duration": 3600,
+   "blockDuration": 3600
+  },
+  "emergency_manual_search": {
+   "points": 20,
+   "duration": 3600,
+   "blockDuration": 600
+  },
+  "rx_check": {
+   "points": 60,
+   "duration": 60,
+   "blockDuration": 30
+  },
+  "rx_verify_fail": {
+   "points": 10,
+   "duration": 3600,
+   "blockDuration": 3600
+  },
+  "share_code_fail": {
+   "points": 5,
+   "duration": 900,
+   "blockDuration": 900
+  },
+  "assistant_msg": {
+   "points": 30,
+   "duration": 3600,
+   "blockDuration": 3600
+  },
+  "biometric_enroll_fail": {
+   "points": 5,
+   "duration": 3600,
+   "blockDuration": 86400
+  },
+  "liveness_fail": {
+   "points": 3,
+   "duration": 600
+  },
+  "otp_send": {
+   "points": 3,
+   "duration": 900,
+   "blockDuration": 900
+  },
+  "otp_verify_fail": {
+   "points": 5,
+   "duration": 300
+  }
+ },
+ "errors": {
+  "AUTH_TOKEN_MISSING": 401,
+  "AUTH_TOKEN_INVALID": 401,
+  "AUTH_TOKEN_EXPIRED": 401,
+  "AUTH_SESSION_REVOKED": 401,
+  "AUTH_MFA_REQUIRED": 403,
+  "AUTH_STEP_UP_REQUIRED": 403,
+  "AUTH_STEP_UP_INVALID": 401,
+  "ACCOUNT_SUSPENDED": 403,
+  "LICENSE_NOT_VALID": 403,
+  "RBAC_FORBIDDEN": 403,
+  "ACCESS_GRANT_REQUIRED": 403,
+  "RESOURCE_NOT_FOUND": 404,
+  "VALIDATION_FAILED": 422,
+  "IDEMPOTENCY_KEY_REQUIRED": 400,
+  "IDEMPOTENCY_KEY_CONFLICT": 409,
+  "CONFLICT_VERSION": 409,
+  "RATE_LIMITED": 429,
+  "RX_NOT_FOUND": 404,
+  "RX_SIGNATURE_INVALID": 422,
+  "RX_EXPIRED": 409,
+  "RX_CANCELLED": 409,
+  "RX_ALREADY_DISPENSED": 409,
+  "RX_QUANTITY_EXCEEDED": 409,
+  "RX_LEASE_HELD": 409,
+  "RX_ALERT_OVERRIDE_REQUIRED": 422,
+  "RX_PRESCRIBER_INVALID": 409,
+  "PICKUP_TOKEN_INVALID": 401,
+  "EMERG_NO_MATCH": 200,
+  "EMERG_SESSION_EXPIRED": 410,
+  "EMERG_CONTACTS_NOT_SHARED": 403,
+  "BIO_NO_FACE": 422,
+  "BIO_MULTIPLE_FACES": 422,
+  "BIO_LOW_QUALITY": 422,
+  "BIO_LIVENESS_FAILED": 422,
+  "BIO_CONSENT_REQUIRED": 403,
+  "BIO_ALREADY_ENROLLED": 409,
+  "APPT_SLOT_TAKEN": 409,
+  "APPT_PATIENT_CONFLICT": 409,
+  "APPT_NOT_AVAILABLE": 422,
+  "APPT_LIMIT_REACHED": 409,
+  "APPT_STATE_INVALID": 409,
+  "AI_SERVICE_UNAVAILABLE": 503,
+  "AI_TIMEOUT": 504,
+  "FEATURE_NOT_IMPLEMENTED": 501,
+  "INTERNAL_ERROR": 500
+ },
+ "collections": [
+  "users",
+  "patients",
+  "doctors",
+  "pharmacists",
+  "paramedics",
+  "practitioners",
+  "facilities",
+  "practitioner_facilities",
+  "medical_records",
+  "encounters",
+  "prescriptions",
+  "prescription_items",
+  "dispensations",
+  "biometric_templates",
+  "access_grants",
+  "share_codes",
+  "emergency_sessions",
+  "emergency_contacts",
+  "drug_reference",
+  "drug_interactions",
+  "icd10_reference",
+  "allergens_reference",
+  "specialties_reference",
+  "idempotency_keys",
+  "outbox_events",
+  "notifications",
+  "push_tokens",
+  "backups",
+  "backup_chunks",
+  "security_flags",
+  "pending_approvals",
+  "verify_sessions",
+  "dispense_leases",
+  "assistant_sessions",
+  "ai_cache",
+  "ai_usage_metrics",
+  "devices",
+  "passkeys",
+  "consents",
+  "doctor_schedules",
+  "appointments",
+  "booking_locks",
+  "medication_schedules",
+  "dose_logs",
+  "system_logs",
+  "audit_meta"
+ ],
+ "endpoints": [
+  {
+   "method": "GET",
+   "path": "/v1/health",
+   "summary": "Service liveness check",
+   "tag": "System",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/ready",
+   "summary": "Service dependency readiness check",
+   "tag": "System",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/.well-known/rx-jwks.json",
+   "summary": "Ed25519 JWKS for verifying prescriptions and pickup tokens",
+   "tag": "System",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/.well-known/emergency-card-jwks.json",
+   "summary": "Ed25519 JWKS for verifying offline emergency medical ID cards",
+   "tag": "System",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/config/mobile",
+   "summary": "Mobile client minimum versions and feature flags",
+   "tag": "System",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/auth/register",
+   "summary": "Self-service account registration (patient active immediately; clinical staff pending licence review)",
+   "tag": "Auth",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/auth/devices",
+   "summary": "Register device P-256 public key for biometric step-up",
+   "tag": "Auth",
+   "ok": "201"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/auth/devices/{deviceId}",
+   "summary": "Revoke registered device",
+   "tag": "Auth",
+   "ok": "204"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/auth/step-up/challenge",
+   "summary": "Request biometric step-up signing challenge",
+   "tag": "Auth",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/auth/step-up/verify",
+   "summary": "Verify device signature and obtain step-up token",
+   "tag": "Auth",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/auth/passkeys",
+   "summary": "List my passkeys (fingerprint, face or PIN of a device)",
+   "tag": "Auth",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/auth/passkeys",
+   "summary": "Verify and store a new passkey",
+   "tag": "Auth",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/auth/passkeys/options",
+   "summary": "WebAuthn creation options (needs a sign-in within the last 5 minutes)",
+   "tag": "Auth",
+   "ok": "200"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/auth/passkeys/{passkeyId}",
+   "summary": "Remove a passkey",
+   "tag": "Auth",
+   "ok": "204"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/auth/step-up/passkey/options",
+   "summary": "WebAuthn request options for a step-up",
+   "tag": "Auth",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/auth/step-up/passkey/verify",
+   "summary": "Verify a passkey signature and obtain a step-up token",
+   "tag": "Auth",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/auth/logout",
+   "summary": "Revoke all sessions across devices",
+   "tag": "Auth",
+   "ok": "204"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/me",
+   "summary": "Get authenticated user profile, roles, and permissions",
+   "tag": "Account",
+   "ok": "200"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/me",
+   "summary": "Update self profile fields",
+   "tag": "Account",
+   "ok": "200, 202"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/onboarding",
+   "summary": "Complete patient identity onboarding",
+   "tag": "Patient",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/consents",
+   "summary": "Grant or withdraw patient consent",
+   "tag": "Patient",
+   "ok": "201"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/critical-info",
+   "summary": "Read own critical health summary",
+   "tag": "Patient",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/patients/me/blood-type",
+   "summary": "Update patient-reported blood type",
+   "tag": "Patient",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/allergies",
+   "summary": "Report an allergy",
+   "tag": "Patient",
+   "ok": "201"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/patients/me/allergies/{id}",
+   "summary": "Delete patient-reported allergy",
+   "tag": "Patient",
+   "ok": "204"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/medical-history",
+   "summary": "List patient medical history timeline",
+   "tag": "Patient",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/encounters/{encounterId}",
+   "summary": "Get encounter detail (excludes notes_internal)",
+   "tag": "Patient",
+   "ok": "200"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/patients/me/encounters/{encounterId}/visibility",
+   "summary": "Toggle encounter restricted visibility",
+   "tag": "Patient",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/prescriptions",
+   "summary": "List patient prescriptions",
+   "tag": "Patient",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/emergency-contacts",
+   "summary": "List emergency contacts",
+   "tag": "Patient",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/emergency-contacts",
+   "summary": "Create emergency contact",
+   "tag": "Patient",
+   "ok": "201"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/patients/me/emergency-contacts/{id}",
+   "summary": "Update emergency contact",
+   "tag": "Patient",
+   "ok": "200"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/patients/me/emergency-contacts/{id}",
+   "summary": "Soft-delete emergency contact",
+   "tag": "Patient",
+   "ok": "204"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/emergency-card",
+   "summary": "Issue signed offline Emergency Medical ID card JWS",
+   "tag": "Patient",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/share-codes",
+   "summary": "Create short-lived doctor share code",
+   "tag": "Access",
+   "ok": "201"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/access-grants",
+   "summary": "List patient access grants",
+   "tag": "Access",
+   "ok": "200"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/patients/me/access-grants/{grantId}",
+   "summary": "Revoke doctor access grant",
+   "tag": "Access",
+   "ok": "204"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/access-log",
+   "summary": "Read patient privacy audit log",
+   "tag": "Access",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/biometric/challenge",
+   "summary": "Issue biometric active liveness challenge",
+   "tag": "Biometrics",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/biometrics/face",
+   "summary": "Whether my face is enrolled for emergency identification",
+   "tag": "Biometrics",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/biometrics/face",
+   "summary": "Enroll patient face template via liveness frames",
+   "tag": "Biometrics",
+   "ok": "201"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/patients/me/biometrics/face",
+   "summary": "Delete patient face biometric templates",
+   "tag": "Biometrics",
+   "ok": "204"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/doctor/access/redeem",
+   "summary": "Redeem patient share code for access grant",
+   "tag": "Doctor",
+   "ok": "201"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/patients",
+   "summary": "Search patients with active grants for current doctor",
+   "tag": "Doctor",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/patients/{patientId}/summary",
+   "summary": "Read clinical patient summary",
+   "tag": "Doctor",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/patients/{patientId}/history",
+   "summary": "Read clinical medical history (masks external restricted records)",
+   "tag": "Doctor",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/doctor/patients/{patientId}/encounters",
+   "summary": "Create new encounter",
+   "tag": "Doctor",
+   "ok": "201"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/doctor/encounters/{encounterId}",
+   "summary": "Update or close encounter",
+   "tag": "Doctor",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/doctor/encounters/{encounterId}/addenda",
+   "summary": "Append immutable addendum to encounter",
+   "tag": "Doctor",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/doctor/encounters/{encounterId}/entered-in-error",
+   "summary": "Mark encounter entered in error",
+   "tag": "Doctor",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/doctor/encounters/{encounterId}/diagnoses",
+   "summary": "Record encounter diagnosis",
+   "tag": "Doctor",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/doctor/patients/{patientId}/conditions",
+   "summary": "Record clinician-confirmed chronic condition",
+   "tag": "Doctor",
+   "ok": "201"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/doctor/patients/{patientId}/conditions/{id}",
+   "summary": "Update condition status",
+   "tag": "Doctor",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/doctor/patients/{patientId}/allergies",
+   "summary": "Record clinician-confirmed allergy",
+   "tag": "Doctor",
+   "ok": "201"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/doctor/patients/{patientId}/allergies/{id}",
+   "summary": "Confirm or refute patient allergy",
+   "tag": "Doctor",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/doctor/patients/{patientId}/blood-type",
+   "summary": "Confirm patient blood type",
+   "tag": "Doctor",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/ref/drugs",
+   "summary": "Search active drug catalog or generic equivalents",
+   "tag": "Reference",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/ref/icd10",
+   "summary": "Search ICD-10 diagnostic codes",
+   "tag": "Reference",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/ref/allergens",
+   "summary": "Search ingredients and drug classes for allergy coding",
+   "tag": "Reference",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/ref/specialties",
+   "summary": "List medical specialties",
+   "tag": "Reference",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/users",
+   "summary": "List platform users (non-PHI)",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/admin/users",
+   "summary": "Invite clinical staff or admin user",
+   "tag": "Admin",
+   "ok": "201"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/admin/users/{id}/status",
+   "summary": "Suspend, reactivate, or deactivate user",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/admin/users/{id}/role",
+   "summary": "Change user role (two-person approval for admin promotion)",
+   "tag": "Admin",
+   "ok": "200, 202"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/admin/approvals/{id}/approve",
+   "summary": "Approve sensitive pending admin action",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/admin/practitioners/{id}/license",
+   "summary": "Update practitioner license status",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/facilities",
+   "summary": "List facilities",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/admin/facilities",
+   "summary": "Create facility",
+   "tag": "Admin",
+   "ok": "201"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/admin/facilities/{id}",
+   "summary": "Update facility",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/admin/facilities/{id}/members",
+   "summary": "Add practitioner membership to facility",
+   "tag": "Admin",
+   "ok": "201"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/audit-events",
+   "summary": "Search immutable system audit log",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/audit-events/export",
+   "summary": "Export non-PHI audit events CSV",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/audit-integrity",
+   "summary": "Verify SHA-256 hash chain integrity of audit log",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/emergency-sessions",
+   "summary": "List break-glass emergency sessions for compliance review",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/admin/emergency-sessions/{id}/review",
+   "summary": "Record compliance review on emergency session",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/security-flags",
+   "summary": "List active abuse/liveness security flags",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/admin/drug-requests/{id}/resolve",
+   "summary": "Resolve missing drug catalogue request",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/metrics",
+   "summary": "Aggregate platform metrics",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/notifications",
+   "summary": "Newest notifications of the signed-in user",
+   "tag": "Notifications",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/notifications/unread-count",
+   "summary": "How many notifications are unread (cheap enough to poll)",
+   "tag": "Notifications",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/notifications/read",
+   "summary": "Mark notifications as read",
+   "tag": "Notifications",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/notifications/push-tokens",
+   "summary": "Link this browser or phone to the signed-in user for push messages",
+   "tag": "Notifications",
+   "ok": "200"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/notifications/push-tokens/{tokenId}",
+   "summary": "Unlink a browser or phone",
+   "tag": "Notifications",
+   "ok": "204"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/system-health",
+   "summary": "State of every service the platform depends on",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/backups",
+   "summary": "Backup history and retention policy",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/admin/backups",
+   "summary": "Start an encrypted backup now (it finishes in the background)",
+   "tag": "Admin",
+   "ok": "202"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/admin/backups/{backupId}/verify",
+   "summary": "Read a backup back, decrypt it and compare it with its manifest",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/backups/{backupId}/download",
+   "summary": "Download the encrypted backup file",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/prescriptions/{id}",
+   "summary": "Get patient prescription details",
+   "tag": "Patient",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/prescriptions/{id}/pickup-tokens",
+   "summary": "Generate signed single-use prescription pickup QR token",
+   "tag": "Patient",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/prescriptions/check",
+   "summary": "Run deterministic drug interaction & allergy check on draft Rx",
+   "tag": "Prescriptions",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/prescriptions",
+   "summary": "Issue signed E-Prescription",
+   "tag": "Prescriptions",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/prescriptions/{id}/cancel",
+   "summary": "Cancel remaining prescription items",
+   "tag": "Prescriptions",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/prescriptions",
+   "summary": "List doctor issued prescriptions",
+   "tag": "Prescriptions",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/prescriptions/verify",
+   "summary": "Verify prescription via pickup token or paper code + presence proof",
+   "tag": "Pharmacy",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacy/prescriptions/{id}",
+   "summary": "Read verified prescription for dispensing",
+   "tag": "Pharmacy",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/prescriptions/{id}/lease",
+   "summary": "Acquire soft dispensing lease",
+   "tag": "Pharmacy",
+   "ok": "201"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/pharmacy/prescriptions/{id}/lease",
+   "summary": "Release dispensing lease",
+   "tag": "Pharmacy",
+   "ok": "204"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/prescriptions/{id}/dispensations",
+   "summary": "Dispense full or partial prescription items atomically",
+   "tag": "Pharmacy",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/ai/vision/lab-report",
+   "summary": "Smart Vision: analyse a lab report photo (abnormal values + Egyptian Arabic explanation)",
+   "tag": "AI",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/ai/vision/prescription-ocr",
+   "summary": "Smart Vision: digitise a paper prescription photo",
+   "tag": "AI",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/ai/vision/medicine-box",
+   "summary": "Smart Vision: identify a medicine box and cross-check allergies and active medications locally",
+   "tag": "AI",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/face-verifications",
+   "summary": "1:1 presence face check at pharmacy counter",
+   "tag": "Pharmacy",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacy/dispensations",
+   "summary": "List pharmacy dispensing history",
+   "tag": "Pharmacy",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/emergency/identify",
+   "summary": "Identify unresponsive patient via face biometrics",
+   "tag": "Emergency",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/emergency/identify/confirm",
+   "summary": "Confirm candidate from possible_match tokens",
+   "tag": "Emergency",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/emergency/identify/card",
+   "summary": "Identify patient via signed Emergency Medical ID QR card",
+   "tag": "Emergency",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/emergency/identify/manual",
+   "summary": "Identify patient via national ID or passport fallback",
+   "tag": "Emergency",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/emergency/sessions/{sessionId}/profile",
+   "summary": "Read strict closed Emergency Profile for active session",
+   "tag": "Emergency",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/emergency/sessions/{sessionId}/contacts",
+   "summary": "Read emergency contacts for active session (audited)",
+   "tag": "Emergency",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/emergency/sessions/{sessionId}/extend",
+   "summary": "Extend emergency session once during active transport",
+   "tag": "Emergency",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/emergency/sessions/{sessionId}/close",
+   "summary": "Close active emergency session",
+   "tag": "Emergency",
+   "ok": "204"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/emergency/offline-events",
+   "summary": "Sync offline signed emergency card access audit events",
+   "tag": "Emergency",
+   "ok": "202"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/assistant/sessions",
+   "summary": "Start patient symptom guidance session",
+   "tag": "Assistant",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/assistant/sessions/{sessionId}/messages",
+   "summary": "Send symptom message for red-flag check and AI guidance",
+   "tag": "Assistant",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/assistant/sessions/{sessionId}",
+   "summary": "Read assistant session transcript",
+   "tag": "Assistant",
+   "ok": "200"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/assistant/sessions/{sessionId}",
+   "summary": "Hard-delete assistant session and messages",
+   "tag": "Assistant",
+   "ok": "204"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctors",
+   "summary": "Search doctors by name, specialty and governorate",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctors/{doctorId}/slots",
+   "summary": "Free and taken times for a doctor",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/appointments",
+   "summary": "My appointments",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/appointments",
+   "summary": "Book an appointment (Idempotency-Key required)",
+   "tag": "Appointments",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/appointments/{appointmentId}/reschedule",
+   "summary": "Move an appointment to another time",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/appointments/{appointmentId}/cancel",
+   "summary": "Cancel an appointment",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/appointments/{appointmentId}/check-in",
+   "summary": "Check in on the day and join the queue",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/appointments",
+   "summary": "The doctor's day with the waiting queue",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/doctor/appointments/{appointmentId}/status",
+   "summary": "Move a visit along: waiting, in consultation, completed, no-show",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/schedule",
+   "summary": "My clinic hours",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/doctor/schedule",
+   "summary": "Set my clinic hours",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/medication-schedules",
+   "summary": "My medicine reminders",
+   "tag": "Medications",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/medication-schedules",
+   "summary": "Add a medicine reminder",
+   "tag": "Medications",
+   "ok": "201"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/patients/me/medication-schedules/{scheduleId}",
+   "summary": "Change or pause a reminder",
+   "tag": "Medications",
+   "ok": "200"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/patients/me/medication-schedules/{scheduleId}",
+   "summary": "Delete a reminder and its dose log",
+   "tag": "Medications",
+   "ok": "204"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/doses",
+   "summary": "Doses due on a day",
+   "tag": "Medications",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/patients/me/doses",
+   "summary": "Mark a dose as taken or skipped",
+   "tag": "Medications",
+   "ok": "204"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/ai/smart-search",
+   "summary": "Turn a plain-language question into a medicine search",
+   "tag": "AI",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/{patientId}/ai-summary",
+   "summary": "Short summary of a patient record for a doctor with access",
+   "tag": "AI",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/prescriptions/{prescriptionId}/explain",
+   "summary": "Explain my prescription in simple words",
+   "tag": "AI",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/ai/scribe/soap",
+   "summary": "Draft SOAP notes from a consultation transcript",
+   "tag": "AI",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/chronic-anomalies",
+   "summary": "Check home readings (pressure, sugar) against fixed limits",
+   "tag": "AI",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/ai-metrics",
+   "summary": "AI token use and cache efficiency",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/fraud-alerts",
+   "summary": "Unusual prescriptions found by fixed rules",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/prescriptions/report-fraud",
+   "summary": "Report a suspected forged prescription",
+   "tag": "Pharmacy",
+   "ok": "201"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/prescriptions/{id}",
+   "summary": "Read a prescription as its prescriber",
+   "tag": "Prescriptions",
+   "ok": "200"
+  }
+ ],
+ "notifications": [
+  {
+   "template": "emergency_break_glass",
+   "ar": {
+    "title": "تنبيه أمان",
+    "body": "تم الاطلاع على ملفك الطبي في حالة طوارئ. افتح سمارت هيلث للتفاصيل."
+   },
+   "en": {
+    "title": "Security alert",
+    "body": "Your medical profile was accessed in an emergency. Open SmartHealth for details."
+   },
+   "route": {
+    "web": "/patient/access",
+    "mobile": "/p/profile"
+   }
+  },
+  {
+   "template": "emergency_profile_accessed",
+   "ar": {
+    "title": "تنبيه أمان",
+    "body": "تم الاطلاع على ملفك الطبي للطوارئ. افتح سمارت هيلث للتفاصيل."
+   },
+   "en": {
+    "title": "Security alert",
+    "body": "Your emergency medical profile was accessed. Open SmartHealth for details."
+   },
+   "route": {
+    "web": "/patient/access",
+    "mobile": "/p/profile"
+   }
+  },
+  {
+   "template": "rx_issued",
+   "ar": {
+    "title": "روشتة جديدة",
+    "body": "الدكتور كتبلك روشتة جديدة موقّعة. افتح سمارت هيلث عشان تشوفها."
+   },
+   "en": {
+    "title": "New prescription",
+    "body": "Your doctor issued a signed prescription. Open SmartHealth to see it."
+   },
+   "route": {
+    "web": "/patient/prescriptions",
+    "mobile": "/p/history"
+   }
+  },
+  {
+   "template": "rx_cancelled",
+   "ar": {
+    "title": "روشتة اتلغت",
+    "body": "الدكتور لغى روشتة أو جزء منها. افتح سمارت هيلث للتفاصيل."
+   },
+   "en": {
+    "title": "Prescription cancelled",
+    "body": "Your doctor cancelled a prescription or part of it. Open SmartHealth for details."
+   },
+   "route": {
+    "web": "/patient/prescriptions",
+    "mobile": "/p/history"
+   }
+  },
+  {
+   "template": "rx_dispensed",
+   "ar": {
+    "title": "الروشتة اتصرفت",
+    "body": "روشتتك اتصرفت. افتح سمارت هيلث للتفاصيل."
+   },
+   "en": {
+    "title": "Prescription dispensed",
+    "body": "Your prescription has been dispensed. Open SmartHealth for details."
+   },
+   "route": {
+    "web": "/patient/prescriptions",
+    "mobile": "/p/history"
+   }
+  },
+  {
+   "template": "doctor_grant_activated",
+   "ar": {
+    "title": "إذن وصول جديد",
+    "body": "دكتور فتح ملفك بإذن منك. افتح سمارت هيلث لو مش انت اللي وافقت."
+   },
+   "en": {
+    "title": "New access grant",
+    "body": "A doctor access grant was activated on your account."
+   },
+   "route": {
+    "web": "/patient/access",
+    "mobile": "/p/profile"
+   }
+  },
+  {
+   "template": "access_grant_created",
+   "ar": {
+    "title": "إذن وصول جديد",
+    "body": "تم تفعيل إذن وصول لدكتور على حسابك."
+   },
+   "en": {
+    "title": "New access grant",
+    "body": "A doctor access grant was activated on your SmartHealth account."
+   },
+   "route": {
+    "web": "/patient/access",
+    "mobile": "/p/profile"
+   }
+  },
+  {
+   "template": "appointment_booked",
+   "ar": {
+    "title": "الحجز اتأكد",
+    "body": "ميعاد الكشف اتحجز. افتح سمارت هيلث للتفاصيل."
+   },
+   "en": {
+    "title": "Appointment booked",
+    "body": "Your appointment is confirmed. Open SmartHealth for details."
+   },
+   "route": {
+    "web": "/patient/appointments",
+    "mobile": "/p/appointments"
+   }
+  },
+  {
+   "template": "appointment_reminder",
+   "ar": {
+    "title": "ميعادك قرّب",
+    "body": "عندك كشف قريب. افتح سمارت هيلث للتفاصيل."
+   },
+   "en": {
+    "title": "Upcoming appointment",
+    "body": "You have an appointment soon. Open SmartHealth for details."
+   },
+   "route": {
+    "web": "/patient/appointments",
+    "mobile": "/p/appointments"
+   }
+  },
+  {
+   "template": "appointment_cancelled_by_clinic",
+   "ar": {
+    "title": "الحجز اتلغى",
+    "body": "العيادة لغت ميعادك. افتح سمارت هيلث واحجز ميعاد تاني."
+   },
+   "en": {
+    "title": "Appointment cancelled",
+    "body": "The clinic cancelled your appointment. Open SmartHealth to book another."
+   },
+   "route": {
+    "web": "/patient/appointments",
+    "mobile": "/p/appointments"
+   }
+  },
+  {
+   "template": "appointment_new",
+   "ar": {
+    "title": "حجز جديد",
+    "body": "اتحجز ميعاد جديد في عيادتك."
+   },
+   "en": {
+    "title": "New booking",
+    "body": "A new appointment was booked at your clinic."
+   },
+   "route": {
+    "web": "/doctor/clinic",
+    "mobile": "/web-only"
+   }
+  },
+  {
+   "template": "appointment_moved",
+   "ar": {
+    "title": "ميعاد اتغيّر",
+    "body": "مريض غيّر ميعاد الكشف. راجع جدول العيادة."
+   },
+   "en": {
+    "title": "Appointment moved",
+    "body": "A patient moved an appointment. Check your clinic list."
+   },
+   "route": {
+    "web": "/doctor/clinic",
+    "mobile": "/web-only"
+   }
+  },
+  {
+   "template": "appointment_cancelled_by_patient",
+   "ar": {
+    "title": "حجز اتلغى",
+    "body": "مريض لغى ميعاد الكشف، والميعاد بقى فاضي."
+   },
+   "en": {
+    "title": "Booking cancelled",
+    "body": "A patient cancelled an appointment, so the slot is free again."
+   },
+   "route": {
+    "web": "/doctor/clinic",
+    "mobile": "/web-only"
+   }
+  },
+  {
+   "template": "medication_reminder",
+   "ar": {
+    "title": "ميعاد الدواء",
+    "body": "جه ميعاد جرعتك. افتح سمارت هيلث عشان تشوفها وتسجلها."
+   },
+   "en": {
+    "title": "Medicine time",
+    "body": "A dose is due. Open SmartHealth to see it and mark it."
+   },
+   "route": {
+    "web": "/patient/medicines",
+    "mobile": "/p/medicines"
+   }
+  },
+  {
+   "template": "account_waiting",
+   "ar": {
+    "title": "حساب مستني موافقة",
+    "body": "فيه حساب طاقم طبي جديد مستني مراجعة الترخيص."
+   },
+   "en": {
+    "title": "Account waiting for approval",
+    "body": "A new staff account is waiting for its licence review."
+   },
+   "route": {
+    "web": "/admin/users",
+    "mobile": "/web-only"
+   }
+  },
+  {
+   "template": "account_approved",
+   "ar": {
+    "title": "حسابك اتفعّل",
+    "body": "تمت الموافقة على ترخيصك. تقدر تبدأ تستخدم سمارت هيلث."
+   },
+   "en": {
+    "title": "Account approved",
+    "body": "Your licence was approved. You can start using SmartHealth."
+   },
+   "route": {
+    "web": "/",
+    "mobile": "/"
+   }
+  },
+  {
+   "template": "account_licence_changed",
+   "ar": {
+    "title": "حالة الترخيص اتغيّرت",
+    "body": "الإدارة غيّرت حالة ترخيصك. افتح سمارت هيلث للتفاصيل."
+   },
+   "en": {
+    "title": "Licence status changed",
+    "body": "An administrator changed your licence status. Open SmartHealth for details."
+   },
+   "route": {
+    "web": "/",
+    "mobile": "/"
+   }
+  }
+ ],
+ "redFlags": [
+  {
+   "id": "RF-SUICIDE-01",
+   "level": "emergency",
+   "specialty": "psychiatry",
+   "crisis": true,
+   "replyEn": "You are not alone, and your life matters. Call the free 24-hour mental health line now on 08008880700, or 123 if you are in immediate danger. If you can, stay with someone you trust.",
+   "replyAr": "أنت مش لوحدك، وحياتك غالية. كلّم دلوقتي الخط الساخن للصحة النفسية 08008880700 (مجاني، ٢٤ ساعة)، ولو في خطر فوري اتصل بـ 123. لو تقدر، خلّي حد بتثق فيه جنبك."
+  },
+  {
+   "id": "RF-CARDIAC-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: Severe chest pain, or chest pain with sweating, breathlessness or arm/jaw pain, can be a heart attack. Call 123 now or go to the nearest ER. Do not drive yourself.",
+   "replyAr": "تنبيه طوارئ: ألم الصدر الشديد أو اللي معاه عرق أو نهجان أو ألم في الدراع أو الفك ممكن يكون أزمة قلبية. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. متسوقش بنفسك."
+  },
+  {
+   "id": "RF-CARDIAC-02",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: If this may be a heart attack or a clot, every minute counts. Call 123 now. Do not drive yourself, keep the person resting and do not leave them alone.",
+   "replyAr": "تنبيه طوارئ: لو فيه شك في جلطة أو أزمة قلبية، كل دقيقة بتفرق. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. متسوقش بنفسك، وخلّي المريض مرتاح ومعاه حد."
+  },
+  {
+   "id": "RF-STROKE-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: These can be signs of a stroke and every minute counts. Call 123 now. Note the time the symptoms started.",
+   "replyAr": "تنبيه طوارئ: العلامات دي ممكن تكون جلطة في المخ، وكل دقيقة بتفرق. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. افتكر الأعراض بدأت الساعة كام."
+  },
+  {
+   "id": "RF-BREATH-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: Severe trouble breathing is life-threatening. Call 123 now. Keep the person sitting upright.",
+   "replyAr": "تنبيه طوارئ: صعوبة التنفس الشديدة خطر على الحياة. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. خلّي المريض قاعد ومسنود."
+  },
+  {
+   "id": "RF-ANAPH-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: Swelling of the face, tongue or throat with breathing trouble or a rash can be anaphylaxis. Call 123 now. Use a prescribed adrenaline pen if you have one.",
+   "replyAr": "تنبيه طوارئ: تورم الوش أو اللسان أو الزور مع ضيق نفس أو طفح علامة صدمة تحسسية. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. لو معاك حقنة أدرينالين موصوفة استخدمها."
+  },
+  {
+   "id": "RF-BLEED-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: Heavy bleeding or vomiting blood needs immediate care. Call 123 now. Press a clean cloth firmly on any visible wound.",
+   "replyAr": "تنبيه طوارئ: النزيف الشديد أو ترجيع الدم محتاج تدخل فوري. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. اضغط بقماشة نضيفة على مكان النزيف لو ظاهر."
+  },
+  {
+   "id": "RF-CONSC-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: Loss of consciousness or a seizure needs immediate care. Call 123 now. Lay the person on their side and put nothing in their mouth.",
+   "replyAr": "تنبيه طوارئ: فقدان الوعي أو التشنجات حالة طارئة. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. نيّم المريض على جنبه، ومتحطش حاجة في بقه."
+  },
+  {
+   "id": "RF-POISON-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: Possible poisoning or overdose. Call 123 now or go to the nearest ER. Do not make the person vomit, and take the container with you.",
+   "replyAr": "تنبيه طوارئ: اشتباه تسمم أو جرعة زيادة. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. متحاولش ترجّع المريض، وخد العبوة معاك."
+  },
+  {
+   "id": "RF-PREG-01",
+   "level": "emergency",
+   "specialty": "obstetrics_gynecology",
+   "crisis": false,
+   "replyEn": "EMERGENCY: Bleeding, severe pain or reduced baby movement in pregnancy needs immediate care. Go to the nearest maternity ER or call 123.",
+   "replyAr": "تنبيه طوارئ: النزيف أو الألم الشديد أو قلة حركة الجنين أثناء الحمل محتاج كشف فوري. روحي أقرب طوارئ نسا وتوليد أو اتصلي بـ 123."
+  },
+  {
+   "id": "RF-INFANT-01",
+   "level": "emergency",
+   "specialty": "pediatrics",
+   "crisis": false,
+   "replyEn": "EMERGENCY: Fever, floppiness or refusing feeds in a young baby needs to be seen right away. Go to the nearest ER or call 123.",
+   "replyAr": "تنبيه طوارئ: السخونية أو الخمول أو رفض الرضاعة عند الرضيع محتاجة كشف فوري. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ."
+  },
+  {
+   "id": "RF-TRAUMA-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: This kind of injury needs an ambulance. Call 123 now. Do not move the person unless the place is dangerous, cut the power before touching them, and cool a burn under running water for 20 minutes, never with ice.",
+   "replyAr": "تنبيه طوارئ: الإصابات دي محتاجة إسعاف فوراً. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. متحركش المصاب إلا لو المكان خطر، وافصل الكهربا قبل ما تلمسه، والحرق عليه ميه جارية ٢٠ دقيقة من غير تلج ولا معجون."
+  },
+  {
+   "id": "RF-BITE-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: A snake or scorpion bite may need antivenom quickly. Call 123 now. Keep the limb still and below the heart. Do not cut, suck or tie it.",
+   "replyAr": "تنبيه طوارئ: لدغة التعبان أو العقرب محتاجة مصل بسرعة. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. خلّي مكان اللدغة ثابت وأوطى من القلب، ومتربطش ومتشقش ومتمصش السم."
+  },
+  {
+   "id": "RF-DIABETES-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: High or low blood sugar with confusion, shaking or a cold sweat is dangerous. Call 123 now. If the sugar is low and the person is awake, give juice or sugar; if not, put nothing in their mouth.",
+   "replyAr": "تنبيه طوارئ: سكر عالي أو واطي مع لخبطة أو رعشة أو عرق ساقع خطر. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ. لو المريض واعي والسكر واطي اديله عصير أو سكر، ولو مش واعي متحطش حاجة في بقه."
+  },
+  {
+   "id": "RF-MENING-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: Fever with a stiff neck or a rash can be meningitis. Call 123 now or go to the nearest ER.",
+   "replyAr": "تنبيه طوارئ: سخونية مع رقبة متخشبة أو طفح ممكن تكون التهاب سحائي. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ."
+  },
+  {
+   "id": "RF-HEAD-01",
+   "level": "emergency",
+   "specialty": "emergency_medicine",
+   "crisis": false,
+   "replyEn": "EMERGENCY: A head injury with vomiting, dizziness or confusion can mean bleeding inside. Call 123 or go to the nearest ER now.",
+   "replyAr": "تنبيه طوارئ: خبطة الراس مع ترجيع أو دوخة أو لخبطة ممكن تكون نزيف داخلي. اتصل بالإسعاف 123 فوراً أو روح أقرب طوارئ."
+  },
+  {
+   "id": "UR-CHEST-01",
+   "level": "urgent",
+   "specialty": "cardiology",
+   "crisis": false,
+   "replyEn": "Chest pain should be checked today even if it is mild. If it gets worse, or comes with sweating, breathlessness or arm pain, call 123 immediately.",
+   "replyAr": "ألم الصدر لازم يتكشف عليه النهارده حتى لو خفيف. لو زاد، أو جه معاه عرق أو نهجان أو ألم في الدراع، اتصل بالإسعاف 123 فوراً."
+  },
+  {
+   "id": "UR-BREATH-01",
+   "level": "urgent",
+   "specialty": "pulmonology",
+   "crisis": false,
+   "replyEn": "Shortness of breath should be checked today. If you cannot finish a sentence or your lips turn blue, call 123 immediately.",
+   "replyAr": "ضيق التنفس محتاج كشف النهارده. لو بقيت مش قادر تتكلم جملة كاملة أو شفايفك ازرقّت، اتصل بالإسعاف 123 فوراً."
+  },
+  {
+   "id": "UR-HEADACHE-01",
+   "level": "urgent",
+   "specialty": "neurology",
+   "crisis": false,
+   "replyEn": "A sudden, very severe headache needs an urgent check today. With vomiting, confusion or weakness on one side, call 123 immediately.",
+   "replyAr": "الصداع المفاجئ الشديد جداً محتاج كشف عاجل النهارده. لو معاه ترجيع أو لخبطة أو ضعف في ناحية، اتصل بـ 123 فوراً."
+  },
+  {
+   "id": "UR-FOODPOISON-01",
+   "level": "urgent",
+   "specialty": "gastroenterology",
+   "crisis": false,
+   "replyEn": "Suspected food poisoning should be checked soon, especially in children and older people. Replace fluids; go to the ER for blood, dehydration or high fever.",
+   "replyAr": "الاشتباه في تسمم غذائي محتاج كشف قريب، خصوصاً للأطفال وكبار السن. عوّض السوائل، ولو في دم أو جفاف أو سخونية عالية روح الطوارئ."
+  }
+ ],
+ "datasets": {
+  "drugs": 1550,
+  "ingredients": 548,
+  "classes": 35,
+  "interactions": [
+   {
+    "id": "DDI-WARF-NSAID-01",
+    "a": "ING-WARFARIN",
+    "b": "ING-IBUPROFEN",
+    "severity": "contraindicated",
+    "why": "NSAIDs inhibit platelet aggregation and displace warfarin from plasma proteins, sharply raising GI & systemic bleeding risk.",
+    "what": "Avoid concurrent use. Prefer Paracetamol (<=2g/day) for pain/fever and monitor INR."
+   },
+   {
+    "id": "DDI-WARF-DICLO-01",
+    "a": "ING-WARFARIN",
+    "b": "ING-DICLOFENAC",
+    "severity": "contraindicated",
+    "why": "Diclofenac + Warfarin markedly increases risk of severe gastrointestinal and intracranial hemorrhage.",
+    "what": "Contraindicated. Substitute with Paracetamol and consult prescribing physician."
+   },
+   {
+    "id": "DDI-WARF-ASP-01",
+    "a": "ING-WARFARIN",
+    "b": "ING-ASPIRIN",
+    "severity": "major",
+    "why": "Dual anticoagulant + antiplatelet therapy significantly increases bleeding risk unless specifically indicated.",
+    "what": "Use only under explicit cardiologist supervision with PPI gastroprotection and frequent INR checks."
+   },
+   {
+    "id": "DDI-WARF-METRO-01",
+    "a": "ING-WARFARIN",
+    "b": "ING-METRONIDAZOLE",
+    "severity": "major",
+    "why": "Metronidazole inhibits CYP2C9 metabolism of S-warfarin, markedly elevating INR and bleeding risk.",
+    "what": "Monitor INR within 3 days and reduce warfarin dose if needed, or select alternative antibiotic."
+   },
+   {
+    "id": "DDI-WARF-CIPRO-01",
+    "a": "ING-WARFARIN",
+    "b": "ING-CIPROFLOXACIN",
+    "severity": "major",
+    "why": "Ciprofloxacin alters gut flora and inhibits hepatic metabolism, raising INR and hemorrhage risk.",
+    "what": "Monitor INR closely within 2-4 days or pick an alternative antibiotic."
+   },
+   {
+    "id": "DDI-WARF-AZITH-01",
+    "a": "ING-WARFARIN",
+    "b": "ING-AZITHROMYCIN",
+    "severity": "moderate",
+    "why": "Azithromycin may potentiate warfarin anticoagulation and raise INR.",
+    "what": "Check INR 3-5 days after starting azithromycin."
+   },
+   {
+    "id": "DDI-WARF-KETOP-01",
+    "a": "ING-WARFARIN",
+    "b": "ING-KETOPROFEN",
+    "severity": "contraindicated",
+    "why": "Ketoprofen + Warfarin dramatically raises severe GI bleeding risk.",
+    "what": "Avoid combination; use Paracetamol for pain."
+   },
+   {
+    "id": "DDI-CLOP-OMEP-01",
+    "a": "ING-CLOPIDOGREL",
+    "b": "ING-OMEPRAZOLE",
+    "severity": "major",
+    "why": "Omeprazole inhibits CYP2C19 conversion of Clopidogrel to its active metabolite, reducing antiplatelet efficacy.",
+    "what": "Replace Omeprazole with Pantoprazole (Controloc) which has minimal CYP2C19 inhibition."
+   },
+   {
+    "id": "DDI-CLOP-ESOMEP-01",
+    "a": "ING-CLOPIDOGREL",
+    "b": "ING-ESOMEPRAZOLE",
+    "severity": "major",
+    "why": "Esomeprazole inhibits CYP2C19, diminishing Clopidogrel antiplatelet protection.",
+    "what": "Switch to Pantoprazole (Controloc 40mg)."
+   },
+   {
+    "id": "DDI-CLOP-ASP-01",
+    "a": "ING-CLOPIDOGREL",
+    "b": "ING-ASPIRIN",
+    "severity": "moderate",
+    "why": "Dual antiplatelet therapy increases GI bleeding risk; indicated post-stent/ACS with gastroprotection.",
+    "what": "Add Pantoprazole 40mg daily if dual antiplatelet therapy is clinically required."
+   },
+   {
+    "id": "DDI-NSAID-NSAID-01",
+    "a": "ING-IBUPROFEN",
+    "b": "ING-DICLOFENAC",
+    "severity": "major",
+    "why": "Combining two systemic NSAIDs provides no extra analgesia while doubling GI ulceration and renal injury risk.",
+    "what": "Keep only one NSAID or switch one to Paracetamol."
+   },
+   {
+    "id": "DDI-NSAID-ASP-01",
+    "a": "ING-IBUPROFEN",
+    "b": "ING-ASPIRIN",
+    "severity": "moderate",
+    "why": "Ibuprofen can competitively block Aspirin cardioprotective binding and increase GI bleeding.",
+    "what": "Use Paracetamol instead of Ibuprofen, or space Ibuprofen at least 2 hours after Aspirin."
+   },
+   {
+    "id": "DDI-NSAID-ENOX-01",
+    "a": "ING-ENOXAPARIN",
+    "b": "ING-DICLOFENAC",
+    "severity": "major",
+    "why": "Enoxaparin (Clexane) + NSAID significantly elevates major bleeding risk.",
+    "what": "Avoid concurrent NSAIDs; use Paracetamol for pain."
+   },
+   {
+    "id": "DDI-RIVAR-ASP-01",
+    "a": "ING-RIVAROXABAN",
+    "b": "ING-ASPIRIN",
+    "severity": "major",
+    "why": "Rivaroxaban (Xarelto) + Aspirin increases risk of clinically relevant bleeding.",
+    "what": "Monitor closely and add PPI gastroprotection when indicated."
+   },
+   {
+    "id": "DDI-APIX-NSAID-01",
+    "a": "ING-APIXABAN",
+    "b": "ING-IBUPROFEN",
+    "severity": "major",
+    "why": "Apixaban (Eliquis) + Ibuprofen raises GI and systemic bleeding risk.",
+    "what": "Switch pain relief to Paracetamol."
+   },
+   {
+    "id": "DDI-AZITH-CIPRO-01",
+    "a": "ING-AZITHROMYCIN",
+    "b": "ING-CIPROFLOXACIN",
+    "severity": "major",
+    "why": "Both drugs can prolong the cardiac QT interval, increasing risk of Torsades de Pointes arrhythmia.",
+    "what": "Avoid combination unless strictly indicated; monitor ECG."
+   },
+   {
+    "id": "DDI-AZITH-LEVO-01",
+    "a": "ING-AZITHROMYCIN",
+    "b": "ING-LEVOFLOXACIN",
+    "severity": "major",
+    "why": "Additive QT prolongation risk with dual macrolide + fluoroquinolone therapy.",
+    "what": "Use monotherapy or choose a non-QT-prolonging agent."
+   },
+   {
+    "id": "DDI-FURO-NSAID-01",
+    "a": "ING-FUROSEMIDE",
+    "b": "ING-IBUPROFEN",
+    "severity": "moderate",
+    "why": "NSAIDs reduce renal prostaglandin synthesis, blunting Furosemide diuresis and risking acute kidney injury.",
+    "what": "Prefer Paracetamol; if NSAID required, monitor blood pressure and renal function."
+   },
+   {
+    "id": "DDI-FURO-DICLO-01",
+    "a": "ING-FUROSEMIDE",
+    "b": "ING-DICLOFENAC",
+    "severity": "moderate",
+    "why": "Diclofenac reduces diuretic efficacy of Furosemide and increases nephrotoxicity risk.",
+    "what": "Prefer Paracetamol and monitor renal function."
+   },
+   {
+    "id": "DDI-ACEI-NSAID-01",
+    "a": "ING-CAPTOPRIL",
+    "b": "ING-DICLOFENAC",
+    "severity": "moderate",
+    "why": "NSAIDs attenuate the antihypertensive effect of ACE inhibitors and increase nephrotoxicity risk.",
+    "what": "Monitor BP and renal function; prefer Paracetamol for pain."
+   },
+   {
+    "id": "DDI-RAMI-NSAID-01",
+    "a": "ING-RAMIPRIL",
+    "b": "ING-IBUPROFEN",
+    "severity": "moderate",
+    "why": "Ibuprofen reduces Ramipril antihypertensive response and may precipitate acute kidney injury.",
+    "what": "Prefer Paracetamol for routine analgesia."
+   },
+   {
+    "id": "DDI-LISIN-NSAID-01",
+    "a": "ING-LISINOPRIL",
+    "b": "ING-IBUPROFEN",
+    "severity": "moderate",
+    "why": "NSAIDs blunt ACE inhibitor BP control and increase renal risk.",
+    "what": "Switch to Paracetamol and monitor BP."
+   },
+   {
+    "id": "DDI-AMLO-SIMVA-01",
+    "a": "ING-AMLODIPINE",
+    "b": "ING-SIMVASTATIN",
+    "severity": "major",
+    "why": "Amlodipine increases Simvastatin levels, elevating myopathy and rhabdomyolysis risk.",
+    "what": "Cap Simvastatin at 20mg/day or switch to Atorvastatin / Rosuvastatin."
+   },
+   {
+    "id": "DDI-CLARITH-ATOR-01",
+    "a": "ING-CLARITHROMYCIN",
+    "b": "ING-ATORVASTATIN",
+    "severity": "major",
+    "why": "Clarithromycin strongly inhibits CYP3A4, sharply raising Atorvastatin toxicity and rhabdomyolysis risk.",
+    "what": "Hold statin temporarily during short clarithromycin course or switch to Azithromycin."
+   },
+   {
+    "id": "DDI-CLARITH-SIMVA-01",
+    "a": "ING-CLARITHROMYCIN",
+    "b": "ING-SIMVASTATIN",
+    "severity": "contraindicated",
+    "why": "Strong CYP3A4 inhibition causes severe Simvastatin accumulation and rhabdomyolysis.",
+    "what": "Suspend Simvastatin or choose a non-interacting antibiotic."
+   },
+   {
+    "id": "DDI-BISO-VERAP-01",
+    "a": "ING-BISOPROLOL",
+    "b": "ING-VERAPAMIL",
+    "severity": "major",
+    "why": "Combined beta-blocker + non-dihydropyridine CCB causes severe bradycardia or AV heart block.",
+    "what": "Avoid concurrent use unless under intensive cardiology monitoring."
+   },
+   {
+    "id": "DDI-ACEI-SPIRONO-01",
+    "a": "ING-RAMIPRIL",
+    "b": "ING-SPIRONOLACTONE",
+    "severity": "moderate",
+    "why": "Additive potassium retention risks severe hyperkalemia.",
+    "what": "Monitor serum potassium and creatinine regularly."
+   },
+   {
+    "id": "DDI-METRO-SIMVA-01",
+    "a": "ING-METRONIDAZOLE",
+    "b": "ING-FLUCONAZOLE",
+    "severity": "moderate",
+    "why": "Additive risk of QT interval prolongation.",
+    "what": "Monitor cardiac rhythm in high-risk patients."
+   },
+   {
+    "id": "DDI-GLIM-CIPRO-01",
+    "a": "ING-GLIMEPIRIDE",
+    "b": "ING-CIPROFLOXACIN",
+    "severity": "major",
+    "why": "Fluoroquinolones stimulate insulin release and can precipitate severe hypoglycemia with sulfonylureas.",
+    "what": "Monitor blood glucose frequently and educate patient on hypoglycemia signs."
+   },
+   {
+    "id": "DDI-SSRI-TRAM-01",
+    "a": "ING-ESCITALOPRAM",
+    "b": "ING-TRAMADOL",
+    "severity": "major",
+    "why": "Serotonin syndrome and lowered seizure threshold risk.",
+    "what": "Avoid combination; select non-serotonergic analgesia."
+   },
+   {
+    "id": "DDI-SILD-NITRO-01",
+    "a": "ING-SILDENAFIL",
+    "b": "ING-ISOSORBIDE",
+    "severity": "contraindicated",
+    "why": "Life-threatening synergistic hypotension from nitrates + PDE5 inhibitors.",
+    "what": "Strictly contraindicated within 24-48 hours."
+   },
+   {
+    "id": "DDI-LEVOTH-IRON-01",
+    "a": "ING-LEVOTHYROXINE",
+    "b": "ING-FERROUS",
+    "severity": "moderate",
+    "why": "Iron chelates levothyroxine in the gut and substantially decreases absorption.",
+    "what": "Separate administration by at least 4 hours."
+   },
+   {
+    "id": "DDI-CIPRO-CALCIUM-01",
+    "a": "ING-CIPROFLOXACIN",
+    "b": "ING-CALCIUM",
+    "severity": "moderate",
+    "why": "Calcium drastically reduces Ciprofloxacin absorption via chelation.",
+    "what": "Take Ciprofloxacin 2 hours before or 6 hours after calcium."
+   },
+   {
+    "id": "DDI-DEXA-NSAID-01",
+    "a": "ING-DEXAMETHASONE",
+    "b": "ING-DICLOFENAC",
+    "severity": "major",
+    "why": "Systemic corticosteroids + NSAIDs sharply increase peptic ulcer and GI bleeding risk.",
+    "what": "Add PPI gastroprotection or substitute NSAID with Paracetamol."
+   },
+   {
+    "id": "DDI-PRED-NSAID-01",
+    "a": "ING-PREDNISOLONE",
+    "b": "ING-IBUPROFEN",
+    "severity": "major",
+    "why": "Additive GI mucosal injury and ulceration risk.",
+    "what": "Prefer Paracetamol or co-prescribe PPI."
+   }
+  ],
+  "cross": [
+   {
+    "rule_id": "ALG-CROSS-PEN-CEPH",
+    "allergen_class": "CLS-PENICILLINS",
+    "target_class": "CLS-CEPHALOSPORINS",
+    "severity_if_severe": "contraindicated",
+    "severity_if_mild": "moderate",
+    "note_en": "Cross-reactivity risk between Penicillins and Cephalosporins. Avoid in severe/anaphylactic penicillin allergy.",
+    "note_ar": "احتمالية حساسية متقاطعة بين البنسلين والسيفالوسبورين. ممنوع لو حساسية البنسلين شديدة."
+   },
+   {
+    "rule_id": "ALG-CROSS-PEN-BETA",
+    "allergen_class": "CLS-PENICILLINS",
+    "target_class": "CLS-BETA-LACTAMS",
+    "severity_if_severe": "contraindicated",
+    "severity_if_mild": "major",
+    "note_en": "Drug belongs to Beta-Lactam family; high risk of reaction in Penicillin-allergic patients.",
+    "note_ar": "هذا الدواء ينتمي لعائلة بيتا لاكتام وقد يسبب رد فعل تحسسي لدى مرضى حساسية البنسلين."
+   },
+   {
+    "rule_id": "ALG-CROSS-ASP-NSAID",
+    "allergen_class": "CLS-ANTIPLATELETS",
+    "target_class": "CLS-NSAIDS",
+    "severity_if_severe": "contraindicated",
+    "severity_if_mild": "major",
+    "note_en": "Patients with Aspirin allergy often cross-react with other NSAIDs (Ibuprofen, Diclofenac).",
+    "note_ar": "مرضى حساسية الأسبرين قد يتحسسون من المسكنات الأخرى (بروفين، كتافلام، فولتارين)."
+   },
+   {
+    "rule_id": "ALG-CROSS-NSAID-ASP",
+    "allergen_class": "CLS-NSAIDS",
+    "target_class": "CLS-ANTIPLATELETS",
+    "severity_if_severe": "major",
+    "severity_if_mild": "moderate",
+    "note_en": "NSAID hypersensitivity may cross-react with Aspirin (antiplatelet dose).",
+    "note_ar": "حساسية المسكنات (NSAIDs) قد تتقاطع مع الأسبرين بجرعة السيولة."
+   },
+   {
+    "rule_id": "ALG-CROSS-SULFA-LOOP",
+    "allergen_class": "CLS-SULFONAMIDES",
+    "target_class": "CLS-LOOP-DIURETICS",
+    "severity_if_severe": "moderate",
+    "severity_if_mild": "minor",
+    "note_en": "Weak structural similarity between sulfonamide antibiotics and loop diuretics (furosemide). Monitor closely.",
+    "note_ar": "تشابه كيميائي ضعيف بين مضادات السلفا وبعض مدرات البول (لازكس) — راقب المريض."
+   },
+   {
+    "rule_id": "ALG-CROSS-SULFA-SU",
+    "allergen_class": "CLS-SULFONAMIDES",
+    "target_class": "CLS-SULFONYLUREAS",
+    "severity_if_severe": "moderate",
+    "severity_if_mild": "minor",
+    "note_en": "Non-arylamine sulfonylureas carry low cross-reactivity risk with sulfonamide antibiotics; monitor on first dose.",
+    "note_ar": "خطر حساسية متقاطعة منخفض بين السلفا وأدوية السكر (سلفونيل يوريا) — يتابع عند أول جرعة."
+   }
+  ],
+  "triage": [
+   {
+    "id": "triage-cardiac",
+    "en": "Cardiology",
+    "ar": "أمراض القلب والأوعية الدموية",
+    "symptoms": [
+     "خفقان",
+     "رفرفة في القلب",
+     "ضغط عالي",
+     "وجع في الصدر مع المجهود"
+    ],
+    "flags": [
+     "crushing chest pain radiating to arm or jaw",
+     "cold sweat with chest pain",
+     "syncope"
+    ]
+   },
+   {
+    "id": "triage-pulmonology",
+    "en": "Pulmonology (Chest)",
+    "ar": "الأمراض الصدرية والجهاز التنفسي",
+    "symptoms": [
+     "كحة مستمرة",
+     "بلغم",
+     "نهجان",
+     "تزييق في الصدر"
+    ],
+    "flags": [
+     "cannot breathe",
+     "blue lips",
+     "coughing up blood"
+    ]
+   },
+   {
+    "id": "triage-gastro",
+    "en": "Gastroenterology",
+    "ar": "الجهاز الهضمي والكبد",
+    "symptoms": [
+     "وجع في البطن",
+     "حموضة",
+     "حرقان في المعدة",
+     "انتفاخ"
+    ],
+    "flags": [
+     "vomiting blood",
+     "black tarry stools",
+     "rigid severe abdomen"
+    ]
+   },
+   {
+    "id": "triage-neurology",
+    "en": "Neurology",
+    "ar": "المخ والأعصاب",
+    "symptoms": [
+     "صداع متكرر",
+     "صداع نصفي",
+     "دوخة",
+     "تنميل"
+    ],
+    "flags": [
+     "facial droop",
+     "slurred speech",
+     "sudden one-sided weakness",
+     "worst headache of life"
+    ]
+   },
+   {
+    "id": "triage-ent",
+    "en": "ENT (Ear, Nose & Throat)",
+    "ar": "أنف وأذن وحنجرة",
+    "symptoms": [
+     "احتقان في الزور",
+     "لوز",
+     "رشح",
+     "جيوب أنفية"
+    ],
+    "flags": [
+     "throat swelling with breathing difficulty",
+     "uncontrolled epistaxis"
+    ]
+   },
+   {
+    "id": "triage-dermatology",
+    "en": "Dermatology",
+    "ar": "الأمراض الجلدية",
+    "symptoms": [
+     "طفح جلدي",
+     "هرش",
+     "حساسية جلد",
+     "إكزيما"
+    ],
+    "flags": [
+     "rapidly spreading hives with lip swelling or dyspnea"
+    ]
+   },
+   {
+    "id": "triage-orthopedics",
+    "en": "Orthopedics",
+    "ar": "العظام والمفاصل",
+    "symptoms": [
+     "وجع في الضهر",
+     "ألم في الركبة",
+     "التواء",
+     "وجع في المفاصل"
+    ],
+    "flags": [
+     "deformity after trauma",
+     "cauda equina symptoms"
+    ]
+   },
+   {
+    "id": "triage-urology",
+    "en": "Urology",
+    "ar": "المسالك البولية",
+    "symptoms": [
+     "حرقان في البول",
+     "وجع في الجنب",
+     "حصوة",
+     "تقطع في البول"
+    ],
+    "flags": [
+     "urinary retention",
+     "flank pain with high fever",
+     "gross hematuria"
+    ]
+   },
+   {
+    "id": "triage-endocrinology",
+    "en": "Endocrinology",
+    "ar": "الغدد الصماء والسكر",
+    "symptoms": [
+     "سكر عالي",
+     "هبوط سكر",
+     "غدة درقية",
+     "عطش شديد"
+    ],
+    "flags": [
+     "altered mental status with hypoglycemia",
+     "DKA signs"
+    ]
+   },
+   {
+    "id": "triage-ophthalmology",
+    "en": "Ophthalmology",
+    "ar": "طب وجراحة العيون",
+    "symptoms": [
+     "احمرار في العين",
+     "حرقان في العين",
+     "إفرازات",
+     "دموع كتير"
+    ],
+    "flags": [
+     "sudden vision loss",
+     "severe eye pain with halos/vomiting"
+    ]
+   },
+   {
+    "id": "triage-pediatrics",
+    "en": "Pediatrics",
+    "ar": "طب الأطفال",
+    "symptoms": [
+     "سخونية طفل",
+     "تطعيم",
+     "مغص رضيع",
+     "كحة عند الطفل"
+    ],
+    "flags": [
+     "infant under 3 months with fever >=38C",
+     "lethargic baby not feeding",
+     "febrile seizure"
+    ]
+   },
+   {
+    "id": "triage-obgyn",
+    "en": "Obstetrics & Gynecology",
+    "ar": "النساء والتوليد",
+    "symptoms": [
+     "حمل",
+     "تأخر الدورة",
+     "مغص دورة",
+     "إفرازات نسائية"
+    ],
+    "flags": [
+     "vaginal bleeding in pregnancy",
+     "severe pelvic pain in pregnancy"
+    ]
+   },
+   {
+    "id": "triage-dentistry",
+    "en": "Dentistry",
+    "ar": "طب الأسنان",
+    "symptoms": [
+     "وجع ضرس",
+     "ألم سنان",
+     "تورم لثة",
+     "خراج في الضرس"
+    ],
+    "flags": [
+     "facial/neck cellulitis with difficulty swallowing"
+    ]
+   },
+   {
+    "id": "triage-psychiatry",
+    "en": "Psychiatry & Mental Health",
+    "ar": "الطب النفسي",
+    "symptoms": [
+     "قلق",
+     "توتر",
+     "أرق",
+     "قلة نوم"
+    ],
+    "flags": [
+     "suicidal ideation",
+     "self-harm thoughts"
+    ]
+   },
+   {
+    "id": "triage-general",
+    "en": "General Practice / Internal Medicine",
+    "ar": "طب عام / باطنة",
+    "symptoms": [
+     "سخونية",
+     "تكسير في الجسم",
+     "برد",
+     "إنفلونزا"
+    ],
+    "flags": [
+     "persistent high fever >39.5C",
+     "neck stiffness",
+     "confusion"
+    ]
+   }
+  ]
+ },
+ "tests": {
+  "backend": [
+   {
+    "file": "auth-register.test.ts",
+    "tests": 3
+   },
+   {
+    "file": "cors.test.ts",
+    "tests": 4
+   },
+   {
+    "file": "health.test.ts",
+    "tests": 5
+   },
+   {
+    "file": "access-control.test.ts",
+    "tests": 23
+   },
+   {
+    "file": "ai-consent.test.ts",
+    "tests": 2
+   },
+   {
+    "file": "ai-rag-engine.test.ts",
+    "tests": 8
+   },
+   {
+    "file": "ai-safety.test.ts",
+    "tests": 16
+   },
+   {
+    "file": "appointments.test.ts",
+    "tests": 14
+   },
+   {
+    "file": "auth-and-rbac.test.ts",
+    "tests": 7
+   },
+   {
+    "file": "backup.test.ts",
+    "tests": 12
+   },
+   {
+    "file": "crypto-readiness.test.ts",
+    "tests": 3
+   },
+   {
+    "file": "crypto-security.test.ts",
+    "tests": 6
+   },
+   {
+    "file": "egypt-drugs-seed.test.ts",
+    "tests": 4
+   },
+   {
+    "file": "emergency-identify.test.ts",
+    "tests": 8
+   },
+   {
+    "file": "face-engine.test.ts",
+    "tests": 9
+   },
+   {
+    "file": "firestore-error-mapping.test.ts",
+    "tests": 2
+   },
+   {
+    "file": "idempotency-and-errors.test.ts",
+    "tests": 3
+   },
+   {
+    "file": "key-pool.test.ts",
+    "tests": 6
+   },
+   {
+    "file": "key-rotation.test.ts",
+    "tests": 3
+   },
+   {
+    "file": "medications.test.ts",
+    "tests": 16
+   },
+   {
+    "file": "notifications.test.ts",
+    "tests": 9
+   },
+   {
+    "file": "notifier.test.ts",
+    "tests": 11
+   },
+   {
+    "file": "openapi-coverage.test.ts",
+    "tests": 1
+   },
+   {
+    "file": "page-window.test.ts",
+    "tests": 6
+   },
+   {
+    "file": "passkeys.test.ts",
+    "tests": 4
+   },
+   {
+    "file": "patient-summary.test.ts",
+    "tests": 1
+   },
+   {
+    "file": "pharmacy-security.test.ts",
+    "tests": 13
+   },
+   {
+    "file": "pii-email.test.ts",
+    "tests": 2
+   },
+   {
+    "file": "record-allergy.test.ts",
+    "tests": 3
+   },
+   {
+    "file": "red-flags.test.ts",
+    "tests": 6
+   },
+   {
+    "file": "register.test.ts",
+    "tests": 6
+   },
+   {
+    "file": "revoke-access.test.ts",
+    "tests": 3
+   },
+   {
+    "file": "security-hardening-150.test.ts",
+    "tests": 8
+   },
+   {
+    "file": "seed-guard.test.ts",
+    "tests": 7
+   },
+   {
+    "file": "stage4-emergency-assistant.test.ts",
+    "tests": 4
+   },
+   {
+    "file": "stage4-prescriptions-pharmacy.test.ts",
+    "tests": 3
+   },
+   {
+    "file": "token-optimization.test.ts",
+    "tests": 5
+   },
+   {
+    "file": "two-person-rule.test.ts",
+    "tests": 2
+   },
+   {
+    "file": "unreadable-records.test.ts",
+    "tests": 1
+   },
+   {
+    "file": "vision.test.ts",
+    "tests": 14
+   }
+  ],
+  "web": [
+   {
+    "file": "ai-consent.test.tsx",
+    "tests": 1
+   },
+   {
+    "file": "assistant-fallbacks.test.tsx",
+    "tests": 7
+   },
+   {
+    "file": "clinic-and-medicines.test.tsx",
+    "tests": 4
+   },
+   {
+    "file": "contact-order.test.ts",
+    "tests": 4
+   },
+   {
+    "file": "env.test.ts",
+    "tests": 2
+   },
+   {
+    "file": "i18n.test.ts",
+    "tests": 1
+   },
+   {
+    "file": "idle-lock.test.tsx",
+    "tests": 5
+   },
+   {
+    "file": "notifications-and-system.test.tsx",
+    "tests": 6
+   },
+   {
+    "file": "otp-input.test.tsx",
+    "tests": 4
+   },
+   {
+    "file": "rtl-and-contrast.test.ts",
+    "tests": 3
+   },
+   {
+    "file": "rx-check-failure.test.tsx",
+    "tests": 2
+   },
+   {
+    "file": "rx-store.test.tsx",
+    "tests": 4
+   },
+   {
+    "file": "safety-and-rx.test.tsx",
+    "tests": 4
+   },
+   {
+    "file": "scanner-consent.test.tsx",
+    "tests": 2
+   },
+   {
+    "file": "security-hardening-150.test.ts",
+    "tests": 3
+   },
+   {
+    "file": "service-worker.test.ts",
+    "tests": 6
+   },
+   {
+    "file": "session-route.test.ts",
+    "tests": 5
+   },
+   {
+    "file": "signature-widgets.test.tsx",
+    "tests": 5
+   },
+   {
+    "file": "verify-id-token.test.ts",
+    "tests": 5
+   },
+   {
+    "file": "vision.test.tsx",
+    "tests": 5
+   }
+  ],
+  "e2e": [
+   {
+    "file": "auth-flow.spec.ts",
+    "tests": 6
+   },
+   {
+    "file": "care-journey.spec.ts",
+    "tests": 1
+   },
+   {
+    "file": "clinic-and-medicines.spec.ts",
+    "tests": 1
+   },
+   {
+    "file": "notifications-and-system.spec.ts",
+    "tests": 3
+   },
+   {
+    "file": "patient-journey.spec.ts",
+    "tests": 5
+   },
+   {
+    "file": "patient-site.spec.ts",
+    "tests": 8
+   },
+   {
+    "file": "portals-audit.spec.ts",
+    "tests": 4
+   },
+   {
+    "file": "roles.spec.ts",
+    "tests": 6
+   },
+   {
+    "file": "security-and-er.spec.ts",
+    "tests": 3
+   },
+   {
+    "file": "status-pages.spec.ts",
+    "tests": 5
+   }
+  ],
+  "mobile": [
+   {
+    "file": "add_allergy_test.dart",
+    "tests": 2
+   },
+   {
+    "file": "api_base_url_test.dart",
+    "tests": 2
+   },
+   {
+    "file": "appointments_medicines_test.dart",
+    "tests": 7
+   },
+   {
+    "file": "assistant_fallbacks_test.dart",
+    "tests": 8
+   },
+   {
+    "file": "auth_flow_test.dart",
+    "tests": 12
+   },
+   {
+    "file": "contacts_phone_test.dart",
+    "tests": 2
+   },
+   {
+    "file": "device_key_test.dart",
+    "tests": 4
+   },
+   {
+    "file": "emergency_contacts_test.dart",
+    "tests": 4
+   },
+   {
+    "file": "errors_and_status_test.dart",
+    "tests": 8
+   },
+   {
+    "file": "notifications_test.dart",
+    "tests": 4
+   },
+   {
+    "file": "offline_card_test.dart",
+    "tests": 6
+   },
+   {
+    "file": "onboarding_legal_test.dart",
+    "tests": 5
+   },
+   {
+    "file": "register_step2_test.dart",
+    "tests": 1
+   },
+   {
+    "file": "security_and_widgets_test.dart",
+    "tests": 2
+   },
+   {
+    "file": "security_hardening_150_test.dart",
+    "tests": 4
+   },
+   {
+    "file": "signature_widgets_test.dart",
+    "tests": 8
+   },
+   {
+    "file": "smart_vision_test.dart",
+    "tests": 5
+   },
+   {
+    "file": "widget_test.dart",
+    "tests": 2
+   }
+  ]
+ },
+ "size": {
+  "contracts": {
+   "files": 26,
+   "lines": 5076
+  },
+  "backend": {
+   "files": 103,
+   "lines": 20271
+  },
+  "web": {
+   "files": 166,
+   "lines": 18692
+  },
+  "mobile": {
+   "files": 77,
+   "lines": 21591
+  },
+  "tests": {
+   "files": 93,
+   "lines": 10203
+  }
+ },
+ "versions": {
+  "backend": {
+   "@google/genai": "^3.6.1",
+   "@simplewebauthn/server": "^14.2.1",
+   "@smarthealth/contracts": "1.0.0",
+   "argon2": "^0.44.0",
+   "canonicalize": "^2.0.0",
+   "express": "^5.1.0",
+   "express-rate-limit": "^8.7.6",
+   "firebase-admin": "^14.7.0",
+   "helmet": "^8.1.0",
+   "ioredis": "^5.8.2",
+   "jose": "^6.1.3",
+   "libphonenumber-js": "^1.12.26",
+   "multer": "^2.0.2",
+   "onnxruntime-node": "^1.31.1",
+   "opossum": "^9.0.0",
+   "pino": "^10.1.0",
+   "pino-http": "^11.0.0",
+   "rate-limiter-flexible": "^8.2.0",
+   "sharp": "^0.35.6",
+   "undici": "^7.16.0",
+   "yaml": "^2.8.1",
+   "zod": "^4.6.6",
+   "@eslint/js": "^9.39.2",
+   "@types/cors": "^2.8.19",
+   "@types/express": "^5.0.5",
+   "@types/multer": "^2.0.0",
+   "@types/node": "^24.10.0",
+   "@types/opossum": "^8.1.9",
+   "@types/supertest": "^6.0.3",
+   "cors": "^2.8.5",
+   "eslint": "^10.17.0",
+   "supertest": "^7.1.4",
+   "tsx": "^4.21.0",
+   "typescript": "^5.9.3",
+   "typescript-eslint": "^8.50.0",
+   "vitest": "^5.1.2"
+  },
+  "web": {
+   "@hookform/resolvers": "^5.2.2",
+   "@simplewebauthn/browser": "^14.2.0",
+   "@smarthealth/contracts": "1.0.0",
+   "@tanstack/react-query": "^5.90.10",
+   "@tanstack/react-table": "^8.21.3",
+   "class-variance-authority": "^0.7.1",
+   "clsx": "^2.1.1",
+   "firebase": "^13.5.1",
+   "framer-motion": "^12.23.24",
+   "jose": "^6.3.1",
+   "lucide-react": "^1.94.0",
+   "motion": "^12.23.24",
+   "next": "^16.0.4",
+   "next-intl": "^4.5.5",
+   "openapi-fetch": "^0.15.0",
+   "qrcode": "^1.5.4",
+   "react": "^19.2.0",
+   "react-dom": "^19.2.0",
+   "react-hook-form": "^7.66.1",
+   "tailwind-merge": "^3.4.0",
+   "zod": "^4.6.6",
+   "zustand": "^5.0.8",
+   "@eslint/js": "^9.39.2",
+   "@playwright/test": "^1.65.1",
+   "@tailwindcss/postcss": "^4.1.17",
+   "@testing-library/jest-dom": "^6.9.1",
+   "@testing-library/react": "^16.3.0",
+   "@types/node": "^24.10.0",
+   "@types/qrcode": "^1.5.6",
+   "@types/react": "^19.2.6",
+   "@types/react-dom": "^19.2.3",
+   "@vitejs/plugin-react": "^5.1.1",
+   "eslint": "^10.17.0",
+   "jsdom": "^31.3.0",
+   "tailwindcss": "^4.1.17",
+   "typescript": "^5.9.3",
+   "typescript-eslint": "^8.50.0",
+   "vitest": "^5.1.2"
+  },
+  "pubspec": {
+   "flutter": {
+    "sdk": "flutter"
+   },
+   "flutter_localizations": {
+    "sdk": "flutter"
+   },
+   "cupertino_icons": "^2.0.0",
+   "material_ui": "^1.11.1",
+   "flutter_riverpod": "^2.6.1",
+   "go_router": "^15.1.2",
+   "dio": "^5.8.0+1",
+   "firebase_core": "^5.2.0",
+   "firebase_auth": "^7.1.0",
+   "local_auth": "^2.3.0",
+   "flutter_secure_storage": "^9.2.4",
+   "hive_ce": "^2.10.1",
+   "hive_ce_flutter": "^2.2.0",
+   "camera": "^0.11.1",
+   "mobile_scanner": "^7.5.1",
+   "qr_flutter": "^4.1.0",
+   "cryptography": "^2.7.0",
+   "connectivity_plus": "^6.1.3",
+   "url_launcher": "^6.3.1",
+   "flutter_image_compress": "^2.4.0",
+   "image_picker": "^1.2.1",
+   "intl": "any",
+   "wakelock_plus": "^1.2.11",
+   "screen_brightness": "^2.1.2",
+   "pointycastle": "^4.0.0",
+   "google_fonts": "^9.0.0",
+   "firebase_messaging": "17.1.0"
+  }
+ },
+ "tokens": {
+  "$generatedBy": "scripts/stitch-sync.mjs — do not edit by hand; change the Stitch design and run npm run stitch:sync",
+  "source": "https://stitch.google.com/projects/1437344202955287653",
+  "fonts": {
+   "display": "Cairo",
+   "body": "IBM Plex Sans Arabic",
+   "mono": "Inter"
+  },
+  "colors": {
+   "electric-blue": "#2563EB",
+   "on-electric-blue": "#FFFFFF",
+   "bio-cyan": "#06B6D4",
+   "on-bio-cyan": "#001F26",
+   "emerald-verified": "#10B981",
+   "on-emerald-verified": "#002113",
+   "amber-moderate": "#F59E0B",
+   "on-amber-moderate": "#2A1700",
+   "critical-red": "#EF4444",
+   "on-critical-red": "#000000",
+   "emergency-canvas": "#000000",
+   "emergency-accent": "#FF1E42",
+   "on-emergency-accent": "#000000",
+   "emergency-text": "#FFFFFF",
+   "primary-container": "#002A78",
+   "on-primary-container": "#DBE1FF",
+   "secondary-container": "#003640",
+   "on-secondary-container": "#ACEDFF",
+   "verified-container": "#003824",
+   "on-verified-container": "#6FFBBE",
+   "warning-container": "#472A00",
+   "on-warning-container": "#FFDDB8",
+   "critical-container": "#68000A",
+   "on-critical-container": "#FFDAD7",
+   "light": {
+    "primary": "#2563EB",
+    "on-primary": "#FFFFFF",
+    "secondary": "#00687A",
+    "on-secondary": "#FFFFFF",
+    "tertiary": "#006C49",
+    "on-tertiary": "#FFFFFF",
+    "error": "#B91A24",
+    "on-error": "#FFFFFF",
+    "surface": "#F8FAFC",
+    "surface-container-low": "#FFFFFF",
+    "surface-container": "#F1F5F9",
+    "surface-container-high": "#E2E8F0",
+    "on-surface": "#0F172A",
+    "on-surface-variant": "#475569",
+    "outline": "#CBD5E1",
+    "outline-variant": "#E2E8F0"
+   },
+   "dark": {
+    "primary": "#2563EB",
+    "on-primary": "#FFFFFF",
+    "secondary": "#06B6D4",
+    "on-secondary": "#001F26",
+    "tertiary": "#10B981",
+    "on-tertiary": "#002113",
+    "error": "#B91A24",
+    "on-error": "#FFFFFF",
+    "surface": "#0B1120",
+    "surface-container-low": "#111827",
+    "surface-container": "#1E293B",
+    "surface-container-high": "#2C303D",
+    "on-surface": "#F8FAFC",
+    "on-surface-variant": "#94A3B8",
+    "outline": "#334155",
+    "outline-variant": "#1E293B"
+   }
+  },
+  "typography": {
+   "display-lg": {
+    "fontFamily": "Cairo",
+    "fontSize": "40px",
+    "fontWeight": "700",
+    "lineHeight": "52px",
+    "letterSpacing": "0px"
+   },
+   "display-lg-mobile": {
+    "fontFamily": "Cairo",
+    "fontSize": "28px",
+    "fontWeight": "700",
+    "lineHeight": "38px",
+    "letterSpacing": "0px"
+   },
+   "headline-lg": {
+    "fontFamily": "Cairo",
+    "fontSize": "32px",
+    "fontWeight": "700",
+    "lineHeight": "42px",
+    "letterSpacing": "0px"
+   },
+   "headline-md": {
+    "fontFamily": "Cairo",
+    "fontSize": "24px",
+    "fontWeight": "700",
+    "lineHeight": "34px",
+    "letterSpacing": "0px"
+   },
+   "headline-sm": {
+    "fontFamily": "Cairo",
+    "fontSize": "20px",
+    "fontWeight": "600",
+    "lineHeight": "28px",
+    "letterSpacing": "0px"
+   },
+   "title-lg": {
+    "fontFamily": "Cairo",
+    "fontSize": "18px",
+    "fontWeight": "600",
+    "lineHeight": "26px",
+    "letterSpacing": "0px"
+   },
+   "title-md": {
+    "fontFamily": "IBM Plex Sans Arabic",
+    "fontSize": "16px",
+    "fontWeight": "600",
+    "lineHeight": "24px",
+    "letterSpacing": "0px"
+   },
+   "body-lg": {
+    "fontFamily": "IBM Plex Sans Arabic",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "26px",
+    "letterSpacing": "0px"
+   },
+   "body-md": {
+    "fontFamily": "IBM Plex Sans Arabic",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "lineHeight": "22px",
+    "letterSpacing": "0px"
+   },
+   "body-sm": {
+    "fontFamily": "IBM Plex Sans Arabic",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "18px",
+    "letterSpacing": "0px"
+   },
+   "label-lg": {
+    "fontFamily": "IBM Plex Sans Arabic",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "lineHeight": "20px",
+    "letterSpacing": "0px"
+   },
+   "label-md": {
+    "fontFamily": "IBM Plex Sans Arabic",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "lineHeight": "16px",
+    "letterSpacing": "0px"
+   },
+   "label-sm": {
+    "fontFamily": "IBM Plex Sans Arabic",
+    "fontSize": "11px",
+    "fontWeight": "600",
+    "lineHeight": "16px",
+    "letterSpacing": "0px"
+   },
+   "mono-lg": {
+    "fontFamily": "Inter",
+    "fontSize": "24px",
+    "fontWeight": "700",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.25px"
+   },
+   "mono-md": {
+    "fontFamily": "Inter",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "lineHeight": "20px",
+    "letterSpacing": "0px"
+   },
+   "mono-sm": {
+    "fontFamily": "Inter",
+    "fontSize": "12px",
+    "fontWeight": "500",
+    "lineHeight": "16px",
+    "letterSpacing": "0px"
+   }
+  },
+  "spacing": {
+   "xs": "4px",
+   "sm": "8px",
+   "md": "12px",
+   "lg": "16px",
+   "xl": "24px",
+   "2xl": "32px",
+   "section": "48px",
+   "page-mobile": "16px",
+   "page-desktop": "24px"
+  },
+  "rounded": {
+   "sm": "8px",
+   "DEFAULT": "12px",
+   "md": "16px",
+   "lg": "20px",
+   "xl": "24px",
+   "full": "9999px"
+  },
+  "motion": {
+   "state-change": {
+    "duration": "120ms",
+    "delay": "0ms",
+    "timingFunction": "ease-out"
+   },
+   "surface-enter": {
+    "duration": "280ms",
+    "delay": "0ms",
+    "timingFunction": "cubic-bezier(0.2, 0, 0, 1)"
+   },
+   "surface-exit": {
+    "duration": "180ms",
+    "delay": "0ms",
+    "timingFunction": "cubic-bezier(0.3, 0, 1, 1)"
+   },
+   "orb-pulse": {
+    "duration": "2400ms",
+    "delay": "0ms",
+    "timingFunction": "ease-in-out"
+   }
+  },
+  "modes": {
+   "light": {
+    "background": "#F3F4F6",
+    "foreground": "#111827",
+    "card": "#FFFFFF",
+    "card-foreground": "#111827",
+    "popover": "#FFFFFF",
+    "popover-foreground": "#111827",
+    "muted": "#F3F4F6",
+    "muted-foreground": "#4B5563",
+    "border": "#E5E7EB",
+    "input": "#7B8494",
+    "ring": "#2563EB",
+    "primary": "#2563EB",
+    "primary-foreground": "#FFFFFF",
+    "secondary": "#E5E7EB",
+    "secondary-foreground": "#111827",
+    "accent": "#F0FDFA",
+    "accent-foreground": "#0F766E",
+    "destructive": "#DC2626",
+    "destructive-foreground": "#FFFFFF",
+    "warning": "#B45309",
+    "warning-surface": "#FFFBEB",
+    "success": "#15803D",
+    "success-surface": "#F0FDF4",
+    "danger-surface": "#FEF2F2",
+    "info": "#0369A1",
+    "ai": "#6D28D9",
+    "caution": "#A16207",
+    "raised": "#FFFFFF",
+    "sunk": "#F9FAFB",
+    "primary-subtle": "#EFF6FF",
+    "on-primary-subtle": "#1D4ED8",
+    "info-surface": "#F0F9FF",
+    "ai-surface": "#F5F3FF"
+   },
+   "dark": {
+    "background": "#0B1220",
+    "foreground": "#F9FAFB",
+    "card": "#111827",
+    "card-foreground": "#F9FAFB",
+    "popover": "#1A2333",
+    "popover-foreground": "#F9FAFB",
+    "muted": "#1F2937",
+    "muted-foreground": "#9CA3AF",
+    "border": "#243044",
+    "input": "#6B7280",
+    "ring": "#93C5FD",
+    "primary": "#60A5FA",
+    "primary-foreground": "#0B1220",
+    "secondary": "#1F2937",
+    "secondary-foreground": "#F9FAFB",
+    "accent": "#042F2E",
+    "accent-foreground": "#2DD4BF",
+    "destructive": "#F87171",
+    "destructive-foreground": "#0B1220",
+    "warning": "#FBBF24",
+    "warning-surface": "#451A03",
+    "success": "#4ADE80",
+    "success-surface": "#052E16",
+    "danger-surface": "#450A0A",
+    "info": "#38BDF8",
+    "ai": "#A78BFA",
+    "caution": "#FACC15",
+    "raised": "#1A2333",
+    "sunk": "#0F172A",
+    "primary-subtle": "#172554",
+    "on-primary-subtle": "#BFDBFE",
+    "info-surface": "#082F49",
+    "ai-surface": "#2E1065"
+   },
+   "emergency": {
+    "background": "#000000",
+    "foreground": "#FFFFFF",
+    "card": "#1C1C1E",
+    "card-foreground": "#FFFFFF",
+    "popover": "#1C1C1E",
+    "popover-foreground": "#FFFFFF",
+    "muted": "#1C1C1E",
+    "muted-foreground": "#FFFFFF",
+    "border": "#3A3A3C",
+    "input": "#FFFFFF",
+    "ring": "#FFD60A",
+    "primary": "#FFFFFF",
+    "primary-foreground": "#000000",
+    "secondary": "#2C2C2E",
+    "secondary-foreground": "#FFFFFF",
+    "accent": "#1C1C1E",
+    "accent-foreground": "#FFD60A",
+    "destructive": "#FF3B30",
+    "destructive-foreground": "#000000",
+    "warning": "#FFD60A",
+    "warning-surface": "#332B00",
+    "success": "#30D158",
+    "success-surface": "#032B0E",
+    "danger-surface": "#7F1D1D",
+    "info": "#0A84FF",
+    "ai": "#FFFFFF",
+    "caution": "#FFD60A",
+    "raised": "#1C1C1E",
+    "sunk": "#000000",
+    "primary-subtle": "#1C1C1E",
+    "on-primary-subtle": "#FFFFFF",
+    "info-surface": "#1C1C1E",
+    "ai-surface": "#1C1C1E"
+   },
+   "sunlight": {
+    "background": "#FFFFFF",
+    "foreground": "#000000",
+    "card": "#FFFFFF",
+    "card-foreground": "#000000",
+    "popover": "#FFFFFF",
+    "popover-foreground": "#000000",
+    "muted": "#F3F4F6",
+    "muted-foreground": "#1F2937",
+    "border": "#000000",
+    "input": "#000000",
+    "ring": "#0040C1",
+    "primary": "#0040C1",
+    "primary-foreground": "#FFFFFF",
+    "secondary": "#E5E7EB",
+    "secondary-foreground": "#000000",
+    "accent": "#FFFFFF",
+    "accent-foreground": "#000000",
+    "destructive": "#B00020",
+    "destructive-foreground": "#FFFFFF",
+    "warning": "#8A4500",
+    "warning-surface": "#FEF3C7",
+    "success": "#005A2B",
+    "success-surface": "#DCFCE7",
+    "danger-surface": "#FEE2E2",
+    "info": "#0040C1",
+    "ai": "#5B21B6",
+    "caution": "#000000",
+    "raised": "#FFFFFF",
+    "sunk": "#F3F4F6",
+    "primary-subtle": "#E6EEFF",
+    "on-primary-subtle": "#0040C1",
+    "info-surface": "#FFFFFF",
+    "ai-surface": "#FFFFFF"
+   }
+  }
+ }
+}

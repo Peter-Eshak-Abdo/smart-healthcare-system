@@ -60,6 +60,9 @@ describe('emergency identification by National ID', () => {
     expect(profile.body.blood_type).toEqual({ value: 'B-', verified: true });
     expect(profile.body.allergies).toEqual([{ name: 'Penicillins', severity: 'anaphylaxis', verified: true }]);
 
+    const arabic = await w.call('get', `/emergency/sessions/${id}/profile`, paramedic, undefined, { 'accept-language': 'ar' });
+    expect(arabic.body.allergies[0].name).toBe('البنسلين ومشتقاته');
+
     const intruder = await w.call('get', `/emergency/sessions/${id}/profile`, w.user('paramedic'));
     expect(intruder.status).toBe(404);
 

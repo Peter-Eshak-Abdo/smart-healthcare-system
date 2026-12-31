@@ -62,7 +62,12 @@ describe('#22 push notifications (FCM)', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]!.tokens).toEqual(['tok-live-aaaaaaaaaaaa']);
     expect(sent[0]!.msg.title).toBe(renderCopy('emergency_break_glass', 'ar').title);
-    expect(sent[0]!.msg.data).toEqual({ template: 'emergency_break_glass' });
+    expect(sent[0]!.msg.data).toEqual({
+      template: 'emergency_break_glass',
+      notification_id: 'n1',
+      route_web: '/patient/access',
+      route_mobile: '/p/profile',
+    });
     expect(JSON.stringify(sent[0]!.msg)).not.toMatch(/mona|penicillin|rx-/i);
   });
 

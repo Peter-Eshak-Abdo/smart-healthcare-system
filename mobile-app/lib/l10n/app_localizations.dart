@@ -518,6 +518,48 @@ abstract class AppLocalizations {
   /// **'ماسح QR المباشر مش متاح على النظام ده. اكتب كود الروشتة SH1. يدوي تحت.'**
   String get platformScannerUnavailable;
 
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟'**
+  String get authForgotPassword;
+
+  /// No description provided for @authResetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع كلمة السر'**
+  String get authResetTitle;
+
+  /// No description provided for @authResetBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب بريدك الإلكتروني وهنبعتلك لينك تعمل بيه كلمة سر جديدة.'**
+  String get authResetBody;
+
+  /// No description provided for @authResetSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت اللينك'**
+  String get authResetSend;
+
+  /// No description provided for @authResetSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو البريد ده مسجّل عندنا، هيوصلك لينك خلال دقايق. بص كمان في الرسائل غير المرغوبة (Spam).'**
+  String get authResetSent;
+
+  /// No description provided for @authResetAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت تاني'**
+  String get authResetAgain;
+
+  /// No description provided for @authBackToLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة لتسجيل الدخول'**
+  String get authBackToLogin;
+
   /// No description provided for @authNoAccount.
   ///
   /// In ar, this message translates to:
@@ -2677,6 +2719,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بيحصل إيه؟ (اختياري)'**
   String get allergyReaction;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش إشعارات لسه. رسايل الحجز والروشتات والأمان هتظهر هنا.'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxReadAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم الكل مقروء'**
+  String get inboxReadAll;
+
+  /// No description provided for @inboxOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get inboxOpen;
+
+  /// No description provided for @inboxUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get inboxUnread;
+
+  /// No description provided for @pushOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّي الموبايل ينبّهك حتى والتطبيق مقفول. الرسالة عمرها ما فيها اسم أو دوا أو تشخيص.'**
+  String get pushOffer;
+
+  /// No description provided for @pushTurnOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل التنبيهات'**
+  String get pushTurnOn;
+
+  /// No description provided for @pushBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات مقفولة من إعدادات الجهاز. افتحها من هناك عشان توصلك.'**
+  String get pushBlocked;
+
+  /// No description provided for @scannerNoCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا مش متاحة. اسمح بيها من إعدادات المتصفح أو الموبايل، أو اكتب الكود بإيدك.'**
+  String get scannerNoCamera;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'اظهر كلمة السر'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخفي كلمة السر'**
+  String get hidePassword;
+
+  /// No description provided for @authOpenPortal.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح بوابة الويب'**
+  String get authOpenPortal;
 }
 
 class _AppLocalizationsDelegate

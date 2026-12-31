@@ -54,8 +54,8 @@ test('sign-up validation error explains what to do and points at the field', asy
   await page.locator('#reg-password').fill('Probe#2026x');
   await page.locator('#reg-confirm').fill('Probe#2026x');
   await page.getByRole('button', { name: 'التالي' }).click();
-  // National ID says born 2005, the form says 1999 -> 422 dob_mismatch_with_national_id
-  await page.locator('#reg-nid').fill(`30501011${rnd(6)}`);
+  // Governorate 12 exists; a random one can be refused first. National ID says born 2005, the form says 1999 -> 422 dob_mismatch_with_national_id
+  await page.locator('#reg-nid').fill(`305010112${rnd(5)}`);
   await page.locator('#reg-dob').fill('1999-01-01');
   await page.locator('#reg-sex').selectOption('female');
   await page.locator('input[name="accept_terms"]').check();

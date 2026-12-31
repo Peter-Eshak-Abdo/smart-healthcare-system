@@ -1,7 +1,7 @@
 # Handoff
 
 Where the project stands, what changed in the production-hardening work, what was tested, and what to check before the defence.
-Branch: `worktree-production-hardening`. Updated 29 December 2026.
+Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HANDOFF.md`.
 
 ## 1. In one minute
 
@@ -38,7 +38,16 @@ Branch: `worktree-production-hardening`. Updated 29 December 2026.
 - Face recognition was a placeholder that compared file bytes. It is now YuNet + SFace with a pose check at enrolment.
 - The emergency console had no "not found" state and rejected valid National IDs typed in Arabic digits.
 
+**Signing in and registering**
+
+- On networks that block `*.onrender.com` nobody could sign in. The portal now forwards `/v1` to the API, and the messages name the real cause.
+- Step 2 of registration in the app had no way forward: hidden fields blocked the form and the button was out of sight.
+- The start page was drawn twice (React error 418) and had no entry for patients.
+
 **New**
+
+- Notifications in the open page, a background tab and a closed browser, with an inbox. A daily encrypted backup, a restore command and a weekly restore drill.
+- Several Gemini keys in turn, then a smaller model, Groq, and local answers. A health page for the administrator.
 
 - Doctor search, booking without conflicts, a live queue, clinic hours.
 - Egyptian medicines with prices in pounds and their date, true alternatives, dose reminders.
@@ -55,10 +64,10 @@ Branch: `worktree-production-hardening`. Updated 29 December 2026.
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | 326 passed |
-| Web components | `npm test -w web-admin` | 84 passed |
-| Mobile | `flutter test` in `mobile-app` | 97 passed, analyzer clean |
-| Browser, on a running system | `npx playwright test` in `web-admin` | 45 passed: every role, on desktop, tablet and phone sizes |
+| API | `npm test -w backend-api` | 396 passed |
+| Web components | `npm test -w web-admin` | 102 passed |
+| Mobile | `flutter test` in `mobile-app` | 118 passed, analyzer clean |
+| Browser, on a running system | `npx playwright test` in `web-admin` | 95 passed: every role on both sites, on desktop, tablet and phone sizes. Live sites: see `qa_e2e_report.md` |
 | Lint, types, builds, contracts, tokens, contrast | see `CLAUDE.md` | All pass; no pending design changes |
 
 `EDGE_CASES_200.md` and `USER_STORIES_200.md` name the test behind each row, and mark what has none.
@@ -67,7 +76,7 @@ Branch: `worktree-production-hardening`. Updated 29 December 2026.
 
 - Gemini and Groq with real keys: tests use a stand-in. Try the assistant once with real keys before the defence.
 - The live sites, a real phone, an iPhone build, a screen reader, and heavy load.
-- Real SMS and push delivery.
+- Real SMS and push delivery to a phone. Push on Android first needs the Android app registered in Firebase.
 
 ## 4. Known limits
 
@@ -81,7 +90,7 @@ Branch: `worktree-production-hardening`. Updated 29 December 2026.
 | Drug rules | A small table, not reviewed by a clinical pharmacist; no maximum dose, child dose or pregnancy check |
 | Prices | A public list of 20 June 2026, not from the EDA |
 | Reminders | Need an awake server; the free Render plan sleeps |
-| Backups | None on the free Firebase plan |
+| Backups | Daily and encrypted, but in the same Firebase project: download one each week. Restoring was practised on emulators only |
 | Server only, no screen | Pharmacy face check, visit entered in error, staff-to-facility links, batch number, fraud list, home-readings check |
 | Not built | Receptionist, waiting time in minutes, stock, medicine requests, video visits |
 

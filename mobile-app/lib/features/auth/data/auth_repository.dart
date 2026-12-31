@@ -119,6 +119,8 @@ class AuthRepository {
     return resolveCurrentSession();
   }
 
+  Future<void> sendPasswordReset(String email) => FirebaseConfig.sendPasswordReset(email);
+
   /// Force-refresh the ID token (fresh custom claims), load /v1/me, pick the destination.
   Future<AuthDestination> resolveCurrentSession() async {
     await FirebaseConfig.currentIdToken(forceRefresh: true);

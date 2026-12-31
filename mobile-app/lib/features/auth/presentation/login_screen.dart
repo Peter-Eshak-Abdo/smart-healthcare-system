@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smarthealth_mobile/core/widgets/problem_card.dart';
@@ -30,6 +32,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Object? _error;
 
   @override
+  void initState() {
+    super.initState();
+    // Someone who is still signed in goes straight to their own home page.
+    if (FirebaseConfig.isSignedIn) unawaited(_continueSession());
+  }
+
+  Future<void> _continueSession() async {
+    _loading = true;
+    try {
+      final AuthDestination dest = await ref.read(authRepositoryProvider).resolveCurrentSession();
+      if (mounted) _enter(dest);
+    } catch (_) {
+      // Offline, or the session has ended: the form is there to sign in again.
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  void _enter(AuthDestination dest) {
+    ref.read(activeRoleModeProvider.notifier).state = switch (dest) {
+      AuthDestination.paramedic => AppPortalMode.paramedic,
+      AuthDestination.pharmacist => AppPortalMode.pharmacist,
+      _ => AppPortalMode.patient,
+    };
+    context.go(dest.route);
+  }
+
+  @override
   void dispose() {
     _emailCtrl.dispose();
     _passCtrl.dispose();
@@ -49,12 +79,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             password: _passCtrl.text,
           );
       if (!mounted) return;
-      ref.read(activeRoleModeProvider.notifier).state = switch (dest) {
-        AuthDestination.paramedic => AppPortalMode.paramedic,
-        AuthDestination.pharmacist => AppPortalMode.pharmacist,
-        _ => AppPortalMode.patient,
-      };
-      context.go(dest.route);
+      _enter(dest);
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e);
@@ -173,7 +198,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               prefixIcon: const Icon(Icons.lock_outline, size: 20),
             ),
           ),
-          const SizedBox(height: 20),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              key: const Key('go-forgot'),
+              onPressed: _loading
+                  ? null
+                  : () => context.push('/forgot-password', extra: _emailCtrl.text.trim()),
+              child: Text(l10n.authForgotPassword),
+            ),
+          ),
+          const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: _loading ? null : _signIn,
             icon: _loading

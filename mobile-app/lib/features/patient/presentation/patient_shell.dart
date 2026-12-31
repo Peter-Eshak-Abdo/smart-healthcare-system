@@ -8,6 +8,7 @@ import '../../../core/widgets/sh_display_settings.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
+import '../../notifications/notification_bell.dart';
 import 'ai_assistant_screen.dart';
 import 'emergency_contacts_screen.dart';
 import 'patient_history_screen.dart';
@@ -42,6 +43,7 @@ class _PatientShellState extends ConsumerState<PatientShell> {
       appBar: AppBar(
         title: Text(l10n.appName),
         actions: <Widget>[
+          const NotificationBell(),
           const ShDisplaySettingsButton(),
           TextButton(
             onPressed: () {

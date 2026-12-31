@@ -195,6 +195,14 @@ export default function LoginPage() {
               className={`${inputClass} font-mono`}
               dir="ltr"
             />
+            <p className="text-end">
+              <Link
+                href={`${prefix}/forgot-password${email.includes('@') ? `?email=${encodeURIComponent(email.trim())}` : ''}` as never}
+                className="inline-block py-1 text-sm font-semibold text-brand-cyan hover:underline"
+              >
+                {tAuth('forgotPassword')}
+              </Link>
+            </p>
           </div>
 
           <button

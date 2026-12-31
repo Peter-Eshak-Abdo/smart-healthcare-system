@@ -10,11 +10,11 @@ import {
   type MultiFactorResolver,
 } from 'firebase/auth';
 
-import { API_BASE_URL, AUTH_EMULATOR_HOST, FIREBASE_WEB_CONFIG } from '@/lib/env';
+import { BROWSER_API_BASE, AUTH_EMULATOR_HOST, FIREBASE_WEB_CONFIG } from '@/lib/env';
 
 // Sanitised (trailing commas / quotes stripped) — see lib/env.ts.
 const firebaseConfig = FIREBASE_WEB_CONFIG;
-const API_BASE = API_BASE_URL;
+const API_BASE = BROWSER_API_BASE;
 
 let pendingResolver: MultiFactorResolver | null = null;
 let cachedAuth: Auth | null = null;
@@ -109,6 +109,7 @@ export async function signOutFirebaseBrowser(): Promise<void> {
     await fbSignOut(auth).catch(() => undefined);
   }
   await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => undefined);
+  await import('@/lib/notifications/push').then((m) => m.unlinkPush()).catch(() => undefined);
   try {
     window.sessionStorage.clear();
   } catch {

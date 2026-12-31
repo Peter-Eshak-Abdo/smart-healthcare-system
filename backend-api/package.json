@@ -20,6 +20,8 @@
     "ai:index": "tsx src/ai/rag/build-index.ts",
     "dev:emulator": "tsx scripts/emulator.ts",
     "demo:journey": "node scripts/demo-journey.mjs",
+    "backup": "tsx scripts/backup.ts",
+    "backup:drill": "tsx scripts/restore-drill.ts",
     "cleanup:legacy-allergies": "tsx scripts/cleanup-legacy-allergies.ts"
   },
   "dependencies": {

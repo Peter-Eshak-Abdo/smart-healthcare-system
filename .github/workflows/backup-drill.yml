@@ -1,0 +1,42 @@
+name: Backup Drill
+
+# Proves that a backup can really be restored: seeds the emulators, backs up, deletes everything, restores and
+# compares every record. Uses made-up data and no secrets. The daily backup itself is made by the API
+# (backend-api/src/workers/maintenance.ts), because this repository is public and must never hold patient data.
+on:
+  schedule:
+    - cron: "30 4 * * 0"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "backend-api/src/backup/**"
+      - "backend-api/scripts/restore-drill.ts"
+      - ".github/workflows/backup-drill.yml"
+
+permissions:
+  contents: read
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
+jobs:
+  drill:
+    name: Back up, delete, restore, compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - run: npm ci
+      - run: npm run build -w @smarthealth/contracts
+      - name: Drill
+        run: >
+          npx --yes firebase-tools@16.0.1 emulators:exec --only auth,firestore --project demo-smarthealth
+          "npm run dev:emulator -w backend-api -- --seed-lite --seed-only && npm run backup:drill -w backend-api"

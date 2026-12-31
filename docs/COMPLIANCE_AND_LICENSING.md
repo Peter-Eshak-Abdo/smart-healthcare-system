@@ -57,12 +57,12 @@ can be personally liable.
 - **Not encrypted field by field:** name, email, date of birth, blood type, and allergy, illness and medicine codes. Safety checks and
   search need them; they rely on Google's encryption and on access control.
 - **National ID search** uses a keyed hash, never the number itself.
-- **Access:** 32 permissions in 5 roles, plus the patient's permission for each doctor. Administrators have no medical permission.
+- **Access:** 33 permissions in 5 roles, plus the patient's permission for each doctor. Administrators have no medical permission.
   The database refuses every direct connection from a browser or phone.
 - **Audit:** every sensitive action is written to a chained log; changing or removing an entry is detected.
 - **Accounts:** Firebase Authentication; authenticator codes for staff (`STAFF_MFA_REQUIRED=true` makes them compulsory and is **off by default**);
   passkeys, or the password again, for sensitive actions.
-- **Face data:** the photo is deleted after a template is made; the template is transformed with a secret, encrypted, and erased when consent is withdrawn.
+- **Face data:** the photo is deleted after a template is made; the template is transformed with a secret (so a stolen one is useless elsewhere and can be replaced) and erased when consent is withdrawn.
 
 Details: `ARCHITECTURE.md` and `QUALITY-SECURITY-MATRIX-150.md`.
 
@@ -93,7 +93,7 @@ Without AI consent, the same functions answer from rules on our own server and n
 | Assistant conversations | 90 days | Delete |
 | AI cache | 30 days | Delete |
 | Share codes, one-time codes, sessions | Minutes to days; they stop working by themselves | Delete old rows monthly |
-| Backups | 35 days | Overwritten |
+| Backups | 3 months at most (7 daily, 4 weekly, 3 monthly) | Deleted |
 
 Rules for the team:
 
@@ -197,6 +197,7 @@ The sources disagree on two points: the last day of the grace period (31 October
 | `lightningcss` | MPL-2.0 | Build tool only |
 | `caniuse-lite` data | CC-BY-4.0 | Attribution |
 | Flutter and its packages | Mostly BSD-3-Clause, MIT, Apache-2.0 | The app must show Flutter's licence page; **no screen opens it yet**. Not checked package by package |
+| zxing-wasm (QR reading in the browser) | MIT | `mobile-app/web/vendor/zxing/LICENSE` |
 | YuNet face detector | MIT | `backend-api/models/face/LICENSE-yunet-MIT.txt` |
 | SFace recognition model | Apache-2.0 | `backend-api/models/face/LICENSE-sface-Apache-2.0.txt` |
 | Egyptian medicine names and prices | CC0 ([karem505/egyptian-drug-database](https://github.com/karem505/egyptian-drug-database), 20 June 2026) | None, but it is **not an official EDA price list**; the date is always shown |

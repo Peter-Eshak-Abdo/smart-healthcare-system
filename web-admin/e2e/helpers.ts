@@ -34,3 +34,14 @@ export function watch(page: Page): string[] {
 export async function sidewaysScroll(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
+
+/** Saves a picture for the documentation when E2E_SHOTS names a folder. */
+export async function shot(page: Page, name: string): Promise<void> {
+  const folder = process.env.E2E_SHOTS;
+  if (!folder || name.includes('tablet')) return;
+  await page.evaluate(() => document.querySelector('.firebase-emulator-warning')?.remove());
+  await page.waitForTimeout(900); // entrance animations
+  await page.screenshot({ path: `${folder}/${name}.png` });
+}
+
+export const digits = (n: number): string => Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join('');

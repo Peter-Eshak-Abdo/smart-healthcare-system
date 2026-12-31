@@ -2,6 +2,7 @@ import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { request as undiciRequest } from 'undici';
 import type { z } from 'zod';
 import type { AppEnv } from '../config/env.js';
+import { aiLogger, blockedUntil, noteCall, noteFailure, poolStart } from './key-pool.js';
 import { estimateTokens } from './prompt-compressor.js';
 
 export type ModelTier = 'tier1' | 'tier2';
@@ -45,13 +46,6 @@ function extractJsonObject(raw: string): unknown {
   return JSON.parse(jsonSlice);
 }
 
-// Tracks rate-limited Gemini API keys with cooldown timestamp (ms)
-const keyCooldownUntil = new Map<string, number>();
-
-export function resetKeyCooldownsForTest(): void {
-  keyCooldownUntil.clear();
-}
-
 export function parseGeminiKeyPool(
   env: Partial<Pick<AppEnv, 'GEMINI_API_KEY' | 'GEMINI_API_KEYS'>>,
 ): string[] {
@@ -79,10 +73,9 @@ const RETIRED_MODELS: Record<string, string> = {
 };
 const currentModel = (id: string): string => RETIRED_MODELS[id] ?? id;
 
-function isRateLimitError(err: unknown): boolean {
-  const msg = err instanceof Error ? err.message : String(err);
-  return msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED') || msg.toLowerCase().includes('quota');
-}
+/** `Groq HTTP 429` -> 429. The provider's own message stays out of the log. */
+const groqStatus = (err: unknown): number | null =>
+  Number(/Groq HTTP (\d{3})/.exec(err instanceof Error ? err.message : '')?.[1]) || null;
 
 export class LlmRouter {
   private readonly geminiKeys: string[];
@@ -141,13 +134,19 @@ export class LlmRouter {
     const hasImage = opts.messages.some((m) => Boolean(m.imageBase64));
 
     const geminiModels = tier === 'tier1' ? this.tier1GeminiModels : this.tier2GeminiModels;
-    const now = Date.now();
-    const activeKeys = this.geminiKeys.filter((k) => (keyCooldownUntil.get(k) ?? 0) <= now);
-    const keysToTry = activeKeys.length > 0 ? activeKeys : this.geminiKeys;
+    // One slow provider must not use up the patient's patience: the whole search has a time limit.
+    const deadline = Date.now() + timeoutMs * 2;
 
-    // 1. Primary: Google Gemini with Key Pool Rotation + Tiered Model Fallback
-    for (const apiKey of keysToTry) {
-      for (const model of geminiModels) {
+    // 1. Primary: Gemini. The best model is tried on every key before a smaller model is used, starting
+    //    with the key that worked last and going round the circle from there.
+    models: for (const model of geminiModels) {
+      const start = poolStart(this.geminiKeys.length);
+      for (let i = 0; i < this.geminiKeys.length; i += 1) {
+        const index = (start + i) % this.geminiKeys.length;
+        const apiKey = this.geminiKeys[index]!;
+        const now = Date.now();
+        if (now >= deadline) break models;
+        if (blockedUntil(apiKey, model) > now) continue;
         try {
           const rawText = await this.callGemini(
             apiKey,
@@ -156,11 +155,12 @@ export class LlmRouter {
             opts.messages,
             temperature,
             maxTokens,
-            timeoutMs,
+            Math.min(timeoutMs, deadline - now),
           );
           const parsed = extractJsonObject(rawText);
           const validated = opts.schema.safeParse(parsed);
           if (validated.success) {
+            noteCall('gemini', index);
             return {
               data: validated.data,
               provider: 'gemini',
@@ -169,13 +169,11 @@ export class LlmRouter {
               outputTokens: estimateTokens(rawText),
             };
           }
+          continue models; // The model answered in the wrong shape; another key would not change that.
         } catch (err) {
-          if (isRateLimitError(err)) {
-            // Put this key on 60s cooldown and immediately rotate to next key
-            keyCooldownUntil.set(apiKey, Date.now() + 60_000);
-            break;
-          }
-          // Otherwise try next Gemini model
+          // Used-up quota or a rejected key: the next key may still work. Anything else (timeout,
+          // overloaded model, cut-off reply) is about the model, so try the next one.
+          if (noteFailure(apiKey, model, err) === 'other') continue models;
         }
       }
     }
@@ -195,6 +193,7 @@ export class LlmRouter {
         const parsed = extractJsonObject(rawText);
         const validated = opts.schema.safeParse(parsed);
         if (validated.success) {
+          noteCall('groq');
           return {
             data: validated.data,
             provider: 'groq',
@@ -203,12 +202,13 @@ export class LlmRouter {
             outputTokens: estimateTokens(rawText),
           };
         }
-      } catch {
-        // Fall through to deterministic RAG fallback
+      } catch (err) {
+        aiLogger.warn({ provider: 'groq', status: groqStatus(err) }, 'Backup AI provider failed');
       }
     }
 
     // 3. Tier 3: Zero-Cost Deterministic Local Fallback
+    noteCall('deterministic_fallback');
     return {
       data: opts.fallback(),
       provider: 'deterministic_fallback',

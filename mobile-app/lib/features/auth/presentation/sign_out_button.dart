@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/providers/app_providers.dart';
 import '../../../core/security/security_guards.dart';
+import '../../../core/services/push_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 
@@ -12,6 +13,7 @@ Future<void> signOutAndReturnToLogin(BuildContext context, WidgetRef ref) async 
   SecurityGuards.cancelClipboardTimer();
   ref.read(stepUpServiceProvider).clear();
   await ref.read(authRepositoryProvider).signOut();
+  await ref.read(pushServiceProvider).forget();
   await ref.read(encryptedStorageProvider).wipeAllOnSignOut();
   ref.invalidate(activeRoleModeProvider);
   if (context.mounted) context.go('/login');

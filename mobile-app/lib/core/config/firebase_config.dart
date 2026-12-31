@@ -37,6 +37,12 @@ class FirebaseConfig {
     defaultValue: '/downloads/smarthealth.apk',
   );
 
+  /// Where doctors and administrators work.
+  static const String webPortalUrl = String.fromEnvironment(
+    'WEB_PORTAL_URL',
+    defaultValue: 'https://smart-healthcare-system-web-admin.vercel.app',
+  );
+
   /// `host:port` of the Firebase Auth emulator for local demos / tests, e.g. `10.0.2.2:9099`.
   static final String authEmulatorHost =
       clean(const String.fromEnvironment('FIREBASE_AUTH_EMULATOR_HOST'));
@@ -137,6 +143,19 @@ class FirebaseConfig {
       email: email.trim(),
       password: password,
     );
+  }
+
+  /// Emails a reset link. An unknown address is not reported, so nobody can test who has an account.
+  static Future<void> sendPasswordReset(String email) async {
+    await initializeSafely();
+    if (!_initialized && Firebase.apps.isEmpty) {
+      throw FirebaseAuthException(code: 'not-configured');
+    }
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'user-not-found') rethrow;
+    }
   }
 
   static Future<void> signOut() async {

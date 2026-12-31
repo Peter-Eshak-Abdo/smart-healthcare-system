@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import type { Firestore } from 'firebase-admin/firestore';
+import type { DocumentData, DocumentReference, Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../app-deps.js';
-import { COLLECTIONS, type AccessGrantDoc } from './firestore-types.js';
+import { COLLECTIONS, type AccessGrantDoc, type NotificationDoc } from './firestore-types.js';
 import { AppError } from '../shared/errors.js';
 
 export function requireDb(deps: Pick<AppDeps, 'db'>): Firestore {
@@ -59,27 +59,46 @@ export async function requireDoctorGrant(
   return grant;
 }
 
+export interface OutboxNotificationInput {
+  user_id: string;
+  channel: 'push' | 'sms' | 'in_app';
+  template: string;
+  payload: Record<string, unknown>;
+}
+
+/**
+ * Writes an outbox event and, unless it is an SMS (which can carry a code), the matching inbox entry.
+ * Pass a batch's or a transaction's `create` so that both are saved together with the change itself.
+ */
+export function writeNotification(
+  db: Firestore,
+  create: (ref: DocumentReference, data: DocumentData) => unknown,
+  input: OutboxNotificationInput,
+  createdAt = new Date().toISOString(),
+): void {
+  const id = randomUUID();
+  create(db.collection(COLLECTIONS.outboxEvents).doc(id), {
+    id,
+    ...input,
+    status: 'pending',
+    attempts: 0,
+    created_at: createdAt,
+  });
+  if (input.channel === 'sms') return;
+  create(db.collection(COLLECTIONS.notifications).doc(id), {
+    id,
+    user_id: input.user_id,
+    template: input.template,
+    read_at: null,
+    created_at: createdAt,
+  } satisfies NotificationDoc);
+}
+
 export async function enqueueOutboxNotification(
   db: Firestore,
-  input: {
-    user_id: string;
-    channel: 'push' | 'sms' | 'in_app';
-    template: string;
-    payload: Record<string, unknown>;
-  },
+  ...inputs: OutboxNotificationInput[]
 ): Promise<void> {
-  const id = randomUUID();
-  await db
-    .collection(COLLECTIONS.outboxEvents)
-    .doc(id)
-    .set({
-      id,
-      user_id: input.user_id,
-      channel: input.channel,
-      template: input.template,
-      payload: input.payload,
-      status: 'pending',
-      attempts: 0,
-      created_at: new Date().toISOString(),
-    });
+  const batch = db.batch();
+  for (const input of inputs) writeNotification(db, (ref, data) => batch.create(ref, data), input);
+  await batch.commit();
 }

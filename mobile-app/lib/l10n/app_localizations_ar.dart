@@ -229,6 +229,29 @@ class AppLocalizationsAr extends AppLocalizations {
       'ماسح QR المباشر مش متاح على النظام ده. اكتب كود الروشتة SH1. يدوي تحت.';
 
   @override
+  String get authForgotPassword => 'نسيت كلمة السر؟';
+
+  @override
+  String get authResetTitle => 'استرجاع كلمة السر';
+
+  @override
+  String get authResetBody =>
+      'اكتب بريدك الإلكتروني وهنبعتلك لينك تعمل بيه كلمة سر جديدة.';
+
+  @override
+  String get authResetSend => 'ابعت اللينك';
+
+  @override
+  String get authResetSent =>
+      'لو البريد ده مسجّل عندنا، هيوصلك لينك خلال دقايق. بص كمان في الرسائل غير المرغوبة (Spam).';
+
+  @override
+  String get authResetAgain => 'ابعت تاني';
+
+  @override
+  String get authBackToLogin => 'العودة لتسجيل الدخول';
+
+  @override
   String get authNoAccount => 'معندكش حساب؟';
 
   @override
@@ -1395,4 +1418,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allergyReaction => 'بيحصل إيه؟ (اختياري)';
+
+  @override
+  String get inboxTitle => 'الإشعارات';
+
+  @override
+  String get inboxEmpty =>
+      'مفيش إشعارات لسه. رسايل الحجز والروشتات والأمان هتظهر هنا.';
+
+  @override
+  String get inboxReadAll => 'علّم الكل مقروء';
+
+  @override
+  String get inboxOpen => 'افتح';
+
+  @override
+  String get inboxUnread => 'جديد';
+
+  @override
+  String get pushOffer =>
+      'خلّي الموبايل ينبّهك حتى والتطبيق مقفول. الرسالة عمرها ما فيها اسم أو دوا أو تشخيص.';
+
+  @override
+  String get pushTurnOn => 'شغّل التنبيهات';
+
+  @override
+  String get pushBlocked =>
+      'التنبيهات مقفولة من إعدادات الجهاز. افتحها من هناك عشان توصلك.';
+
+  @override
+  String get scannerNoCamera =>
+      'الكاميرا مش متاحة. اسمح بيها من إعدادات المتصفح أو الموبايل، أو اكتب الكود بإيدك.';
+
+  @override
+  String get showPassword => 'اظهر كلمة السر';
+
+  @override
+  String get hidePassword => 'اخفي كلمة السر';
+
+  @override
+  String get authOpenPortal => 'افتح بوابة الويب';
 }

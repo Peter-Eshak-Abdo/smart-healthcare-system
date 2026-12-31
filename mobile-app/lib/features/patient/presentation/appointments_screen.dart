@@ -12,6 +12,7 @@ import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
 import 'patient_widgets.dart';
+import '../../../core/widgets/home_or_back_button.dart';
 
 const Set<String> _open = <String>{'booked', 'checked_in', 'in_consultation'};
 
@@ -143,7 +144,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
     final List<Json> past = (_mine ?? const <Json>[]).where((Json a) => !_open.contains(a['status'])).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.apptTitle)),
+      appBar: AppBar(leading: const HomeOrBackButton(), title: Text(l.apptTitle)),
       body: ShAdaptiveBody(
         maxWidth: 720,
         child: RefreshIndicator(

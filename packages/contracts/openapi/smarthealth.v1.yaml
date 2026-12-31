@@ -11081,6 +11081,1732 @@ paths:
                   - face_enrolment_coverage
                   - ai_red_flags_7d
                 additionalProperties: false
+  /v1/notifications:
+    get:
+      summary: Newest notifications of the signed-in user
+      tags:
+        - Notifications
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+          required: false
+          name: limit
+          in: query
+      responses:
+        '200':
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        template:
+                          type: string
+                        title:
+                          type: object
+                          properties:
+                            en:
+                              type: string
+                            ar:
+                              type: string
+                          required:
+                            - en
+                            - ar
+                          additionalProperties: false
+                        body:
+                          type: object
+                          properties:
+                            en:
+                              type: string
+                            ar:
+                              type: string
+                          required:
+                            - en
+                            - ar
+                          additionalProperties: false
+                        route:
+                          type: object
+                          properties:
+                            web:
+                              type: string
+                            mobile:
+                              type: string
+                          required:
+                            - web
+                            - mobile
+                          additionalProperties: false
+                        urgent:
+                          type: boolean
+                        read_at:
+                          type:
+                            - string
+                            - 'null'
+                          format: date-time
+                        created_at:
+                          type: string
+                          format: date-time
+                      required:
+                        - id
+                        - template
+                        - title
+                        - body
+                        - route
+                        - urgent
+                        - read_at
+                        - created_at
+                      additionalProperties: false
+                  unread_count:
+                    type: integer
+                    minimum: 0
+                required:
+                  - data
+                  - unread_count
+                additionalProperties: false
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+  /v1/notifications/unread-count:
+    get:
+      summary: How many notifications are unread (cheap enough to poll)
+      tags:
+        - Notifications
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Unread count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unread_count:
+                    type: integer
+                    minimum: 0
+                required:
+                  - unread_count
+                additionalProperties: false
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+  /v1/notifications/read:
+    post:
+      summary: Mark notifications as read
+      tags:
+        - Notifications
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                  minItems: 1
+                  maxItems: 50
+              additionalProperties: false
+      responses:
+        '200':
+          description: Unread count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unread_count:
+                    type: integer
+                    minimum: 0
+                required:
+                  - unread_count
+                additionalProperties: false
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+  /v1/notifications/push-tokens:
+    put:
+      summary: Link this browser or phone to the signed-in user for push messages
+      tags:
+        - Notifications
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  minLength: 20
+                  maxLength: 4096
+                platform:
+                  type: string
+                  enum:
+                    - web
+                    - android
+                    - ios
+              required:
+                - token
+                - platform
+              additionalProperties: false
+      responses:
+        '200':
+          description: Linked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    pattern: ^[a-f0-9]{64}$
+                required:
+                  - id
+                additionalProperties: false
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+  /v1/notifications/push-tokens/{tokenId}:
+    delete:
+      summary: Unlink a browser or phone
+      tags:
+        - Notifications
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[a-f0-9]{64}$
+          required: true
+          name: tokenId
+          in: path
+      responses:
+        '204':
+          description: Unlinked (also when it was not linked)
+  /v1/admin/system-health:
+    get:
+      summary: State of every service the platform depends on
+      tags:
+        - Admin
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Health
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    type: string
+                    enum:
+                      - ok
+                      - degraded
+                      - down
+                      - 'off'
+                  checked_at:
+                    type: string
+                    format: date-time
+                  version:
+                    type: string
+                  commit:
+                    type: string
+                  uptime_sec:
+                    type: integer
+                    minimum: 0
+                  memory_mb:
+                    type: integer
+                    minimum: 0
+                  components:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          enum:
+                            - database
+                            - cache
+                            - encryption_keys
+                            - signing_keys
+                            - ai_assistant
+                            - push
+                            - sms
+                            - notification_queue
+                            - backups
+                        state:
+                          type: string
+                          enum:
+                            - ok
+                            - degraded
+                            - down
+                            - 'off'
+                        latency_ms:
+                          type:
+                            - integer
+                            - 'null'
+                          minimum: 0
+                        detail:
+                          type:
+                            - string
+                            - 'null'
+                        value:
+                          type:
+                            - number
+                            - 'null'
+                      required:
+                        - name
+                        - state
+                        - latency_ms
+                        - detail
+                        - value
+                      additionalProperties: false
+                  ai:
+                    type: object
+                    properties:
+                      keys:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            key:
+                              type: string
+                            state:
+                              type: string
+                              enum:
+                                - ready
+                                - cooling_down
+                            reason:
+                              type:
+                                - string
+                                - 'null'
+                              enum:
+                                - per_minute
+                                - per_day
+                                - rejected
+                                - null
+                            retry_at:
+                              type:
+                                - string
+                                - 'null'
+                              format: date-time
+                          required:
+                            - key
+                            - state
+                            - reason
+                            - retry_at
+                          additionalProperties: false
+                      backup_provider:
+                        type: boolean
+                      calls:
+                        type: object
+                        additionalProperties:
+                          type: integer
+                          minimum: 0
+                      last_success_at:
+                        type:
+                          - string
+                          - 'null'
+                        format: date-time
+                    required:
+                      - keys
+                      - backup_provider
+                      - calls
+                      - last_success_at
+                    additionalProperties: false
+                required:
+                  - state
+                  - checked_at
+                  - version
+                  - commit
+                  - uptime_sec
+                  - memory_mb
+                  - components
+                  - ai
+                additionalProperties: false
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+  /v1/admin/backups:
+    get:
+      summary: Backup history and retention policy
+      tags:
+        - Admin
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Backups
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        status:
+                          type: string
+                          enum:
+                            - running
+                            - completed
+                            - failed
+                        scope:
+                          type: string
+                          enum:
+                            - clinical
+                            - full
+                        trigger:
+                          type: string
+                          enum:
+                            - manual
+                            - scheduled
+                            - cli
+                        started_at:
+                          type: string
+                          format: date-time
+                        finished_at:
+                          type:
+                            - string
+                            - 'null'
+                          format: date-time
+                        duration_ms:
+                          type:
+                            - integer
+                            - 'null'
+                          minimum: 0
+                        size_bytes:
+                          type: integer
+                          minimum: 0
+                        raw_bytes:
+                          type: integer
+                          minimum: 0
+                        document_count:
+                          type: integer
+                          minimum: 0
+                        account_count:
+                          type: integer
+                          minimum: 0
+                        collections:
+                          type: object
+                          additionalProperties:
+                            type: integer
+                            minimum: 0
+                        sha256:
+                          type:
+                            - string
+                            - 'null'
+                        verified_at:
+                          type:
+                            - string
+                            - 'null'
+                          format: date-time
+                        error:
+                          type:
+                            - string
+                            - 'null'
+                      required:
+                        - id
+                        - status
+                        - scope
+                        - trigger
+                        - started_at
+                        - finished_at
+                        - duration_ms
+                        - size_bytes
+                        - raw_bytes
+                        - document_count
+                        - account_count
+                        - collections
+                        - sha256
+                        - verified_at
+                        - error
+                      additionalProperties: false
+                  policy:
+                    type: object
+                    properties:
+                      interval_hours:
+                        type: integer
+                        exclusiveMinimum: 0
+                      keep_daily:
+                        type: integer
+                        exclusiveMinimum: 0
+                      keep_weekly:
+                        type: integer
+                        exclusiveMinimum: 0
+                      keep_monthly:
+                        type: integer
+                        exclusiveMinimum: 0
+                      rpo_hours:
+                        type: integer
+                        exclusiveMinimum: 0
+                      rto_minutes:
+                        type: integer
+                        exclusiveMinimum: 0
+                    required:
+                      - interval_hours
+                      - keep_daily
+                      - keep_weekly
+                      - keep_monthly
+                      - rpo_hours
+                      - rto_minutes
+                    additionalProperties: false
+                required:
+                  - data
+                  - policy
+                additionalProperties: false
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+    post:
+      summary: Start an encrypted backup now (it finishes in the background)
+      tags:
+        - Admin
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scope:
+                  type: string
+                  enum:
+                    - clinical
+                    - full
+                  default: clinical
+              additionalProperties: false
+      responses:
+        '202':
+          description: Started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  status:
+                    type: string
+                    enum:
+                      - running
+                      - completed
+                      - failed
+                  scope:
+                    type: string
+                    enum:
+                      - clinical
+                      - full
+                  trigger:
+                    type: string
+                    enum:
+                      - manual
+                      - scheduled
+                      - cli
+                  started_at:
+                    type: string
+                    format: date-time
+                  finished_at:
+                    type:
+                      - string
+                      - 'null'
+                    format: date-time
+                  duration_ms:
+                    type:
+                      - integer
+                      - 'null'
+                    minimum: 0
+                  size_bytes:
+                    type: integer
+                    minimum: 0
+                  raw_bytes:
+                    type: integer
+                    minimum: 0
+                  document_count:
+                    type: integer
+                    minimum: 0
+                  account_count:
+                    type: integer
+                    minimum: 0
+                  collections:
+                    type: object
+                    additionalProperties:
+                      type: integer
+                      minimum: 0
+                  sha256:
+                    type:
+                      - string
+                      - 'null'
+                  verified_at:
+                    type:
+                      - string
+                      - 'null'
+                    format: date-time
+                  error:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - id
+                  - status
+                  - scope
+                  - trigger
+                  - started_at
+                  - finished_at
+                  - duration_ms
+                  - size_bytes
+                  - raw_bytes
+                  - document_count
+                  - account_count
+                  - collections
+                  - sha256
+                  - verified_at
+                  - error
+                additionalProperties: false
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+  /v1/admin/backups/{backupId}/verify:
+    post:
+      summary: Read a backup back, decrypt it and compare it with its manifest
+      tags:
+        - Admin
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: backupId
+          in: path
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  checksum_ok:
+                    type: boolean
+                  document_count:
+                    type: integer
+                    minimum: 0
+                  account_count:
+                    type: integer
+                    minimum: 0
+                  duration_ms:
+                    type: integer
+                    minimum: 0
+                  error:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - ok
+                  - checksum_ok
+                  - document_count
+                  - account_count
+                  - duration_ms
+                  - error
+                additionalProperties: false
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+  /v1/admin/backups/{backupId}/download:
+    get:
+      summary: Download the encrypted backup file
+      tags:
+        - Admin
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: backupId
+          in: path
+      responses:
+        '200':
+          description: Encrypted file (.shbk)
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
   /v1/patients/me/prescriptions/{id}:
     get:
       summary: Get patient prescription details

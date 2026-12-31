@@ -1,0 +1,44 @@
+name: Live Check
+
+# Asks the public addresses whether they answer, from outside our own network.
+# The schedule also keeps the free Render service awake, so reminders are sent on time.
+on:
+  schedule:
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/live-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Probe public URLs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API: https://smart-healthcare-system-huyh.onrender.com
+      WEB: https://smart-healthcare-system-web-admin.vercel.app
+      APP: https://smart-healthcare-system-cce19.web.app
+    steps:
+      - name: Probe
+        run: |
+          failed=0
+          check() { # name, expected status, curl arguments
+            local name="$1" want="$2"; shift 2
+            local got
+            got=$(curl -sS -m 90 --retry 2 --retry-all-errors -o body.txt -w '%{http_code}' "$@" || true)
+            echo "$name -> $got (expected $want)"; head -c 600 body.txt; echo
+            [ "$got" = "$want" ] || { echo "::error::$name answered $got, expected $want"; failed=1; }
+          }
+          check "API health" 200 "$API/health"
+          check "API ready" 200 "$API/v1/ready"
+          check "Web portal" 200 "$WEB/login"
+          check "Web session route (empty body is refused)" 400 -X POST -H 'content-type: application/json' -H 'sec-fetch-site: same-origin' -d '{}' "$WEB/api/auth/session"
+          check "Mobile web app" 200 "$APP/"
+          for origin in "$WEB" "$APP"; do
+            check "CORS from $origin" 204 -X OPTIONS -H "Origin: $origin" -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization,x-client' "$API/v1/me"
+          done
+          exit $failed

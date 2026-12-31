@@ -303,7 +303,8 @@ All errors use RFC 9457 Problem Details with an extra `code` field (see `03 §2.
 | `EMERGENCY_PHONE_NUMBER` (default `123`, verify with MoH) | ai-service, mobile | No |
 | `NEXT_PUBLIC_API_BASE_URL` | web | No |
 | `API_BASE_URL` (dart-define) | mobile | No |
-| `FCM_ENABLED` (default `true`; `false` disables push) | backend (push via the Firebase Admin credentials; tokens come from `devices.fcm_token`) | No |
+| `FCM_ENABLED` (default `true`; `false` disables push) | backend (push via the Firebase Admin credentials; tokens come from `devices.fcm_token` and `push_tokens`) | No |
+| `BACKUP_DAILY` (default `true`; `false` stops the daily backup) | backend, in staging and production | No |
 | `SMS_PROVIDER` (`none` default \| `twilio` \| `webhook`) | backend | No |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | backend (when `SMS_PROVIDER=twilio`) | **Yes** (token) |
 | `SMS_WEBHOOK_URL`, `SMS_WEBHOOK_TOKEN` | backend (when `SMS_PROVIDER=webhook`; receives `POST {to, message}`) | No / **Yes** (token) |
@@ -349,10 +350,10 @@ All errors use RFC 9457 Problem Details with an extra `code` field (see `03 §2.
 
 ## 11. Names in the running code
 
-**Permissions** (32, `backend-api/src/security/permissions.ts`). New since section 4.2: `appointment:manage:self`,
-`appointment:manage:clinic`, `medication:manage:self`.
+**Permissions** (33, `backend-api/src/security/permissions.ts`). New since section 4.2: `appointment:manage:self`,
+`appointment:manage:clinic`, `medication:manage:self`, `system:manage` (admin: health, backups).
 
-**Firestore collections** (42, `COLLECTIONS` in `backend-api/src/firebase/firestore-types.ts`):
+**Firestore collections** (46, `COLLECTIONS` in `backend-api/src/firebase/firestore-types.ts`):
 
 ```
 users  patients  doctors  pharmacists  paramedics  practitioners  facilities  practitioner_facilities
@@ -361,7 +362,7 @@ access_grants  share_codes  emergency_sessions  emergency_contacts  drug_referen
 icd10_reference  allergens_reference  specialties_reference  idempotency_keys  outbox_events  security_flags
 pending_approvals  verify_sessions  dispense_leases  assistant_sessions  ai_cache  ai_usage_metrics  devices
 passkeys  consents  doctor_schedules  appointments  booking_locks  medication_schedules  dose_logs
-system_logs  audit_meta
+system_logs  audit_meta  notifications  push_tokens  backups  backup_chunks
 ```
 
 **Error codes missing from section 7** (`packages/contracts/src/errors.ts`):
@@ -370,14 +371,14 @@ system_logs  audit_meta
 APPT_SLOT_TAKEN  APPT_PATIENT_CONFLICT  APPT_NOT_AVAILABLE  APPT_LIMIT_REACHED  APPT_STATE_INVALID
 ```
 
-**Audit actions** (68):
+**Audit actions** (71):
 
 ```
 ACCESS_DENIED  ACCESS_GRANT_CREATED  ACCESS_GRANT_REVOKED  ACCOUNT_REGISTERED  ADMIN_USER_INVITED
 ADMIN_USER_STATUS_CHANGED  AI_VISION_ANALYZED  ALLERGY_ADDED  ALLERGY_REMOVED  ALLERGY_VERIFIED
 APPOINTMENT_BOOKED  APPOINTMENT_CANCELLED  APPOINTMENT_DAY_READ  APPOINTMENT_RESCHEDULED
 APPOINTMENT_STATUS_CHANGED  ASSISTANT_RED_FLAG  ASSISTANT_SESSION_CREATED  AUDIT_LOG_EXPORTED  AUTH_LOGOUT
-BIO_LIVENESS_FAILED  CONDITION_ADDED  CONDITION_UPDATED  CONSENT_UPDATED  CRITICAL_INFO_UPDATED
+BACKUP_DOWNLOADED  BACKUP_STARTED  BACKUP_VERIFIED  BIO_LIVENESS_FAILED  CONDITION_ADDED  CONDITION_UPDATED  CONSENT_UPDATED  CRITICAL_INFO_UPDATED
 DEVICE_REGISTERED  DEVICE_REVOKED  DIAGNOSIS_ADDED  DOCTOR_SCHEDULE_UPDATED  EMERGENCY_CONTACTS_READ
 EMERGENCY_CONTACT_CHANGED  EMERGENCY_IDENTIFY_FAILED  EMERGENCY_PROFILE_READ  EMERGENCY_SESSION_CLOSED
 EMERGENCY_SESSION_EXTENDED  EMERGENCY_SESSION_OPENED  EMERGENCY_SESSION_REVIEWED  ENCOUNTER_ADDENDUM_ADDED

@@ -32,5 +32,6 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  // `v1` is the API, forwarded by the rewrite in next.config.ts; it has no locale.
+  matcher: ['/((?!api|v1/|_next|_vercel|.*\\..*).*)'],
 };

@@ -17,7 +17,7 @@ export function AnimatedNumber({
   decimals?: number;
   suffix?: string;
 }) {
-  const mv = useMotionValue(detectMotionTier() === 'C' ? value : 0);
+  const mv = useMotionValue(0);
   const text = useTransform(mv, (v) => `${v.toFixed(decimals)}${suffix}`);
   useEffect(() => {
     if (detectMotionTier() === 'C') {

@@ -14,6 +14,7 @@ import { requireRecentAuth, requireStepUp } from '../../middleware/authorize.js'
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { validateP256Spki } from '../../security/step-up.js';
+import { removePushTokens } from '../notifications/routes.js';
 import { AppError } from '../../shared/errors.js';
 import { registerAccount } from './register.js';
 
@@ -226,6 +227,7 @@ export function authRoutes(deps: AppDeps): Router {
         deps.firebaseAdmin
           .setCustomClaims(auth.userId, { session_epoch: nextEpoch })
           .then(() => deps.firebaseAdmin.signOutUserGlobal(auth.userId)),
+        removePushTokens(db, auth.userId),
         writeAuditLog(db, auth, {
           action: 'AUTH_LOGOUT',
           resourceType: 'user',

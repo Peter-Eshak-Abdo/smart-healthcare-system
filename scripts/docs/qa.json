@@ -1,0 +1,239 @@
+{
+ "columns": [
+  "Portal, local",
+  "Patient site, local",
+  "Vercel, live",
+  "Firebase, live"
+ ],
+ "matrix": [
+  {
+   "name": "Guest: start, sign-in, reset, protected pages",
+   "cells": [
+    "passed",
+    "passed",
+    "open",
+    "open"
+   ]
+  },
+  {
+   "name": "Registration, step 2, all four roles",
+   "cells": [
+    "passed",
+    "passed",
+    "open",
+    "open"
+   ]
+  },
+  {
+   "name": "Patient",
+   "cells": [
+    "passed",
+    "passed",
+    "open",
+    "open"
+   ]
+  },
+  {
+   "name": "Doctor",
+   "cells": [
+    "passed",
+    "led to portal",
+    "open",
+    "open"
+   ]
+  },
+  {
+   "name": "Pharmacist",
+   "cells": [
+    "passed",
+    "passed",
+    "open",
+    "open"
+   ]
+  },
+  {
+   "name": "Emergency crew",
+   "cells": [
+    "passed",
+    "passed",
+    "open",
+    "open"
+   ]
+  },
+  {
+   "name": "Administrator",
+   "cells": [
+    "passed",
+    "led to portal",
+    "open",
+    "open"
+   ]
+  }
+ ],
+ "suites": [
+  {
+   "name": "Service",
+   "tool": "Vitest, Supertest",
+   "result": "396 of 396",
+   "command": "`npm test -w backend-api`"
+  },
+  {
+   "name": "Web components",
+   "tool": "Vitest",
+   "result": "102 of 102",
+   "command": "`npm test -w web-admin`"
+  },
+  {
+   "name": "Application",
+   "tool": "flutter_test",
+   "result": "118 of 118",
+   "command": "`flutter test`"
+  },
+  {
+   "name": "Browser journeys, local",
+   "tool": "Playwright",
+   "result": "95 of 95",
+   "command": "`npx playwright test`"
+  },
+  {
+   "name": "Restore drill",
+   "tool": "Emulators",
+   "result": "passed",
+   "command": "`npm run backup:drill`"
+  }
+ ],
+ "journeys": [
+  {
+   "name": "Guest",
+   "steps": "Start page in both languages, sign-in, step 1, privacy; five protected addresses lead to sign-in",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Registration: patient",
+   "steps": "Step 1, step 2 with National ID, account created, patient portal",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Registration: doctor",
+   "steps": "Licence and specialty, account created, waiting page",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Registration: pharmacist",
+   "steps": "Licence, account created, waiting page",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Registration: crew",
+   "steps": "Licence, account created, waiting page",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Patient",
+   "steps": "Overview, prescriptions, share code, medicines, security",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Pharmacist",
+   "steps": "A forged code is refused; the genuine one opens the prescription",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Doctor and crew",
+   "steps": "Start page, clinic, patients; identification by National ID and profile",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Administrator",
+   "steps": "Users, audit log, facilities, reviews, health and backups",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Patient site: guest",
+   "steps": "Sign-in, reset, card, unknown page, protected pages",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Patient site: registration",
+   "steps": "Step 2 keeps its button for each role",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Patient site: patient",
+   "steps": "Every page, notifications, reload, sign-out",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Patient site: pharmacist",
+   "steps": "Forged and genuine code",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Patient site: crew",
+   "steps": "National ID, profile, end of the session",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Patient site: doctor, admin",
+   "steps": "Led to the web portal",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Care journey",
+   "steps": "Allergy, diagnosis, blocked medicine, signature, dispensing",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Clinic journey",
+   "steps": "Booking, arrival, queue, visit, reminder",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Booking conflict",
+   "steps": "Somebody else takes the time first",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Assistant",
+   "steps": "Waiting state, harmless answer, danger sign",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Emergency notice",
+   "steps": "The patient sees who opened the record",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Notifications",
+   "steps": "Toast while open, system notification while closed, list in the bell",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Backup",
+   "steps": "Health page; make, test and download a backup",
+   "desktop": "passed",
+   "mobile": "passed"
+  }
+ ]
+}

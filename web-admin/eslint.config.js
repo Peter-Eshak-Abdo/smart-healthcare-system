@@ -44,6 +44,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ['public/*-sw.js'],
+    languageOptions: { globals: { self: 'readonly', URL: 'readonly' } },
+  },
+  {
     ignores: ['.next/**', 'out/**', 'playwright-report/**'],
   },
 );

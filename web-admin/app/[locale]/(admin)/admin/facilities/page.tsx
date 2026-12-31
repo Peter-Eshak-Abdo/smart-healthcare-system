@@ -12,13 +12,20 @@ import { apiFetch } from '@/lib/api/client';
 type FacilitiesRes = z.infer<typeof AdminFacilitiesResponseSchema>;
 type FacilityDto = z.infer<typeof AdminFacilityDtoSchema>;
 
+const TYPE_LABEL: Record<FacilityDto['type'], { ar: string; en: string }> = {
+  hospital: { ar: 'مستشفى', en: 'Hospital' },
+  clinic: { ar: 'عيادة', en: 'Clinic' },
+  pharmacy: { ar: 'صيدلية', en: 'Pharmacy' },
+  ambulance_service: { ar: 'إسعاف', en: 'Ambulance service' },
+};
+
 export default function AdminFacilitiesPage() {
   const locale = useLocale() as 'ar' | 'en';
   const isEn = locale === 'en';
   const queryClient = useQueryClient();
 
   const [name, setName] = useState('');
-  const [type, setType] = useState<'hospital' | 'clinic' | 'pharmacy' | 'er_unit'>('hospital');
+  const [type, setType] = useState<FacilityDto['type']>('hospital');
   const [address, setAddress] = useState('');
   const [error, setError] = useState<unknown>(null);
 
@@ -81,10 +88,11 @@ export default function AdminFacilitiesPage() {
           onChange={(e) => setType(e.target.value as typeof type)}
           className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
         >
-          <option value="hospital">hospital</option>
-          <option value="clinic">clinic</option>
-          <option value="pharmacy">pharmacy</option>
-          <option value="er_unit">er_unit</option>
+          {(Object.keys(TYPE_LABEL) as Array<FacilityDto['type']>).map((key) => (
+            <option key={key} value={key}>
+              {TYPE_LABEL[key][locale]}
+            </option>
+          ))}
         </select>
         <input
           value={address}
@@ -113,7 +121,7 @@ export default function AdminFacilitiesPage() {
               <div>
                 <p className="font-bold text-foreground">{f.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {f.type} {f.address ? `· ${f.address}` : ''}
+                  {TYPE_LABEL[f.type][locale]} {f.address ? `· ${f.address}` : ''}
                 </p>
               </div>
             </div>

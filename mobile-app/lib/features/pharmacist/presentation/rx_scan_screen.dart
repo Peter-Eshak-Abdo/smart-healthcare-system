@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/platform/platform_services.dart';
@@ -12,6 +11,8 @@ import '../../auth/presentation/sign_out_button.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/rx_authenticity_seal.dart';
+import '../../notifications/notification_bell.dart';
+import '../../../core/widgets/qr_scanner.dart';
 
 class RxScanScreen extends ConsumerStatefulWidget {
   const RxScanScreen({super.key});
@@ -150,7 +151,7 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.modePharmacist),
-        actions: const <Widget>[SignOutButton()],
+        actions: const <Widget>[NotificationBell(), SignOutButton()],
       ),
       body: ShAdaptiveBody(
         child: SafeArea(
@@ -221,13 +222,7 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(ShRadii.xl - 3),
-                    child: MobileScanner(
-                      onDetect: (BarcodeCapture capture) {
-                        final String? val =
-                            capture.barcodes.firstOrNull?.rawValue;
-                        if (val != null) _verifyPickupToken(val);
-                      },
-                    ),
+                    child: ShQrScanner(onCode: _verifyPickupToken),
                   ),
                 )
               else

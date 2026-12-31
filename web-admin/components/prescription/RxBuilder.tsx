@@ -20,7 +20,7 @@ import { apiFetch } from '@/lib/api/client';
 import { isApiErrorCode } from '@/lib/api/errors';
 import { reauthWithPassword, reauthWithTotp } from '@/lib/auth/reauth';
 import type { MultiFactorResolver } from 'firebase/auth';
-import { detectMotionTier } from '@/lib/motion/tier';
+import { useMotionTier } from '@/lib/motion/tier';
 import { getFirebaseIdToken, syncFirebaseSessionCookie } from '@/lib/firebase/client';
 import { useRxBuilderStore, type DraftRxItem } from '@/stores/rx-builder.store';
 
@@ -43,7 +43,7 @@ const FREQUENCIES: Array<DraftRxItem['frequency']> = [
 /** Animated Ed25519 stamp: slams in as "signing", then settles to "authentic" (the server has already signed). */
 function IssuedStamp({ arabic }: { arabic: boolean }) {
   const [state, setState] = useState<'verifying' | 'authentic'>('verifying');
-  const still = detectMotionTier() === 'C';
+  const still = useMotionTier() === 'C';
   useEffect(() => {
     const id = window.setTimeout(() => setState('authentic'), still ? 0 : 900);
     return () => window.clearTimeout(id);

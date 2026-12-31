@@ -6,6 +6,7 @@ import type {
   RegisterAccountResponse,
 } from '@smarthealth/contracts';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
+import type { Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
 import {
   COLLECTIONS,
@@ -15,6 +16,7 @@ import {
   type PractitionerDoc,
   type UserDoc,
 } from '../../firebase/firestore-types.js';
+import { enqueueOutboxNotification } from '../../firebase/firestore-helpers.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { validateEgyptianNationalId } from '../../shared/egyptian-id.js';
@@ -272,6 +274,13 @@ export async function registerAccount(
     },
   ).catch((err: unknown) => deps.logger.warn({ err }, 'audit log for registration failed'));
 
+  if (licenseStatus === 'pending') {
+    // The account exists already: a problem here must not turn a successful sign-up into an error.
+    await notifyAdmins(db, 'account_waiting').catch((err: unknown) =>
+      deps.logger.warn({ err }, 'could not tell the admins about a new sign-up'),
+    );
+  }
+
   return {
     user_id: uid,
     role: body.role,
@@ -280,4 +289,14 @@ export async function registerAccount(
     mrn,
     created_at: nowIso,
   };
+}
+
+async function notifyAdmins(db: Firestore, template: string): Promise<void> {
+  const admins = await db.collection(COLLECTIONS.users).where('role', '==', 'admin').limit(20).get();
+  const active = admins.docs.filter((d) => (d.data() as UserDoc).status === 'active');
+  if (active.length === 0) return;
+  await enqueueOutboxNotification(
+    db,
+    ...active.map((d) => ({ user_id: d.id, channel: 'push' as const, template, payload: {} })),
+  );
 }

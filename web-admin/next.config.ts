@@ -4,13 +4,6 @@ import { API_BASE_URL, AUTH_EMULATOR_HOST } from './lib/env';
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
-const apiOrigin = (() => {
-  try {
-    return new URL(API_BASE_URL).origin;
-  } catch {
-    return API_BASE_URL;
-  }
-})();
 // Local demo / E2E only: allow the browser to reach the Firebase Auth emulator.
 const authEmulatorOrigin = AUTH_EMULATOR_HOST ? `http://${AUTH_EMULATOR_HOST}` : '';
 
@@ -20,7 +13,7 @@ const cspDirectives = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' https: data:",
-  `connect-src 'self' ${apiOrigin} ${authEmulatorOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com`.replace(/\s+/g, ' '),
+  `connect-src 'self' ${authEmulatorOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com`.replace(/\s+/g, ' '),
   "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
@@ -31,6 +24,10 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   typedRoutes: true,
+  async rewrites() {
+    // The browser only talks to this site; see BROWSER_API_BASE in lib/env.ts.
+    return [{ source: '/v1/:path*', destination: `${API_BASE_URL}/v1/:path*` }];
+  },
   async headers() {
     return [
       {

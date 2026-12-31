@@ -7,6 +7,7 @@
  *   npm run dev:emulator -w backend-api            # API on :4000
  *   npm run dev:emulator -w backend-api -- --seed  # seed 5 demo accounts first, then serve
  *   npm run dev:emulator -w backend-api -- --seed-lite  # all 20 accounts, 30 doctors, 50 patients
+ *   npm run dev:emulator -w backend-api -- --seed-lite --seed-only  # fill the emulators and stop
  *   npm run dev:emulator -w backend-api -- --dist  # serve the compiled dist/ build instead of src/
  */
 import { createHash, generateKeyPairSync } from 'node:crypto';
@@ -61,6 +62,8 @@ for (const seedArgs of seedSteps) {
   });
   if (res.status !== 0) process.exit(res.status ?? 1);
 }
+
+if (process.argv.includes('--seed-only')) process.exit(0);
 
 console.log(`backend-api -> Firebase emulators (project ${PROJECT_ID})`);
 // --dist boots the compiled ESM build (proves `node dist/main.js` has no ERR_MODULE_NOT_FOUND).

@@ -3,7 +3,7 @@
 import { motion } from 'motion/react';
 import { FileText, FlaskConical, Pill } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { detectMotionTier } from '@/lib/motion/tier';
+import { useMotionTier } from '@/lib/motion/tier';
 
 export type VisionMode = 'lab' | 'paperRx' | 'medicineBox';
 
@@ -25,7 +25,7 @@ export function SmartVisionScanner({
   arabic?: boolean;
   children?: ReactNode;
 }) {
-  const still = detectMotionTier() === 'C';
+  const still = useMotionTier() === 'C';
   const portrait = mode === 'paperRx';
   const narrow = mode === 'medicineBox';
 

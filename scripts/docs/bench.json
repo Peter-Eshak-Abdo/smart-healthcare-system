@@ -1,0 +1,106 @@
+{
+ "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+ "cores": 12,
+ "memoryGb": 7.9,
+ "node": "v26.4.0",
+ "rows": [
+  {
+   "name": "Red-flag rules, one message",
+   "runs": 2000,
+   "p50": 0.14469999999982974,
+   "p95": 0.21920000000045547,
+   "unit": "ms"
+  },
+  {
+   "name": "Remove personal data, one message",
+   "runs": 2000,
+   "p50": 0.028800000000046566,
+   "p95": 0.045900000000074215,
+   "unit": "ms"
+  },
+  {
+   "name": "Encrypt one note (AES-256-GCM)",
+   "runs": 2000,
+   "p50": 0.06590000000051077,
+   "p95": 0.13799999999991996,
+   "unit": "ms"
+  },
+  {
+   "name": "Decrypt one note",
+   "runs": 2000,
+   "p50": 0.06569999999919673,
+   "p95": 0.10679999999956635,
+   "unit": "ms"
+  },
+  {
+   "name": "Sign a prescription (Ed25519)",
+   "runs": 1000,
+   "p50": 0.07579999999961728,
+   "p95": 0.1433999999999287,
+   "unit": "ms"
+  },
+  {
+   "name": "Verify a prescription",
+   "runs": 1000,
+   "p50": 0.16520000000036816,
+   "p95": 0.2559000000001106,
+   "unit": "ms"
+  },
+  {
+   "name": "Search the medicine list (1,550 products)",
+   "runs": 200,
+   "p50": 0.49020000000018626,
+   "p95": 1.2890999999999622,
+   "unit": "ms"
+  },
+  {
+   "name": "Retrieve three passages (keywords)",
+   "runs": 200,
+   "p50": 0.08479999999963184,
+   "p95": 0.16820000000006985,
+   "unit": "ms"
+  },
+  {
+   "name": "GET /v1/health",
+   "runs": 60,
+   "p50": 15.856200000000172,
+   "p95": 17.563900000000103,
+   "unit": "ms"
+  },
+  {
+   "name": "GET /v1/me",
+   "runs": 40,
+   "p50": 47.7502999999997,
+   "p95": 49.797599999999875,
+   "unit": "ms"
+  },
+  {
+   "name": "GET /v1/patients/me/critical-info",
+   "runs": 40,
+   "p50": 47.40639999999985,
+   "p95": 50.83340000000135,
+   "unit": "ms"
+  },
+  {
+   "name": "GET /v1/patients/me/prescriptions",
+   "runs": 40,
+   "p50": 52.54980000000069,
+   "p95": 60.50959999999941,
+   "unit": "ms"
+  },
+  {
+   "name": "GET /v1/notifications",
+   "runs": 40,
+   "p50": 31.539099999999962,
+   "p95": 34.314800000000105,
+   "unit": "ms"
+  },
+  {
+   "name": "GET /v1/admin/users",
+   "runs": 30,
+   "p50": 54.76440000000002,
+   "p95": 62.47030000000086,
+   "unit": "ms"
+  }
+ ]
+}

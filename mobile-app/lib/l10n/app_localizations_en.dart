@@ -230,6 +230,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Live QR camera scanner is unavailable on this platform. Enter the SH1. token manually below.';
 
   @override
+  String get authForgotPassword => 'Forgot your password?';
+
+  @override
+  String get authResetTitle => 'Reset your password';
+
+  @override
+  String get authResetBody =>
+      'Enter your email address and we will send you a link to choose a new password.';
+
+  @override
+  String get authResetSend => 'Send the link';
+
+  @override
+  String get authResetSent =>
+      'If this address has an account, a link will arrive within a few minutes. Check your spam folder too.';
+
+  @override
+  String get authResetAgain => 'Send again';
+
+  @override
+  String get authBackToLogin => 'Back to sign in';
+
+  @override
   String get authNoAccount => 'Don\'t have an account?';
 
   @override
@@ -1414,4 +1437,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allergyReaction => 'What happens? (optional)';
+
+  @override
+  String get inboxTitle => 'Notifications';
+
+  @override
+  String get inboxEmpty =>
+      'Nothing yet. Messages about bookings, prescriptions and security appear here.';
+
+  @override
+  String get inboxReadAll => 'Mark all as read';
+
+  @override
+  String get inboxOpen => 'Open';
+
+  @override
+  String get inboxUnread => 'New';
+
+  @override
+  String get pushOffer =>
+      'Get alerts even when the app is closed. They never show a name, a medicine or a diagnosis.';
+
+  @override
+  String get pushTurnOn => 'Turn on alerts';
+
+  @override
+  String get pushBlocked =>
+      'Alerts are blocked in the device settings. Allow them there to receive them.';
+
+  @override
+  String get scannerNoCamera =>
+      'The camera is not available. Allow it in the browser or phone settings, or type the code.';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get authOpenPortal => 'Open the web portal';
 }

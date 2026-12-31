@@ -7,6 +7,7 @@ Vision: One Identity. One Medical Record. One Secure Healthcare System.
 - **The system as it runs today:** docs/ARCHITECTURE.md. Older design files mention Supabase, Docker and a Python AI service; those were
   never built. When a design file and ARCHITECTURE.md disagree, ARCHITECTURE.md is right.
 - State of the work, known limits, defence checklist: docs/HANDOFF.md
+- Releasing, live tests, the graduation book and how to rebuild it: AI_HANDOFF.md
 - Names (tables, enums, error codes, env vars): docs/00-INDEX.md, first its section 11 (names in the running code) — NEVER invent a name that is not there.
 - Requirements & acceptance criteria: docs/01-PRD-AND-USER-STORIES.md
 - Edge cases: docs/02-EDGE-CASES-AND-FAILURE-MODES.md (design), docs/EDGE_CASES_200.md (as built, with the test behind each)
@@ -63,6 +64,7 @@ Every setting is explained in `env.example`. Groups:
 | Face | `BIOMETRIC_TRANSFORM_SECRET` `FACE_MATCH_*` | No face recognition |
 | Redis | `UPSTASH_REDIS_REST_URL` + `_TOKEN`, or `REDIS_URL` | Memory only: one server, limits reset on restart |
 | AI | `GEMINI_API_KEYS` `GROQ_API_KEY` `GEMINI_*_MODEL` `GROQ_*_MODEL` `AI_DAILY_LIMIT_*` | Local answers |
+| Backup | `BACKUP_DAILY` | No automatic backup |
 | Messages | `FCM_ENABLED` `SMS_PROVIDER` `TWILIO_*` or `SMS_WEBHOOK_*` | No SMS codes at the pharmacy |
 | Safety | `APP_ENV` `WEB_ORIGIN` `STAFF_MFA_REQUIRED` | Set `STAFF_MFA_REQUIRED=true` with real data |
 

@@ -2,11 +2,11 @@
 
 import { motion } from 'motion/react';
 import { LogoMark } from '@/components/brand/Logo';
-import { detectMotionTier } from '@/lib/motion/tier';
+import { useMotionTier } from '@/lib/motion/tier';
 
 /** Brand shield with a slow heartbeat: an expanding ring and an ECG line that draws itself. */
 export function LivingShield({ size = 72 }: { size?: number }) {
-  const still = detectMotionTier() === 'C';
+  const still = useMotionTier() === 'C';
   return (
     <div className="flex items-center gap-4" aria-hidden="true">
       <div className="relative flex items-center justify-center" style={{ width: size + 28, height: size + 28 }}>

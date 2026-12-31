@@ -32,6 +32,7 @@ import { aad } from '../../security/crypto/field-cipher.js';
 import type { Ed25519PublicKey } from '../../security/crypto/keyring.js';
 import { calculateAge, requireEgyptianNationalId } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
+import { getRequestLocale } from '../../shared/request-context.js';
 import { loadCriticalInfo, safeDecrypt } from '../patients/shared.js';
 
 const upload = multer({
@@ -120,6 +121,8 @@ export function emergencyRoutes(deps: AppDeps): Router {
         .get(),
     ]);
 
+    // The crew reads this under pressure, so it comes in the language of their screen.
+    const lang = getRequestLocale();
     const pat = patSnap.data() as PatientDoc;
     const user = userSnap.data() as UserDoc;
 
@@ -141,12 +144,12 @@ export function emergencyRoutes(deps: AppDeps): Router {
         verified: crit.blood_type.source === 'clinician_confirmed',
       },
       allergies: crit.allergies.map((a) => ({
-        name: a.allergen?.name.en ?? a.free_text ?? 'Allergy',
+        name: a.allergen?.name[lang] ?? a.free_text ?? (lang === 'ar' ? 'حساسية' : 'Allergy'),
         severity: a.severity,
         verified: a.source === 'clinician_confirmed',
       })),
       chronic_conditions: crit.chronic_conditions.map((c) => ({
-        name: c.name.en,
+        name: c.name[lang] || c.name.en,
         since_year: null,
       })),
       current_medications: crit.current_medications.map((m) => ({
