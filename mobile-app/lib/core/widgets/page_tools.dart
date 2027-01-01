@@ -50,21 +50,25 @@ class _PageToolsState extends ConsumerState<PageTools> {
     final AppLocalizations l = AppLocalizations.of(context);
     final bool words = !ref.watch(preferencesProvider).labels && MediaQuery.sizeOf(context).width >= 600;
     void open() => unawaited(openGuide(context, ref, widget.guide));
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (words)
-          TextButton.icon(key: const Key('open-guide'), onPressed: open, icon: const Icon(Icons.help_outline), label: Text(l.guideOpen))
-        else
-          ToolButton(key: const Key('open-guide'), label: l.guideOpen, onPressed: open, icon: const Icon(Icons.help_outline)),
-        if (widget.settings)
-          ToolButton(
-            key: const Key('open-settings'),
-            label: l.setOpen,
-            onPressed: () => context.push('/settings'),
-            icon: const Icon(Icons.settings_outlined),
-          ),
-      ],
+    // The words under the icons are wider than the icons: keep them off the edge.
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (words)
+            TextButton.icon(key: const Key('open-guide'), onPressed: open, icon: const Icon(Icons.help_outline), label: Text(l.guideOpen))
+          else
+            ToolButton(key: const Key('open-guide'), label: l.guideOpen, onPressed: open, icon: const Icon(Icons.help_outline)),
+          if (widget.settings)
+            ToolButton(
+              key: const Key('open-settings'),
+              label: l.setOpen,
+              onPressed: () => context.push('/settings'),
+              icon: const Icon(Icons.settings_outlined),
+            ),
+        ],
+      ),
     );
   }
 }

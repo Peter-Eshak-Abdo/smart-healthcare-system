@@ -64,7 +64,7 @@ class _OfflineHubScreenState extends ConsumerState<OfflineHubScreen> {
         key: const Key('offline-screen'),
         appBar: AppBar(
           leading: const HomeOrBackButton(home: '/login'),
-          title: Text(l.hubTitle),
+          title: FittedBox(fit: BoxFit.scaleDown, child: Text(l.hubTitle)),
           actions: const <Widget>[PageTools(guide: 'offline')],
           bottom: TabBar(
             isScrollable: true,

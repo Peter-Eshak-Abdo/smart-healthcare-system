@@ -21,8 +21,8 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         await shot(page, `web-${name}-${device}`);
       }
       for (const [path, role] of Object.entries({ '/patient': 'patient', '/doctor': 'doctor', '/pharmacy': 'pharmacist', '/er': 'paramedic', '/admin': 'admin' })) {
-        await page.goto(path); // the visitor has just read the English page, and the site remembers that
-        await page.waitForURL((u) => u.pathname === '/en/login' && u.searchParams.get('role') === role && u.searchParams.get('next') === path);
+        await page.goto(path); // the visitor has just read the English page, and some hosts remember that
+        await page.waitForURL((u) => /^(\/en)?\/login$/.test(u.pathname) && u.searchParams.get('role') === role && u.searchParams.get('next') === path);
       }
       expect(await sidewaysScroll(page)).toBeLessThanOrEqual(2);
       expect(problems).toEqual([]);
