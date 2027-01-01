@@ -500,4 +500,31 @@ describe('The 30 payment edge cases', () => {
     expect(row(o.order.id).status).toBe('cancelled');
     expect(shelf(w, OTC.id).reserved).toBe(0);
   });
+
+  it('a late proof for a visit whose time was given away returns the money', async () => {
+    const clinic = await openClinic(w, { prepay_required: true });
+    const visitId = await book(w, patient, clinic.doctor);
+    const p = (await pay(visitId)).body;
+    expire(p.id);
+    await paymentService(w.deps).sweep();
+    expect(visit(w, visitId).status).toBe('cancelled');
+    const late = (await prove(p.id)).body;
+    expect(late.status, JSON.stringify(late)).toBe('AWAITING_VERIFICATION');
+    const done = (await decide(p.id, { transfer_id: late.transfers[0].id, decision: 'accept' }, clinic.secretary)).body;
+    expect(done.status, JSON.stringify(done)).toBe('REFUND_PENDING');
+    expect(done.refunds).toMatchObject([{ amount_egp: 400 }]);
+  });
+
+  it('the administrator sees the figures and exports the ledger without names or medicines', async () => {
+    await paidVisit();
+    await pay(await book(w, patient, doctor, at('11:00')), 'CASH');
+    const admin = w.user('admin', { aal: 'aal2' });
+    expect((await w.call('get', '/admin/finance', admin)).body).toMatchObject({ open_disputes: 0, duplicate_references: [], instapay: { available: true } });
+    const csv = (await w.call('get', '/admin/finance/export', admin)).text;
+    expect(csv.split('\n')[0]).toBe('at,payment_id,line,type,from_status,to_status,amount_egp,method,paid_through,payee,actor_id,actor_role,reference,hash');
+    expect(csv).toContain('PAYMENT_IN');
+    expect(csv).not.toMatch(/Test patient|diagnos|drug/i);
+    expect(w.auditActions()).toContain('PAYMENT_LEDGER_EXPORTED');
+    expect((await w.call('get', '/admin/finance/export', doctor)).status).toBe(403);
+  });
 });

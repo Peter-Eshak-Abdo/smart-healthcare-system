@@ -13343,6 +13343,12 @@ paths:
           name: equivalent_to
           in: query
         - schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,128}$
+          required: false
+          name: id
+          in: query
+        - schema:
             type: integer
             minimum: 1
             maximum: 50

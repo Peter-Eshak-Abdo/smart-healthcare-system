@@ -76,10 +76,11 @@ class _AddressFormState extends ConsumerState<AddressForm> {
 
   void _set(Json patch) => widget.onChanged(<String, Object?>{...widget.value, ...patch});
 
-  void _pin(double lat, double lng) {
-    final List<Governorate> all = ref.read(countryProvider).value ?? const <Governorate>[];
+  Future<void> _pin(double lat, double lng) async {
+    final List<Governorate> all = await ref.read(countryProvider.future);
+    if (!mounted) return;
     final Json geo = <String, Object?>{'lat': lat, 'lng': lng};
-    if ('${widget.value['governorate']}'.isNotEmpty || all.isEmpty) return _set(<String, Object?>{'geo': geo});
+    if ('${widget.value['governorate']}'.isNotEmpty) return _set(<String, Object?>{'geo': geo});
     final Governorate near = all.reduce((Governorate a, Governorate b) => distanceKm(lat, lng, a.lat, a.lng) <= distanceKm(lat, lng, b.lat, b.lng) ? a : b);
     _set(<String, Object?>{'geo': geo, 'governorate': near.id, 'district': ''});
   }

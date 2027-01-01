@@ -21,7 +21,7 @@ Vision: One Identity. One Medical Record. One Secure Healthcare System.
 |---|---|
 | `packages/contracts` | Zod schemas; OpenAPI is generated from them. Change the contract first |
 | `backend-api` | Express 5 API, AI and rules (`src/ai`), workers, seeds |
-| `web-admin` | Next.js portal for all five roles; Playwright specs in `e2e/` |
+| `web-admin` | Next.js portal for all eight roles; Playwright specs in `e2e/` |
 | `mobile-app` | Flutter app for patient, pharmacist and paramedic |
 | `firebase` | Firestore rules (deny all clients) and indexes |
 
@@ -43,7 +43,7 @@ The API does not reload by itself in this mode: restart it after a change in `ba
 To fill in a visit, a prescription and a dispensing: `npm run demo:journey -w backend-api`.
 
 ## Demo accounts (emulators and demo project only)
-Password for all: `SmartHealth@2026!`. The full list of 20 is in docs/DEMO-ACCOUNTS.md. **Never create them where real data exists.**
+Password for all: `SmartHealth@2026!`. The full list of 24 is in docs/DEMO-ACCOUNTS.md. **Never create them where real data exists.**
 
 | Role | Email | Opens |
 |---|---|---|
@@ -52,6 +52,9 @@ Password for all: `SmartHealth@2026!`. The full list of 20 is in docs/DEMO-ACCOU
 | Pharmacist | `salma.pharmacist@smarthealth.eg` | `/pharmacy` |
 | Paramedic | `tarek.paramedic@smarthealth.eg` | `/er` |
 | Administrator | `admin@smarthealth.eg` | `/admin` |
+| Secretary (of Karim) | `noha.secretary@smarthealth.eg` | `/desk` |
+| Pharmacy manager | `hany.manager@smarthealth.eg` | `/pharmacy` |
+| Pharmacy staff | `mai.staff@smarthealth.eg` | `/pharmacy` |
 
 ## Environment
 Every setting is explained in `env.example`. Groups:
@@ -65,6 +68,8 @@ Every setting is explained in `env.example`. Groups:
 | Redis | `UPSTASH_REDIS_REST_URL` + `_TOKEN`, or `REDIS_URL` | Memory only: one server, limits reset on restart |
 | AI | `GEMINI_API_KEYS` `GROQ_API_KEY` `GEMINI_*_MODEL` `GROQ_*_MODEL` `AI_DAILY_LIMIT_*` | Local answers |
 | Backup | `BACKUP_DAILY` | No automatic backup |
+| Payments | `PAYMENT_GATEWAY` `PAYMOB_*` | `sandbox`: a test company, no real money |
+| Map | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | OpenStreetMap |
 | Messages | `FCM_ENABLED` `SMS_PROVIDER` `TWILIO_*` or `SMS_WEBHOOK_*` | No SMS codes at the pharmacy |
 | Safety | `APP_ENV` `WEB_ORIGIN` `STAFF_MFA_REQUIRED` | Set `STAFF_MFA_REQUIRED=true` with real data |
 
@@ -73,7 +78,7 @@ Make keys with `npm run keys:dev`. Never commit a real value.
 ## AI and RAG in short
 Details: docs/ARCHITECTURE.md section 5.
 - Safety is **rules only** (`src/ai/triage/red-flags.ts`, `src/ai/clinical/safety-engine.ts`). Never let a model decide or word it.
-- Order for a message: red flags → consent, age and quota → remove personal data → search (BM25 and embeddings) → model → `reply-validator.ts` → answer.
+- Order for a message: red flags → consent, age and quota → remove personal data → search (BM25 and embeddings) → draft from the sources → second model call and rules check it, and it is written again or replaced → final wording with sources (`src/ai/agent/clinical-agent.ts`).
 - Before sending anything about a patient to a provider, call `mayUseAiProvider` or `requireAiConsent` (`src/ai/consent.ts`); without consent pass `localOnly`.
 - Every AI function needs a local answer when there is no key, no consent or an outage.
 - After changing `src/ai/datasets`, run `npm run ai:index -w backend-api` and the `ai-*` tests.
@@ -86,6 +91,10 @@ Details: docs/ARCHITECTURE.md section 5.
 4. Quantities, slots, codes and approvals change inside a transaction.
 5. No names, numbers or medical words in logs, push messages or error texts.
 6. A new route needs its entry in `packages/contracts/scripts/openapi.ts` (a test checks this).
+
+7. Money: prices come from the server, every change needs an `Idempotency-Key`, and the ledger only grows (`modules/payments/engine.ts`). A new case needs a test
+   in `payment-edge-cases.test.ts`.
+8. A secretary never gets a permission that opens a medical record. What a till receives never names a patient, a purchase price or a margin.
 
 ## Working method
 1. Plan first: list the files to create or change. (`docs/ANTIGRAVITY-STAGES.md` belongs to the first build; its file lists are history.)

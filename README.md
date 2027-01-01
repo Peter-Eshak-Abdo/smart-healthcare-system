@@ -18,9 +18,9 @@
 [![Release](https://img.shields.io/github/v/release/Peter-Eshak-Abdo/smart-healthcare-system?label=release&color=1d6fd8)](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1d6fd8.svg)](LICENSE)
 
-![API tests](https://img.shields.io/badge/API_tests-453%2F453-2ea44f)
-![Web tests](https://img.shields.io/badge/web_tests-316%2F316-2ea44f)
-![Flutter tests](https://img.shields.io/badge/Flutter_tests-152%2F152-2ea44f)
+![API tests](https://img.shields.io/badge/API_tests-551%2F551-2ea44f)
+![Web tests](https://img.shields.io/badge/web_tests-356%2F356-2ea44f)
+![Flutter tests](https://img.shields.io/badge/Flutter_tests-181%2F181-2ea44f)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -28,7 +28,7 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20FCM-DD2C00?logo=firebase&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-APK-34A853?logo=android&logoColor=white)
 
-<img src="docs/assets/readme/numbers.svg" alt="5 roles, 921 automated tests, 2 live sites and an Android app, AES-256 field encryption, Ed25519 signed prescriptions">
+<img src="docs/assets/readme/numbers.svg" alt="8 roles, 1,088 automated tests, 2 live sites and an Android app, AES-256 field encryption, Ed25519 signed prescriptions">
 
 </div>
 
@@ -36,7 +36,7 @@
 
 | | Link | For |
 |---|---|---|
-| 🌐 **Web portal** | **[smart-healthcare-system-web-admin.vercel.app](https://smart-healthcare-system-web-admin.vercel.app)** | All five roles |
+| 🌐 **Web portal** | **[smart-healthcare-system-web-admin.vercel.app](https://smart-healthcare-system-web-admin.vercel.app)** | All eight roles |
 | 📱 **Patient site** | **[smart-healthcare-system-cce19.web.app](https://smart-healthcare-system-cce19.web.app)** | Patient, pharmacist, emergency crew |
 | 🤖 **Android app** | **[Download smarthealth.apk](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/releases/latest/download/smarthealth.apk)** | Same as the patient site, plus camera, notifications and an offline emergency card |
 | 🧪 **Testing guide** | **[info.md](info.md)** | Demo accounts and click-by-click steps for every role |
@@ -52,10 +52,13 @@ signature and dispenses once. An emergency crew sees blood type, allergies and m
 
 | | |
 |---|---|
-| 👥 **Five roles** | Patient, doctor, pharmacist, emergency crew and administrator, each with its own portal and permissions checked by the server |
+| 👥 **Eight roles** | Patient, doctor, secretary, pharmacist, pharmacy manager and staff, emergency crew and administrator. Each has its own portal, its own icon, and permissions checked by the server |
 | ✍️ **Sealed prescriptions** | Every prescription is signed with **Ed25519**. One changed letter and the pharmacist sees "do not dispense" |
+| 💳 **Payments** | InstaPay with a check by the receiver, cash, or a payment company (test mode). A ledger that only grows, refunds, disputes, and receipts with a QR check. [30 special cases, each with a test](docs/payment_edge_cases_and_stories.md) |
+| 🛵 **Medicine to the door** | The cart is filled from the prescription; stock, delivery fee by district, map and a live timeline |
+| 🏥 **Clinic and pharmacy teams** | A queue with waiting times, days off that move or refund everybody, shifts with the cash drawer, stock with dates, and [a connection for the till a pharmacy already has](docs/pharmacy_integration_api.md) |
 | 🛡️ **Safety by rules, not by AI** | Interactions, allergies and danger signs are checked by fixed rules. "Chest pain" always leads to 123, without asking a model |
-| 🤖 **AI with a safety net** | Answers grounded in our own sources (RAG). Several Gemini keys in turn, then Groq, then a local answer |
+| 🤖 **AI with a safety net** | Answers come from our own sources (RAG), are checked by a second model call and by rules, and show the source. Several Gemini keys in turn, then Groq, then a local answer |
 | 🚑 **Emergency identification** | National ID, signed QR card or face. Each opening is logged and the patient is told |
 | 🔔 **Notifications in three states** | App open, in the background or closed; a tap opens the right page. No medical detail on the lock screen |
 | 📶 **Works without internet** | Both sites install like an app. The assistant, the saved medical card and today's medicines open with no connection; changes wait and go on by themselves |
@@ -198,9 +201,9 @@ Windows notes and cloud setup: [req.md](req.md). Settings: [env.example](env.exa
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | 453 of 453 |
-| Web | `npm test -w web-admin` | 316 of 316 |
-| Flutter | `cd mobile-app && flutter test` | 152 of 152 |
+| API | `npm test -w backend-api` | 551 of 551 |
+| Web | `npm test -w web-admin` | 356 of 356 |
+| Flutter | `cd mobile-app && flutter test` | 181 of 181 |
 | Browser, local | `cd web-admin && npx playwright test --workers=2` | Every role on desktop, tablet and phone |
 | Browser, live sites | `gh workflow run live-e2e.yml` | [Test report](docs/qa_e2e_report.md) |
 
@@ -224,10 +227,12 @@ docs/           documents, pictures, runbooks
 | Read | For |
 |---|---|
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | System, data, AI and security as built |
+| [payment_edge_cases_and_stories.md](docs/payment_edge_cases_and_stories.md) | How money moves, 30 special cases and 30 user stories with their tests |
+| [pharmacy_integration_api.md](docs/pharmacy_integration_api.md) | Connecting a pharmacy's own till |
 | [HANDOFF.md](docs/HANDOFF.md) | Current state, known limits, defence checklist |
 | [qa_e2e_report.md](docs/qa_e2e_report.md) | Test evidence for both live sites |
 | [github_research_improvements.md](docs/github_research_improvements.md) | Open-source research, measured speed, plans after the defence |
-| [DEMO-ACCOUNTS.md](docs/DEMO-ACCOUNTS.md) | The 20 demo accounts |
+| [DEMO-ACCOUNTS.md](docs/DEMO-ACCOUNTS.md) | The 24 demo accounts |
 | [COMPLIANCE_AND_LICENSING.md](docs/COMPLIANCE_AND_LICENSING.md) | Egyptian law, consent texts, licences |
 | [USER_STORIES_200.md](docs/USER_STORIES_200.md) · [EDGE_CASES_200.md](docs/EDGE_CASES_200.md) | What it does and what can go wrong, with evidence |
 | [runbooks](docs/runbooks) | Deploy, roll back, keys, backup, incidents |

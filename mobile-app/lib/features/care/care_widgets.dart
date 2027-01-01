@@ -49,7 +49,7 @@ class AmountRow extends StatelessWidget {
         children: <Widget>[
           Expanded(child: Text(label, style: strong ? style : style.copyWith(color: context.shColors.mutedForeground))),
           const SizedBox(width: 12),
-          Flexible(child: Text(value, key: valueKey, style: style, textAlign: TextAlign.end)),
+          Expanded(child: Text(value, key: valueKey, style: style, textAlign: TextAlign.end)),
         ],
       ),
     );

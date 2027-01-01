@@ -15,7 +15,8 @@ String formatDate(DateTime d, String pattern, String locale) =>
 String cairoFormat(BuildContext context, Object? iso, String pattern) {
   final DateTime? at = DateTime.tryParse('$iso');
   if (at == null) return '';
-  return formatDate(toCairo(at), pattern, Localizations.localeOf(context).languageCode);
+  final String lang = Localizations.localeOf(context).languageCode;
+  return formatDate(toCairo(at), lang == 'en' ? pattern.replaceAll('،', ',') : pattern, lang);
 }
 
 /// Says what went wrong in the user's language.

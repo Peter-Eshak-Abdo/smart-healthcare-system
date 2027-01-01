@@ -293,6 +293,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> with Sends {
                 children: <Widget>[
                   for (final (bool v, String label, IconData icon) in <(bool, String, IconData)>[(true, l.shopDelivery, Icons.delivery_dining_outlined), (false, l.shopPickup, Icons.storefront_outlined)])
                     ChoiceChip(
+                      showCheckmark: false,
                       key: Key(v ? 'by-delivery' : 'by-pickup'),
                       avatar: Icon(icon),
                       label: Text(label),
@@ -343,7 +344,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> with Sends {
             title: l.shopTotal,
             children: <Widget>[
               AmountRow(label: l.shopSubtotal, value: money(q?['subtotal_egp'] ?? 0, lang)),
-              if (_delivery) AmountRow(label: l.shopFee, value: money(q?['delivery_fee_egp'] ?? 0, lang)),
+              if (_delivery) AmountRow(label: l.shopFee, value: _order()['district'] == null ? '—' : money(q?['delivery_fee_egp'] ?? 0, lang)),
               AmountRow(valueKey: const Key('order-total'), label: l.shopTotal, value: money(q?['total_egp'] ?? 0, lang), strong: true),
               if (q?['eta_minutes'] != null) Text('${_delivery ? l.shopEta : l.shopReady} ${q!['eta_minutes']} ${l.shopMin}'),
               if (trouble != null && !(trouble == 'area_not_covered' && _order()['district'] == null))

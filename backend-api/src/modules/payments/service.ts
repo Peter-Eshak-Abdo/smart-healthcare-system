@@ -155,7 +155,7 @@ export function createPaymentService(deps: AppDeps, provider: PaymentProvider | 
   const resync = new Set<string>();
   const listeners: Array<(p: PaymentDoc) => Promise<void>> = [];
 
-  const ipaAad = (paymentId: string) => aad('payments', 'refund_ipa', paymentId);
+  const ipaAad = (paymentId: string) => aad('payments', 'ipa_enc', paymentId);
 
   async function savedRefundIpa(p: Pick<PaymentDoc, 'id' | 'payer_id'>): Promise<string | null> {
     if (!p.payer_id) return null;

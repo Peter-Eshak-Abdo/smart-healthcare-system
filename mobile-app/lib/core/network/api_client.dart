@@ -13,7 +13,7 @@ class ApiClient {
     required String baseUrl,
     required this._tokenProvider,
     required this._localeProvider,
-    this.appVersion = '1.3.0',
+    this.appVersion = '1.4.0',
     this.snapshots,
     this.waitForConnection,
     this.retryAfter = const <Duration>[Duration(milliseconds: 500), Duration(milliseconds: 1500)],

@@ -6,6 +6,7 @@ import { createKeyring, exportPublicJwk } from '../../src/security/crypto/keyrin
 import { rewrapDocument } from '../../src/security/crypto/rewrap.js';
 import { createSigner } from '../../src/security/crypto/signer.js';
 import { createTestEnv } from '../helpers/keys.js';
+import { address, at, book, cart, key, openClinic, openPharmacy, order, OTC } from '../helpers/shop.js';
 import { World } from '../helpers/world.js';
 
 describe('changing the field-encryption key', () => {
@@ -45,6 +46,39 @@ describe('changing the field-encryption key', () => {
     expect(info.body.allergies[0]).toMatchObject({ free_text: 'latex', reaction: 'rash' });
     const visit = await w.call('get', `/patients/me/encounters/${enc}`, patient);
     expect(visit.body.addenda.map((a: { text: string }) => a.text)).toEqual(['a correction']);
+  });
+
+  it('moves profiles, orders, payments, proofs, walk-ins and the secret of a till as well', async () => {
+    const env = createTestEnv();
+    const w = new World({ env });
+    const patient = w.patient();
+    const { doctor, secretary } = await openClinic(w);
+    const { manager } = await openPharmacy(w);
+    const ok = async (res: Promise<{ status: number; body: unknown }>) => {
+      const r = await res;
+      expect(r.status, JSON.stringify(r.body)).toBeLessThan(300);
+      return r.body as { id: string; transfers: Array<{ id: string }> };
+    };
+    await ok(w.call('put', '/me/profile', patient, { refund_ipa: 'mona@instapay', phone_secondary: '01012345678', address: address() }));
+    const placed = await order(w, patient, { ...cart([{ drug_id: OTC.id, quantity: 1 }]), note: 'Ring twice' });
+    expect(placed.order.id).toBeTruthy();
+    const visitId = await book(w, patient, doctor, at('10:00'));
+    const p = await ok(w.call('post', '/payments', patient, { subject_type: 'appointment', subject_id: visitId, method: 'INSTAPAY' }, key()));
+    const sent = await ok(w.call('post', `/payments/${p.id}/proof`, patient, { reference: 'IPN12345678', amount_egp: 400 }, key()));
+    await ok(w.call('post', `/desk/payments/${p.id}/verify`, secretary, { transfer_id: sent.transfers[0]!.id, decision: 'accept' }, key()));
+    await ok(w.call('post', `/appointments/${visitId}/cancel`, patient, {}, key()));
+    await ok(w.call('post', '/pharmacy/pos/secret', manager, {}, key()));
+
+    const cipher = createFieldCipher(createKeyring({ ...env, KEK_CURRENT_ID: 'k2' }));
+    const seen = new Set<string>();
+    for (const [table, rows] of w.db.data) {
+      for (const [id, row] of rows) {
+        const out = rewrapDocument(cipher, 'k2', table, id, row as Record<string, unknown>);
+        expect(out.failed, table).toEqual([]);
+        if (out.rewrapped) seen.add(table);
+      }
+    }
+    expect([...seen]).toEqual(expect.arrayContaining([COLLECTIONS.userProfiles, COLLECTIONS.pharmacyOrders, COLLECTIONS.payments, COLLECTIONS.posConnections]));
   });
 
   it('knows the name of each nested value, and reports what it cannot read', () => {

@@ -34,6 +34,8 @@
 | CL | `COMPLIANCE_AND_LICENSING.md` | Security Lead | Everyone |
 | E2 | `EDGE_CASES_200.md` | QA | Everyone |
 | U2 | `USER_STORIES_200.md` | Tech Lead + UI/UX | Everyone |
+| PE | `payment_edge_cases_and_stories.md` | Backend Lead + QA | Everyone: money, 30 cases, 30 stories |
+| PI | `pharmacy_integration_api.md` | Backend Lead | Makers of tills |
 
 ### Suggested allocation of the 8 team members
 
@@ -113,6 +115,9 @@ smarthealth/                          # repo: Peter-Eshak-Abdo/smart-healthcare-
 | `pharmacist` | Pharmacist | Web + Mobile |
 | `paramedic` | Paramedic / ER staff | Mobile (+ Web ER desk) |
 | `admin` | System Administrator | Web |
+| `secretary` | Secretary of one doctor | Web |
+| `pharmacy_manager` | Manager of one pharmacy, a licensed pharmacist | Web |
+| `pharmacy_staff` | Employee of one pharmacy, with rights given by the manager | Web |
 
 ### 4.2 Permission strings (`<resource>:<action>[:<scope>]`)
 
@@ -350,10 +355,12 @@ All errors use RFC 9457 Problem Details with an extra `code` field (see `03 §2.
 
 ## 11. Names in the running code
 
-**Permissions** (33, `backend-api/src/security/permissions.ts`). New since section 4.2: `appointment:manage:self`,
-`appointment:manage:clinic`, `medication:manage:self`, `system:manage` (admin: health, backups).
+**Permissions** (45, `backend-api/src/security/permissions.ts`). New since section 4.2: `appointment:manage:self`,
+`appointment:manage:clinic`, `medication:manage:self`, `system:manage` (admin: health, backups),
+`payment:pay:self`, `order:manage:self` (patient), `payment:desk` (whoever receives money), `clinic:queue`, `clinic:leave`, `clinic:manage`, `formulary:manage` (doctor; the first two also secretary),
+`pharmacy:orders`, `pharmacy:inventory`, `pharmacy:shift`, `pharmacy:manage`, `finance:audit` (administrator).
 
-**Firestore collections** (46, `COLLECTIONS` in `backend-api/src/firebase/firestore-types.ts`):
+**Firestore collections** (68, `COLLECTIONS` in `backend-api/src/firebase/firestore-types.ts`):
 
 ```
 users  patients  doctors  pharmacists  paramedics  practitioners  facilities  practitioner_facilities
@@ -362,7 +369,10 @@ access_grants  share_codes  emergency_sessions  emergency_contacts  drug_referen
 icd10_reference  allergens_reference  specialties_reference  idempotency_keys  outbox_events  security_flags
 pending_approvals  verify_sessions  dispense_leases  assistant_sessions  ai_cache  ai_usage_metrics  devices
 passkeys  consents  doctor_schedules  appointments  booking_locks  medication_schedules  dose_logs
-system_logs  audit_meta  notifications  push_tokens  backups  backup_chunks
+system_logs  audit_meta  notifications  push_tokens  backups  backup_chunks  user_profiles  user_photos
+staff_members  clinic_settings  clinic_leaves  queue_entries  formularies  payments  payment_ledger
+payment_refs  payment_proofs  payment_keys  payment_credits  payment_config  pharmacy_settings  pharmacy_stock
+pharmacy_orders  pharmacy_shifts  patient_standing  pos_connections  pos_keys  pos_deliveries
 ```
 
 **Error codes missing from section 7** (`packages/contracts/src/errors.ts`):
@@ -373,24 +383,31 @@ PAY_STATE_INVALID  PAY_REFERENCE_USED  PAY_METHOD_UNAVAILABLE  PAY_GATEWAY_UNRES
 ORDER_NOT_AVAILABLE  ORDER_OUT_OF_STOCK  ORDER_STATE_INVALID  ORDER_COD_BLOCKED  POS_KEY_INVALID  POS_SCOPE_FORBIDDEN
 ```
 
-**Audit actions** (71):
+**Audit actions** (104):
 
 ```
 ACCESS_DENIED  ACCESS_GRANT_CREATED  ACCESS_GRANT_REVOKED  ACCOUNT_REGISTERED  ADMIN_USER_INVITED
 ADMIN_USER_STATUS_CHANGED  AI_VISION_ANALYZED  ALLERGY_ADDED  ALLERGY_REMOVED  ALLERGY_VERIFIED
 APPOINTMENT_BOOKED  APPOINTMENT_CANCELLED  APPOINTMENT_DAY_READ  APPOINTMENT_RESCHEDULED
-APPOINTMENT_STATUS_CHANGED  ASSISTANT_RED_FLAG  ASSISTANT_SESSION_CREATED  AUDIT_LOG_EXPORTED  AUTH_LOGOUT
-BACKUP_DOWNLOADED  BACKUP_STARTED  BACKUP_VERIFIED  BIO_LIVENESS_FAILED  CONDITION_ADDED  CONDITION_UPDATED  CONSENT_UPDATED  CRITICAL_INFO_UPDATED
-DEVICE_REGISTERED  DEVICE_REVOKED  DIAGNOSIS_ADDED  DOCTOR_SCHEDULE_UPDATED  EMERGENCY_CONTACTS_READ
-EMERGENCY_CONTACT_CHANGED  EMERGENCY_IDENTIFY_FAILED  EMERGENCY_PROFILE_READ  EMERGENCY_SESSION_CLOSED
-EMERGENCY_SESSION_EXTENDED  EMERGENCY_SESSION_OPENED  EMERGENCY_SESSION_REVIEWED  ENCOUNTER_ADDENDUM_ADDED
-ENCOUNTER_CREATED  ENCOUNTER_ENTERED_IN_ERROR  ENCOUNTER_UPDATED  ENCOUNTER_VISIBILITY_CHANGED
-FACE_ENROLLED  FACE_IDENTIFY_ATTEMPT  FACE_TEMPLATES_DELETED  FACE_VERIFY_ATTEMPT  LICENSE_STATUS_UPDATED
-MEDICATION_SCHEDULE_CREATED  MEDICATION_SCHEDULE_DELETED  MEDICATION_SCHEDULE_UPDATED  OFFLINE_CARD_VIEWED
-PASSKEY_ADDED  PASSKEY_REMOVED  PATIENT_HISTORY_READ  PATIENT_ONBOARDED  PATIENT_RECORD_READ
-PROFILE_UPDATED  ROLE_CHANGE_APPROVED  ROLE_CHANGE_REQUESTED  RX_CANCELLED  RX_DISPENSED  RX_FRAUD_REPORTED
-RX_ISSUED  RX_TAMPER_DETECTED  RX_VERIFIED  RX_VIEWED  SHARE_CODE_CREATED  SHARE_CODE_REDEEMED
-STEP_UP_VERIFIED
+APPOINTMENT_STATUS_CHANGED  APPOINTMENT_TYPE_CHANGED  ASSISTANT_RED_FLAG  ASSISTANT_SESSION_CREATED
+AUDIT_LOG_EXPORTED  AUTH_LOGOUT  BACKUP_DOWNLOADED  BACKUP_STARTED  BACKUP_VERIFIED  BIO_LIVENESS_FAILED
+CLINIC_LEAVE_ADDED  CLINIC_LEAVE_REMOVED  CLINIC_LEAVE_RESOLVED  CLINIC_SETTINGS_UPDATED  CONDITION_ADDED
+CONDITION_UPDATED  CONSENT_UPDATED  CRITICAL_INFO_UPDATED  DEVICE_REGISTERED  DEVICE_REVOKED  DIAGNOSIS_ADDED
+DOCTOR_SCHEDULE_UPDATED  EMERGENCY_CONTACTS_READ  EMERGENCY_CONTACT_CHANGED  EMERGENCY_IDENTIFY_FAILED
+EMERGENCY_PROFILE_READ  EMERGENCY_SESSION_CLOSED  EMERGENCY_SESSION_EXTENDED  EMERGENCY_SESSION_OPENED
+EMERGENCY_SESSION_REVIEWED  ENCOUNTER_ADDENDUM_ADDED  ENCOUNTER_CREATED  ENCOUNTER_ENTERED_IN_ERROR
+ENCOUNTER_UPDATED  ENCOUNTER_VISIBILITY_CHANGED  FACE_ENROLLED  FACE_IDENTIFY_ATTEMPT  FACE_TEMPLATES_DELETED
+FACE_VERIFY_ATTEMPT  LICENSE_STATUS_UPDATED  MEDICATION_SCHEDULE_CREATED  MEDICATION_SCHEDULE_DELETED
+MEDICATION_SCHEDULE_UPDATED  OFFLINE_CARD_VIEWED  PASSKEY_ADDED  PASSKEY_REMOVED  PATIENT_HISTORY_READ
+PATIENT_ONBOARDED  PATIENT_RECORD_READ  PATIENT_TIMELINE_READ  PAYMENT_CASH_ADJUSTED  PAYMENT_CASH_VOIDED
+PAYMENT_DISPUTE_OPENED  PAYMENT_DISPUTE_RESOLVED  PAYMENT_INSTAPAY_SWITCHED  PAYMENT_LEDGER_EXPORTED
+PAYMENT_PROOF_DECIDED  PAYMENT_REFUND_OPENED  PAYMENT_REFUND_SENT  PHARMACY_ORDER_CHANGED
+PHARMACY_ORDER_PLACED  PHARMACY_SETTINGS_UPDATED  POS_KEY_CREATED  POS_KEY_REVOKED  POS_SECRET_CHANGED
+POS_SETTINGS_UPDATED  PROFILE_UPDATED  QUEUE_NEXT_CALLED  QUEUE_ORDER_CHANGED  QUEUE_PRIORITY_CHANGED
+QUEUE_REP_ADDED  QUEUE_WALK_IN_ADDED  ROLE_CHANGE_APPROVED  ROLE_CHANGE_REQUESTED  RX_CANCELLED  RX_DISPENSED
+RX_FRAUD_REPORTED  RX_ISSUED  RX_TAMPER_DETECTED  RX_VERIFIED  RX_VIEWED  SHARE_CODE_CREATED
+SHARE_CODE_REDEEMED  SHIFT_CLOSED  SHIFT_STARTED  STAFF_MEMBER_ADDED  STAFF_MEMBER_UPDATED  STEP_UP_VERIFIED
+STOCK_IMPORTED  STOCK_UPDATED
 ```
 
 **Consent types:** `terms_of_service`, `biometric_face`, `emergency_contacts_share`, `ai_assistant`, `ai_vision`.
@@ -416,4 +433,9 @@ SD-09: no Kysely.
 | Booking | 30 min to 60 days ahead; 5 open visits per patient; reminder 2 h before |
 | Dose | "Missed" after 4 h; reminders more than 1 h late are skipped |
 | AI a day | 25 messages, 8 photos, 60 for a doctor, 40 for a pharmacist |
+| InstaPay | 30 min to send the proof, then 30 min for the answer; disputes up to 14 days |
+| Fawry number | 24 h |
+| Money back when the patient cancels a visit | All until 12 h before, half until 2 h before, then nothing |
+| Order | 3 delivery attempts; after 3 refused deliveries the account pays first |
+| Key of a till | 240 calls a minute |
 | All requests | 300 a minute per user |

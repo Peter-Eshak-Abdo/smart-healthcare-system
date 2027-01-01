@@ -75,7 +75,7 @@ describe('booking a doctor', () => {
     fireEvent.click(screen.getByTestId('confirm-booking'));
     await waitFor(() => expect(onBooked).toHaveBeenCalledOnce());
     const [request] = sent('/v1/appointments', 'POST');
-    expect(request.body).toEqual({ doctor_id: 'doc1', starts_at: SLOT, share_record: false });
+    expect(request.body).toEqual({ doctor_id: 'doc1', starts_at: SLOT, share_record: false, visit_type: 'new' });
     expect(request.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
   });
 

@@ -8,7 +8,7 @@ planned Supabase/PostgreSQL, Docker and a separate Python AI service. When they 
 ```mermaid
 flowchart LR
   subgraph clients [Clients]
-    WEB["Web portal<br/>Next.js 16 · Vercel<br/>all 5 roles"]
+    WEB["Web portal<br/>Next.js 16 · Vercel<br/>all 8 roles"]
     APP["Mobile app<br/>Flutter<br/>patient · pharmacist · paramedic"]
   end
   subgraph api [backend-api · Express 5 · Render]
@@ -65,7 +65,7 @@ sign-in only. So every permission, limit and audit entry is in one place.
 
 ## 3. Data
 
-Firestore, 46 collections. Names are in `COLLECTIONS` (`backend-api/src/firebase/firestore-types.ts`), next to the type of each document.
+Firestore, 68 collections. Names are in `COLLECTIONS` (`backend-api/src/firebase/firestore-types.ts`), next to the type of each document.
 
 ```mermaid
 erDiagram
@@ -90,6 +90,13 @@ erDiagram
   patients ||--o{ emergency_sessions : "opened for"
   patients ||--o| biometric_templates : enrols
   patients ||--o{ consents : gives
+  appointments ||--o| payments : "paid by"
+  facilities ||--o{ pharmacy_orders : receives
+  patients ||--o{ pharmacy_orders : places
+  pharmacy_orders ||--o| payments : "paid by"
+  payments ||--|{ payment_ledger : records
+  facilities ||--o{ pharmacy_stock : holds
+  practitioners ||--o{ queue_entries : "walk-ins"
 ```
 
 | Group | Collections |
@@ -103,6 +110,10 @@ erDiagram
 | Reference | `drug_reference` `drug_interactions` `icd10_reference` `allergens_reference` `specialties_reference` |
 | AI | `assistant_sessions` `ai_cache` `ai_usage_metrics` |
 | Messages | `notifications` (90 days) `push_tokens` `outbox_events` |
+| Payments | `payments` `payment_ledger` `payment_refs` `payment_proofs` `payment_keys` `payment_credits` `payment_config` |
+| Clinic team and queue | `clinic_settings` `clinic_leaves` `queue_entries` `formularies` `staff_members` |
+| Pharmacy | `pharmacy_settings` `pharmacy_stock` `pharmacy_orders` `pharmacy_shifts` `patient_standing` `pos_connections` `pos_keys` `pos_deliveries` |
+| Profiles | `user_profiles` `user_photos` |
 | Backups | `backups` `backup_chunks` |
 | Operations | `system_logs` `audit_meta` `security_flags` `pending_approvals` `idempotency_keys` `verify_sessions` `dispense_leases` |
 
@@ -114,6 +125,9 @@ erDiagram
 | Two pharmacies, one prescription | Quantities are read and written in one transaction; a 5-minute lease warns the second |
 | Two doctors, one share code | The code is read again inside the transaction |
 | A repeated click or a lost answer | `Idempotency-Key`: the first answer is returned for 24 hours |
+| Two patients, the last pack | Packs are reserved in the transaction that makes the order |
+| A patient edits an order while the pharmacist confirms | The order carries a version; the older one is refused |
+| One transfer number, two payments | `payment_refs` has one document per number |
 | Two servers sending one reminder | The dose is claimed in a transaction before sending |
 
 ## 4. Main flows
@@ -141,6 +155,29 @@ sequenceDiagram
   A->>A: update quantities, create reminders
 ```
 
+**Order and payment**
+
+```mermaid
+sequenceDiagram
+  actor P as Patient
+  actor F as Pharmacy
+  participant A as API
+  P->>A: open a pharmacy
+  A-->>P: cart from the signed prescriptions, stock, fee of the district
+  P->>A: order, with the expected total
+  A->>A: work out the price again, reserve packs, write the payment
+  alt InstaPay
+    P->>A: number of the transfer
+    F->>A: confirm what arrived
+  else cash
+    F->>A: confirm at delivery
+  end
+  F->>A: check (signature again), pack, send, deliver
+  A->>A: ledger line for each movement of money, receipt
+```
+
+The state machine of payments and all special cases: `payment_edge_cases_and_stories.md`. An outside till: `pharmacy_integration_api.md`.
+
 **Emergency:** National ID, card QR or face → `EMERGENCY_SESSION_OPENED` in the audit log and a message to the patient → a closed profile (blood type,
 allergies, illnesses, medicines) for 60 minutes, extendable once by 30 → administrator review.
 
@@ -157,9 +194,10 @@ flowchart TB
   C -->|yes| S[Remove names, phones, IDs]
   S --> R["Search the knowledge base<br/>BM25 and embeddings"]
   R --> M["Gemini 3.5 Flash-Lite<br/>then 3.1, then Groq gpt-oss-20b"]
-  M --> V{Reply rules}
-  V -->|dose, diagnosis, stop a medicine,<br/>unknown number, plays danger down| L
-  V -->|ok| O[Answer with a disclaimer]
+  M --> V{"Second model call<br/>and reply rules"}
+  V -->|"dose, diagnosis, stop a medicine, unknown number,<br/>contradiction, missed interaction: first time"| M
+  V -->|second time| L
+  V -->|ok| O["Final wording<br/>sources, certainty, disclaimer"]
   M -->|failure| L
 ```
 
@@ -168,6 +206,7 @@ flowchart TB
 | Red flags (`triage/red-flags.ts`) | Never | Egyptian Arabic and English; understands "I have no chest pain, but…"; joins signs from several messages |
 | Drug safety (`clinical/safety-engine.ts`) | Never | Allergies including sister medicines and free text, interactions, repeated ingredients, illnesses. What cannot be checked is reported |
 | Assistant (`triage/assistant-engine.ts`) | With consent | Suggests a specialty; every reply passes `reply-validator.ts` |
+| Questions of patients, doctors and pharmacists (`agent/clinical-agent.ts`, `/v1/ai/ask`) | With consent | Four passes: gate, draft from the references, independent check, final wording. Names of restricted medicines never reach the model |
 | Patient summary, prescription explanation | With consent | Facts are copied from the record; the model only words the rest |
 | Dictation to SOAP | With consent | Text only, never audio; a draft for the doctor |
 | Photo reading (`vision/`) | With separate consent | The photo is sent as it is; the allergy check runs on our server |
@@ -188,7 +227,7 @@ flowchart TB
 |---|---|
 | Sign-in | Firebase Authentication; authenticator codes for staff (`STAFF_MFA_REQUIRED`); a session epoch ends all sessions at once |
 | Sensitive actions | Passkey (WebAuthn), a device key in the mobile app, or the password again; valid for 5 minutes |
-| Roles | 33 permissions in `security/permissions.ts`. The administrator has no medical one |
+| Roles | 45 permissions in `security/permissions.ts`. The administrator has no medical one |
 | Patient's permission | Each doctor needs a live grant (read, or read and write). Revoking ends all grants of that doctor |
 | Encryption | AES-256-GCM on `*_enc` fields, tied to table, column and row. Keys come from the environment and have ids, so they can be changed |
 | National ID | Encrypted, and found through a keyed hash |
@@ -203,10 +242,15 @@ Who may do what:
 | | Patient | Doctor | Pharmacist | Paramedic | Admin |
 |---|---|---|---|---|---|
 | Medical record | own | with a grant | – | – | – |
+| Payments | pay, see own | receive, settle | receive | – | ledger and disputes |
+| Orders and stock | order | – | own pharmacy | – | – |
 | Prescription | read own | write, cancel own | after a check | – | – |
 | Emergency profile | own card | – | – | during a session | – |
 | Booking | own | own clinic | – | – | – |
 | Users, licences, audit | – | – | – | – | yes |
+
+The secretary has the queue, days off and payments of one doctor, and no medical permission. Pharmacy staff have what the manager gives them; stock prices, shifts of
+others, the team and the till belong to the manager.
 
 Known limits are listed in `HANDOFF.md` section 4.
 

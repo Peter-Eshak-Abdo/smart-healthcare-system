@@ -1,6 +1,6 @@
 # SmartHealth — Demo Accounts & Seeding Guide
 
-All **20 core interactive demo accounts** below are provisioned in **Firebase Auth** with verified Custom Claims when you run the Spark-safe seeder (`seed:lite` or `seed:full`). All remaining entities (`1,000` patients, `300–500` doctors, `100` pharmacies, `10` ambulance stations) live in Firestore without polluting Firebase Auth.
+All **24 core interactive demo accounts** below are provisioned in **Firebase Auth** with verified Custom Claims when you run the Spark-safe seeder (`seed:lite` or `seed:full`). All remaining entities (`1,000` patients, `300–500` doctors, `100` pharmacies, `10` ambulance stations) live in Firestore without polluting Firebase Auth.
 
 > **Default Demo Password:** `SmartHealth@2026!`
 > _(Override via `SEED_DEMO_PASSWORD` before running the seeder.)_
@@ -62,6 +62,19 @@ All **20 core interactive demo accounts** below are provisioned in **Firebase Au
 | --- | ---------------------------- | ------------------------------- | ------- |
 | 1   | مسؤول النظام الرئيسي         | `admin@smarthealth.eg`          | `admin` |
 | 2   | م. عمر الشناوي (مشرف الأمان) | `security.admin@smarthealth.eg` | `admin` |
+
+---
+
+## 5b. Secretaries and pharmacy team (4 Demo Accounts, web portal only)
+
+| #   | Name (AR)             | Email                           | Role               | Works for                    |
+| --- | --------------------- | ------------------------------- | ------------------ | ---------------------------- |
+| 1   | نهى محمود عبد الله    | `noha.secretary@smarthealth.eg` | `secretary`        | د. كريم أحمد سامي            |
+| 2   | هبة سعيد فؤاد         | `heba.secretary@smarthealth.eg` | `secretary`        | د. شريف خالد الشافعي         |
+| 3   | د. هاني فتحي جرجس     | `hany.manager@smarthealth.eg`   | `pharmacy_manager` | صيدلية الأمل المركزي، التحرير |
+| 4   | مي أشرف السيد         | `mai.staff@smarthealth.eg`      | `pharmacy_staff`   | صيدلية الأمل المركزي، التحرير |
+
+They come with `npm run seed:commerce -w backend-api -- --apply`, after `seed:lite`. It overwrites nothing that exists.
 
 ---
 
