@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
+import { CallHelper } from '@/components/common/CallHelper';
 import { AppWorker } from '@/components/net/AppWorker';
 import { NetworkBanner } from '@/components/net/NetworkBanner';
 import { PageTools, Panels } from '@/components/shell/PageTools';
@@ -57,6 +58,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       {children}
       <Panels />
       <OnlineGuard />
+      <CallHelper />
     </QueryClientProvider>
   );
 }

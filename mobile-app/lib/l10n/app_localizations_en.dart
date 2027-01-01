@@ -3268,4 +3268,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appIconHint =>
       'Changes the icon on your home screen. The screen may need a few seconds to update.';
+
+  @override
+  String callNone(String number) {
+    return 'This device cannot make calls. The number is $number.';
+  }
+
+  @override
+  String get callCopy => 'Copy number';
+
+  @override
+  String get callCopied => 'Copied';
+
+  @override
+  String get callClose => 'Close';
+
+  @override
+  String get callAmbulance => 'Egyptian Ambulance, free and open day and night';
+
+  @override
+  String get callBody =>
+      'This computer may have no phone app. Call this number from any phone.';
+
+  @override
+  String get ecCall => 'Call an ambulance: 123';
+
+  @override
+  String get ecNid => 'National ID';
+
+  @override
+  String get ecLive => 'Up to date';
+
+  @override
+  String get ecSaved => 'Saved on this device';
+
+  @override
+  String get ecQrOffline =>
+      'Any phone camera reads this code, without internet';
+
+  @override
+  String get ecQrSigned =>
+      'For the emergency team’s app: signed, cannot be forged';
+
+  @override
+  String get ecKeep => 'Keep the card on this device after I sign out';
+
+  @override
+  String get ecKeepNote =>
+      'Only on your own phone. Whoever opens this device can then read the card.';
+
+  @override
+  String get ecEmpty => 'No card is saved on this device.';
+
+  @override
+  String get ecEmptyBody =>
+      'Sign in once as a patient while online. The card is then saved here and opens without internet too.';
+
+  @override
+  String get ecSignIn => 'Sign in and open my card';
+
+  @override
+  String get ecRetry => 'Try again';
 }

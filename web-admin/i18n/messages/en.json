@@ -1341,5 +1341,44 @@
       "s3": "Identify: face, card or National ID",
       "s4": "Look at allergies before any medicine"
     }
+  },
+  "call": {
+    "title": "Call {number}",
+    "body": "This computer may have no phone app. Call this number from any phone.",
+    "ambulance": "Egyptian Ambulance, free and open day and night",
+    "copy": "Copy {number}",
+    "copied": "Copied",
+    "family": "Your family",
+    "close": "Close"
+  },
+  "card": {
+    "title": "Emergency card",
+    "lead": "For the ambulance and anybody who helps you. It opens with and without internet.",
+    "offline": "No internet: this is the card saved on this device",
+    "live": "Up to date",
+    "refreshing": "Updating…",
+    "signedOut": "Saved on this device",
+    "empty": "There is no card on this device",
+    "emptyOnline": "Sign in once as a patient. The card is then saved here and opens without internet too.",
+    "emptyOffline": "You have no connection now, and no card was saved here before. Sign in once while online, and it will be here from then on.",
+    "signIn": "Sign in and open my card",
+    "retry": "Try again",
+    "call": "Call an ambulance: 123",
+    "nid": "National ID",
+    "mrn": "File number",
+    "blood": "Blood type",
+    "unknown": "Unknown",
+    "allergies": "Allergies",
+    "danger": "Dangerous",
+    "conditions": "Long-term conditions",
+    "medicines": "Current medicines",
+    "contacts": "Call my family",
+    "none": "None recorded",
+    "qrOffline": "Any phone camera reads this code, without internet",
+    "qrSigned": "For the emergency team’s app: signed, cannot be forged",
+    "keep": "Keep this card on this device after I sign out",
+    "keepNote": "Turn this on only on your own phone or computer. Whoever opens this device can then read the card.",
+    "saved": "Saved {time}",
+    "print": "Print"
   }
 }

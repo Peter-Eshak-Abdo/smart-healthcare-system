@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/platform/call.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/motion_tokens.dart';
 import '../../../core/theme/sh_colors.dart';
@@ -136,7 +137,7 @@ Future<({String code, String ar, String en})?> showSpecialtyPickerSheet(BuildCon
               ),
               const SizedBox(height: 10),
               TextButton.icon(
-                onPressed: () => launchUrl(Uri(scheme: 'tel', path: kAmbulanceNumber)),
+                onPressed: () => callNumber(context, kAmbulanceNumber),
                 icon: const Icon(Icons.call),
                 label: Text(ar ? 'حالة طارئة؟ اتصل 123' : 'Emergency? Call 123'),
               ),
@@ -184,8 +185,14 @@ class _CalmCrisisScreenState extends State<CalmCrisisScreen> with SingleTickerPr
   }
 
   Future<void> _launch(Uri uri) async {
-    final Future<bool> Function(Uri) l = widget.launcher ?? ((Uri u) => launchUrl(u));
-    await l(uri);
+    final Future<bool> Function(Uri)? l = widget.launcher;
+    if (l != null) {
+      await l(uri);
+    } else if (uri.scheme == 'tel') {
+      await callNumber(context, uri.path);
+    } else {
+      await launchUrl(uri);
+    }
   }
 
   @override

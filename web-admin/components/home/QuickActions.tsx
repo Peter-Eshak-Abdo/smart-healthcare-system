@@ -11,7 +11,7 @@ const ACTIONS = {
   ask: ['/patient/assistant', MessageCircleHeart],
   pickup: ['/patient/prescriptions', QrCode],
   scan: ['/patient/scanner', ScanLine],
-  offline: ['/offline', IdCard],
+  offline: ['/emergency-card', IdCard],
   redeem: ['/doctor/access/redeem', KeyRound],
   clinic: ['/doctor/clinic', CalendarDays],
   patients: ['/doctor/patients', Users],
@@ -42,8 +42,9 @@ export function QuickActions({ actions }: { actions: QuickAction[] }) {
           </>
         );
         const style = { animationDelay: `${i * 45}ms` };
-        return href.startsWith('tel:') ? (
-          <a key={id} href={href} className={TILE} style={style}>{inside}</a>
+        // The card opens as a whole page: that works the same with and without a connection.
+        return href.startsWith('tel:') || id === 'offline' ? (
+          <a key={id} href={href.startsWith('tel:') ? href : `${prefix}${href}`} data-testid={`quick-${id}`} className={TILE} style={style}>{inside}</a>
         ) : (
           <Link key={id} href={`${prefix}${href}` as never} className={TILE} style={style}>{inside}</Link>
         );

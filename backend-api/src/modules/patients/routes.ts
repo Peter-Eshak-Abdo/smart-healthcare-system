@@ -38,6 +38,7 @@ import { readPageParams, toPage, windowSize } from '../../shared/page-window.js'
 import { issuePickupToken, type CanonicalRxItem } from '../prescriptions/signing.js';
 import { loadPrescriptionDetail } from '../prescriptions/detail.js';
 import { generateMrn } from '../auth/register.js';
+import { loadCardSnapshot, offlineText } from './emergency-card.js';
 import { loadCriticalInfo, recordAllergy, type NewAllergy } from './shared.js';
 
 export function patientRoutes(deps: AppDeps): Router {
@@ -700,24 +701,17 @@ export function patientRoutes(deps: AppDeps): Router {
       try {
         const auth = res.locals.auth!;
         const db = requireDb(deps);
-        const [patSnap, userSnap, crit] = await Promise.all([
-          db.collection(COLLECTIONS.patients).doc(auth.userId).get(),
-          db.collection(COLLECTIONS.users).doc(auth.userId).get(),
-          loadCriticalInfo(db, deps, auth.userId),
-        ]);
-        if (!patSnap.exists || !userSnap.exists) throw new AppError('RESOURCE_NOT_FOUND');
-        const pat = patSnap.data() as PatientDoc;
-        const user = userSnap.data() as UserDoc;
+        const snapshot = await loadCardSnapshot(db, deps, auth.userId);
 
         const nowSec = Math.floor(Date.now() / 1000);
         const expSec = nowSec + 30 * 86_400;
         const claimsPayload = deflateRawSync(
           Buffer.from(
             JSON.stringify({
-              mrn: pat.mrn,
-              name: user.full_name,
-              bt: crit.blood_type.value,
-              alg: crit.allergies.slice(0, 5).map((a) => a.allergen?.name.en ?? a.free_text ?? ''),
+              mrn: snapshot.mrn,
+              name: snapshot.full_name,
+              bt: snapshot.blood_type,
+              alg: snapshot.allergies.slice(0, 5).map((a) => a.name.en),
               iat: nowSec,
               exp: expSec,
             }),
@@ -735,6 +729,8 @@ export function patientRoutes(deps: AppDeps): Router {
           card_jws: qrPayload,
           expires_at: new Date(expSec * 1000).toISOString(),
           qr_payload: qrPayload,
+          snapshot,
+          offline_text: offlineText(snapshot),
         });
       } catch (err) {
         next(err);

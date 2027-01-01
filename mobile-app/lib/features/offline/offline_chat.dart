@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/platform/call.dart';
 import '../../core/offline/offline_assistant.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/sh_colors.dart';
@@ -175,7 +175,7 @@ class OfflineAnswerView extends StatelessWidget {
             FilledButton.icon(
               key: const Key('offline-call'),
               style: FilledButton.styleFrom(backgroundColor: c.danger),
-              onPressed: () => launchUrl(Uri(scheme: 'tel', path: a.crisis ? '08008880700' : '123')),
+              onPressed: () => callNumber(context, a.crisis ? '08008880700' : ambulance),
               icon: const Icon(Icons.call),
               label: Text(a.crisis ? l.hubAssistantHelpline : l.hubAssistantCall, textAlign: TextAlign.center),
             ),

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/platform/call.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/widgets/holo_skeleton.dart';
 import '../../../core/theme/sh_colors.dart';
@@ -216,9 +216,7 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
                               foregroundColor: colors.primaryForeground,
                               textStyle: ShFonts.displayStyle(size: 18, weight: FontWeight.w800),
                             ),
-                            onPressed: () => launchUrl(
-                              Uri(scheme: 'tel', path: c['phone']?.toString() ?? ''),
-                            ),
+                            onPressed: () => callNumber(context, c['phone']?.toString() ?? ''),
                             icon: const Icon(Icons.call, size: 26),
                             label: Text(c['full_name']?.toString() ?? ''),
                           ),

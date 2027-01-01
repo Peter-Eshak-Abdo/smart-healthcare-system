@@ -6157,6 +6157,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بتتغير على الشاشة الرئيسية للموبايل. ممكن الشاشة تاخد ثواني لحد ما تتحدّث.'**
   String get appIconHint;
+
+  /// No description provided for @callNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز ده مابيعملش مكالمات. الرقم هو {number}.'**
+  String callNone(String number);
+
+  /// No description provided for @callCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ الرقم'**
+  String get callCopy;
+
+  /// No description provided for @callCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسخ'**
+  String get callCopied;
+
+  /// No description provided for @callClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل'**
+  String get callClose;
+
+  /// No description provided for @callAmbulance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإسعاف المصري، مجاني وشغال ليل ونهار'**
+  String get callAmbulance;
+
+  /// No description provided for @callBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممكن الكمبيوتر ده مايكونش عليه برنامج مكالمات. اطلب الرقم من أي تليفون.'**
+  String get callBody;
+
+  /// No description provided for @ecCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالإسعاف: 123'**
+  String get ecCall;
+
+  /// No description provided for @ecNid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي'**
+  String get ecNid;
+
+  /// No description provided for @ecLive.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدّث'**
+  String get ecLive;
+
+  /// No description provided for @ecSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظ على الجهاز'**
+  String get ecSaved;
+
+  /// No description provided for @ecQrOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي كاميرا موبايل بتقرا الكود ده من غير نت'**
+  String get ecQrOffline;
+
+  /// No description provided for @ecQrSigned.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتطبيق فريق الطوارئ: موقّع ومايتزوّرش'**
+  String get ecQrSigned;
+
+  /// No description provided for @ecKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيب الكارت على الجهاز بعد ما أخرج'**
+  String get ecKeep;
+
+  /// No description provided for @ecKeepNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'على موبايلك انت بس، لأن أي حد يفتح الجهاز هيقدر يقرا الكارت.'**
+  String get ecKeepNote;
+
+  /// No description provided for @ecEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش كارت محفوظ على الجهاز.'**
+  String get ecEmpty;
+
+  /// No description provided for @ecEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخول مرة واحدة كمريض وانت متصل، والكارت هيتحفظ هنا ويفتح من غير نت كمان.'**
+  String get ecEmptyBody;
+
+  /// No description provided for @ecSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخول وافتح الكارت'**
+  String get ecSignIn;
+
+  /// No description provided for @ecRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get ecRetry;
 }
 
 class _AppLocalizationsDelegate

@@ -1,8 +1,8 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/platform/call.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/offline/offline_assistant.dart';
 import '../../../core/providers/app_providers.dart';
@@ -258,9 +258,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     });
   }
 
-  Future<void> _call123() async {
-    await launchUrl(Uri(scheme: 'tel', path: '123'));
-  }
+  Future<void> _call123() => callNumber(context, ambulance);
 
   @override
   Widget build(BuildContext context) {

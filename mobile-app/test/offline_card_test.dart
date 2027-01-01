@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smarthealth_mobile/core/platform/call.dart';
 import 'package:smarthealth_mobile/core/providers/app_providers.dart';
 import 'package:smarthealth_mobile/core/security/encrypted_storage.dart';
+import 'package:smarthealth_mobile/features/emergency_card/card_keeper.dart';
 import 'package:smarthealth_mobile/features/emergency_card/presentation/offline_emergency_card_screen.dart';
 import 'package:smarthealth_mobile/features/patient/data/patient_repository.dart';
 import 'package:smarthealth_mobile/l10n/app_localizations.dart';
@@ -65,36 +68,49 @@ void main() {
     expect(offlineCardIsStale(_now.subtract(const Duration(days: 7)), _now), isTrue);
   });
 
-  test('buildEmergencyDisplay keeps only paramedic-visible contacts, ordered by priority', () {
-    final Map<String, Object?> d = buildEmergencyDisplay(
-      critical: <String, Object?>{
-        'blood_type': <String, Object?>{'value': 'A+'},
-        'allergies': <Object?>[
-          <String, Object?>{'allergen': <String, Object?>{'code': 'X', 'name': <String, Object?>{'ar': 'بنسلين', 'en': 'Penicillin'}}, 'free_text': null, 'severity': 'severe'},
-          <String, Object?>{'allergen': null, 'free_text': 'فول سوداني', 'severity': 'mild'},
-        ],
-        'chronic_conditions': <Object?>[
-          <String, Object?>{'name': <String, Object?>{'ar': 'ضغط', 'en': 'Hypertension'}},
-        ],
-        'current_medications': <Object?>[
-          <String, Object?>{'drug': <String, Object?>{'id': 'd', 'display': 'Concor'}, 'dose_text': '5mg · twice_daily'},
-        ],
-      },
-      contacts: <String, Object?>{
-        'data': <Object?>[
-          <String, Object?>{'full_name': 'ب', 'phone': '+2011', 'priority': 2, 'share_with_emergency': true},
-          <String, Object?>{'full_name': 'مخفي', 'phone': '+2012', 'priority': 1, 'share_with_emergency': false},
-          <String, Object?>{'full_name': 'أ', 'phone': '+2013', 'priority': 1, 'share_with_emergency': true},
-        ],
-      },
-      me: <String, Object?>{'full_name': 'س', 'patient': <String, Object?>{'mrn': 'MRN-9'}},
-    );
+  test('the server\'s card is stored whole, with names in both languages', () {
+    final Map<String, Object?> d = buildEmergencyDisplay(<String, Object?>{
+      'full_name': 'س', 'national_id': '29005200112345', 'mrn': 'MRN-9', 'blood_type': 'A+',
+      'allergies': <Object?>[<String, Object?>{'name': <String, Object?>{'ar': 'بنسلين', 'en': 'Penicillin'}, 'severity': 'severe'}],
+      'conditions': <Object?>[], 'medications': <Object?>['Concor 5 mg'],
+      'contacts': <Object?>[<String, Object?>{'name': 'أ', 'phone': '+2013'}],
+    });
+    expect(d['national_id'], '29005200112345');
     expect(d['blood_type'], 'A+');
-    expect(d['mrn'], 'MRN-9');
-    expect((d['contacts']! as List<Object?>).map((Object? c) => (c! as Map<String, Object?>)['name']), <String>['أ', 'ب']); // hidden one dropped
-    expect(((d['allergies']! as List<Object?>)[1]! as Map<String, Object?>)['name'], 'فول سوداني');
-    expect(d['conditions'], <String>['ضغط']);
-    expect(d['medications'], <String>['Concor 5mg · مرتين في اليوم']);
+    expect(((d['allergies']! as List<Object?>).single! as Map<String, Object?>)['name'], <String, Object?>{'ar': 'بنسلين', 'en': 'Penicillin'});
+    expect(d['medications'], <String>['Concor 5 mg']);
+  });
+
+  test('a phone keeps the card after signing out, unless its owner switches that off', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences p = await SharedPreferences.getInstance();
+    expect(keepsCard(p), isTrue);
+    await setKeepsCard(false, p);
+    expect(keepsCard(p), isFalse);
+    expect(isSomebodyElsesCard('a', p), isFalse);
+    await p.setString(cardOwnerSlot, 'b');
+    expect(isSomebodyElsesCard('a', p), isTrue);
+  });
+
+  testWidgets('123 opens the dialler; a phone that cannot call shows the number to copy', (WidgetTester t) async {
+    final List<Uri> dialled = <Uri>[];
+    bool works = true;
+    dialler = (Uri u) async {
+      dialled.add(u);
+      return works;
+    };
+    addTearDown(() => dialler = null);
+    await _open(t, _Storage());
+    await t.tap(find.byKey(const Key('card-call')));
+    await t.pump();
+    expect(dialled.single.toString(), 'tel:123');
+    expect(find.byKey(const Key('call-fallback')), findsNothing);
+    works = false;
+    await t.tap(find.byKey(const Key('card-call')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('123'), findsWidgets);
+    expect(find.byType(SnackBarAction), findsOneWidget);
   });
 
   testWidgets('shows REAL stored data (not a hard-coded blood type) in Tier E black/red/yellow/white', (WidgetTester t) async {
@@ -143,6 +159,7 @@ void main() {
   testWidgets('no stored card -> clear instruction, no fake data', (WidgetTester t) async {
     await _open(t, _Storage());
     expect(find.textContaining('مفيش كارت محفوظ'), findsOneWidget);
+    expect(find.byKey(const Key('card-sign-in')), findsOneWidget);
     expect(find.byKey(const Key('offline-qr')), findsNothing);
     expect(find.byKey(const Key('blood-type-giant')), findsNothing);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isPathWithinPortal, safeNextPath } from '../../lib/auth/portal';
+import { isPathWithinPortal, pathInThisSite, safeNextPath } from '../../lib/auth/portal';
 import { verifyPickupTokenSignatureLocally } from '../../lib/crypto/jwks';
 import { escapeCsvCell, toCsvRow } from '../../lib/security/csv';
 
@@ -17,6 +17,18 @@ describe('150-point security hardening (web-admin)', () => {
     expect(isPathWithinPortal('/error', '/er')).toBe(false);
     expect(isPathWithinPortal('/er', '/er')).toBe(true);
     expect(isPathWithinPortal('/er/cases/1', '/er')).toBe(true);
+  });
+
+  it('SEC-28b: a way back from an address can only lead to a page of this site (CodeQL #26)', () => {
+    for (const bad of [
+      null, '', 'patient', 'https://evil.example', '//evil.example', '///evil.example', '/\\evil.example', '/\t/evil.example', 'javascript:alert(1)',
+      '/javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', '/%2f%2fevil.example', '/@evil.example', '/patient//evil.example', '/.evil.example', '/login',
+    ]) expect(pathInThisSite(bad), String(bad)).toBeNull();
+    expect(pathInThisSite('/patient/orders/ab-12')).toBe('/ar/patient/orders/ab-12');
+    expect(pathInThisSite('/en/patient?x=//evil.example#y')).toBe('/en/patient');
+    expect(pathInThisSite('/en')).toBe('/en/');
+    expect(pathInThisSite('/')).toBe('/ar/');
+    expect(pathInThisSite('/entrance')).toBe('/ar/entrance');
   });
 
   it('SEC-20: escapes spreadsheet formula prefixes in CSV cells', () => {

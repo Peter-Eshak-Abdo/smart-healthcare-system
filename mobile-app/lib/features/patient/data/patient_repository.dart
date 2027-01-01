@@ -69,30 +69,12 @@ class PatientRepository {
         cardJws: cardJws,
         qrPayload: qr,
         expiresAtIso: expiresAt,
+        offlineText: card['offline_text']?.toString() ?? '',
       );
-      await _saveDisplaySnapshot();
+      final Object? snapshot = card['snapshot'];
+      if (snapshot is Map) await _storage.saveEmergencyDisplay(buildEmergencyDisplay(snapshot));
     }
     return card;
-  }
-
-  /// Best-effort: pulls the readable critical data + shared contacts and stores them (encrypted) next to
-  /// the signed card so the offline screen can show them without a network. Never throws — the signed
-  /// card above is already saved.
-  Future<void> _saveDisplaySnapshot() async {
-    try {
-      final List<Map<String, Object?>> results = await Future.wait(<Future<Map<String, Object?>>>[
-        _api.getJson('/v1/patients/me/critical-info'),
-        _api.getJson('/v1/patients/me/emergency-contacts'),
-        _api.getJson('/v1/me'),
-      ]);
-      await _storage.saveEmergencyDisplay(buildEmergencyDisplay(
-        critical: results[0],
-        contacts: results[1],
-        me: results[2],
-      ));
-    } catch (_) {
-      // Offline or API hiccup: keep whatever snapshot was saved last.
-    }
   }
 
   /// Needs a step-up token (purpose `pickup_token`) — see StepUpService.obtain.
@@ -464,11 +446,6 @@ class PatientRepository {
   }
 }
 
-String _loc(Object? v, {bool ar = true}) {
-  if (v is Map) return (v[ar ? 'ar' : 'en'] ?? v['ar'] ?? v['en'] ?? '').toString();
-  return v?.toString() ?? '';
-}
-
 /// How often a medicine is taken, in words.
 String frequencyLabel(String f, bool ar) => switch (f) {
       'once_daily' => ar ? 'مرة في اليوم' : 'once daily',
@@ -487,42 +464,15 @@ String frequencyLabel(String f, bool ar) => switch (f) {
 String doseLabel(Object? text, bool ar) =>
     (text?.toString() ?? '').split(' · ').map((String p) => frequencyLabel(p, ar)).join(' · ');
 
-/// Flattens critical-info + contacts + profile into the small JSON the offline card renders.
-/// Only contacts the patient allowed paramedics to see are included, ordered by priority.
-Map<String, Object?> buildEmergencyDisplay({
-  required Map<String, Object?> critical,
-  required Map<String, Object?> contacts,
-  required Map<String, Object?> me,
-}) {
-  List<Map<Object?, Object?>> maps(Object? v) =>
-      v is List ? v.whereType<Map<Object?, Object?>>().toList() : <Map<Object?, Object?>>[];
-  final Object? bt = critical['blood_type'];
-  final List<Map<String, Object?>> shared = maps(contacts['data'])
-      .where((Map<Object?, Object?> c) => c['share_with_emergency'] == true)
-      .map((Map<Object?, Object?> c) => <String, Object?>{
-            'name': c['full_name'],
-            'phone': c['phone'],
-            'priority': c['priority'],
-          })
-      .toList()
-    ..sort((Map<String, Object?> a, Map<String, Object?> b) =>
-        ((a['priority'] as num?) ?? 9).compareTo((b['priority'] as num?) ?? 9));
-  final Object? patient = me['patient'];
-  return <String, Object?>{
-    'name': me['full_name'],
-    'mrn': patient is Map ? patient['mrn'] : null,
-    'blood_type': bt is Map ? bt['value'] : null,
-    'allergies': maps(critical['allergies'])
-        .map((Map<Object?, Object?> a) => <String, Object?>{
-              'name': a['allergen'] is Map ? _loc((a['allergen']! as Map<Object?, Object?>)['name']) : (a['free_text'] ?? ''),
-              'severity': a['severity'],
-              'reaction': a['reaction'],
-            })
-        .toList(),
-    'conditions': maps(critical['chronic_conditions']).map((Map<Object?, Object?> c) => _loc(c['name'])).toList(),
-    'medications': maps(critical['current_medications'])
-        .map((Map<Object?, Object?> m) => '${(m['drug'] is Map ? (m['drug']! as Map<Object?, Object?>)['display'] : '') ?? ''} ${doseLabel(m['dose_text'], true)}'.trim())
-        .toList(),
-    'contacts': shared,
-  };
-}
+/// The readable part of the server's card in the form the offline screen draws. Names stay in both languages, because
+/// the language can change while there is no connection.
+Map<String, Object?> buildEmergencyDisplay(Map<Object?, Object?> snapshot) => <String, Object?>{
+      'name': snapshot['full_name'],
+      'national_id': snapshot['national_id'],
+      'mrn': snapshot['mrn'],
+      'blood_type': snapshot['blood_type'],
+      'allergies': snapshot['allergies'] ?? const <Object?>[],
+      'conditions': snapshot['conditions'] ?? const <Object?>[],
+      'medications': snapshot['medications'] ?? const <Object?>[],
+      'contacts': snapshot['contacts'] ?? const <Object?>[],
+    };

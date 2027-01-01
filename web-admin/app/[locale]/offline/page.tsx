@@ -8,7 +8,7 @@ import { LogoMark } from '@/components/brand/Logo';
 import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 import { OfflineChat } from '@/components/offline/OfflineChat';
 import { SavedCard, SavedMedicines } from '@/components/offline/SavedCard';
-import { safeNextPath } from '@/lib/auth/portal';
+import { pathInThisSite } from '@/lib/auth/portal';
 import { useNetworkStatus } from '@/lib/net/status';
 import { cn } from '@/lib/utils';
 
@@ -35,7 +35,7 @@ export default function OfflinePage() {
     const query = new URLSearchParams(window.location.search);
     const wanted = TABS.find((x) => x.id === query.get('tab'));
     if (wanted) setTab(wanted.id);
-    const back = safeNextPath(query.get('from'));
+    const back = pathInThisSite(query.get('from'));
     if (back) setFrom(back);
   }, []);
 

@@ -1,8 +1,8 @@
 'use client';
 
 import type { DoseDto, MedicationScheduleDto, MeResponse } from '@smarthealth/contracts';
-import { AlertTriangle, Check, Droplets, HeartPulse, Phone, Pill, ReceiptText } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { AlertTriangle, Check, Droplets, HeartPulse, IdCard, Phone, Pill, ReceiptText } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BTN_SECONDARY } from '@/components/common/controls';
 import { type Contact, type CriticalInfo, type RxSummary, useFormat } from '@/components/patient/patient-api';
@@ -32,18 +32,23 @@ function Part({ icon: Icon, title, children }: { icon: typeof Pill; title: strin
 
 export function SavedCard() {
   const t = useTranslations('hub.card');
+  const whole = useTranslations('card')('title');
+  const prefix = useLocale() === 'en' ? '/en' : '';
   const f = useFormat();
   const me = useSaved<MeResponse>('/v1/me');
   const info = useSaved<CriticalInfo>('/v1/patients/me/critical-info');
   const rx = useSaved<{ data: RxSummary[] }>('/v1/patients/me/prescriptions?limit=50');
   const contacts = useSaved<{ data: Contact[] }>('/v1/patients/me/emergency-contacts');
   if (info === undefined || me === undefined) return <HoloLoader shape="card" />;
-  if (!info) return <p data-testid="saved-card-empty" className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">{t('empty')}</p>;
+  // A whole page, so that it also opens without internet (public/sw.js keeps it).
+  const open = <a href={`${prefix}/emergency-card`} data-testid="open-card" className={`${BTN_SECONDARY} w-full`}><IdCard className="h-4 w-4" aria-hidden="true" />{whole}</a>;
+  if (!info) return <div className="space-y-3"><p data-testid="saved-card-empty" className="rounded-2xl border border-dashed border-border p-8 text-center text-muted-foreground">{t('empty')}</p>{open}</div>;
   const c = info.value;
   const none = <p className="text-sm text-muted-foreground">{t('none')}</p>;
   const waiting = (rx?.value.data ?? []).filter((r) => r.status === 'pending' || r.status === 'partially_dispensed');
   return (
     <div className="space-y-3" data-testid="saved-card">
+      {open}
       <div className="sh-holo flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
         <div className="min-w-0">
           <p className="font-display text-xl font-bold text-foreground">{me?.value.full_name}</p>

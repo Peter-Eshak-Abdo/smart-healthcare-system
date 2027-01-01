@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +25,7 @@ import 'features/auth/presentation/register_screen.dart';
 import 'features/common/legal_screen.dart';
 import 'features/common/online_guard.dart';
 import 'features/common/status_screens.dart';
+import 'features/emergency_card/card_keeper.dart';
 import 'features/emergency_card/presentation/offline_emergency_card_screen.dart';
 import 'features/notifications/inbox_screen.dart';
 import 'features/notifications/notification_center.dart';
@@ -37,6 +39,7 @@ import 'features/patient/presentation/face_enrollment_screen.dart';
 import 'features/patient/presentation/medicines_screen.dart';
 import 'features/patient/presentation/patient_onboarding_screen.dart';
 import 'features/patient/presentation/smart_vision_screen.dart';
+import 'features/patient/data/patient_repository.dart';
 import 'features/patient/presentation/patient_shell.dart';
 import 'features/payments/payment_screen.dart';
 import 'features/payments/payments_screen.dart';
@@ -77,6 +80,7 @@ String? portalAddress(Uri uri) {
     '/admin': '/web-only',
     '/pharmacy': '/web-only',
     '/desk': '/web-only',
+    '/emergency-card': '/card',
   };
   final String? home = homes[page];
   if (home == null) return uri.path == page ? null : Uri(path: page, query: uri.hasQuery ? uri.query : null).toString();
@@ -319,10 +323,21 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     if (!mounted) return;
     if (role != null) unawaited(showRole(role, ref.read(sharedPreferencesProvider)));
     if (role != 'patient') return;
+    // Before anything else: from now on the card opens without a connection.
+    unawaited(_saveCard());
     // Plans the alarms of the coming days with the newest times.
     await ref.read(doseBookProvider.notifier).load();
     final RingAnswer? first = await ref.read(reminderServiceProvider).firstAnswer();
     if (first != null && mounted) _answerRing(first);
+  }
+
+  /// Somebody else's card must never be taken for the card of the person who just signed in.
+  Future<void> _saveCard() async {
+    final SharedPreferences? prefs = ref.read(sharedPreferencesProvider);
+    final String? me = FirebaseConfig.uid;
+    if (me == null) return;
+    if (isSomebodyElsesCard(me, prefs)) await ref.read(encryptedStorageProvider).wipeCard();
+    if (await keepCardFresh(ref.read(patientRepositoryProvider))) await prefs?.setString(cardOwnerSlot, me);
   }
 
   void _answerRing(RingAnswer a) {

@@ -3225,4 +3225,63 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get appIconHint =>
       'بتتغير على الشاشة الرئيسية للموبايل. ممكن الشاشة تاخد ثواني لحد ما تتحدّث.';
+
+  @override
+  String callNone(String number) {
+    return 'الجهاز ده مابيعملش مكالمات. الرقم هو $number.';
+  }
+
+  @override
+  String get callCopy => 'انسخ الرقم';
+
+  @override
+  String get callCopied => 'اتنسخ';
+
+  @override
+  String get callClose => 'قفل';
+
+  @override
+  String get callAmbulance => 'الإسعاف المصري، مجاني وشغال ليل ونهار';
+
+  @override
+  String get callBody =>
+      'ممكن الكمبيوتر ده مايكونش عليه برنامج مكالمات. اطلب الرقم من أي تليفون.';
+
+  @override
+  String get ecCall => 'اتصل بالإسعاف: 123';
+
+  @override
+  String get ecNid => 'الرقم القومي';
+
+  @override
+  String get ecLive => 'محدّث';
+
+  @override
+  String get ecSaved => 'محفوظ على الجهاز';
+
+  @override
+  String get ecQrOffline => 'أي كاميرا موبايل بتقرا الكود ده من غير نت';
+
+  @override
+  String get ecQrSigned => 'لتطبيق فريق الطوارئ: موقّع ومايتزوّرش';
+
+  @override
+  String get ecKeep => 'سيب الكارت على الجهاز بعد ما أخرج';
+
+  @override
+  String get ecKeepNote =>
+      'على موبايلك انت بس، لأن أي حد يفتح الجهاز هيقدر يقرا الكارت.';
+
+  @override
+  String get ecEmpty => 'مفيش كارت محفوظ على الجهاز.';
+
+  @override
+  String get ecEmptyBody =>
+      'سجّل دخول مرة واحدة كمريض وانت متصل، والكارت هيتحفظ هنا ويفتح من غير نت كمان.';
+
+  @override
+  String get ecSignIn => 'سجّل دخول وافتح الكارت';
+
+  @override
+  String get ecRetry => 'جرّب تاني';
 }
