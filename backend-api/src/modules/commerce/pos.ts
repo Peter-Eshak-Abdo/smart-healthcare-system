@@ -12,7 +12,7 @@ import {
   type PosScope,
 } from '@smarthealth/contracts';
 import { Router, type RequestHandler } from 'express';
-import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import type { AppDeps } from '../../app-deps.js';
@@ -43,7 +43,9 @@ import { availableOf, drugOf, priceOfStock, stockId } from './stock.js';
 /** Another till may use its own batches; packs that come from it without a date count as good for a year. */
 const NO_DATE_DAYS = 365;
 const RETRY_MINUTES = [1, 5, 30, 120, 720];
-const sha = (v: string): string => createHash('sha256').update(v).digest('hex');
+/** A key has 240 random bits, so nobody can guess it from the hash; the small cost keeps a busy till fast. */
+const hashKey = (key: string, id: string): Promise<string> =>
+  new Promise((done, fail) => scrypt(key, id, 32, { N: 1024, r: 8, p: 1 }, (err, out) => (err ? fail(err) : done(out.toString('hex')))));
 const KEY_RE = /^shpos_([0-9a-f]{12})_([A-Za-z0-9_-]{32,64})$/;
 
 export type PosEvent = 'order.created' | 'order.status_changed' | 'payment.updated' | 'rx.dispensed' | 'ping';
@@ -246,7 +248,7 @@ export function posSettingsRoutes(deps: AppDeps): Router {
       const id = randomBytes(6).toString('hex');
       const key = `shpos_${id}_${randomBytes(30).toString('base64url')}`;
       await db.collection(COLLECTIONS.posKeys).doc(id).set({
-        id, pharmacy_id: pharmacyId, label: body.label, hash: sha(key), scopes: body.scopes, created_by: auth.userId, created_at: new Date().toISOString(), last_used_at: null, revoked_at: null,
+        id, pharmacy_id: pharmacyId, label: body.label, hash: await hashKey(key, id), scopes: body.scopes, created_by: auth.userId, created_at: new Date().toISOString(), last_used_at: null, revoked_at: null,
       } satisfies PosKeyDoc);
       await writeAuditLog(db, auth, { action: 'POS_KEY_CREATED', resourceType: 'pos_key', resourceId: id, metadata: { scopes: body.scopes } });
       res.status(201).json({ id, api_key: key });
@@ -322,7 +324,7 @@ export function posApiRoutes(deps: AppDeps): Router {
       const id = KEY_RE.exec(given)?.[1];
       const db = requireDb(deps);
       const key = id ? ((await db.collection(COLLECTIONS.posKeys).doc(id).get()).data() as PosKeyDoc | undefined) : undefined;
-      if (!key || key.revoked_at || !timingSafeEqual(Buffer.from(key.hash), Buffer.from(sha(given)))) throw new AppError('POS_KEY_INVALID');
+      if (!key || key.revoked_at || !timingSafeEqual(Buffer.from(key.hash), Buffer.from(await hashKey(given, key.id)))) throw new AppError('POS_KEY_INVALID');
       const c = await bridge.connection(key.pharmacy_id);
       if (!c.enabled) throw new AppError('POS_SCOPE_FORBIDDEN', { detail: 'connection_off' });
       await deps.rateLimit.consume('pos_key', key.id);

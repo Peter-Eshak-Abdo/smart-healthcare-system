@@ -21,7 +21,7 @@ Both modes can run together. The machine-readable version of this page is the ta
 The pharmacy manager opens **`/pharmacy/pos`** in the web portal.
 
 1. Switch the connection on and choose what the till may see.
-2. Make a key. It is shown **once**. Only its SHA-256 is stored.
+2. Make a key. It is shown **once**. Only a hash of it is stored.
 3. Optional: enter an address that starts with `https://` and make a secret for signed messages.
 4. Press **test the key**, then **send a test message**.
 
@@ -190,7 +190,7 @@ Errors are `application/problem+json` with a `code`:
 ## 7. Security
 
 - A key belongs to one pharmacy. It cannot name another one in any call.
-- Keys are compared in constant time and stored only as SHA-256. The webhook secret is encrypted with AES-256-GCM.
+- Keys are compared in constant time and stored only as a salted scrypt hash. The webhook secret is encrypted with AES-256-GCM.
 - Making and revoking a key, a new secret, and changed rights are written to the audit log.
 - A revoked key stops with the next call.
 - Addresses inside a private network are refused when they are saved **and** again when a message is sent, so a name that later points inside is found too. Redirects are not followed.

@@ -24,12 +24,19 @@ import { displayName, isOnMarket, priceOf } from '../ref/medicines.js';
 const MAX_ITEMS = 300;
 type Stored = Omit<FormularyItem, 'price_egp' | 'category'>;
 
-const GROUP: Record<'ingredient' | 'company' | 'category' | 'form', (d: EgyptDrugCatalogItem) => string> = {
-  ingredient: (d) => d.genericNameEn,
-  company: (d) => d.manufacturer,
-  category: (d) => d.drugClass,
-  form: (d) => d.dosageForm,
-};
+type GroupBy = 'ingredient' | 'company' | 'category' | 'form';
+function groupOf(d: EgyptDrugCatalogItem, by: GroupBy): string {
+  switch (by) {
+    case 'ingredient':
+      return d.genericNameEn;
+    case 'company':
+      return d.manufacturer;
+    case 'category':
+      return d.drugClass;
+    case 'form':
+      return d.dosageForm;
+  }
+}
 
 /** The doctor's own list of medicines, the catalogue by group, and the history of a patient in two views. */
 export function doctorToolRoutes(deps: AppDeps): Router {
@@ -105,8 +112,8 @@ export function doctorToolRoutes(deps: AppDeps): Router {
 
   router.get('/ref/drugs/browse', requirePermission('drug_catalog:read'), validate({ query: DrugBrowseQuerySchema }), async (_req, res, next) => {
     try {
-      const q = res.locals.validated!.query as { by: keyof typeof GROUP; value?: string; query?: string; limit: number };
-      const group = GROUP[q.by];
+      const q = res.locals.validated!.query as { by: GroupBy; value?: string; query?: string; limit: number };
+      const group = (d: EgyptDrugCatalogItem) => groupOf(d, q.by);
       const words = q.query ? normalizeText(q.query).split(/\s+/).filter(Boolean) : [];
       const all = [...getEgyptDrugCatalog().values()].filter((d) => isOnMarket(d) && group(d));
       const found = all.filter((d) => {
