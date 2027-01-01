@@ -39,7 +39,7 @@ function Form({ s }: { s: PharmacySettings }) {
   const area = (id: string) => f.areas.find((a) => a.district === id);
   const setArea = (id: string, patch: Partial<PharmacySettingsInput['areas'][number]>) => set({ areas: f.areas.map((a) => (a.district === id ? { ...a, ...patch } : a)) });
   return (
-    <form className="grid items-start gap-5 lg:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ path: '/v1/pharmacy/settings', method: 'PUT', body: { ...f, instapay_ipa: f.instapay_ipa?.trim() || null, instapay_phone: f.instapay_phone?.trim() || null, district: f.district || null } }); }}>
+    <form className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ path: '/v1/pharmacy/settings', method: 'PUT', body: { ...f, instapay_ipa: f.instapay_ipa?.trim() || null, instapay_phone: f.instapay_phone?.trim() || null, district: f.district || null } }); }}>
       <Section icon={Bike} title={t.orders}>
         <p className="mb-2 text-sm text-muted-foreground"><b className="text-foreground">{pharmacy.name}</b>{pharmacy.license_number ? <> · {t.license} <bdi className="clinical-num">{pharmacy.license_number}</bdi></> : null}</p>
         <Toggle testId="accepting" checked={f.accepting_orders} onChange={(accepting_orders) => set({ accepting_orders })} label={t.accepting} />
@@ -78,7 +78,7 @@ function Form({ s }: { s: PharmacySettings }) {
       <Section icon={Bike} title={t.areas} className="lg:col-span-2">
         <p className="mb-3 text-sm text-muted-foreground">{t.areasHint}</p>
         {f.areas.length > 0 ? <button type="button" className={`${BTN_SECONDARY} mb-3`} onClick={() => set({ areas: f.areas.map((a) => ({ ...a, fee_egp: f.areas[0]!.fee_egp, eta_minutes: f.areas[0]!.eta_minutes })) })}>{t.all}</button> : null}
-        <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3" data-guide="areas">
+        <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 xl:grid-cols-3" data-guide="areas">
           {here?.districts.map((d) => {
             const a = area(d.id);
             return (
