@@ -644,7 +644,7 @@
   },
   "steps": [
    {
-    "target": "main table, main ul",
+    "target": "[data-guide=\"list\"]",
     "ar": "كل سطر روشتة وحالتها.",
     "en": "Each line is a prescription with its state."
    },
@@ -731,7 +731,7 @@
     "en": "The safety check shows here. Red means stop."
    },
    {
-    "target": "main button[type=\"submit\"]",
+    "target": "[data-guide=\"sign\"], main button[type=\"submit\"]",
     "ar": "راجع، وبعدين وقّع.",
     "en": "Check again, then sign."
    }
@@ -779,7 +779,7 @@
     "en": "Scan the patient’s code, or write it."
    },
    {
-    "target": "#rx-number",
+    "target": "#rx-number, [data-guide=\"by-number\"]",
     "ar": "مفيش كود؟ اكتب رقم الروشتة والكود الورقي.",
     "en": "No code? Write the prescription number and the paper code."
    },
@@ -827,7 +827,7 @@
   },
   "steps": [
    {
-    "target": "main table, main ul, main section",
+    "target": "[data-guide=\"list\"]",
     "ar": "كل سطر فيه الميعاد والكمية.",
     "en": "Each line has the time and the amount."
    }
@@ -851,12 +851,12 @@
     "en": "Choose why you open the file. This is recorded."
    },
    {
-    "target": "[data-testid=\"er-card\"]",
+    "target": "#er-card, [data-testid=\"er-mode-card\"]",
     "ar": "معاه كارت الطوارئ؟ اكتب الكود.",
     "en": "Do they have an emergency card? Write the code."
    },
    {
-    "target": "#er-id-number",
+    "target": "[data-testid=\"er-id-number\"], [data-testid=\"er-mode-national_id\"]",
     "ar": "أو اكتب الرقم القومي. ده شغال من غير كاميرا.",
     "en": "Or write the National ID. This works without a camera."
    }
@@ -909,7 +909,7 @@
     "en": "Look for a user."
    },
    {
-    "target": "main table, main ul",
+    "target": "[data-guide=\"list\"]",
     "ar": "من هنا توقف أو تفعّل حساب.",
     "en": "Stop or activate an account here."
    }
@@ -933,7 +933,7 @@
     "en": "Add a new facility."
    },
    {
-    "target": "main table, main ul",
+    "target": "[data-guide=\"list\"]",
     "ar": "غيّر بيانات منشأة أو وقفها.",
     "en": "Change or stop a facility."
    }

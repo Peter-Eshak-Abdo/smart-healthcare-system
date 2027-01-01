@@ -11,6 +11,7 @@ import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { FaceMeshScanner } from '@/components/three/FaceMeshScanner';
 import { apiFetch } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
+import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 
 type IdentifyResult = z.infer<typeof EmergencyIdentifyResponseSchema>;
 const MODES = [
@@ -133,14 +134,14 @@ export function IdentifyPanel({ reason, onSession }: { reason: string; onSession
       ) : null}
 
       {mode === 'face' ? (
-        <FaceMeshScanner
+        <WidgetBoundary><FaceMeshScanner
           emergency
           facing="environment"
           hint={identify.isPending ? t('analysing') : t('cameraHint')}
           busy={identify.isPending}
           phase={identify.isPending ? 'capturing' : 'searching'}
           onCaptureFrame={identifyFace}
-        />
+        /></WidgetBoundary>
       ) : null}
 
       {mode === 'card' ? (

@@ -36,7 +36,9 @@ const TRIES = 3;
 const QUIET = [/^\/v1\/notifications/, /^\/v1\/me\/preferences$/, /^\/v1\/assistant\//, /^\/v1\/auth\/logout$/, /^\/v1\/patients\/me\/doses/];
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const isPassing = (status: number) => status === 502 || status === 503 || status === 504;
+/** A 500 that is not in the API's own error format comes from a proxy whose connection to the API broke. */
+const isPassing = (res: Response) =>
+  [502, 503, 504].includes(res.status) || (res.status === 500 && !res.headers.get('content-type')?.includes('json'));
 
 async function send(path: string, opts: ApiCallOptions): Promise<Response> {
   const change = Boolean(opts.method && opts.method !== 'GET');
@@ -45,7 +47,7 @@ async function send(path: string, opts: ApiCallOptions): Promise<Response> {
   for (let attempt = 1; ; attempt += 1) {
     try {
       const res = await sendOnce(path, opts);
-      const last = attempt >= tries || !isPassing(res.status);
+      const last = attempt >= tries || !isPassing(res);
       // The daily limit of the database does not pass in a second.
       if (last || (await isQuota(res))) {
         reportCall(res.status >= 500 ? 'server' : 'ok');

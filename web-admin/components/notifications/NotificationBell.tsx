@@ -15,6 +15,7 @@ import { announceChange } from '@/lib/api/changes';
 import { apiFetch } from '@/lib/api/client';
 import { formatCairoDateTime } from '@/lib/format/date';
 import { linkPush, pushState, type PushState } from '@/lib/notifications/push';
+import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 
 type Inbox = z.infer<typeof NotificationsResponseSchema>;
 type Unread = z.infer<typeof NotificationsUnreadResponseSchema>;
@@ -188,7 +189,7 @@ export function NotificationBell() {
           {push === 'blocked' ? <p className="m-3 mb-0 text-xs text-muted-foreground">{t('blocked')}</p> : null}
 
           <ul className="flex-1 overflow-y-auto p-2">
-            {list.isPending ? <li className="p-4 text-center text-xs text-muted-foreground">{t('loading')}</li> : null}
+            {list.isPending ? <li><HoloLoader className="p-2" /></li> : null}
             {list.isError ? <li className="p-4 text-center text-xs text-destructive">{t('failed')}</li> : null}
             {list.data?.data.length === 0 ? (
               <li className="p-6 text-center text-xs text-muted-foreground">{t('empty')}</li>

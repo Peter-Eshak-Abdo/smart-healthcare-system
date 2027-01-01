@@ -365,7 +365,7 @@ h3 {
 .sh-helix i { left: -6px; }
 .sh-helix b { right: -6px; background: var(--sh-brand-bio-cyan); }
 .sh-scene[data-still='true'] * { animation: none !important; transition: none !important; }
-.sh-scene[data-still='true'] .sh-helix span { transform: rotateY(calc(var(--i) * 26deg)); }
+:is(.sh-scene[data-still='true'], [data-motion='reduced']) .sh-helix span { transform: rotateY(calc(var(--i) * 26deg)); }
 .sh-scene[data-still='true'] .sh-scene-ring + .sh-scene-ring { display: none; }
 @keyframes sh-helix { to { transform: rotateY(360deg); } }
 @keyframes sh-scene-ring { from { transform: scale(0.75); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
@@ -393,3 +393,17 @@ h3 {
 }
 :is([data-motion='reduced'], [data-motion='subtle']) .sh-tilt:hover { transform: none; }
 .sh-tilt:active { transform: scale(0.985); }
+
+@keyframes sh-page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.sh-page-in { animation: sh-page-in 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sh-ecg-line { stroke-dasharray: 100; animation: sh-draw 2.6s ease-in-out infinite; }
+@keyframes sh-draw { from { stroke-dashoffset: 100; } 55%, to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sh-page-in, .sh-ecg-line, .sh-modal-in, .sh-drawer-in, .sh-scene * { animation: none !important; }
+}
+:is([data-motion='reduced']) :is(.sh-page-in, .sh-ecg-line, .sh-modal-in, .sh-drawer-in) { animation: none !important; }
+.sh-scene-small { transform: translate(-50%, -50%) scale(0.42); }
+[dir='rtl'] .sh-scene-small { transform: translate(50%, -50%) scale(0.42); }

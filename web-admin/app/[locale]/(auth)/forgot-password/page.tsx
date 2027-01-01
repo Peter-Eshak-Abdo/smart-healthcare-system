@@ -12,6 +12,7 @@ import { LogoMark } from '@/components/brand/Logo';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
 import { getFirebaseBrowserAuth } from '@/lib/firebase/client';
+import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 
 /** Sends the password-reset link. The answer is the same whether or not the address has an account. */
 export default function ForgotPasswordPage() {
@@ -51,7 +52,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="sh-lattice flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6">
-      <MedicalScene role="patient" compact />
+      <WidgetBoundary fallback={null}><MedicalScene role="patient" compact /></WidgetBoundary>
       <div className="w-full max-w-md space-y-5 sh-glass rounded-2xl p-6 shadow-md sm:p-8">
         <div className="flex items-center gap-3">
           <LogoMark variant="dark" size={42} />

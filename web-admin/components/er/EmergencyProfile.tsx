@@ -15,6 +15,7 @@ import { Muted, SkeletonRows } from '@/components/patient/ui';
 import { MedicalIdCard3D } from '@/components/three/MedicalIdCard3D';
 import { apiFetch } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
+import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 
 type Profile = z.infer<typeof EmergencyProfileResponseSchema>;
 type Contacts = z.infer<typeof EmergencySessionContactsResponseSchema>;
@@ -106,13 +107,13 @@ export function EmergencyProfile({ sessionId, onClosed }: { sessionId: string; o
           <div className="grid gap-6 lg:grid-cols-12">
             {/* On a phone the clinical data comes first and the card after it. */}
             <div className="order-2 lg:order-1 lg:col-span-5">
-              <MedicalIdCard3D
+              <WidgetBoundary><MedicalIdCard3D
                 fullName={data.patient.full_name}
                 mrn={`SH-••••${data.patient.mrn_last4}`}
                 bloodType={data.blood_type.value}
                 allergies={data.allergies.map((a) => `${a.name} (${tSeverity(a.severity)})`)}
                 emergencyMode
-              />
+              /></WidgetBoundary>
             </div>
             <div className="order-1 space-y-5 rounded-2xl border-2 border-destructive bg-card p-5 lg:order-2 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3">

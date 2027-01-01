@@ -40,9 +40,11 @@ export function roleOfPath(path: string | null | undefined): AppRole | null {
 export function roleInToken(token: string | null | undefined, now = Date.now()): AppRole | null {
   try {
     const part = token!.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/');
-    const claims = JSON.parse(atob(part)) as { app_role?: unknown; exp?: unknown };
+    const claims = JSON.parse(atob(part)) as { role?: unknown; app_role?: unknown; exp?: unknown };
     if (typeof claims.exp !== 'number' || claims.exp * 1000 <= now) return null;
-    return isAppRole(claims.app_role) ? claims.app_role : null;
+    // `role` is what register.ts and the seed write; the API accepts both names (security/jwt.ts).
+    const role = claims.role ?? claims.app_role;
+    return isAppRole(role) ? role : null;
   } catch {
     return null;
   }

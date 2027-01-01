@@ -2,11 +2,11 @@
 
 import { Eye, EyeOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, type InputHTMLAttributes } from 'react';
+import { useState, type InputHTMLAttributes, type Ref } from 'react';
 import { cn } from '@/lib/utils';
 
 /** A password box with an eye. The text always reads like an English word; the eye sits at the end of the page's direction. */
-export function PasswordField({ className, error, ...input }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { id: string; error?: string | null }) {
+export function PasswordField({ className, error, ...input }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { id: string; error?: string | null; ref?: Ref<HTMLInputElement> }) {
   const t = useTranslations('auth');
   const [shown, setShown] = useState(false);
   const [caps, setCaps] = useState(false);

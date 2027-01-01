@@ -4,6 +4,7 @@ import { AlertOctagon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { EmergencyProfile } from '@/components/er/EmergencyProfile';
+import { QuickActions, SafeSteps } from '@/components/home/QuickActions';
 import { IdentifyPanel } from '@/components/er/IdentifyPanel';
 import { forceTheme } from '@/lib/prefs/preferences';
 
@@ -46,7 +47,11 @@ export default function ErConsolePage() {
       {sessionId ? (
         <EmergencyProfile sessionId={sessionId} onClosed={() => setSessionId(null)} />
       ) : (
-        <IdentifyPanel reason={reason} onSession={setSessionId} />
+        <>
+          <IdentifyPanel reason={reason} onSession={setSessionId} />
+          <SafeSteps of="er" />
+          <QuickActions actions={['call']} />
+        </>
       )}
     </div>
   );

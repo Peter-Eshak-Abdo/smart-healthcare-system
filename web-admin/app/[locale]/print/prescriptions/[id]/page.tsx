@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
 import { formatCairoDateTime } from '@/lib/format/date';
+import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 
 type PrescriptionDetail = z.infer<typeof PrescriptionDetailSchema>;
 
@@ -60,8 +61,8 @@ export default function PrintPrescriptionPage() {
 
   if (query.isLoading) {
     return (
-      <main className="mx-auto max-w-3xl p-8 text-center text-sm text-muted-foreground">
-        {isEn ? 'Preparing printable prescription summary…' : 'جاري تجهيز ملخص الروشتة للطباعة…'}
+      <main className="mx-auto max-w-3xl p-8">
+        <HoloLoader shape="rx" />
       </main>
     );
   }

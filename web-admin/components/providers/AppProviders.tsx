@@ -53,8 +53,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <AppWorker />
       <NetworkBanner />
-      {children}
       <PageTools placement="corner" />
+      {children}
       <Panels />
       <OnlineGuard />
     </QueryClientProvider>

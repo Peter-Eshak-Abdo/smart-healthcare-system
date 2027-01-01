@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import '../offline/snapshots.dart';
 import 'answer_cache.dart';
 import 'api_exception.dart';
 
@@ -11,7 +13,10 @@ class ApiClient {
     required String baseUrl,
     required this._tokenProvider,
     required this._localeProvider,
-    this.appVersion = '1.2.0',
+    this.appVersion = '1.3.0',
+    this.snapshots,
+    this.waitForConnection,
+    this.retryAfter = const <Duration>[Duration(milliseconds: 500), Duration(milliseconds: 1500)],
     Dio? dio,
   }) : _dio =
            dio ??
@@ -44,6 +49,15 @@ class ApiClient {
   final Future<String?> Function() _tokenProvider;
   final String Function() _localeProvider;
   final String appVersion;
+
+  /// Encrypted copies of the patient's own pages, for when the service cannot answer.
+  final SnapshotStore? snapshots;
+
+  /// Asks the person whether to wait for the connection. True: it is back, try the same thing again.
+  final Future<bool> Function()? waitForConnection;
+
+  /// Waiting times before a question (never a change) is asked again after a server or network problem.
+  final List<Duration> retryAfter;
   final AnswerCache _answers = AnswerCache();
 
   /// Before a refresh that the user asked for: the next answers come from the server.
@@ -58,8 +72,51 @@ class ApiClient {
       path,
       user: await _tokenProvider(),
       key: '${_localeProvider()} ${Uri(path: path, queryParameters: query?.map((String k, Object? v) => MapEntry<String, String>(k, '$v')))}',
-      load: () => _request('GET', path, query: query, headers: headers),
+      load: () => _read(path, query: query, headers: headers),
     );
+  }
+
+  static bool _passing(ApiException e) => e.isOffline || e.statusCode == 429 || (e.statusCode >= 500 && e.statusCode != 501);
+
+  Future<Map<String, Object?>> _read(String path, {Map<String, Object?>? query, Map<String, String>? headers}) async {
+    final SnapshotStore? store = SnapshotStore.keeps(path) ? snapshots : null;
+    final String key = Uri(path: path, queryParameters: query?.map((String k, Object? v) => MapEntry<String, String>(k, '$v'))).toString();
+    for (int attempt = 0; ; attempt++) {
+      try {
+        final Map<String, Object?> body = await _request('GET', path, query: query, headers: headers);
+        if (store != null) unawaited(store.save(key, body));
+        return body;
+      } on ApiException catch (e) {
+        if (!_passing(e)) rethrow;
+        // No connection or a used-up limit does not recover in a second; other problems often do.
+        final bool again = !e.isOffline && e.statusCode != 429 && e.message != 'database_quota_exceeded';
+        if (!again || attempt >= retryAfter.length) {
+          final Map<String, Object?>? saved = await store?.read(key);
+          if (saved != null) return saved;
+          rethrow;
+        }
+        await Future<void>.delayed(retryAfter[attempt]);
+      }
+    }
+  }
+
+  /// Changes that handle a missing connection themselves, or that nobody asked for.
+  static final RegExp _quiet = RegExp(r'^/v1/(auth/|me/|notifications|assistant|patients/me/doses$|emergency/sessions/.*(close|end))');
+
+  Future<Map<String, Object?>> _change(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, String>? headers,
+  }) async {
+    try {
+      return await _request(method, path, data: data, headers: headers);
+    } on ApiException catch (e) {
+      final Future<bool> Function()? wait = waitForConnection;
+      // Only when nothing was sent. A form with files can be read once, so it is not sent again.
+      if (!e.isOffline || wait == null || data is FormData || _quiet.hasMatch(path) || !await wait()) rethrow;
+      return _request(method, path, data: data, headers: headers);
+    }
   }
 
   Future<Map<String, Object?>> postJson(
@@ -68,8 +125,7 @@ class ApiClient {
     String? idempotencyKey,
     Map<String, String>? headers,
   }) async {
-    return _request(
-      'POST',
+    return _change('POST',
       path,
       data: body ?? const <String, Object?>{},
       headers: <String, String>{
@@ -84,7 +140,7 @@ class ApiClient {
     required Map<String, Object?> body,
     Map<String, String>? headers,
   }) async {
-    return _request('PATCH', path, data: body, headers: headers);
+    return _change('PATCH', path, data: body, headers: headers);
   }
 
   Future<Map<String, Object?>> putJson(
@@ -92,11 +148,11 @@ class ApiClient {
     required Map<String, Object?> body,
     Map<String, String>? headers,
   }) async {
-    return _request('PUT', path, data: body, headers: headers);
+    return _change('PUT', path, data: body, headers: headers);
   }
 
   Future<void> delete(String path, {Map<String, String>? headers}) async {
-    await _request('DELETE', path, headers: headers);
+    await _change('DELETE', path, headers: headers);
   }
 
   Future<Map<String, Object?>> postMultipart(
@@ -104,8 +160,7 @@ class ApiClient {
     required FormData formData,
     required String idempotencyKey,
   }) async {
-    return _request(
-      'POST',
+    return _change('POST',
       path,
       data: formData,
       headers: <String, String>{'Idempotency-Key': idempotencyKey},

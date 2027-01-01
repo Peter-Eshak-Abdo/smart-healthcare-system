@@ -18,6 +18,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { DoseText } from '@/components/clinical/DoseText';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { ComingUp } from '@/components/home/ComingUp';
+import { QuickActions } from '@/components/home/QuickActions';
 import { AddAllergy } from '@/components/patient/AddAllergy';
 import { useStepUp } from '@/components/patient/StepUpProvider';
 import {
@@ -101,6 +103,9 @@ export default function PatientOverviewPage() {
       </section>
 
       {firstError ? <ProblemAlert error={firstError} onRetry={() => void Promise.all([me.refetch(), critical.refetch()])} /> : null}
+
+      <ComingUp />
+      <QuickActions actions={['book', 'medicines', 'ask', 'pickup', 'scan', 'offline']} />
 
       <div className="grid gap-5 lg:grid-cols-5">
         {/* key medical info */}

@@ -32,7 +32,7 @@ export default function PharmacyHistoryPage() {
       {(query.data?.data ?? []).length === 0 && !query.isLoading ? (
         <EmptyState title={isEn ? 'No dispensations recorded yet.' : 'مفيش عمليات صرف مسجلة لسه.'} />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3" data-guide="list">
           {(query.data?.data ?? []).map((d) => (
             <div
               key={d.dispensation_id}

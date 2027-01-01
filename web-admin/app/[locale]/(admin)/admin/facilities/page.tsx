@@ -110,7 +110,7 @@ export default function AdminFacilitiesPage() {
         </button>
       </form>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2" data-guide="list">
         {(query.data?.data ?? []).map((f) => (
           <div
             key={f.id}

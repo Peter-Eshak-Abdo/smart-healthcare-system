@@ -792,7 +792,14 @@
       "followUps": "Questions that may help",
       "disclaimer": "This information is for awareness only and is not a substitute for seeing a doctor.",
       "offlineNote": "This answer comes from the assistant built into the site. It works without internet and without outside AI.",
-      "useBuiltIn": "Continue with the built-in assistant"
+      "useBuiltIn": "Continue with the built-in assistant",
+      "welcome": "Hello! Tell me how you feel, or choose one of these:",
+      "ideas": {
+        "headache": "I have had a headache since this morning",
+        "fever": "My child has a fever, what should I do?",
+        "stomach": "My stomach burns after eating",
+        "dose": "I missed a dose of my medicine"
+      }
     },
     "security": {
       "passkeys": "Fingerprint or face unlock",
@@ -1242,5 +1249,54 @@
     "body": "This page belongs to another kind of account. Go to your own page, or sign in with another account.",
     "home": "Go to my page",
     "switch": "Use another account"
+  },
+  "home": {
+    "next": {
+      "title": "Coming up",
+      "visit": "Next visit",
+      "noVisit": "No visit booked. Would you like to book one?",
+      "dose": "Next dose",
+      "noDose": "No doses left today",
+      "doses": "Today's doses",
+      "of": "{taken} of {all}"
+    },
+    "actions": {
+      "title": "Quick actions",
+      "book": "Book a visit",
+      "medicines": "My medicines",
+      "ask": "Ask the assistant",
+      "pickup": "Pharmacy code",
+      "scan": "Scan a medicine",
+      "offline": "Card without internet",
+      "call": "Call 123",
+      "redeem": "Share code",
+      "clinic": "Today's clinic",
+      "patients": "Patient files",
+      "prescriptions": "Prescriptions",
+      "users": "Users",
+      "audit": "Audit log",
+      "review": "Emergency review",
+      "system": "System health",
+      "history": "Dispensing log"
+    },
+    "clinic": {
+      "title": "Today's clinic",
+      "empty": "No visits today",
+      "waiting": "{n, plural, =0 {Nobody waiting} one {1 waiting} other {# waiting}}"
+    },
+    "pharmacy": {
+      "title": "Dispense safely",
+      "s1": "Scan the code or write the prescription number",
+      "s2": "Wait for the green seal",
+      "s3": "Check name, allergies and amount",
+      "s4": "Confirm the dispensing"
+    },
+    "er": {
+      "title": "In this order",
+      "s1": "Make the scene safe and ask for help if needed",
+      "s2": "Breathing and pulse first",
+      "s3": "Identify: face, card or National ID",
+      "s4": "Look at allergies before any medicine"
+    }
   }
 }

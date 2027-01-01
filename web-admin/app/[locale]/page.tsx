@@ -5,6 +5,7 @@ import { LogoMark } from '@/components/brand/Logo';
 import { InstallBanner } from '@/components/pwa/InstallApp';
 import { portalLoginHref } from '@/lib/auth/roles';
 import { MedicalIdCard3D } from '@/components/three/MedicalIdCard3D';
+import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 
 export default async function HomePage({
   params,
@@ -121,12 +122,12 @@ export default async function HomePage({
           </Link>
         </div>
         <div className="lg:col-span-5">
-          <MedicalIdCard3D
+          <WidgetBoundary fallback={null}><MedicalIdCard3D
             fullName={isEn ? 'SmartHealth Clinical ID' : 'هوية سمارت هيلث'}
             mrn="SH-EG-000102"
             bloodType="O+"
             allergies={[isEn ? 'Verified Emergency Card' : 'بطاقة طوارئ موثّقة']}
-          />
+          /></WidgetBoundary>
         </div>
       </section>
 

@@ -20,15 +20,16 @@ export function PageTools({ placement }: { placement: 'header' | 'corner' }) {
   const tGuide = useTranslations('guide');
   const tSettings = useTranslations('settings');
   const pathname = usePathname();
-  if (placement === 'corner' && (PORTAL.test(pathname) || pathname.includes('/print/'))) return null;
+  const path = pathname ?? '/';
+  if (placement === 'corner' && (PORTAL.test(path) || path.includes('/print/'))) return null;
   const button = 'inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted';
   return (
-    <div className={cn('no-print flex items-center gap-2', placement === 'corner' && 'fixed bottom-4 end-4 z-40')}>
-      <button type="button" data-testid="open-guide" aria-label={tGuide('open')} onClick={() => openPanel('guide')} className={cn(button, 'border-primary/50 text-primary', placement === 'corner' && 'min-h-12 px-4 shadow-xl')}>
+    <div className={cn('no-print flex items-center gap-2', placement === 'corner' && 'justify-end px-4 pt-3 sm:fixed sm:bottom-4 sm:end-4 sm:z-40 sm:p-0')}>
+      <button type="button" data-testid="open-guide" aria-label={tGuide('open')} onClick={() => openPanel('guide')} className={cn(button, 'border-primary/50 text-primary', placement === 'corner' && 'min-h-11 px-4 sm:min-h-12 sm:shadow-xl')}>
         <CircleHelp className="h-5 w-5" aria-hidden="true" />
         <span className={placement === 'header' ? 'hidden lg:inline' : ''}>{tGuide('open')}</span>
       </button>
-      <button type="button" data-testid="open-settings" aria-label={tSettings('open')} onClick={() => openPanel('settings')} className={cn(button, placement === 'corner' && 'min-h-12 px-3 shadow-xl')}>
+      <button type="button" data-testid="open-settings" aria-label={tSettings('open')} onClick={() => openPanel('settings')} className={cn(button, placement === 'corner' && 'min-h-11 px-3 sm:min-h-12 sm:shadow-xl')}>
         <Settings className="h-5 w-5" aria-hidden="true" />
         <span className={placement === 'header' ? 'hidden xl:inline' : 'sr-only'}>{tSettings('open')}</span>
       </button>

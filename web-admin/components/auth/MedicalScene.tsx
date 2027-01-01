@@ -59,10 +59,11 @@ export function MedicalScene({ role, compact = false }: { role: AppRole; compact
       data-testid="medical-scene"
       data-role={role}
       data-still={still}
-      className={`sh-scene relative mx-auto w-full ${compact ? 'h-40 max-w-sm' : 'h-[26rem] max-w-lg'}`}
+      className={`sh-scene relative mx-auto w-full ${compact ? 'h-44 max-w-sm overflow-hidden' : 'h-[26rem] max-w-lg'}`}
       style={{ '--light': ROLE_LIGHT[role] } as CSSProperties}
     >
-      <div className={`sh-scene-world absolute inset-0 ${compact ? 'scale-[0.42]' : ''}`}>
+      <div className={compact ? 'sh-scene-small absolute start-1/2 top-1/2 h-[26rem] w-[32rem]' : 'absolute inset-0'}>
+      <div className="sh-scene-world absolute inset-0">
         <div className="sh-scene-glow absolute inset-[12%] rounded-full" />
         <div className="sh-helix absolute start-[6%] top-1/2">
           {Array.from({ length: RUNGS }, (_, i) => (
@@ -93,6 +94,7 @@ export function MedicalScene({ role, compact = false }: { role: AppRole; compact
         <div className="sh-scene-card sh-scene-check absolute flex h-14 w-14 items-center justify-center rounded-2xl">
           <ShieldCheck className="h-7 w-7" />
         </div>
+      </div>
       </div>
     </div>
   );

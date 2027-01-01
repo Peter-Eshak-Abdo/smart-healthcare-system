@@ -25,6 +25,7 @@ import { InstallBanner } from '@/components/pwa/InstallApp';
 import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
 import { isAppRole, portalPath, roleOfPath } from '@/lib/auth/roles';
 import { completeSignIn } from '@/lib/auth/session-client';
+import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 import {
   getFirebaseBrowserAuth,
   isFirebaseConfigured,
@@ -189,7 +190,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <div className="lg:hidden"><MedicalScene role={role} compact /></div>
+        <div className="lg:hidden"><WidgetBoundary fallback={null}><MedicalScene role={role} compact /></WidgetBoundary></div>
         <RoleSelector role={role} onPick={setRole} />
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
@@ -291,7 +292,7 @@ export default function LoginPage() {
       </div>
 
       <aside className="hidden flex-col items-center justify-center gap-6 border-s border-border bg-card/60 p-12 backdrop-blur lg:flex">
-        <MedicalScene role={role} />
+        <WidgetBoundary fallback={null}><MedicalScene role={role} /></WidgetBoundary>
         <div className="sh-holo flex w-full max-w-md flex-col gap-5 rounded-3xl p-8 shadow-2xl">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-brand-cyan">{tAuth('loginShowcaseKicker')}</span>

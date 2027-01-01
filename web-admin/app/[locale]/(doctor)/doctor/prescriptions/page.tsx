@@ -75,7 +75,7 @@ export default function DoctorPrescriptionsPage() {
       {(listQuery.data?.data ?? []).length === 0 && !listQuery.isLoading ? (
         <EmptyState title={isEn ? 'No prescriptions found.' : 'مفيش روشتات لسه.'} />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3" data-guide="list">
           {(listQuery.data?.data ?? []).map((rx) => (
             <div
               key={rx.id}

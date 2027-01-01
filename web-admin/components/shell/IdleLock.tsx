@@ -5,6 +5,7 @@ import type { MultiFactorResolver } from 'firebase/auth';
 import { LockKeyhole } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { reauthWithPassword, reauthWithTotp } from '@/lib/auth/reauth';
+import { PasswordField } from '@/components/common/PasswordField';
 
 /**
  * Session-timeout lock. After inactivity the console is blurred and a re-auth dialog appears. The page
@@ -109,18 +110,17 @@ export function IdleLock({
             />
           </label>
         ) : (
-          <label className="block space-y-1 text-sm font-medium">
-            <span>{arabic ? 'كلمة السر' : 'Password'}</span>
-            <input
+          <div className="space-y-1 text-sm font-medium">
+            <label htmlFor="idle-lock-password">{arabic ? 'كلمة السر' : 'Password'}</label>
+            <PasswordField
+              id="idle-lock-password"
               ref={firstField}
               data-testid="idle-lock-password"
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={field}
             />
-          </label>
+          </div>
         )}
 
         {error ? (

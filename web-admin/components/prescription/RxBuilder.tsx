@@ -498,6 +498,7 @@ export function RxBuilder({
           </span>
           <button
             type="button"
+            data-guide="sign"
             disabled={!canIssue}
             onClick={() => issueMutation.mutate()}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40"

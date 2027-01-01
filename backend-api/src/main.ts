@@ -60,6 +60,11 @@ const server = app.listen(port, '0.0.0.0', () => {
   );
 });
 
+// Longer than the proxies in front (Render, Vercel) keep an idle connection. With Node's 5 seconds they now and then
+// send a request on a connection that is just being closed, and the person sees an error.
+server.keepAliveTimeout = 120_000;
+server.headersTimeout = 125_000;
+
 async function shutdown(signal: string): Promise<void> {
   deps.logger.info({ signal }, 'Shutting down backend-api');
   outboxHandle?.stop();

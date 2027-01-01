@@ -4,7 +4,7 @@ import type { MeResponse } from '@smarthealth/contracts';
 import type { User } from 'firebase/auth';
 import { apiFetch } from '@/lib/api/client';
 import { ApiRequestError } from '@/lib/api/errors';
-import { isAppRole, portalPath } from '@/lib/auth/roles';
+import { portalPath, roleInToken } from '@/lib/auth/roles';
 import {
   AuthFlowError,
   isPathWithinPortal,
@@ -42,8 +42,8 @@ export async function completeSignIn(
     // The password was right and only our server is down (or at its daily limit): the role in the signed token is
     // enough to open the portal, which then shows saved copies.
     const down = err instanceof ApiRequestError ? err.status >= 500 : true;
-    const role = down ? (await user.getIdTokenResult().catch(() => null))?.claims.app_role : null;
-    if (isAppRole(role)) return { me: null, destination: choose(portalPath(role, locale)) };
+    const role = down ? roleInToken(await user.getIdToken().catch(() => null)) : null;
+    if (role) return { me: null, destination: choose(portalPath(role, locale)) };
     if (err instanceof ApiRequestError) {
       if (err.code === 'AUTH_TOKEN_INVALID' && err.problem.detail === 'profile_not_found') {
         await signOutFirebaseBrowser();

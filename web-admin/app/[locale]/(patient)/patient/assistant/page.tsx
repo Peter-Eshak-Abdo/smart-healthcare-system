@@ -15,6 +15,7 @@ import { isOffline } from '@/lib/net/status';
 import { loadAssistant, type OfflineAnswer } from '@/lib/offline/assistant';
 import { readAlert } from '@/lib/voice/speak';
 import { cn } from '@/lib/utils';
+import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 
 interface AssistantReply {
   triage: { level: string; red_flag: boolean };
@@ -188,7 +189,7 @@ export default function PatientAssistantPage() {
 
       {emergency ? (
         <div role="alert" data-testid="assistant-emergency" className="sh-pop-in rounded-3xl border-2 border-destructive bg-danger-surface p-5 text-center">
-          <div className="mb-2 flex justify-center"><AiOrb3D size={84} state="emergency" /></div>
+          <div className="mb-2 flex justify-center"><WidgetBoundary fallback={null}><AiOrb3D size={84} state="emergency" /></WidgetBoundary></div>
           <p className="text-lg font-bold text-destructive">{t('emergencyTitle')}</p>
           <a
             href={`tel:${emergency}`}
@@ -201,6 +202,18 @@ export default function PatientAssistantPage() {
       ) : null}
 
       <div className="min-h-[320px] space-y-3 rounded-3xl border border-border bg-card p-4 shadow-sm" data-testid="assistant-chat">
+        {messages.length === 0 ? (
+          <div className="flex min-h-72 flex-col items-center justify-center gap-4 text-center" data-testid="assistant-ideas">
+            <p className="font-semibold text-foreground">{t('welcome')}</p>
+            <div className="flex max-w-lg flex-wrap justify-center gap-2">
+              {(['headache', 'fever', 'stomach', 'dose'] as const).map((id, i) => (
+                <button key={id} type="button" style={{ animationDelay: `${i * 70}ms` }} onClick={() => send(undefined, t(`ideas.${id}`))} className="sh-bento-enter min-h-11 rounded-full border border-primary/40 bg-background px-4 text-sm text-foreground hover:bg-muted">
+                  {t(`ideas.${id}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {messages.map((m, i) => (
           <div key={i} className={cn('flex gap-2', m.from === 'me' ? 'flex-row-reverse' : '')}>
             <span
