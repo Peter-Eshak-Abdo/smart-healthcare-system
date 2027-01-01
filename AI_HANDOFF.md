@@ -15,8 +15,9 @@ are as they are, and how to release, test and rebuild the book.
 | Graduation book | `docs/Smart-Healthcare-System-Documentation.docx` and `.pdf` |
 | Demo accounts | `docs/DEMO-ACCOUNTS.md` |
 
-State on 31 December 2026: Vercel and Render follow `main`. The patient site and the Android app 1.2.0 are built from the commit of the tag
-`v1.2.0`. Still open: one full live repeat after the daily database limit starts anew (`docs/qa_e2e_report.md`, section 4).
+State on 1 January 2027: Vercel and Render follow `main`. The patient site and the Android app 1.2.0 are built from the commit of the tag
+`v1.2.0`. The live demo records were cleaned on 1 January.
+Still open: one full live repeat (issue #78).
 
 For people who test by hand, `info.md` has links, accounts and steps. `README.md` is the public face; its pictures and animations lie in
 `docs/assets/readme`, so that it does not depend on other sites. `social-preview.png` there is for GitHub → Settings → Social preview (only by hand).

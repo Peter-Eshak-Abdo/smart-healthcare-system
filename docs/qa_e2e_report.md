@@ -1,9 +1,13 @@
 # Test evidence: both sites
 
-Updated 31 December 2026. How to repeat it: `AI_HANDOFF.md`, section 6.
+Updated 1 January 2027. How to repeat it: `AI_HANDOFF.md`, section 6.
 
 **Version 1.2.0:** all 95 browser tests passed on local servers with the built portal and the built patient site. The live sites were not tested again,
 to protect the daily database limit; issue #78 covers that run.
+
+**Live demo data, 1 January 2027:** cleaned with `demo:clean` after the limit started anew. Seven uncollected test prescriptions of Mona and seven test
+allergies of Fatma are gone, and the 14 remaining accounts of the browser tests of 31 December are deactivated. The National IDs of all five demo patients in `info.md`
+were confirmed by emergency lookups. One old duplicate `PENICILLIN` row of Mona is left (issue #24); her real penicillin allergy is a separate entry.
 
 ## 1. State
 
@@ -16,10 +20,10 @@ to protect the daily database limit; issue #78 covers that run.
 
 | Suite | Result |
 |---|---|
-| API, `npm test -w backend-api` | 409 of 409 |
-| Web components, `npm test -w web-admin` | 107 of 107 |
-| Flutter, `flutter test` | 120 of 120, analyzer clean |
-| Browser, `npx playwright test` | 95 of 95 (5.9 minutes, two at a time) |
+| API, `npm test -w backend-api` | 441 of 441 |
+| Web components, `npm test -w web-admin` | 108 of 108 |
+| Flutter, `flutter test` | 126 of 126, analyzer clean |
+| Browser, `npx playwright test` | 95 of 95 |
 | Restore drill, weekly on GitHub | Passed |
 | Lint, types, builds, contracts, contrast, design sync, CodeQL, `npm audit` | Passed |
 
