@@ -49,7 +49,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       key: const Key('settings-screen'),
       appBar: AppBar(
         leading: const HomeOrBackButton(),
-        title: Text(l.setTitle),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l.setTitle)),
         actions: const <Widget>[PageTools(guide: 'settings', settings: false)],
       ),
       body: ShAdaptiveBody(

@@ -16,7 +16,7 @@ were confirmed by emergency lookups. One old duplicate `PENICILLIN` row of Mona 
 | Where | Portal (Vercel) | Patient site (Firebase) |
 |---|---|---|
 | Local, complete system with emulators and invented data | **All journeys pass** | **All journeys pass** |
-| Live, on the public addresses | **All journeys passed**; repeat after the daily limit is open (section 4) | **All journeys passed**; repeat open (section 4) |
+| Live, on the public addresses | **All journeys run passed** with 1.3.0 (section 4) | **All journeys run passed** with 1.3.0 (section 4) |
 
 ## 2. Automated suites
 
@@ -47,6 +47,23 @@ Across roles: allergy → blocked medicine → signature → dispensing; booking
 the assistant; notifications in an open and a closed page; making, testing and downloading a backup.
 
 ## 4. Live results
+
+### Version 1.3.0, 1 January 2027
+
+29 journeys on desktop and phone against the public addresses, with the demo accounts. All passed.
+
+| Run | Result |
+|---|---|
+| `offline-and-access` on Vercel, English and Arabic: cards, no internet, settings and Light, guides, installation | 9 of 9 |
+| `roles` on Vercel: guest, patient, doctor, crew, administrator | 8 of 8 |
+| `patient-site` on Firebase, also without internet | 12 of 12 |
+
+- Three journeys did not pass at the first try because the test was too strict or too fast; they passed after the test was corrected. One more try was needed
+  because the network here cut a connection to `web.app`.
+- Left out on purpose: tests that make accounts or leave prescriptions on the demo patient. They pass locally.
+- Not tested: a real phone.
+
+### Version 1.1.0
 
 31 December 2026, real browsers against the public addresses, database, accounts and signing keys of the live system.
 

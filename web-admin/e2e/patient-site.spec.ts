@@ -137,6 +137,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await page.locator('flt-semantics-placeholder').evaluate((e: HTMLElement) => e.click());
       await sees(page, /عمر حسن|الإشعارات/);
       await go(page, '/p/home');
+      await page.waitForLoadState('networkidle'); // or the server refuses what is still on its way
       await button(page, 'تسجيل الخروج').click();
       await page.waitForURL((u) => u.hash === '#/login');
       await go(page, '/p/home');
