@@ -6,6 +6,7 @@ import {
   TimestampSchema,
   UuidSchema,
 } from './common.js';
+import { AnswerConfidenceSchema, EvidenceSourceSchema } from './ai.js';
 
 export const TriageLevelSchema = z.enum([
   'emergency',
@@ -69,6 +70,8 @@ export const AssistantMessageResponseSchema = z
       .strict(),
     follow_up_questions: z.array(z.string()),
     disclaimer: z.string(),
+    /** What the reply is based on; missing in answers of older servers. */
+    evidence: z.object({ confidence: AnswerConfidenceSchema, sources: z.array(EvidenceSourceSchema) }).strict().optional(),
     emergency_action: z
       .object({
         type: z.literal('call'),

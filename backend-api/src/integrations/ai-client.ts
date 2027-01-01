@@ -1,4 +1,4 @@
-import { LocalizedTextSchema } from '@smarthealth/contracts';
+import { AnswerConfidenceSchema, EvidenceSourceSchema, LocalizedTextSchema } from '@smarthealth/contracts';
 import type { Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { analyzeFaceBiometric } from '../ai/biometrics/face-engine.js';
@@ -120,6 +120,7 @@ export const InternalAssistantTriageResponseSchema = z
         fallback_used: z.boolean(),
       })
       .strict(),
+    evidence: z.object({ confidence: AnswerConfidenceSchema, sources: z.array(EvidenceSourceSchema) }).strict().optional(),
   })
   .strict();
 
@@ -163,6 +164,7 @@ export interface AssistantTriageInput {
     conditions?: string[];
     activeMedications?: string[];
     knownNames?: string[];
+    facts?: { allergies: ClinicalCheckInput['allergies']; medications: Array<{ id: string; restricted: boolean }> };
   };
   /** Used for the shared cache and usage telemetry. */
   db?: Firestore | null;

@@ -1,12 +1,14 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import type { AppEnv } from '../../config/env.js';
-import type { InternalAssistantTriageResponse } from '../../integrations/ai-client.js';
+import type { ClinicalCheckInput, InternalAssistantTriageResponse } from '../../integrations/ai-client.js';
+import { answerClinicalQuestion, isOtherTopic, reviewDraft } from '../agent/clinical-agent.js';
+import { findMedicines } from '../agent/mentions.js';
 import { buildAiCacheKey, getAiCache } from '../cache.js';
 import { LlmRouter } from '../llm-router.js';
 import { scrubPii } from '../pii.js';
 import { compressHistory, compressRagChunks } from '../prompt-compressor.js';
-import { getKnowledgeBase, normalizeText } from '../rag/retriever.js';
+import { getKnowledgeBase, normalizeText, type ConditionTriageEntry } from '../rag/retriever.js';
 import { recordAiTelemetry } from '../telemetry.js';
 import { evaluateConversation } from './red-flags.js';
 import { findReplyViolations } from './reply-validator.js';
@@ -20,6 +22,8 @@ const LlmTriageOutputSchema = z.object({
   specialty_reason: z.string().min(3),
   follow_up_questions: z.array(z.string()).max(2).default([]),
 });
+
+const LEVELS = ['emergency', 'urgent', 'soon', 'routine', 'self_care'];
 
 const VALID_SPECIALTIES = new Set([
   'general_practice',
@@ -58,6 +62,8 @@ export interface AssistantRunInput {
     conditions?: string[];
     activeMedications?: string[];
     knownNames?: string[];
+    /** The same facts in the form the drug check needs. */
+    facts?: { allergies: ClinicalCheckInput['allergies']; medications: Array<{ id: string; restricted: boolean }> };
   };
   db?: Firestore | null;
   role?: string;
@@ -122,6 +128,32 @@ export async function runAssistantTriage(
       follow_up_questions: [],
       llm_used: false,
       validator: { violations: [], regenerated: false, fallback_used: false },
+    };
+  }
+
+  // A question about a medicine, or about something else entirely, goes to the agent with the drug references.
+  if (findMedicines(input.message).length > 0 || isOtherTopic(input.message)) {
+    const facts = input.patientContext.facts;
+    const a = await answerClinicalQuestion(env, {
+      audience: 'patient', locale: input.locale, question: input.message, history: input.history, localOnly: false, db: input.db ?? null, role: input.role ?? 'patient',
+      context: {
+        age_band: input.patientContext.age_band, sex: input.patientContext.sex, pregnant: Boolean(input.patientContext.pregnant),
+        allergies: facts?.allergies ?? (input.patientContext.allergies ?? []).map((allergen_code) => ({ allergen_type: 'other' as const, allergen_code, severity: 'moderate' as const })),
+        conditions: input.patientContext.conditions ?? [], medications: facts?.medications ?? (input.patientContext.activeMedications ?? []).map((id) => ({ id, restricted: false })),
+        knownNames: input.patientContext.knownNames ?? [],
+      },
+    });
+    const serious = a.warnings.some((w) => w.severity === 'major' || w.severity === 'contraindicated');
+    const ar = input.locale === 'ar';
+    return {
+      triage: { level: redFlags.highestLevel === 'urgent' || serious ? 'urgent' : a.scope === 'out_of_scope' ? 'self_care' : 'routine', red_flag: false, rule_ids: redFlags.ruleIds, emergency_action: null },
+      reply: { text: a.answer, self_care: [], warning_signs: a.warnings.slice(0, 3).map((w) => `${w.title}: ${w.text}`) },
+      recommended_specialty_code: VALID_SPECIALTIES.has(a.specialty_code ?? '') ? a.specialty_code! : 'general_practice',
+      specialty_reason: ar ? 'الدكتور أو الصيدلي يقدر يراجع أدويتك معاك' : 'A doctor or pharmacist can go through your medicines with you',
+      follow_up_questions: [],
+      llm_used: a.provider !== 'deterministic_fallback',
+      validator: { violations: a.checks.filter((c) => !c.ok).map((c) => `${c.pass}:${c.note}`), regenerated: a.regenerated, fallback_used: a.provider === 'deterministic_fallback' },
+      evidence: { confidence: a.confidence, sources: a.sources },
     };
   }
 
@@ -253,31 +285,48 @@ export async function runAssistantTriage(
     (input.patientContext.conditions?.length ?? 0) >= 2 ||
     (input.patientContext.activeMedications?.length ?? 0) >= 2;
 
-  const llmRes = await router.generateStructured({
-    tier: hasComplexContext ? 'tier2' : 'tier1',
-    maxTokens: 900,
-    systemPrompt,
-    messages: [
-      ...recentTurns.map((h) => ({ role: h.role, content: h.text })),
-      { role: 'user', content: userPayload },
-    ],
-    schema: LlmTriageOutputSchema,
-    fallback: localReply,
-  });
-
-  // The model's words reach a patient only if they stay inside the rules above.
+  const ask = (problems: string[]) =>
+    router.generateStructured({
+      tier: hasComplexContext ? 'tier2' : 'tier1',
+      maxTokens: 900,
+      systemPrompt,
+      messages: [
+        ...recentTurns.map((h) => ({ role: h.role, content: h.text })),
+        {
+          role: 'user' as const,
+          content: problems.length > 0 ? `${userPayload}\nYour last answer was refused because of: ${problems.join(', ')}. Write it again without these mistakes.` : userPayload,
+        },
+      ],
+      schema: LlmTriageOutputSchema,
+      fallback: localReply,
+    });
+  // The model's words reach a patient only if they stay inside the rules above and a second reader agrees.
+  const problemsOf = async (res: Awaited<ReturnType<typeof ask>>): Promise<string[]> => {
+    if (res.provider === 'deterministic_fallback') return [];
+    const d = res.data;
+    const words = [d.reply_text, d.specialty_reason, ...d.self_care, ...d.warning_signs, ...d.follow_up_questions];
+    const broken = findReplyViolations(words);
+    if (broken.length > 0) return broken;
+    const second = await reviewDraft(router, ragContext || '(nothing relevant found)', scrubbedMsg, words.join('\n'), 'patient');
+    return second.ok ? [] : ['reviewer'];
+  };
+  let llmRes = await ask([]);
+  let violations = await problemsOf(llmRes);
+  const firstViolations = violations;
+  const regenerated = violations.length > 0;
+  let level = llmRes.data.triage_level;
+  if (regenerated) {
+    const again = await ask(violations);
+    if (again.provider !== 'deterministic_fallback') {
+      llmRes = again;
+      violations = await problemsOf(again);
+      // Of two opinions on how urgent it is, the more careful one counts.
+      if (LEVELS.indexOf(again.data.triage_level) < LEVELS.indexOf(level)) level = again.data.triage_level;
+    }
+  }
   const usedLlm = llmRes.provider !== 'deterministic_fallback';
-  const violations = usedLlm
-    ? findReplyViolations([
-        llmRes.data.reply_text,
-        llmRes.data.specialty_reason,
-        ...llmRes.data.self_care,
-        ...llmRes.data.warning_signs,
-        ...llmRes.data.follow_up_questions,
-      ])
-    : [];
   const rejected = violations.length > 0;
-  const out = rejected ? { ...localReply(), triage_level: llmRes.data.triage_level } : llmRes.data;
+  const out = { ...(rejected ? localReply() : llmRes.data), triage_level: level };
   const finalLevel =
     redFlags.highestLevel === 'urgent' && out.triage_level !== 'emergency'
       ? 'urgent'
@@ -306,9 +355,16 @@ export async function runAssistantTriage(
     follow_up_questions: out.follow_up_questions ?? [],
     llm_used: usedLlm,
     validator: {
-      violations,
-      regenerated: false,
+      violations: firstViolations,
+      regenerated,
       fallback_used: !isLlm,
+    },
+    evidence: {
+      confidence: ragHits.length === 0 ? 'low' : regenerated || !isLlm ? 'medium' : 'high',
+      sources: ragHits.slice(0, 2).map((h, i) => {
+        const t = h.doc.raw as ConditionTriageEntry;
+        return { id: `T${i + 1}`, kind: 'triage' as const, title: input.locale === 'ar' ? t.specialty_name_ar : t.specialty_name_en };
+      }),
     },
   };
 

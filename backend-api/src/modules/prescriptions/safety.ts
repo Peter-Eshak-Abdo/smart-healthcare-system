@@ -40,7 +40,7 @@ export interface SafetyCheckResult {
  * alerts (checks_status "partial"), so the seeded Warfarin + Aspirin interaction never fired.
  * Resolve each Firestore id to a dataset id via the id itself, then brand name, then generic name.
  */
-async function toEngineDrugId(db: Firestore, drugId: string, cache: Map<string, string>): Promise<string> {
+export async function toEngineDrugId(db: Firestore, drugId: string, cache = new Map<string, string>()): Promise<string> {
   const hit = cache.get(drugId);
   if (hit) return hit;
   const kb = getKnowledgeBase();
@@ -58,20 +58,12 @@ async function toEngineDrugId(db: Firestore, drugId: string, cache: Map<string, 
   return out;
 }
 
-export async function runClinicalSafetyCheck(
-  db: Firestore,
-  deps: Pick<AppDeps, 'aiClient' | 'fieldCipher'> & Partial<Pick<AppDeps, 'logger'>>,
-  input: {
-    patientId: string;
-    doctorId: string;
-    items: Array<{ client_key: string; drug_id: string }>;
-    locale: 'ar' | 'en';
-  },
-): Promise<SafetyCheckResult> {
+/** What a check of a patient's medicines needs from the record, and nothing else of it. */
+export async function readSafetyFacts(db: Firestore, deps: Pick<AppDeps, 'fieldCipher'> & Partial<Pick<AppDeps, 'logger'>>, patientId: string) {
   // An allergy that was added a second ago on another server must count.
   const recSnap = await fresh(db)
     .collection(COLLECTIONS.medicalRecords)
-    .where('patient_id', '==', input.patientId)
+    .where('patient_id', '==', patientId)
     .get();
   const records = recSnap.docs.map((d) => d.data() as MedicalRecordDoc);
 
@@ -89,18 +81,6 @@ export async function runClinicalSafetyCheck(
       drug_id: r.drug_id!,
       from_restricted_record: r.visibility === 'restricted',
     }));
-
-  const currentByKey = new Map(currentMeds.map((m) => [m.key, m]));
-  const drugDisplayMap = new Map<string, string>();
-  for (const med of currentMeds) {
-    if (!drugDisplayMap.has(med.drug_id)) {
-      const dSnap = await db.collection(COLLECTIONS.drugReference).doc(med.drug_id).get();
-      if (dSnap.exists) {
-        const d = dSnap.data() as DrugReferenceDoc;
-        drugDisplayMap.set(med.drug_id, `${d.generic_name} ${d.strength}`.trim());
-      }
-    }
-  }
 
   const allergies = records
     .filter((r) => r.kind === 'allergy' && r.status !== 'refuted' && r.status !== 'resolved')
@@ -124,6 +104,32 @@ export async function runClinicalSafetyCheck(
   const conditions = records
     .filter((r) => r.kind === 'condition' && r.status === 'active' && Boolean(r.icd10_code))
     .map((r) => ({ icd10_code: r.icd10_code! }));
+
+  return { currentMeds, allergies, conditions };
+}
+
+export async function runClinicalSafetyCheck(
+  db: Firestore,
+  deps: Pick<AppDeps, 'aiClient' | 'fieldCipher'> & Partial<Pick<AppDeps, 'logger'>>,
+  input: {
+    patientId: string;
+    doctorId: string;
+    items: Array<{ client_key: string; drug_id: string }>;
+    locale: 'ar' | 'en';
+  },
+): Promise<SafetyCheckResult> {
+  const { currentMeds, allergies, conditions } = await readSafetyFacts(db, deps, input.patientId);
+  const currentByKey = new Map(currentMeds.map((m) => [m.key, m]));
+  const drugDisplayMap = new Map<string, string>();
+  for (const med of currentMeds) {
+    if (!drugDisplayMap.has(med.drug_id)) {
+      const dSnap = await db.collection(COLLECTIONS.drugReference).doc(med.drug_id).get();
+      if (dSnap.exists) {
+        const d = dSnap.data() as DrugReferenceDoc;
+        drugDisplayMap.set(med.drug_id, `${d.generic_name} ${d.strength}`.trim());
+      }
+    }
+  }
 
   const engineIds = new Map<string, string>();
   try {

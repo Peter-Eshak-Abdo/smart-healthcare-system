@@ -73,7 +73,7 @@ describe('LLM replies are checked before a patient sees them', () => {
     const res = await runAssistantTriage({}, {
       locale: 'ar', message: 'زوري واجعني من يومين', history: [], patientContext: { age_band: '18-34', sex: 'male' },
     });
-    expect(res.validator).toEqual({ violations: ['dose_instruction', 'diagnosis_claim'], regenerated: false, fallback_used: true });
+    expect(res.validator).toEqual({ violations: ['dose_instruction', 'diagnosis_claim'], regenerated: true, fallback_used: true });
     expect(res.reply.text).not.toContain('500');
   });
 
