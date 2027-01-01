@@ -5966,6 +5966,12 @@ abstract class AppLocalizations {
   /// **'طريقة الدفع دي مش متاحة دلوقتي. اختار طريقة تانية، وحجزك أو سلتك زي ما هي.'**
   String get errPayMethodUnavailable;
 
+  /// No description provided for @errStillWorking.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ده لسه بيتنفّذ. استنى دقيقة، وبعدين اضغط نفس الزرار تاني.'**
+  String get errStillWorking;
+
   /// No description provided for @errPayGatewayUnresolved.
   ///
   /// In ar, this message translates to:

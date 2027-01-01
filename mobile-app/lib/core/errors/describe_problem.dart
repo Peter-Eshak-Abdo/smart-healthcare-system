@@ -53,7 +53,7 @@ class DescribedProblem {
 String problemKey(Object error) {
   if (error is AuthFlowException) return error.key;
   if (error is ApiException) {
-    if (RegExp('^(APPT|PAY|ORDER)_').hasMatch(error.code)) return error.code;
+    if (RegExp('^(APPT|PAY|ORDER|IDEMPOTENCY)_').hasMatch(error.code)) return error.code;
     final RegExp machine = RegExp(r'^[a-z_]+$');
     if (machine.hasMatch(error.message)) return error.message;
     for (final ApiFieldError f in error.fieldErrors) {
@@ -228,6 +228,8 @@ String _title(String key, Object error, ProblemCategory c, AppLocalizations l) {
       return l.errPayReferenceUsed;
     case 'PAY_METHOD_UNAVAILABLE':
       return l.errPayMethodUnavailable;
+    case 'IDEMPOTENCY_KEY_CONFLICT':
+      return l.errStillWorking;
     case 'PAY_GATEWAY_UNRESOLVED':
       return l.errPayGatewayUnresolved;
     case 'ORDER_NOT_AVAILABLE':

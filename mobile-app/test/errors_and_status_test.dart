@@ -88,6 +88,11 @@ void main() {
       expect(p.actions, <ProblemAction>[ProblemAction.retry]);
     });
 
+    test('409 in_progress -> the first request is still running: wait and press again', () {
+      const ApiException e = ApiException(statusCode: 409, code: 'IDEMPOTENCY_KEY_CONFLICT', message: 'in_progress');
+      expect(describeProblem(e, ar).title, ar.errStillWorking);
+    });
+
     test('503 database_quota_exceeded -> says the daily limit is used up and when it returns', () {
       const ApiException e = ApiException(
         statusCode: 503,

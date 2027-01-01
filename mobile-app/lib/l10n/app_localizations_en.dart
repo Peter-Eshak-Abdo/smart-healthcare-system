@@ -3166,6 +3166,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This way to pay is not available now. Choose another one; your booking or cart is kept.';
 
   @override
+  String get errStillWorking =>
+      'This request is still being worked on. Wait a minute, then press the same button again.';
+
+  @override
   String get errPayGatewayUnresolved =>
       'The payment company has not confirmed yet. Do not pay again; we will tell you as soon as we know.';
 

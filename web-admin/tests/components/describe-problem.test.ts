@@ -16,3 +16,14 @@ describe('a used-up daily database limit', () => {
     expect(JSON.stringify(shown)).toContain('database_quota_exceeded');
   });
 });
+
+describe('a repeat that arrives while the first request is still running', () => {
+  it('asks to wait and press again, in both languages', () => {
+    const error = new ApiRequestError(409, { code: 'IDEMPOTENCY_KEY_CONFLICT', detail: 'in_progress' });
+    for (const messages of [ar, en]) {
+      const shown = describeProblem(error, (key) => key in messages.errors);
+      expect(shown.titleKeys[0]).toBe('IDEMPOTENCY_KEY_CONFLICT');
+      expect(shown.actions).toEqual(['retry']);
+    }
+  });
+});
