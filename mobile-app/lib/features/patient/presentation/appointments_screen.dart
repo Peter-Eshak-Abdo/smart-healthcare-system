@@ -379,6 +379,7 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
   List<Json>? _days;
   Object? _error;
   List<Json> _kinds = const <Json>[];
+  Json _right = const <String, Object?>{};
   String _kind = 'new';
   String? _slot;
   bool _share = false;
@@ -412,13 +413,23 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
       if (mounted) {
         setState(() {
           _days = jsonList(res['days']);
-          _kinds = jsonList(res['visit_types']).where((Json k) => k['available'] == true).toList();
+          _kinds = jsonList(res['visit_types']);
+          _right = res['follow_up'] is Map ? Map<String, Object?>.from(res['follow_up']! as Map) : const <String, Object?>{};
         });
       }
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
   }
+
+  /// A follow-up has a last day; later days are not offered for it.
+  bool _fits(Object? date) => _kind != 'follow_up' || _right['validUntil'] == null || '$date'.compareTo('${_right['validUntil']}') <= 0;
+
+  void _pickKind(String kind) => setState(() {
+        _kind = kind;
+        _key = uuidV4();
+        if (_slot != null && !_fits(isoDate(toCairo(DateTime.parse(_slot!))))) _slot = null;
+      });
 
   Future<void> _confirm() async {
     final PatientRepository repo = ref.read(patientRepositoryProvider);
@@ -450,7 +461,7 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l = AppLocalizations.of(context);
     final List<Json> days =
-        (_days ?? const <Json>[]).where((Json d) => (d['slots'] as List<Object?>? ?? const <Object?>[]).isNotEmpty).toList();
+        (_days ?? const <Json>[]).where((Json d) => (d['slots'] as List<Object?>? ?? const <Object?>[]).isNotEmpty && _fits(d['date'])).toList();
     return SafeArea(
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
@@ -462,6 +473,26 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
               Text('${widget.doctor['full_name']}', style: Theme.of(context).textTheme.titleLarge),
               Text(l.apptChoose),
               const SizedBox(height: 8),
+              if (widget.moveId == null && _kinds.isNotEmpty) ...<Widget>[
+                Text(l.apptKind, style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    for (final Json k in _kinds)
+                      ChoiceChip(
+                        key: Key('kind-${k['type']}'),
+                        label: Text('${k['type'] == 'follow_up' ? l.visitFollowUp : l.visitNew} · ${money(k['fee_egp'], langOf(context))}'),
+                        selected: _kind == k['type'],
+                        onSelected: k['available'] == true ? (_) => _pickKind('${k['type']}') : null,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                FollowUpNote(right: _right, onExam: () => _pickKind('new')),
+                const SizedBox(height: 8),
+              ],
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 children: <Widget>[
@@ -517,27 +548,6 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
               if (_slot != null) ...<Widget>[
                 const SizedBox(height: 14),
                 if (widget.moveId == null) ...<Widget>[
-                  if (_kinds.length > 1) ...<Widget>[
-                    Text(l.apptKind, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: <Widget>[
-                        for (final Json k in _kinds)
-                          ChoiceChip(
-                            key: Key('kind-${k['type']}'),
-                            label: Text('${k['type'] == 'follow_up' ? l.visitFollowUp : l.visitNew} · ${money(k['fee_egp'], langOf(context))}'),
-                            selected: _kind == k['type'],
-                            onSelected: (_) => setState(() {
-                              _kind = '${k['type']}';
-                              _key = uuidV4();
-                            }),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                  ],
                   TextField(
                     controller: _reason,
                     maxLength: 500,
@@ -563,6 +573,59 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Until when a follow-up is possible, or why it is not, with a way to book an examination.
+class FollowUpNote extends StatelessWidget {
+  const FollowUpNote({super.key, required this.right, required this.onExam});
+  final Json right;
+  final VoidCallback onExam;
+
+  @override
+  Widget build(BuildContext context) {
+    if (right.isEmpty) return const SizedBox.shrink();
+    final AppLocalizations l = AppLocalizations.of(context);
+    final ShColors c = context.shColors;
+    final bool ok = right['eligible'] == true;
+    // Noon, so that the day stays the same in every time zone.
+    String day(String k) => right[k] == null ? '' : cairoFormat(context, '${right[k]}T12:00:00Z', 'd MMMM y');
+    final int left = (right['remainingDays'] as num?)?.toInt() ?? 0;
+    final String text = ok
+        ? (left == 0 ? l.fuToday(day('lastExamDate')) : l.fuOk(day('validUntil'), left, day('lastExamDate')))
+        : switch (right['reason']) {
+            'already_used' => l.fuUsed(day('lastExamDate')),
+            'exam_not_completed' => l.fuPending,
+            'not_offered' => l.fuNotOffered,
+            _ => l.fuNone((right['windowDays'] as num?)?.toInt() ?? 14),
+          };
+    return Container(
+      key: Key(ok ? 'follow-up-ok' : 'follow-up-no'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: ok ? c.success.withValues(alpha: 0.12) : c.muted,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ok ? c.success : c.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(ok ? Icons.verified_outlined : Icons.info_outline, size: 20, color: ok ? c.success : c.warning),
+              const SizedBox(width: 8),
+              Expanded(child: Text(text, style: const TextStyle(fontWeight: FontWeight.w600))),
+            ],
+          ),
+          if (!ok)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(key: const Key('book-exam-instead'), onPressed: onExam, child: Text(l.fuBookExam)),
+            ),
+        ],
       ),
     );
   }

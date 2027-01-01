@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import type { z } from 'zod';
+import { VisitKind } from '@/components/appointments/VisitKind';
 import { SlotPicker } from '@/components/appointments/SlotPicker';
 import { BTN_PRIMARY, BTN_SECONDARY, FIELD } from '@/components/common/controls';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
@@ -39,6 +40,8 @@ export function BookDoctor({ onBooked }: { onBooked: () => void }) {
     queryFn: () => apiFetch<Slots>(`/v1/doctors/${doctor!.id}/slots?from=${cairoDate()}&days=7`),
     enabled: doctor !== null,
   });
+
+  const lastDay = slots.data?.follow_up?.validUntil ?? null;
 
   useEffect(() => {
     const id = window.setTimeout(() => setQuery(text.trim()), 300);
@@ -85,16 +88,19 @@ export function BookDoctor({ onBooked }: { onBooked: () => void }) {
         <p className="mb-4 text-sm text-muted-foreground">
           {[name(doctor.specialty?.name), doctor.facility.name, t('fee', { fee: doctor.fee_egp })].filter(Boolean).join(' · ')}
         </p>
-        {(slots.data?.visit_types ?? []).filter((v) => v.available).length > 1 ? (
-          <div role="group" aria-label={t('kind')} className="mb-5 flex flex-wrap gap-2">
-            {slots.data!.visit_types.filter((v) => v.available).map((v) => (
-              <button key={v.type} type="button" data-testid={`kind-${v.type}`} aria-pressed={kind === v.type} className={kind === v.type ? BTN_PRIMARY : BTN_SECONDARY} onClick={() => setKind(v.type)}>
-                {t(v.type === 'new' ? 'kindNew' : 'kindFollowUp')} · <span className="clinical-num">{t('fee', { fee: v.fee_egp })}</span>
-              </button>
-            ))}
-          </div>
+        {/* The portal can be newer than the API for some minutes. */}
+        {slots.data?.follow_up ? (
+          <VisitKind
+            types={slots.data.visit_types}
+            right={slots.data.follow_up}
+            value={kind}
+            onChange={(k) => {
+              setKind(k);
+              if (k === 'follow_up' && slot && lastDay && cairoDate(new Date(slot)) > lastDay) setSlot(null);
+            }}
+          />
         ) : null}
-        <SlotPicker doctorId={doctor.id} value={slot} onPick={setSlot} />
+        <SlotPicker doctorId={doctor.id} value={slot} onPick={setSlot} until={kind === 'follow_up' ? lastDay : null} />
         <form
           className="mt-5 space-y-4 border-t border-border pt-5"
           onSubmit={(e) => {
@@ -121,6 +127,7 @@ export function BookDoctor({ onBooked }: { onBooked: () => void }) {
               onClick={() => {
                 setDoctor(null);
                 setSlot(null);
+                setKind('new');
                 book.reset();
               }}
             >

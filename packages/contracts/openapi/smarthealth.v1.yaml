@@ -61,6 +61,7 @@ components:
         - APPT_SLOT_TAKEN
         - APPT_PATIENT_CONFLICT
         - APPT_NOT_AVAILABLE
+        - APPT_FOLLOW_UP_NOT_ALLOWED
         - APPT_LIMIT_REACHED
         - APPT_STATE_INVALID
         - PAY_STATE_INVALID
@@ -148,6 +149,7 @@ components:
             - APPT_SLOT_TAKEN
             - APPT_PATIENT_CONFLICT
             - APPT_NOT_AVAILABLE
+            - APPT_FOLLOW_UP_NOT_ALLOWED
             - APPT_LIMIT_REACHED
             - APPT_STATE_INVALID
             - PAY_STATE_INVALID
@@ -3185,6 +3187,8 @@ components:
               type: number
             follow_up_days:
               type: integer
+            follow_up_limit:
+              type: integer
             instapay_ipa:
               type:
                 - string
@@ -3251,6 +3255,7 @@ components:
             - rep_every
             - follow_up_fee_egp
             - follow_up_days
+            - follow_up_limit
             - instapay_ipa
             - instapay_phone
             - prepay_required
@@ -3324,8 +3329,13 @@ components:
           maximum: 10000
         follow_up_days:
           type: integer
+          minimum: 3
+          maximum: 30
+        follow_up_limit:
+          type: integer
           minimum: 0
-          maximum: 90
+          maximum: 5
+          default: 1
         instapay_ipa:
           type:
             - string
@@ -11416,10 +11426,94 @@ paths:
                     format: date-time
                   qr_payload:
                     type: string
+                  snapshot:
+                    type: object
+                    properties:
+                      full_name:
+                        type: string
+                      national_id:
+                        type:
+                          - string
+                          - 'null'
+                      mrn:
+                        type: string
+                      blood_type:
+                        type: string
+                      allergies:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            name:
+                              type: object
+                              properties:
+                                en:
+                                  type: string
+                                ar:
+                                  type: string
+                              required:
+                                - en
+                                - ar
+                              additionalProperties: false
+                            severity:
+                              type: string
+                          required:
+                            - name
+                            - severity
+                          additionalProperties: false
+                      conditions:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            en:
+                              type: string
+                            ar:
+                              type: string
+                          required:
+                            - en
+                            - ar
+                          additionalProperties: false
+                      medications:
+                        type: array
+                        items:
+                          type: string
+                      contacts:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                            phone:
+                              type: string
+                          required:
+                            - name
+                            - phone
+                          additionalProperties: false
+                      updated_at:
+                        type: string
+                        format: date-time
+                    required:
+                      - full_name
+                      - national_id
+                      - mrn
+                      - blood_type
+                      - allergies
+                      - conditions
+                      - medications
+                      - contacts
+                      - updated_at
+                    additionalProperties: false
+                  offline_text:
+                    type: string
+                    maxLength: 900
                 required:
                   - card_jws
                   - expires_at
                   - qr_payload
+                  - snapshot
+                  - offline_text
                 additionalProperties: false
   /v1/patients/me/share-codes:
     post:
@@ -20217,10 +20311,114 @@ paths:
                         - minutes
                         - available
                       additionalProperties: false
+                  follow_up:
+                    type: object
+                    properties:
+                      eligible:
+                        type: boolean
+                      reason:
+                        type:
+                          - string
+                          - 'null'
+                        enum:
+                          - no_exam
+                          - exam_not_completed
+                          - expired
+                          - already_used
+                          - not_offered
+                          - null
+                      lastExamDate:
+                        type:
+                          - string
+                          - 'null'
+                        pattern: ^\d{4}-\d{2}-\d{2}$
+                      validUntil:
+                        type:
+                          - string
+                          - 'null'
+                        pattern: ^\d{4}-\d{2}-\d{2}$
+                      remainingDays:
+                        type: integer
+                        minimum: 0
+                      alreadyUsed:
+                        type: boolean
+                      windowDays:
+                        type: integer
+                    required:
+                      - eligible
+                      - reason
+                      - lastExamDate
+                      - validUntil
+                      - remainingDays
+                      - alreadyUsed
+                      - windowDays
+                    additionalProperties: false
                 required:
                   - doctor
                   - days
                   - visit_types
+                  - follow_up
+                additionalProperties: false
+  /v1/appointments/followup-eligibility:
+    get:
+      summary: Whether I may book a follow-up with this doctor, until when, and why not
+      tags:
+        - Appointments
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,128}$
+          required: true
+          name: doctorId
+          in: query
+      responses:
+        '200':
+          description: The right to a follow-up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  eligible:
+                    type: boolean
+                  reason:
+                    type:
+                      - string
+                      - 'null'
+                    enum:
+                      - no_exam
+                      - exam_not_completed
+                      - expired
+                      - already_used
+                      - not_offered
+                      - null
+                  lastExamDate:
+                    type:
+                      - string
+                      - 'null'
+                    pattern: ^\d{4}-\d{2}-\d{2}$
+                  validUntil:
+                    type:
+                      - string
+                      - 'null'
+                    pattern: ^\d{4}-\d{2}-\d{2}$
+                  remainingDays:
+                    type: integer
+                    minimum: 0
+                  alreadyUsed:
+                    type: boolean
+                  windowDays:
+                    type: integer
+                required:
+                  - eligible
+                  - reason
+                  - lastExamDate
+                  - validUntil
+                  - remainingDays
+                  - alreadyUsed
+                  - windowDays
                 additionalProperties: false
   /v1/appointments:
     get:

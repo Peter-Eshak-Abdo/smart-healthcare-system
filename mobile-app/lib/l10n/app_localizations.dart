@@ -6265,6 +6265,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'جرّب تاني'**
   String get ecRetry;
+
+  /// No description provided for @errApptFollowUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حجز استشارة بدون كشف حديث مع نفس الطبيب. يمكنك حجز كشف جديد.'**
+  String get errApptFollowUp;
+
+  /// No description provided for @fuOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح حتى {until} (متبقي {days} أيام من كشفك بتاريخ {exam})'**
+  String fuOk(String until, int days, String exam);
+
+  /// No description provided for @fuToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر يوم للاستشارة هو النهارده (كشفك كان بتاريخ {exam})'**
+  String fuToday(String exam);
+
+  /// No description provided for @fuNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حجز استشارة بدون كشف حديث مع نفس الطبيب خلال آخر {days} يوم — يمكنك حجز كشف جديد'**
+  String fuNone(int days);
+
+  /// No description provided for @fuUsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدمت الاستشارة بتاعة كشفك بتاريخ {exam} — يمكنك حجز كشف جديد'**
+  String fuUsed(String exam);
+
+  /// No description provided for @fuPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستشارة بتتفتح بعد ما الكشف يتم. كشفك مع الطبيب ده لسه ماخلصش.'**
+  String get fuPending;
+
+  /// No description provided for @fuNotOffered.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيادة دي مابتقدمش استشارات — يمكنك حجز كشف جديد'**
+  String get fuNotOffered;
+
+  /// No description provided for @fuBookExam.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز كشف جديد'**
+  String get fuBookExam;
 }
 
 class _AppLocalizationsDelegate

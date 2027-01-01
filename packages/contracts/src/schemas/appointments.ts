@@ -95,6 +95,22 @@ export const DoctorSlotsQuerySchema = z
   .object({ from: DateSchema.optional(), days: z.coerce.number().int().min(1).max(14).default(7) })
   .strict();
 
+/** Whether this patient may book a follow-up (استشارة) with one doctor, and if not, why. */
+export const FollowUpEligibilitySchema = z
+  .object({
+    eligible: z.boolean(),
+    reason: z.enum(['no_exam', 'exam_not_completed', 'expired', 'already_used', 'not_offered']).nullable(),
+    lastExamDate: DateSchema.nullable(),
+    /** The last day for a follow-up visit. */
+    validUntil: DateSchema.nullable(),
+    remainingDays: z.number().int().nonnegative(),
+    alreadyUsed: z.boolean(),
+    windowDays: z.number().int(),
+  })
+  .strict();
+export type FollowUpEligibility = z.infer<typeof FollowUpEligibilitySchema>;
+export const FollowUpQuerySchema = z.object({ doctorId: DocIdSchema }).strict();
+
 export const DoctorSlotsResponseSchema = z
   .object({
     doctor: DoctorListingSchema,
@@ -102,6 +118,7 @@ export const DoctorSlotsResponseSchema = z
     visit_types: z.array(
       z.object({ type: z.enum(['new', 'follow_up']), fee_egp: z.number(), minutes: z.number().int(), available: z.boolean() }).strict(),
     ),
+    follow_up: FollowUpEligibilitySchema,
   })
   .strict();
 

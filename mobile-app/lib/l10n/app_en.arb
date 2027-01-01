@@ -1077,5 +1077,17 @@
   "ecEmpty": "No card is saved on this device.",
   "ecEmptyBody": "Sign in once as a patient while online. The card is then saved here and opens without internet too.",
   "ecSignIn": "Sign in and open my card",
-  "ecRetry": "Try again"
+  "ecRetry": "Try again",
+  "errApptFollowUp": "A follow-up needs a recent completed visit with the same doctor. You can book a new visit.",
+  "fuOk": "Available until {until} ({days} days left after your visit on {exam})",
+  "@fuOk": {"placeholders": {"until": {"type": "String"}, "days": {"type": "int"}, "exam": {"type": "String"}}},
+  "fuToday": "Today is the last day for a follow-up (your visit was on {exam})",
+  "@fuToday": {"placeholders": {"exam": {"type": "String"}}},
+  "fuNone": "A follow-up needs a completed visit with the same doctor in the last {days} days. You can book a new visit.",
+  "@fuNone": {"placeholders": {"days": {"type": "int"}}},
+  "fuUsed": "You have used the follow-up of your visit on {exam}. You can book a new visit.",
+  "@fuUsed": {"placeholders": {"exam": {"type": "String"}}},
+  "fuPending": "A follow-up opens after the visit itself. Your visit with this doctor is not finished yet.",
+  "fuNotOffered": "This clinic offers no follow-up visits. You can book a new visit.",
+  "fuBookExam": "Book a new visit"
 }

@@ -3284,4 +3284,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ecRetry => 'جرّب تاني';
+
+  @override
+  String get errApptFollowUp =>
+      'لا يمكن حجز استشارة بدون كشف حديث مع نفس الطبيب. يمكنك حجز كشف جديد.';
+
+  @override
+  String fuOk(String until, int days, String exam) {
+    return 'متاح حتى $until (متبقي $days أيام من كشفك بتاريخ $exam)';
+  }
+
+  @override
+  String fuToday(String exam) {
+    return 'آخر يوم للاستشارة هو النهارده (كشفك كان بتاريخ $exam)';
+  }
+
+  @override
+  String fuNone(int days) {
+    return 'لا يمكن حجز استشارة بدون كشف حديث مع نفس الطبيب خلال آخر $days يوم — يمكنك حجز كشف جديد';
+  }
+
+  @override
+  String fuUsed(String exam) {
+    return 'استخدمت الاستشارة بتاعة كشفك بتاريخ $exam — يمكنك حجز كشف جديد';
+  }
+
+  @override
+  String get fuPending =>
+      'الاستشارة بتتفتح بعد ما الكشف يتم. كشفك مع الطبيب ده لسه ماخلصش.';
+
+  @override
+  String get fuNotOffered =>
+      'العيادة دي مابتقدمش استشارات — يمكنك حجز كشف جديد';
+
+  @override
+  String get fuBookExam => 'احجز كشف جديد';
 }

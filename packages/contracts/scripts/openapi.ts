@@ -117,6 +117,8 @@ import {
   DoctorSearchResponseSchema,
   DoctorSlotsQuerySchema,
   DoctorSlotsResponseSchema,
+  FollowUpEligibilitySchema,
+  FollowUpQuerySchema,
   MyAppointmentsResponseSchema,
   RescheduleAppointmentRequestSchema,
   SetAppointmentStatusRequestSchema,
@@ -1436,6 +1438,15 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     security: authSec,
     request: { params: DoctorIdParamSchema, query: DoctorSlotsQuerySchema },
     responses: { 200: { description: 'Times per day', ...jsonBody(DoctorSlotsResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/appointments/followup-eligibility',
+    summary: 'Whether I may book a follow-up with this doctor, until when, and why not',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { query: FollowUpQuerySchema },
+    responses: { 200: { description: 'The right to a follow-up', ...jsonBody(FollowUpEligibilitySchema) } },
   });
   registry.registerPath({
     method: 'get',

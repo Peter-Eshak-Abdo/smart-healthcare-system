@@ -495,6 +495,8 @@ export interface AppointmentDoc {
   cancelled_by: 'patient' | 'doctor' | null;
   // Since 1.4.0; missing on older bookings.
   visit_type?: VisitType;
+  /** The clinic made this a follow-up itself, so the rules for patients do not apply when it is moved. */
+  follow_up_granted?: boolean;
   payment_id?: string | null;
   payment_status?: PaymentStatus | null;
   /** The clinic closed this day, and the patient has to choose another time. */

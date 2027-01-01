@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 type Slots = z.infer<typeof DoctorSlotsResponseSchema>;
 const WEEK = 7;
 
-export function SlotPicker({ doctorId, value, onPick }: { doctorId: string; value: string | null; onPick: (slot: string) => void }) {
+export function SlotPicker({ doctorId, value, onPick, until = null }: { doctorId: string; value: string | null; onPick: (slot: string) => void; until?: string | null }) {
   const t = useTranslations('patientPortal.appointments');
   const fmt = cairoFormat(useLocale());
   const today = cairoDate();
@@ -26,7 +26,7 @@ export function SlotPicker({ doctorId, value, onPick }: { doctorId: string; valu
     // Someone else may be booking the same doctor right now.
     refetchInterval: 30_000,
   });
-  const days = slots.data?.days.filter((d) => d.slots.length > 0) ?? [];
+  const days = slots.data?.days.filter((d) => d.slots.length > 0 && (!until || d.date <= until)) ?? [];
 
   return (
     <div className="space-y-4" data-testid="slot-picker">
@@ -36,7 +36,7 @@ export function SlotPicker({ doctorId, value, onPick }: { doctorId: string; valu
           <button type="button" className={BTN_SECONDARY} disabled={from <= today} onClick={() => setFrom(addDays(from, -WEEK))}>
             {t('earlier')}
           </button>
-          <button type="button" className={BTN_SECONDARY} disabled={from >= addDays(today, 49)} onClick={() => setFrom(addDays(from, WEEK))}>
+          <button type="button" className={BTN_SECONDARY} disabled={from >= addDays(today, 49) || (until !== null && addDays(from, WEEK) > until)} onClick={() => setFrom(addDays(from, WEEK))}>
             {t('later')}
           </button>
         </div>

@@ -23,7 +23,9 @@ export const ClinicSettingsInputSchema = z
     /** One medical representative after this many patients. */
     rep_every: z.number().int().min(1).max(20),
     follow_up_fee_egp: z.number().int().min(0).max(10_000),
-    follow_up_days: z.number().int().min(0).max(90),
+    follow_up_days: z.number().int().min(3).max(30),
+    /** Follow-up visits for one examination. 0 means that the clinic offers none. */
+    follow_up_limit: z.number().int().min(0).max(5).default(1),
     instapay_ipa: IpaSchema.nullable(),
     instapay_phone: EgyptMobileSchema.nullable(),
     /** An InstaPay booking that stays unpaid gives its time back when the payment window ends. */
@@ -39,6 +41,7 @@ export const ClinicSettingsSchema = z
     rep_every: z.number().int(),
     follow_up_fee_egp: z.number(),
     follow_up_days: z.number().int(),
+    follow_up_limit: z.number().int(),
     instapay_ipa: z.string().nullable(),
     instapay_phone: z.string().nullable(),
     prepay_required: z.boolean(),

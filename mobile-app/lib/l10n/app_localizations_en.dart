@@ -3329,4 +3329,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ecRetry => 'Try again';
+
+  @override
+  String get errApptFollowUp =>
+      'A follow-up needs a recent completed visit with the same doctor. You can book a new visit.';
+
+  @override
+  String fuOk(String until, int days, String exam) {
+    return 'Available until $until ($days days left after your visit on $exam)';
+  }
+
+  @override
+  String fuToday(String exam) {
+    return 'Today is the last day for a follow-up (your visit was on $exam)';
+  }
+
+  @override
+  String fuNone(int days) {
+    return 'A follow-up needs a completed visit with the same doctor in the last $days days. You can book a new visit.';
+  }
+
+  @override
+  String fuUsed(String exam) {
+    return 'You have used the follow-up of your visit on $exam. You can book a new visit.';
+  }
+
+  @override
+  String get fuPending =>
+      'A follow-up opens after the visit itself. Your visit with this doctor is not finished yet.';
+
+  @override
+  String get fuNotOffered =>
+      'This clinic offers no follow-up visits. You can book a new visit.';
+
+  @override
+  String get fuBookExam => 'Book a new visit';
 }
