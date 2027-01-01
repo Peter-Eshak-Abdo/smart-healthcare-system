@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { COLLECTIONS, type NotificationDoc, type PushTokenDoc } from '../../src/firebase/firestore-types.js';
@@ -126,11 +126,12 @@ describe('notifications', () => {
 
   it('opens pages that exist in both apps', () => {
     const app = readFileSync(new URL('../../../mobile-app/lib/app.dart', import.meta.url), 'utf8');
-    const shell = readFileSync(new URL('../../../web-admin/components/shell/AppShell.tsx', import.meta.url), 'utf8');
+    const pages = new URL('../../../web-admin/app/%5Blocale%5D/', import.meta.url);
+    const groups = readdirSync(pages).filter((d) => d.startsWith('('));
     for (const template of NOTIFICATION_TEMPLATES) {
       const { route, title, body } = describeTemplate(template);
       if (route.mobile !== '/') expect(app, template).toContain(`path: '${route.mobile}'`);
-      if (route.web !== '/') expect(shell, template).toContain(`\${prefix}${route.web}\``);
+      if (route.web !== '/') expect(groups.some((g) => existsSync(new URL(`${g}${route.web}/page.tsx`, pages))), `${template}: ${route.web}`).toBe(true);
       expect([title.ar, title.en, body.ar, body.en].every(Boolean), template).toBe(true);
     }
   });
@@ -138,12 +139,16 @@ describe('notifications', () => {
   it('has a text for every template the code sends', () => {
     const used = new Set<string>();
     const dir = new URL('../../src/', import.meta.url);
-    for (const f of ['modules/appointments', 'modules/prescriptions', 'modules/pharmacy', 'modules/emergency', 'modules/doctor', 'modules/admin']) {
+    for (const f of ['modules/appointments', 'modules/prescriptions', 'modules/pharmacy', 'modules/emergency', 'modules/doctor', 'modules/admin', 'modules/clinic', 'modules/commerce']) {
       const src = readFileSync(new URL(`${f}/routes.ts`, dir), 'utf8');
       for (const [, t] of src.matchAll(/template:[^\n]*?'([a-z_]+)'(?=,|\s)/g)) used.add(t!);
     }
+    for (const [file, re] of [['modules/commerce/orders.ts', /'(order_[a-z_]+)'/g], ['modules/payments/service.ts', /[A-Z]: '(payment_[a-z_]+)'/g]] as const) {
+      for (const [, t] of readFileSync(new URL(file, dir), 'utf8').matchAll(re)) used.add(t!);
+    }
     used.delete('rx_dispense_otp'); // SMS only, with its own text
     used.delete('verified');
+    used.delete('order_changed'); // an error detail, not a message
     expect(used.size).toBeGreaterThan(8);
     expect([...used].filter((t) => !NOTIFICATION_TEMPLATES.includes(t))).toEqual([]);
   });

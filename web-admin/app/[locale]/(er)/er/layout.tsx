@@ -2,6 +2,9 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/shell/AppShell';
 import { requireRole } from '@/lib/auth/require-role';
+import { roleMetadata } from '@/lib/auth/role-metadata';
+
+export const generateMetadata = roleMetadata;
 
 export default async function ErLayout({
   children,
@@ -16,7 +19,7 @@ export default async function ErLayout({
   const tEr = await getTranslations('er');
 
   return (
-    <AppShell portal="er" userLabel={me.full_name} subtitle={tEr('title')}>
+    <AppShell portal="er" role={me.role} userLabel={me.full_name} subtitle={tEr('title')}>
       {/* Sunlight console: pure white/black with #B00020 / #0040C1 accents (all text >= 7:1), readable in glare. */}
       <div
         data-theme="sunlight"

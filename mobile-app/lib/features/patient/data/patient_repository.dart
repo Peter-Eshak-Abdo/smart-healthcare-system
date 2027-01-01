@@ -162,6 +162,7 @@ class PatientRepository {
     required bool shareRecord,
     required String idempotencyKey,
     String reason = '',
+    String visitType = 'new',
   }) =>
       _api.postJson(
         '/v1/appointments',
@@ -169,6 +170,7 @@ class PatientRepository {
           'doctor_id': doctorId,
           'starts_at': startsAt,
           'share_record': shareRecord,
+          if (visitType != 'new') 'visit_type': visitType,
           if (reason.isNotEmpty) 'reason': reason,
         },
         idempotencyKey: idempotencyKey,
@@ -178,6 +180,10 @@ class PatientRepository {
       _api.postJson('/v1/appointments/$id/reschedule', body: <String, Object?>{'starts_at': startsAt});
 
   Future<Map<String, Object?>> cancelAppointment(String id) => _api.postJson('/v1/appointments/$id/cancel');
+
+  /// Changing the kind of visit changes the price; what was paid too much comes back.
+  Future<Map<String, Object?>> setVisitType(String id, String type) =>
+      _api.postJson('/v1/appointments/$id/visit-type', body: <String, Object?>{'visit_type': type});
 
   Future<Map<String, Object?>> checkInAppointment(String id) => _api.postJson('/v1/appointments/$id/check-in');
 

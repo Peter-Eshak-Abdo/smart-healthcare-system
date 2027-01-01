@@ -9,6 +9,6 @@ export default async function PrintLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  await requireRole(['doctor', 'pharmacist', 'patient', 'admin'], locale === 'en' ? 'en' : 'ar');
+  await requireRole(['doctor', 'secretary', 'pharmacist', 'pharmacy_manager', 'pharmacy_staff', 'patient', 'admin'], locale === 'en' ? 'en' : 'ar');
   return <>{children}</>;
 }

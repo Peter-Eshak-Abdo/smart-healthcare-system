@@ -1,11 +1,11 @@
 # Handoff
 
 Where the project stands, what changed in the production-hardening work, what was tested, and what to check before the defence.
-Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HANDOFF.md`.
+Updated 1 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDOFF.md`.
 
 ## 1. In one minute
 
-- All five roles work end to end on the web; patient, pharmacist and paramedic also work in the mobile app.
+- All eight roles work end to end on the web; patient, pharmacist and paramedic also work in the mobile app.
 - One real visit was driven by a browser on desktop, tablet and phone sizes: allergy → diagnosis → blocked medicine → signed prescription → pickup code → dispensing.
 - The system is ready for a **demonstration with fictitious data**. It is **not** ready for real patients: the legal and technical reasons are in section 4 and in
   `COMPLIANCE_AND_LICENSING.md`.
@@ -67,6 +67,17 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 - Medicine reminders with own times, "later", and progress; the Android app plans its own alarms for 14 days. Settings for age, sight, colours, motion and voice follow the account.
 - Every page has a guide: steps, numbered picture, film, voice, and a walk over the real page, in Arabic and English.
 
+**Payments, pharmacy orders, clinic and pharmacy teams (version 1.4.0)**
+
+- Visits and medicine orders can be paid by InstaPay, in cash, or through a payment company. A ledger that only grows, receipts with a QR check, refunds, credit, disputes.
+  Thirty special cases, each with a test: `payment_edge_cases_and_stories.md`.
+- Patients order from a pharmacy: cart from the prescription, stock, delivery fee by district, map, live timeline. The doctor's signature is checked again before packing.
+- Three new roles: secretary, pharmacy manager, pharmacy staff. A secretary has no permission for any medical record.
+- Clinic queue with waiting times, days off that move or refund everybody, the doctor's own medicine list, and a patient history split into "mine" and "everybody's".
+- Pharmacy stock with dates, shifts with the cash drawer, and a connection for an outside till: `pharmacy_integration_api.md`.
+- A profile with photo, encrypted National ID, and an address on a map for everybody. All 27 governorates and 367 districts.
+- Answers of the assistant are written from the medicine references, checked by a second model call and by rules, and show their sources.
+
 **Operations**
 
 - Changing encryption keys moved one field out of about twenty; now all. Old prescriptions stay valid when the signing key changes.
@@ -77,10 +88,10 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | 453 passed |
-| Web components | `npm test -w web-admin` | 316 passed |
-| Mobile | `flutter test` in `mobile-app` | 152 passed, analyzer clean |
-| Browser, on a running system | `npx playwright test` in `web-admin` | 95 passed: every role on both sites, on desktop, tablet and phone sizes. Live sites: see `qa_e2e_report.md` |
+| API | `npm test -w backend-api` | 551 passed |
+| Web components | `npm test -w web-admin` | 356 passed |
+| Mobile | `flutter test` in `mobile-app` | 181 passed, analyzer clean |
+| Browser, on a running system | `npx playwright test` in `web-admin` | 128 passed: every role on both sites, on desktop, tablet and phone sizes. Live sites: see `qa_e2e_report.md` |
 | Lint, types, builds, contracts, tokens, contrast | see `CLAUDE.md` | All pass; no pending design changes |
 
 `EDGE_CASES_200.md` and `USER_STORIES_200.md` name the test behind each row, and mark what has none.
@@ -104,12 +115,15 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 | Drug rules | A small table, not reviewed by a clinical pharmacist; no maximum dose, child dose or pregnancy check |
 | **Daily limit** | The free Firestore plan allows 50,000 reads and 20,000 writes a day. On 31 December 2026 the live tests used it up and nobody could sign in until the next day. Version 1.2.0 reads 72 % less on a busy day (`github_research_improvements.md`), but a crowd can still use the limit up. The Blaze plan removes the limit (it needs a payment card; the free amount stays) |
 | Dispensing | The pharmacist sees the allergies, but only the doctor's signature is blocked by them. A prescription signed before an allergy was recorded can still be dispensed |
+| **Payments** | The payment company is a test company, and a person confirms InstaPay transfers, because InstaPay offers no interface. Paymob is written but was never run with a real account. Real use needs a contract and an accountant |
+| Map | OpenStreetMap unless a Google key is set. Its public tiles are meant for light use. The address search sends only the typed words |
+| Medicine in the cart | Whole packs are worked out from the dose text; what cannot be read counts as one pack, and the pharmacist decides |
 | Prices | A public list of 20 June 2026, not from the EDA |
 | Reminders | The Android app rings by itself. In a closed browser they need push and an awake server; the free Render plan sleeps |
 | Without internet | Reading only: booking, visits, prescriptions, dispensing and emergency lookups need the server. The offline assistant knows its own topics and is no diagnosis |
 | Backups | Daily and encrypted, but in the same Firebase project: download one each week. Restoring was practised on emulators only |
 | Server only, no screen | Pharmacy face check, visit entered in error, staff-to-facility links, batch number, fraud list, home-readings check |
-| Not built | Receptionist, waiting time in minutes, stock, medicine requests, video visits |
+| Not built | Video visits, an own courier app, tax invoices |
 
 ## 5. For the owner
 

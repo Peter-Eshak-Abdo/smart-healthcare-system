@@ -97,6 +97,10 @@
   --portal-a: var(--primary);
   --portal-b: var(--ai);
 }
+[data-portal='desk'] {
+  --portal-a: var(--info);
+  --portal-b: var(--primary);
+}
 [data-portal='pharmacy'] {
   --portal-a: var(--success);
   --portal-b: var(--primary);

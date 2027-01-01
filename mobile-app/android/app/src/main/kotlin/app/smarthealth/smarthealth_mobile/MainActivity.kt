@@ -6,8 +6,32 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
+    /** What the app asked for last; null inside means the general icon. */
+    private var wantedIcon: Result<String?>? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "smarthealth/icon").setMethodCallHandler { call, result ->
+            if (call.method == "role") {
+                wantedIcon = Result.success(call.arguments as? String)
+                result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
+    }
+
+    /** Some phones close an app whose icon changes, so this waits until nobody is looking. */
+    override fun onStop() {
+        super.onStop()
+        wantedIcon?.let { RoleIcon.apply(applicationContext, it.getOrNull()) }
+        wantedIcon = null
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // SEC-02: Block screenshots and mask app-switcher previews on medical data screens.

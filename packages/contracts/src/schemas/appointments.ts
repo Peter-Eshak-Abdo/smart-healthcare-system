@@ -99,6 +99,9 @@ export const DoctorSlotsResponseSchema = z
   .object({
     doctor: DoctorListingSchema,
     days: z.array(z.object({ date: DateSchema, slots: z.array(TimestampSchema) }).strict()),
+    visit_types: z.array(
+      z.object({ type: z.enum(['new', 'follow_up']), fee_egp: z.number(), minutes: z.number().int(), available: z.boolean() }).strict(),
+    ),
   })
   .strict();
 
@@ -109,10 +112,12 @@ export const BookAppointmentRequestSchema = z
     reason: z.string().trim().max(500).optional(),
     /** Lets this doctor open the record for 24 hours, starting when the consultation starts. */
     share_record: z.boolean().default(false),
+    visit_type: z.enum(['new', 'follow_up']).default('new'),
   })
   .strict();
 
 export const RescheduleAppointmentRequestSchema = z.object({ starts_at: TimestampSchema }).strict();
+export const SetVisitTypeRequestSchema = z.object({ visit_type: z.enum(['new', 'follow_up']) }).strict();
 
 export const AppointmentIdParamSchema = z.object({ appointmentId: DocIdSchema }).strict();
 
@@ -131,6 +136,10 @@ export const AppointmentDtoSchema = z
     /** People who will be seen first. Null unless the patient has checked in and is waiting. */
     ahead_of_you: z.number().int().nonnegative().nullable(),
     cancelled_by: z.enum(['patient', 'doctor']).nullable(),
+    visit_type: z.enum(['new', 'follow_up']),
+    payment: z.object({ id: DocIdSchema, status: z.string() }).strict().nullable(),
+    /** The clinic closed this day: the patient has to choose another time or cancel for a full refund. */
+    must_move: z.boolean(),
   })
   .strict();
 export type AppointmentDto = z.infer<typeof AppointmentDtoSchema>;

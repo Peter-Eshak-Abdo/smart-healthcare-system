@@ -1,14 +1,15 @@
-import type { AccountStatus, AppRole, LicenseStatus } from '@smarthealth/contracts';
+import type { AccountStatus, AppRole, LicenseStatus, StaffPermission } from '@smarthealth/contracts';
 import type { Firestore } from 'firebase-admin/firestore';
 import type { Redis } from 'ioredis';
 import { fresh } from '../firebase/cached-firestore.js';
 import {
   COLLECTIONS,
   type PractitionerDoc,
+  type StaffMemberDoc,
   type UserDoc,
 } from '../firebase/firestore-types.js';
 import type { VerifiedClaims } from './jwt.js';
-import type { Permission } from './permissions.js';
+import { EMPLOYEE_ROLES, type Permission } from './permissions.js';
 
 export interface AuthContextRecord {
   userId: string;
@@ -24,6 +25,9 @@ export interface AuthContextRecord {
   licenceValid: boolean;
   specialtyCode: string | null;
   facilityIds: string[];
+  /** The doctor or pharmacy an employee works for; null for everybody else. */
+  employerId?: string | null;
+  staffPermissions?: StaffPermission[] | null;
 }
 
 export interface AuthLocals extends AuthContextRecord {
@@ -52,6 +56,9 @@ function isLicenceValid(
   return expiresAt >= today;
 }
 
+/** Roles with a licence of their own. A pharmacy manager is a licensed pharmacist. */
+export const LICENSED_ROLES: ReadonlySet<AppRole> = new Set(['doctor', 'pharmacist', 'pharmacy_manager', 'paramedic']);
+
 /** Every change of an account or a licence calls `invalidate`; this is for changes made outside the API. */
 const KEEP_SECONDS = 300;
 
@@ -75,7 +82,14 @@ export function createAuthContextService(
       const user = userSnap.data() as UserDoc;
 
       let prac: PractitionerDoc | null = null;
-      if (user.role === 'doctor' || user.role === 'pharmacist' || user.role === 'paramedic') {
+      // The licence of the doctor covers the secretary, so it must still be valid.
+      const staff = EMPLOYEE_ROLES.has(user.role)
+        ? ((await source.collection(COLLECTIONS.staffMembers).doc(userId).get()).data() as StaffMemberDoc | undefined)
+        : undefined;
+      if (staff?.role === 'secretary') {
+        const boss = await source.collection(COLLECTIONS.practitioners).doc(staff.employer_id).get();
+        prac = (boss.data() as PractitionerDoc | undefined) ?? null;
+      } else if (LICENSED_ROLES.has(user.role)) {
         const pracSnap = await source.collection(COLLECTIONS.practitioners).doc(userId).get();
         if (pracSnap.exists) {
           prac = pracSnap.data() as PractitionerDoc;
@@ -89,16 +103,18 @@ export function createAuthContextService(
         sessionEpoch: user.session_epoch ?? 0,
         fullName: user.full_name,
         preferredLocale: user.preferred_locale ?? 'ar',
-        practitionerType: prac?.practitioner_type ?? null,
-        licenseNumber: prac?.license_number ?? null,
-        licenseStatus: prac?.license_status ?? null,
-        licenseExpiresAt: prac?.license_expires_at ?? null,
-        licenceValid: isLicenceValid(
-          prac?.license_status ?? null,
-          prac?.license_expires_at ?? null,
-        ),
-        specialtyCode: prac?.specialty_code ?? null,
-        facilityIds: prac?.facility_ids ?? [],
+        practitionerType: staff ? null : (prac?.practitioner_type ?? null),
+        licenseNumber: staff ? staff.license_number : (prac?.license_number ?? null),
+        licenseStatus: staff ? null : (prac?.license_status ?? null),
+        licenseExpiresAt: staff ? null : (prac?.license_expires_at ?? null),
+        licenceValid: EMPLOYEE_ROLES.has(user.role)
+          ? staff?.active === true &&
+            (staff.role === 'pharmacy_staff' || isLicenceValid(prac?.license_status ?? null, prac?.license_expires_at ?? null))
+          : isLicenceValid(prac?.license_status ?? null, prac?.license_expires_at ?? null),
+        specialtyCode: staff ? null : (prac?.specialty_code ?? null),
+        facilityIds: staff ? (staff.facility_id ? [staff.facility_id] : []) : (prac?.facility_ids ?? []),
+        employerId: staff?.employer_id ?? null,
+        staffPermissions: staff?.permissions ?? null,
       };
 
       if (redis) {

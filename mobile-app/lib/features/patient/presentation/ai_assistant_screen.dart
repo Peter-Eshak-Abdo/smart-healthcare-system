@@ -11,6 +11,7 @@ import '../../../core/services/haptic_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/ai_orb.dart';
+import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
 import 'assistant_fallbacks.dart';
@@ -24,6 +25,7 @@ class _ChatEntry {
     this.redFlag = false,
     this.followUps = const <String>[],
     this.offline = false,
+    this.evidence,
   });
 
   final bool isUser;
@@ -34,6 +36,9 @@ class _ChatEntry {
 
   /// Answered by the assistant in the app, without internet or AI.
   final bool offline;
+
+  /// How sure the answer is and what it was checked against.
+  final Map<String, Object?>? evidence;
 }
 
 class AiAssistantScreen extends ConsumerStatefulWidget {
@@ -172,6 +177,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
             specialty: specLabel,
             redFlag: isRedFlag,
             followUps: followUps,
+            evidence: res['evidence'] is Map<Object?, Object?> ? jsonMap(res['evidence']) : null,
           ),
         );
       });
@@ -423,6 +429,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                           ),
                         ),
                       ],
+                      if (m.evidence != null) Evidence(m.evidence!),
                       if (m.followUps.isNotEmpty) ...<Widget>[
                         const SizedBox(height: 8),
                         Wrap(
@@ -530,6 +537,42 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Sources and confidence under an answer.
+class Evidence extends StatelessWidget {
+  const Evidence(this.evidence, {super.key});
+  final Map<String, Object?> evidence;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final (String label, IconData icon, ShPillTone tone) = switch (evidence['confidence']) {
+      'high' => (l.eviConfidenceHigh, Icons.verified_outlined, ShPillTone.success),
+      'medium' => (l.eviConfidenceMedium, Icons.rule, ShPillTone.info),
+      _ => (l.eviConfidenceLow, Icons.help_outline, ShPillTone.warning),
+    };
+    final List<Json> sources = jsonList(evidence['sources']);
+    return Padding(
+      key: const Key('evidence'),
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          ShStatusPill(label: label, icon: icon, tone: tone),
+          if (sources.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(l.eviSources, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            for (final Json s in sources)
+              Text(
+                '• ${switch (s['kind']) { 'drug' => l.eviKindDrug, 'interaction' => l.eviKindInteraction, 'triage' => l.eviKindTriage, _ => l.eviKindAlternative }}: ${s['title']}',
+                style: TextStyle(fontSize: 12, color: context.shColors.mutedForeground),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }

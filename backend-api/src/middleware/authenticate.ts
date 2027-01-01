@@ -1,5 +1,5 @@
 import type { Request, RequestHandler } from 'express';
-import { ROLE_PERMISSIONS } from '../security/permissions.js';
+import { permissionsFor } from '../security/permissions.js';
 import type { AuthContextService } from '../security/auth-context.js';
 import type { AccessTokenVerifier } from '../security/jwt.js';
 import { AppError } from '../shared/errors.js';
@@ -85,7 +85,7 @@ export function authenticateMiddleware(
       res.locals.auth = {
         ...ctx,
         claims,
-        permissions: new Set(ROLE_PERMISSIONS[ctx.role]),
+        permissions: permissionsFor(ctx.role, ctx.staffPermissions ?? null),
       };
       next();
     } catch (err) {

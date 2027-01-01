@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { z } from 'zod';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { PatientTimeline } from '@/components/clinic/PatientTimeline';
 import { apiFetch } from '@/lib/api/client';
 import { formatCairoDateTime } from '@/lib/format/date';
 
@@ -34,6 +35,7 @@ export default function DoctorPatientHistoryPage() {
 
   return (
     <div className="space-y-4">
+      <PatientTimeline patientId={params.patientId} />
       <div className="flex flex-wrap gap-2">
         {(['all', 'visits', 'diagnoses', 'medications'] as const).map((tab) => (
           <button

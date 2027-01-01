@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/motion_tokens.dart';
 import '../../../core/widgets/page_tools.dart';
+import '../../../core/widgets/role_emblem.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
@@ -42,6 +43,7 @@ class _PatientShellState extends ConsumerState<PatientShell> {
     return Scaffold(
       extendBody: true,
       appBar: AppBar(
+        leading: const RoleEmblem(),
         title: Text(l10n.appName),
         actions: <Widget>[
           const NotificationBell(),

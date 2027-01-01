@@ -2153,4 +2153,1072 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loadingLabel => 'بنحمّل البيانات';
+
+  @override
+  String get payLStatusInitiated => 'لسه مبدأش';
+
+  @override
+  String get payLStatusAwaitingProof => 'مستني تحوّل';
+
+  @override
+  String get payLStatusPendingAtDesk => 'الدفع كاش';
+
+  @override
+  String get payLStatusProcessingGateway => 'الدفع شغال';
+
+  @override
+  String get payLStatusAwaitingVerification => 'بنراجع التحويل';
+
+  @override
+  String get payLStatusPendingReconciliation => 'تحت المطابقة';
+
+  @override
+  String get payLStatusConfirmed => 'مدفوع';
+
+  @override
+  String get payLStatusPartiallyPaid => 'مدفوع جزء';
+
+  @override
+  String get payLStatusFailed => 'الدفع منجحش';
+
+  @override
+  String get payLStatusExpired => 'الوقت خلص';
+
+  @override
+  String get payLStatusCancelled => 'اتلغى';
+
+  @override
+  String get payLStatusRefundPending => 'الفلوس راجعة';
+
+  @override
+  String get payLStatusRefunded => 'الفلوس رجعت';
+
+  @override
+  String get payLStatusPartiallyRefunded => 'رجع جزء';
+
+  @override
+  String get payLStatusDisputed => 'في شكوى';
+
+  @override
+  String get payLMethodInstapay => 'إنستاباي';
+
+  @override
+  String get payLMethodCash => 'كاش';
+
+  @override
+  String get payLMethodFallbackGateway => 'كارت / محفظة / فوري';
+
+  @override
+  String get payLChannelCard => 'كارت بنكي';
+
+  @override
+  String get payLChannelWallet => 'محفظة موبايل';
+
+  @override
+  String get payLChannelFawry => 'فوري';
+
+  @override
+  String get payLTest => 'تجربة، من غير فلوس حقيقية';
+
+  @override
+  String get payMTitle => 'هتدفع إزاي؟';
+
+  @override
+  String get payMInstapay => 'حوّل من تطبيق البنك واكتب رقم العملية';
+
+  @override
+  String get payMCash => 'ادفع في المكان، أو للمندوب عند الاستلام';
+
+  @override
+  String get payMGateway => 'الدفع عن طريق شركة دفع';
+
+  @override
+  String get payMInstapayOutage => 'إنستاباي واقف دلوقتي. اختار طريقة تانية.';
+
+  @override
+  String get payMPayeeHasNoIpa => 'لسه مضافش حساب إنستاباي';
+
+  @override
+  String get payMGatewayOff => 'مش متاح دلوقتي';
+
+  @override
+  String get payMTestMode => 'وضع التجربة: مفيش فلوس حقيقية';
+
+  @override
+  String get payMCod => 'الدفع عند الاستلام متوقف لحسابك';
+
+  @override
+  String get payTo => 'لـ';
+
+  @override
+  String get payDue => 'المطلوب';
+
+  @override
+  String get payPaid => 'اتدفع';
+
+  @override
+  String get payBack => 'رجع';
+
+  @override
+  String get payLeft => 'الباقي';
+
+  @override
+  String get payReference => 'رقم الدفعة';
+
+  @override
+  String get payCopied => 'اتنسخ';
+
+  @override
+  String get payCopy => 'انسخ';
+
+  @override
+  String get payReceipt => 'الإيصال';
+
+  @override
+  String get payRefresh => 'تحديث';
+
+  @override
+  String get payHow => 'حوّل بإنستاباي';
+
+  @override
+  String get payS1 => 'افتح تطبيق البنك أو إنستاباي وحوّل المبلغ ده بالظبط:';
+
+  @override
+  String get payS2 => 'على العنوان ده:';
+
+  @override
+  String get payOrPhone => 'أو الموبايل:';
+
+  @override
+  String get payS3 => 'اكتب الرقم ده في خانة الملاحظات:';
+
+  @override
+  String get payS4 => 'ارجع هنا واكتب رقم العملية اللي ظهرلك.';
+
+  @override
+  String get payRef => 'رقم العملية';
+
+  @override
+  String get payRefHint =>
+      'زي ما ظاهر في إيصال التحويل: ٦ أرقام أو حروف أو أكتر';
+
+  @override
+  String get payAmount => 'المبلغ اللي حوّلته';
+
+  @override
+  String get payShot => 'صورة الإيصال (اختياري)';
+
+  @override
+  String get payShotOk => 'الصورة اتضافت';
+
+  @override
+  String get payBadShot => 'الملف ده مش صورة';
+
+  @override
+  String get paySend => 'أنا حوّلت';
+
+  @override
+  String get payLate =>
+      'الوقت خلص، بس لو حوّلت فعلاً ابعت رقم العملية وإحنا هنلاقيها.';
+
+  @override
+  String get payAgain => 'الفلوس اتخصمت ومحدش ردّ؟';
+
+  @override
+  String get payPush => 'استعجلهم';
+
+  @override
+  String get payChecking =>
+      'استلمنا رقم العملية. الاستقبال بيراجعها، ومكانك محجوز لحد ما يأكدوا.';
+
+  @override
+  String get payRecon =>
+      'الفلوس خرجت من عندك ومستنيين تأكيدها. حجزك محفوظ، متحوّلش تاني. لو الموضوع طوّل قدّم شكوى.';
+
+  @override
+  String get payCash =>
+      'ادفع كاش في المكان أو للمندوب. الإيصال هيظهر هنا أول ما يستلموا.';
+
+  @override
+  String get payOther => 'ادفع بطريقة تانية';
+
+  @override
+  String get paySwitch => 'كمّل بالطريقة دي';
+
+  @override
+  String get payFailed =>
+      'الدفع منجحش ومفيش حاجة اتخصمت. اختار طريقة تانية؛ حجزك أو طلبك محفوظ.';
+
+  @override
+  String get payOpen => 'افتح صفحة الدفع';
+
+  @override
+  String get payFawry => 'كود فوري: ادفع بيه من أي محل فوري';
+
+  @override
+  String get payUnclear =>
+      'شركة الدفع لسه مردّتش بنتيجة واضحة. متدفعش تاني دلوقتي، بنسألهم كل دقيقة.';
+
+  @override
+  String get payAsk => 'اسألهم تاني';
+
+  @override
+  String get payRefused =>
+      'التحويل اللي بعته متلقاش. راجع رقم العملية وابعته تاني، ولو فلوسك اتخصمت فعلًا قدّم شكوى من تحت.';
+
+  @override
+  String get paySandbox => 'صفحة دفع تجريبية';
+
+  @override
+  String get paySandboxNote =>
+      'مفيش شركة دفع حقيقية وراها. اختار النتيجة اللي عايز تجرّبها.';
+
+  @override
+  String get payApprove => 'الدفع ينجح';
+
+  @override
+  String get payDecline => 'الكارت يترفض';
+
+  @override
+  String get payTimeoutPaid => 'النت يقطع (والفلوس اتدفعت)';
+
+  @override
+  String get payTimeoutFailed => 'النت يقطع (ومتدفعتش)';
+
+  @override
+  String get payRefund => 'فلوس راجعالك';
+
+  @override
+  String get payRefundWhere => 'تحب المبلغ يرجعلك فين؟';
+
+  @override
+  String get payIpa => 'على إنستاباي';
+
+  @override
+  String get payCredit => 'رصيد تستخدمه المرة الجاية';
+
+  @override
+  String get payCashBack => 'كاش من المكان';
+
+  @override
+  String get payYourIpa => 'عنوان إنستاباي بتاعك';
+
+  @override
+  String get payConfirm => 'تأكيد';
+
+  @override
+  String get payRefundStateNeedsDestination => 'مستني اختيارك';
+
+  @override
+  String get payRefundStatePending => 'هيتبعت قريب';
+
+  @override
+  String get payRefundStateDone => 'اتبعت';
+
+  @override
+  String get payTransfers => 'التحويلات';
+
+  @override
+  String get payTStatePending => 'بيتراجع';
+
+  @override
+  String get payTStateAccepted => 'مقبول';
+
+  @override
+  String get payTStateRejected => 'مرفوض';
+
+  @override
+  String get payTStateVoided => 'اتلغى';
+
+  @override
+  String get payTKindInstapay => 'إنستاباي';
+
+  @override
+  String get payTKindCash => 'كاش';
+
+  @override
+  String get payTKindGateway => 'شركة الدفع';
+
+  @override
+  String get payTKindCredit => 'رصيد';
+
+  @override
+  String get payWhy => 'السبب';
+
+  @override
+  String get payDispute => 'قدّم شكوى';
+
+  @override
+  String get payDisputeAbout => 'الشكوى عن إيه؟';
+
+  @override
+  String get payTell => 'احكيلنا اللي حصل';
+
+  @override
+  String get payDisputeOpen => 'شكوتك مفتوحة. المكان والإدارة شايفينها.';
+
+  @override
+  String get payDisputeDone => 'الشكوى اتقفلت';
+
+  @override
+  String get payUntil => 'ينفع تقدّم شكوى لحد';
+
+  @override
+  String get payCatsNotReceived => 'دفعت وبيقولوا موصلش';
+
+  @override
+  String get payCatsWrongAmount => 'المبلغ غلط';
+
+  @override
+  String get payCatsDoubleCharge => 'اتخصم مرتين';
+
+  @override
+  String get payCatsRejectedProof => 'رفضوا إيصال صحيح';
+
+  @override
+  String get payCatsItemProblem => 'مشكلة في الأدوية';
+
+  @override
+  String get payCatsServiceNotGiven => 'الكشف أو الخدمة متعملتش';
+
+  @override
+  String get payCatsOther => 'حاجة تانية';
+
+  @override
+  String get payCancel => 'الغي الدفع';
+
+  @override
+  String get payCancelQ =>
+      'متأكد إنك عايز تلغي الدفع؟ الحجز أو الطلب مش هيتلغي.';
+
+  @override
+  String get payNTitle => 'ادفع لـ';
+
+  @override
+  String get payNDue => 'المطلوب';
+
+  @override
+  String get payNCredit => 'استخدم رصيدك';
+
+  @override
+  String get payNCreditHint => 'هيتخصم من المطلوب';
+
+  @override
+  String get payNLeft => 'هتدفع';
+
+  @override
+  String get payNGo => 'كمّل';
+
+  @override
+  String get payNFree => 'مفيش حاجة مطلوبة.';
+
+  @override
+  String get paysTitle => 'مدفوعاتي';
+
+  @override
+  String get paysEmpty => 'لسه مفيش مدفوعات';
+
+  @override
+  String get paysHint => 'لما تحجز كشف أو تطلب دوا هتلاقي الدفع والإيصال هنا.';
+
+  @override
+  String get paysCredit => 'رصيدك';
+
+  @override
+  String get paysCreditHint =>
+      'بيتخصم لوحده من اللي هتدفعه المرة الجاية في نفس المكان.';
+
+  @override
+  String get paysVisit => 'كشف';
+
+  @override
+  String get paysOrder => 'طلب أدوية';
+
+  @override
+  String get shopCart => 'السلة';
+
+  @override
+  String get shopFromRx => 'جهّزنالك أدوية روشتاتك اللي لسه مصرفتهاش.';
+
+  @override
+  String get shopEmpty => 'السلة فاضية';
+
+  @override
+  String get shopEmptyHint =>
+      'دوّر على دوا من غير روشتة وضيفه، أو هات روشتة من الدكتور.';
+
+  @override
+  String get shopRefill => 'رجّع أدوية الروشتات';
+
+  @override
+  String get shopAdd => 'ضيف حاجة تانية';
+
+  @override
+  String get shopSearch => 'دوّر على دوا أو منتج';
+
+  @override
+  String get shopAddOne => 'ضيف';
+
+  @override
+  String get shopNone => 'مفيش نتيجة هنا';
+
+  @override
+  String get shopHow => 'هتستلم إزاي؟';
+
+  @override
+  String get shopDelivery => 'توصيل للبيت';
+
+  @override
+  String get shopPickup => 'هستلم من الصيدلية';
+
+  @override
+  String get shopAddress => 'عنوان التوصيل';
+
+  @override
+  String get shopChange => 'غيّر العنوان';
+
+  @override
+  String get shopPhone => 'موبايل الاستلام';
+
+  @override
+  String get shopBackup => 'موبايل تاني (اختياري)';
+
+  @override
+  String get shopNote => 'ملحوظة للمندوب (اختياري)';
+
+  @override
+  String get shopSubtotal => 'الأدوية';
+
+  @override
+  String get shopFee => 'التوصيل';
+
+  @override
+  String get shopTotal => 'الإجمالي';
+
+  @override
+  String get shopEta => 'بيوصل خلال حوالي';
+
+  @override
+  String get shopReady => 'بيجهز خلال حوالي';
+
+  @override
+  String get shopMin => 'دقيقة';
+
+  @override
+  String get shopGo => 'أكّد الطلب';
+
+  @override
+  String get shopPick => 'اختار طريقة الدفع الأول';
+
+  @override
+  String get shopProblemAreaNotCovered =>
+      'الصيدلية مش بتوصّل للحي ده. غيّر العنوان، أو اختار الاستلام بنفسك، أو صيدلية تانية.';
+
+  @override
+  String get shopProblemPharmacyClosed =>
+      'الصيدلية قافلة دلوقتي. جرّب في مواعيد العمل أو اختار صيدلية تانية.';
+
+  @override
+  String get shopProblemBlockedLines =>
+      'في أدوية مينفعش تتطلب. شيلها أو عدّلها عشان تكمّل.';
+
+  @override
+  String get shopProblemNotAccepting => 'الصيدلية مش بتستقبل طلبات دلوقتي.';
+
+  @override
+  String get lineLess => 'قلّل';
+
+  @override
+  String get lineMore => 'زوّد';
+
+  @override
+  String get lineRemove => 'شيل';
+
+  @override
+  String get lineRx => 'بروشتة';
+
+  @override
+  String get lineControlled => 'دوا خاضع للرقابة';
+
+  @override
+  String get lineApproval => 'محتاج موافقة الصيدلي';
+
+  @override
+  String get lineApprovalWhy => 'أكتر من المكتوب في الروشتة أو كمية كبيرة';
+
+  @override
+  String get linePrescribed => 'المكتوب في الروشتة';
+
+  @override
+  String get linePack => 'علبة';
+
+  @override
+  String get lineEach => 'للعلبة';
+
+  @override
+  String get lineLeft => 'المتاح';
+
+  @override
+  String get lineBlockedOutOfStock => 'الكمية مش موجودة';
+
+  @override
+  String get lineBlockedRxRequired => 'لازم روشتة';
+
+  @override
+  String get lineBlockedRxExpired => 'الروشتة انتهت. اطلب من الدكتور يجددها';
+
+  @override
+  String get lineBlockedRxCancelled => 'الدكتور لغى الروشتة';
+
+  @override
+  String get lineBlockedRxDispensed => 'الدوا ده اتصرف قبل كده';
+
+  @override
+  String get lineBlockedRxInOtherOrder => 'موجود في طلب تاني مفتوح';
+
+  @override
+  String get lineBlockedControlledOverLimit =>
+      'مينفعش أكتر من المكتوب في الروشتة';
+
+  @override
+  String get lineBlockedNotSoldHere => 'مش موجود في الصيدلية دي';
+
+  @override
+  String get ordOrder => 'طلب';
+
+  @override
+  String get ordTrack => 'متابعة الطلب';
+
+  @override
+  String get ordEta => 'الوصول المتوقع';
+
+  @override
+  String get ordRetry => 'هنجرّب تاني';
+
+  @override
+  String get ordCourier => 'المندوب';
+
+  @override
+  String get ordCall => 'كلّم';
+
+  @override
+  String get ordItems => 'الأدوية';
+
+  @override
+  String get ordEdit => 'عدّل الكميات';
+
+  @override
+  String get ordSave => 'احفظ التعديل';
+
+  @override
+  String get ordBack => 'رجوع';
+
+  @override
+  String get ordEditNote => 'تقدر تعدّل لحد ما الصيدلي يراجع الطلب.';
+
+  @override
+  String get ordLess => 'قلّل';
+
+  @override
+  String get ordMore => 'زوّد';
+
+  @override
+  String get ordSub => 'الصيدلية بتقترح بديل بنفس المادة الفعالة:';
+
+  @override
+  String get ordYes => 'موافق على البديل';
+
+  @override
+  String get ordNo => 'لأ، رجّعلي فلوسه';
+
+  @override
+  String get ordPacked => 'اتجهّز';
+
+  @override
+  String get ordPartial => 'جزء من الطلب مكانش موجود، وفلوسه بترجعلك.';
+
+  @override
+  String get ordSubtotal => 'الأدوية';
+
+  @override
+  String get ordFee => 'التوصيل';
+
+  @override
+  String get ordTotal => 'الإجمالي';
+
+  @override
+  String get ordPay => 'الدفع';
+
+  @override
+  String get ordCancel => 'الغي الطلب';
+
+  @override
+  String get ordCancelQ => 'متأكد؟ لو دفعت هترجعلك فلوسك.';
+
+  @override
+  String get ordAddress => 'العنوان';
+
+  @override
+  String get ordPickup => 'استلام من الصيدلية';
+
+  @override
+  String get ordApproval => 'محتاج موافقة الصيدلي';
+
+  @override
+  String get ordSPlaced => 'اتطلب';
+
+  @override
+  String get ordSPharmacistVerified => 'الصيدلي راجعه';
+
+  @override
+  String get ordSPreparing => 'بيتجهّز';
+
+  @override
+  String get ordSReadyForPickup => 'جاهز للاستلام';
+
+  @override
+  String get ordSOutForDelivery => 'في الطريق';
+
+  @override
+  String get ordSDeliveryFailed => 'معرفناش نوصّله';
+
+  @override
+  String get ordSDelivered => 'اتسلّم';
+
+  @override
+  String get ordSCodRefused => 'اترفض عند الاستلام';
+
+  @override
+  String get ordSCancelled => 'اتلغى';
+
+  @override
+  String get ordSEventsEdited => 'الطلب اتعدّل';
+
+  @override
+  String get ordSEventsSubstituteOffered => 'بديل متقترح';
+
+  @override
+  String get ordSEventsSubstituteApproved => 'البديل اتوافق عليه';
+
+  @override
+  String get ordSEventsSubstituteRefused => 'البديل اترفض';
+
+  @override
+  String get ordSEventsPartial => 'جزء مش متاح';
+
+  @override
+  String get pharTitle => 'اختار صيدلية';
+
+  @override
+  String get pharNear => 'رتّب حسب الأقرب ليا';
+
+  @override
+  String get pharDelivers => 'بتوصّل لحد عندي';
+
+  @override
+  String get pharKm => 'كم';
+
+  @override
+  String get pharOpen => 'فاتحة';
+
+  @override
+  String get pharClosed => 'قافلة دلوقتي';
+
+  @override
+  String get pharAlways => '٢٤ ساعة';
+
+  @override
+  String get pharDelivery => 'توصيل';
+
+  @override
+  String get pharPickup => 'استلام من الصيدلية';
+
+  @override
+  String get pharFree => 'مجاني';
+
+  @override
+  String get pharNotHere => 'مش بتوصّل للحي ده';
+
+  @override
+  String get pharMin => 'دقيقة';
+
+  @override
+  String get pharMatch => 'من أدوية روشتاتك موجودة';
+
+  @override
+  String get pharOrder => 'اطلب من هنا';
+
+  @override
+  String get pharEmpty => 'مفيش صيدليات مشتركة هنا';
+
+  @override
+  String get pharHint => 'جرّب محافظة أو حي تاني، أو شيل علامة التوصيل.';
+
+  @override
+  String get pharDenied => 'الجهاز مش سامح بالموقع. اختار المحافظة والحي.';
+
+  @override
+  String get ordsTitle => 'طلباتي';
+
+  @override
+  String get ordsEmpty => 'لسه مطلبتش أدوية';
+
+  @override
+  String get ordsHint =>
+      'اطلب أدوية روشتتك من أقرب صيدلية وتابعها لحد ما توصل.';
+
+  @override
+  String get ordsOrder => 'اطلب دواك';
+
+  @override
+  String get ordsItems => 'أصناف';
+
+  @override
+  String get profComplete => 'ملفك مكتمل بنسبة';
+
+  @override
+  String get profPhoto => 'الصورة';
+
+  @override
+  String get profChange => 'غيّر الصورة';
+
+  @override
+  String get profRemove => 'امسح الصورة';
+
+  @override
+  String get profPhotoHint => 'الصورة بتتصغّر على جهازك قبل ما تتبعت.';
+
+  @override
+  String get profBadPhoto => 'الملف ده مش صورة. جرّب JPEG أو PNG.';
+
+  @override
+  String get profIdentity => 'الاسم والهوية';
+
+  @override
+  String get profAr => 'الاسم بالكامل بالعربي';
+
+  @override
+  String get profEn => 'الاسم بالكامل بالإنجليزي';
+
+  @override
+  String get profNid => 'الرقم القومي';
+
+  @override
+  String get profNidSaved => 'محفوظ. مش بنعرض غير آخر ٤ أرقام.';
+
+  @override
+  String get profNidHint => '١٤ رقم. بيتحفظ مشفّر.';
+
+  @override
+  String get profNidBad => 'الرقم القومي ١٤ رقم';
+
+  @override
+  String get profPhones => 'التليفونات';
+
+  @override
+  String get profPhone => 'الموبايل الأساسي';
+
+  @override
+  String get profSecond => 'موبايل تاني (اختياري)';
+
+  @override
+  String get profPhoneHint => '010 أو 011 أو 012 أو 015';
+
+  @override
+  String get profBackup => 'حد نكلمه لو معرفناش نوصلك';
+
+  @override
+  String get profBackupOn => 'ضيف شخص للطوارئ';
+
+  @override
+  String get profBackupName => 'اسمه';
+
+  @override
+  String get profRelation => 'صلته بيك';
+
+  @override
+  String get profBackupPhone => 'موبايله';
+
+  @override
+  String get profClear => 'امسح';
+
+  @override
+  String get profAddress => 'العنوان';
+
+  @override
+  String get profAddAddress => 'ضيف عنواني';
+
+  @override
+  String get profMoney => 'حساب استرجاع الفلوس';
+
+  @override
+  String get profIpa => 'عنوان إنستاباي بتاعك';
+
+  @override
+  String get profIpaHint => 'لو في مبلغ راجعلك بيتبعت هنا. مثال: name@instapay';
+
+  @override
+  String get profSave => 'احفظ';
+
+  @override
+  String get profSaved => 'اتحفظ';
+
+  @override
+  String get profWork => 'بيانات الشغل';
+
+  @override
+  String get profLicense => 'رقم الترخيص';
+
+  @override
+  String get profSpecialty => 'التخصص';
+
+  @override
+  String get profPlace => 'مكان الشغل';
+
+  @override
+  String get profClinic => 'العيادة: الاسم والمكان والأسعار وإنستاباي';
+
+  @override
+  String get profHours => 'المواعيد وأيام الإجازة';
+
+  @override
+  String get profPharmacy => 'الصيدلية: المكان والتوصيل وإنستاباي';
+
+  @override
+  String get profRights => 'صلاحياتك';
+
+  @override
+  String get addrGov => 'المحافظة';
+
+  @override
+  String get addrDistrict => 'الحي / المركز';
+
+  @override
+  String get addrChoose => 'اختار…';
+
+  @override
+  String get addrStreet => 'الشارع';
+
+  @override
+  String get addrBuilding => 'رقم العمارة';
+
+  @override
+  String get addrFloor => 'الدور';
+
+  @override
+  String get addrApartment => 'الشقة';
+
+  @override
+  String get addrLandmark => 'علامة مميزة';
+
+  @override
+  String get addrLandmarkHint => 'زي: جنب الجامع، فوق الصيدلية';
+
+  @override
+  String get mapMap => 'الخريطة';
+
+  @override
+  String get mapHere => 'استخدم مكاني الحالي';
+
+  @override
+  String get mapSearch => 'دوّر على عنوان أو مكان';
+
+  @override
+  String get mapFind => 'بحث';
+
+  @override
+  String get mapDrag => 'اسحب العلامة أو دوس على الخريطة لتحديد المكان بالظبط.';
+
+  @override
+  String get mapDenied =>
+      'الجهاز مش سامح بالموقع. فعّله من إعدادات الموقع، أو حدد المكان على الخريطة.';
+
+  @override
+  String get mapFar => 'مكانك الحالي بره مصر. حدد العنوان على الخريطة.';
+
+  @override
+  String get mapNone => 'ملقيناش العنوان ده. جرّب اسم الشارع والمدينة.';
+
+  @override
+  String get mapTrouble =>
+      'صور الخريطة مش بتحمّل دلوقتي. اكتب العنوان بالتفصيل وهيوصل عادي.';
+
+  @override
+  String get queueNow => 'دورك دلوقتي، اتفضل';
+
+  @override
+  String get queueWait => 'دورك تقريباً الساعة';
+
+  @override
+  String get queueMin => 'دقيقة';
+
+  @override
+  String get queueAhead => 'قبلك';
+
+  @override
+  String get queueServing => 'بيكشف دلوقتي رقم';
+
+  @override
+  String get visitNew => 'كشف جديد';
+
+  @override
+  String get visitFollowUp => 'استشارة';
+
+  @override
+  String get visitToNew => 'غيّرها لكشف';
+
+  @override
+  String get visitToFollow => 'غيّرها لاستشارة';
+
+  @override
+  String get mineRx => 'روشتات جاهزة للصرف';
+
+  @override
+  String get mineRxHint => 'اطلبها من أقرب صيدلية بضغطة، توصيل أو استلام.';
+
+  @override
+  String get mineOrder => 'اطلب من الصيدلية';
+
+  @override
+  String get mineOrders => 'آخر طلباتي';
+
+  @override
+  String get minePays => 'آخر مدفوعاتي';
+
+  @override
+  String get mineNone => 'لسه مفيش';
+
+  @override
+  String get eviSources => 'المصادر';
+
+  @override
+  String get eviConfidenceHigh => 'ثقة عالية';
+
+  @override
+  String get eviConfidenceMedium => 'ثقة متوسطة';
+
+  @override
+  String get eviConfidenceLow => 'ثقة ضعيفة، راجعها بنفسك';
+
+  @override
+  String get eviKindDrug => 'دوا';
+
+  @override
+  String get eviKindInteraction => 'تعارض';
+
+  @override
+  String get eviKindTriage => 'دليل أعراض';
+
+  @override
+  String get eviKindAlternative => 'بديل';
+
+  @override
+  String get errPayStateInvalid =>
+      'حالة الدفع اتغيرت. حدّث الصفحة وشوف آخر حالة.';
+
+  @override
+  String get errPayReferenceUsed =>
+      'رقم العملية ده اتسجل قبل كده. راجعه واكتب رقم العملية الجديدة.';
+
+  @override
+  String get errPayMethodUnavailable =>
+      'طريقة الدفع دي مش متاحة دلوقتي. اختار طريقة تانية، وحجزك أو سلتك زي ما هي.';
+
+  @override
+  String get errPayGatewayUnresolved =>
+      'شركة الدفع لسه ما أكدتش. ما تدفعش تاني، وهنبلغك أول ما نعرف.';
+
+  @override
+  String get errOrderNotAvailable =>
+      'الصيدلية مش بتستقبل الطلب ده دلوقتي. جرّب صيدلية تانية أو الاستلام من الفرع.';
+
+  @override
+  String get errOrderOutOfStock =>
+      'الكمية دي خلصت. قلل الكمية أو اختار صيدلية تانية.';
+
+  @override
+  String get errOrderStateInvalid => 'مش ممكن تعمل كده في المرحلة دي من الطلب.';
+
+  @override
+  String get errOrderCodBlocked =>
+      'الدفع عند الاستلام متوقف لحسابك بسبب طلبات مرفوضة. ادفع بإنستاباي أو أونلاين.';
+
+  @override
+  String get authRolesSecretary => 'سكرتارية';
+
+  @override
+  String get authRolesPharmacyManager => 'مدير صيدلية';
+
+  @override
+  String get authRolesPharmacyStaff => 'موظف صيدلية';
+
+  @override
+  String get homeActOrder => 'اطلب دواك';
+
+  @override
+  String get homeActOrders => 'طلباتي';
+
+  @override
+  String get homeActPayments => 'مدفوعاتي';
+
+  @override
+  String get homeActProfile => 'بياناتي';
+
+  @override
+  String get apptPay => 'ادفع الكشف';
+
+  @override
+  String get apptPaySee => 'الدفع والإيصال';
+
+  @override
+  String get apptKind => 'نوع الزيارة';
+
+  @override
+  String get rcpTitle => 'إيصال رقمي';
+
+  @override
+  String get rcpNo => 'رقم الإيصال';
+
+  @override
+  String get rcpPrint => 'اطبع أو احفظ PDF';
+
+  @override
+  String get rcpScan => 'امسح الكود عشان تتأكد إن الإيصال سليم.';
+
+  @override
+  String get rcpSaved => 'نسخة محفوظة: تعذر الوصول لقاعدة البيانات دلوقتي.';
+
+  @override
+  String get rcpPayer => 'الدافع';
+
+  @override
+  String get rcpPayee => 'المستلم';
+
+  @override
+  String get rcpAt => 'التاريخ';
+
+  @override
+  String get rcpMethod => 'الطريقة';
+
+  @override
+  String get rcpVerify => 'افتح صفحة التأكد';
+
+  @override
+  String get payLeftTime => 'فاضل';
+
+  @override
+  String get payYes => 'متأكد';
+
+  @override
+  String get payNo => 'لأ، رجوع';
+
+  @override
+  String get roleGeneral => 'عام';
+
+  @override
+  String get appIcon => 'أيقونة التطبيق حسب دورك';
+
+  @override
+  String get appIconHint =>
+      'بتتغير على الشاشة الرئيسية للموبايل. ممكن الشاشة تاخد ثواني لحد ما تتحدّث.';
 }

@@ -11,6 +11,9 @@ String roleName(AppLocalizations l, String role) => switch (role) {
       'pharmacist' => l.authRolesPharmacist,
       'paramedic' => l.authRolesParamedic,
       'admin' => l.authRolesAdmin,
+      'secretary' => l.authRolesSecretary,
+      'pharmacy_manager' => l.authRolesPharmacyManager,
+      'pharmacy_staff' => l.authRolesPharmacyStaff,
       _ => l.authRolesPatient,
     };
 

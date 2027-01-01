@@ -4069,6 +4069,2088 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بنحمّل البيانات'**
   String get loadingLabel;
+
+  /// No description provided for @payLStatusInitiated.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مبدأش'**
+  String get payLStatusInitiated;
+
+  /// No description provided for @payLStatusAwaitingProof.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني تحوّل'**
+  String get payLStatusAwaitingProof;
+
+  /// No description provided for @payLStatusPendingAtDesk.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع كاش'**
+  String get payLStatusPendingAtDesk;
+
+  /// No description provided for @payLStatusProcessingGateway.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع شغال'**
+  String get payLStatusProcessingGateway;
+
+  /// No description provided for @payLStatusAwaitingVerification.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنراجع التحويل'**
+  String get payLStatusAwaitingVerification;
+
+  /// No description provided for @payLStatusPendingReconciliation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت المطابقة'**
+  String get payLStatusPendingReconciliation;
+
+  /// No description provided for @payLStatusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع'**
+  String get payLStatusConfirmed;
+
+  /// No description provided for @payLStatusPartiallyPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع جزء'**
+  String get payLStatusPartiallyPaid;
+
+  /// No description provided for @payLStatusFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع منجحش'**
+  String get payLStatusFailed;
+
+  /// No description provided for @payLStatusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت خلص'**
+  String get payLStatusExpired;
+
+  /// No description provided for @payLStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى'**
+  String get payLStatusCancelled;
+
+  /// No description provided for @payLStatusRefundPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس راجعة'**
+  String get payLStatusRefundPending;
+
+  /// No description provided for @payLStatusRefunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس رجعت'**
+  String get payLStatusRefunded;
+
+  /// No description provided for @payLStatusPartiallyRefunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجع جزء'**
+  String get payLStatusPartiallyRefunded;
+
+  /// No description provided for @payLStatusDisputed.
+  ///
+  /// In ar, this message translates to:
+  /// **'في شكوى'**
+  String get payLStatusDisputed;
+
+  /// No description provided for @payLMethodInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنستاباي'**
+  String get payLMethodInstapay;
+
+  /// No description provided for @payLMethodCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get payLMethodCash;
+
+  /// No description provided for @payLMethodFallbackGateway.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت / محفظة / فوري'**
+  String get payLMethodFallbackGateway;
+
+  /// No description provided for @payLChannelCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت بنكي'**
+  String get payLChannelCard;
+
+  /// No description provided for @payLChannelWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفظة موبايل'**
+  String get payLChannelWallet;
+
+  /// No description provided for @payLChannelFawry.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوري'**
+  String get payLChannelFawry;
+
+  /// No description provided for @payLTest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجربة، من غير فلوس حقيقية'**
+  String get payLTest;
+
+  /// No description provided for @payMTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتدفع إزاي؟'**
+  String get payMTitle;
+
+  /// No description provided for @payMInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّل من تطبيق البنك واكتب رقم العملية'**
+  String get payMInstapay;
+
+  /// No description provided for @payMCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع في المكان، أو للمندوب عند الاستلام'**
+  String get payMCash;
+
+  /// No description provided for @payMGateway.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عن طريق شركة دفع'**
+  String get payMGateway;
+
+  /// No description provided for @payMInstapayOutage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنستاباي واقف دلوقتي. اختار طريقة تانية.'**
+  String get payMInstapayOutage;
+
+  /// No description provided for @payMPayeeHasNoIpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مضافش حساب إنستاباي'**
+  String get payMPayeeHasNoIpa;
+
+  /// No description provided for @payMGatewayOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متاح دلوقتي'**
+  String get payMGatewayOff;
+
+  /// No description provided for @payMTestMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع التجربة: مفيش فلوس حقيقية'**
+  String get payMTestMode;
+
+  /// No description provided for @payMCod.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عند الاستلام متوقف لحسابك'**
+  String get payMCod;
+
+  /// No description provided for @payTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لـ'**
+  String get payTo;
+
+  /// No description provided for @payDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب'**
+  String get payDue;
+
+  /// No description provided for @payPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتدفع'**
+  String get payPaid;
+
+  /// No description provided for @payBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجع'**
+  String get payBack;
+
+  /// No description provided for @payLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي'**
+  String get payLeft;
+
+  /// No description provided for @payReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الدفعة'**
+  String get payReference;
+
+  /// No description provided for @payCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسخ'**
+  String get payCopied;
+
+  /// No description provided for @payCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ'**
+  String get payCopy;
+
+  /// No description provided for @payReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصال'**
+  String get payReceipt;
+
+  /// No description provided for @payRefresh.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get payRefresh;
+
+  /// No description provided for @payHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّل بإنستاباي'**
+  String get payHow;
+
+  /// No description provided for @payS1.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح تطبيق البنك أو إنستاباي وحوّل المبلغ ده بالظبط:'**
+  String get payS1;
+
+  /// No description provided for @payS2.
+  ///
+  /// In ar, this message translates to:
+  /// **'على العنوان ده:'**
+  String get payS2;
+
+  /// No description provided for @payOrPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو الموبايل:'**
+  String get payOrPhone;
+
+  /// No description provided for @payS3.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الرقم ده في خانة الملاحظات:'**
+  String get payS3;
+
+  /// No description provided for @payS4.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع هنا واكتب رقم العملية اللي ظهرلك.'**
+  String get payS4;
+
+  /// No description provided for @payRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم العملية'**
+  String get payRef;
+
+  /// No description provided for @payRefHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي ما ظاهر في إيصال التحويل: ٦ أرقام أو حروف أو أكتر'**
+  String get payRefHint;
+
+  /// No description provided for @payAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ اللي حوّلته'**
+  String get payAmount;
+
+  /// No description provided for @payShot.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الإيصال (اختياري)'**
+  String get payShot;
+
+  /// No description provided for @payShotOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة اتضافت'**
+  String get payShotOk;
+
+  /// No description provided for @payBadShot.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف ده مش صورة'**
+  String get payBadShot;
+
+  /// No description provided for @paySend.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا حوّلت'**
+  String get paySend;
+
+  /// No description provided for @payLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت خلص، بس لو حوّلت فعلاً ابعت رقم العملية وإحنا هنلاقيها.'**
+  String get payLate;
+
+  /// No description provided for @payAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس اتخصمت ومحدش ردّ؟'**
+  String get payAgain;
+
+  /// No description provided for @payPush.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعجلهم'**
+  String get payPush;
+
+  /// No description provided for @payChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمنا رقم العملية. الاستقبال بيراجعها، ومكانك محجوز لحد ما يأكدوا.'**
+  String get payChecking;
+
+  /// No description provided for @payRecon.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس خرجت من عندك ومستنيين تأكيدها. حجزك محفوظ، متحوّلش تاني. لو الموضوع طوّل قدّم شكوى.'**
+  String get payRecon;
+
+  /// No description provided for @payCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع كاش في المكان أو للمندوب. الإيصال هيظهر هنا أول ما يستلموا.'**
+  String get payCash;
+
+  /// No description provided for @payOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع بطريقة تانية'**
+  String get payOther;
+
+  /// No description provided for @paySwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل بالطريقة دي'**
+  String get paySwitch;
+
+  /// No description provided for @payFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع منجحش ومفيش حاجة اتخصمت. اختار طريقة تانية؛ حجزك أو طلبك محفوظ.'**
+  String get payFailed;
+
+  /// No description provided for @payOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح صفحة الدفع'**
+  String get payOpen;
+
+  /// No description provided for @payFawry.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود فوري: ادفع بيه من أي محل فوري'**
+  String get payFawry;
+
+  /// No description provided for @payUnclear.
+  ///
+  /// In ar, this message translates to:
+  /// **'شركة الدفع لسه مردّتش بنتيجة واضحة. متدفعش تاني دلوقتي، بنسألهم كل دقيقة.'**
+  String get payUnclear;
+
+  /// No description provided for @payAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسألهم تاني'**
+  String get payAsk;
+
+  /// No description provided for @payRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل اللي بعته متلقاش. راجع رقم العملية وابعته تاني، ولو فلوسك اتخصمت فعلًا قدّم شكوى من تحت.'**
+  String get payRefused;
+
+  /// No description provided for @paySandbox.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة دفع تجريبية'**
+  String get paySandbox;
+
+  /// No description provided for @paySandboxNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش شركة دفع حقيقية وراها. اختار النتيجة اللي عايز تجرّبها.'**
+  String get paySandboxNote;
+
+  /// No description provided for @payApprove.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع ينجح'**
+  String get payApprove;
+
+  /// No description provided for @payDecline.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت يترفض'**
+  String get payDecline;
+
+  /// No description provided for @payTimeoutPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'النت يقطع (والفلوس اتدفعت)'**
+  String get payTimeoutPaid;
+
+  /// No description provided for @payTimeoutFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'النت يقطع (ومتدفعتش)'**
+  String get payTimeoutFailed;
+
+  /// No description provided for @payRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلوس راجعالك'**
+  String get payRefund;
+
+  /// No description provided for @payRefundWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب المبلغ يرجعلك فين؟'**
+  String get payRefundWhere;
+
+  /// No description provided for @payIpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'على إنستاباي'**
+  String get payIpa;
+
+  /// No description provided for @payCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد تستخدمه المرة الجاية'**
+  String get payCredit;
+
+  /// No description provided for @payCashBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش من المكان'**
+  String get payCashBack;
+
+  /// No description provided for @payYourIpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان إنستاباي بتاعك'**
+  String get payYourIpa;
+
+  /// No description provided for @payConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get payConfirm;
+
+  /// No description provided for @payRefundStateNeedsDestination.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني اختيارك'**
+  String get payRefundStateNeedsDestination;
+
+  /// No description provided for @payRefundStatePending.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتبعت قريب'**
+  String get payRefundStatePending;
+
+  /// No description provided for @payRefundStateDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتبعت'**
+  String get payRefundStateDone;
+
+  /// No description provided for @payTransfers.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويلات'**
+  String get payTransfers;
+
+  /// No description provided for @payTStatePending.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتراجع'**
+  String get payTStatePending;
+
+  /// No description provided for @payTStateAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول'**
+  String get payTStateAccepted;
+
+  /// No description provided for @payTStateRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get payTStateRejected;
+
+  /// No description provided for @payTStateVoided.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى'**
+  String get payTStateVoided;
+
+  /// No description provided for @payTKindInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنستاباي'**
+  String get payTKindInstapay;
+
+  /// No description provided for @payTKindCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get payTKindCash;
+
+  /// No description provided for @payTKindGateway.
+  ///
+  /// In ar, this message translates to:
+  /// **'شركة الدفع'**
+  String get payTKindGateway;
+
+  /// No description provided for @payTKindCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد'**
+  String get payTKindCredit;
+
+  /// No description provided for @payWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get payWhy;
+
+  /// No description provided for @payDispute.
+  ///
+  /// In ar, this message translates to:
+  /// **'قدّم شكوى'**
+  String get payDispute;
+
+  /// No description provided for @payDisputeAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكوى عن إيه؟'**
+  String get payDisputeAbout;
+
+  /// No description provided for @payTell.
+  ///
+  /// In ar, this message translates to:
+  /// **'احكيلنا اللي حصل'**
+  String get payTell;
+
+  /// No description provided for @payDisputeOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكوتك مفتوحة. المكان والإدارة شايفينها.'**
+  String get payDisputeOpen;
+
+  /// No description provided for @payDisputeDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكوى اتقفلت'**
+  String get payDisputeDone;
+
+  /// No description provided for @payUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينفع تقدّم شكوى لحد'**
+  String get payUntil;
+
+  /// No description provided for @payCatsNotReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت وبيقولوا موصلش'**
+  String get payCatsNotReceived;
+
+  /// No description provided for @payCatsWrongAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ غلط'**
+  String get payCatsWrongAmount;
+
+  /// No description provided for @payCatsDoubleCharge.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتخصم مرتين'**
+  String get payCatsDoubleCharge;
+
+  /// No description provided for @payCatsRejectedProof.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفضوا إيصال صحيح'**
+  String get payCatsRejectedProof;
+
+  /// No description provided for @payCatsItemProblem.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشكلة في الأدوية'**
+  String get payCatsItemProblem;
+
+  /// No description provided for @payCatsServiceNotGiven.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكشف أو الخدمة متعملتش'**
+  String get payCatsServiceNotGiven;
+
+  /// No description provided for @payCatsOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجة تانية'**
+  String get payCatsOther;
+
+  /// No description provided for @payCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغي الدفع'**
+  String get payCancel;
+
+  /// No description provided for @payCancelQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأكد إنك عايز تلغي الدفع؟ الحجز أو الطلب مش هيتلغي.'**
+  String get payCancelQ;
+
+  /// No description provided for @payNTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع لـ'**
+  String get payNTitle;
+
+  /// No description provided for @payNDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب'**
+  String get payNDue;
+
+  /// No description provided for @payNCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم رصيدك'**
+  String get payNCredit;
+
+  /// No description provided for @payNCreditHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتخصم من المطلوب'**
+  String get payNCreditHint;
+
+  /// No description provided for @payNLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتدفع'**
+  String get payNLeft;
+
+  /// No description provided for @payNGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل'**
+  String get payNGo;
+
+  /// No description provided for @payNFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حاجة مطلوبة.'**
+  String get payNFree;
+
+  /// No description provided for @paysTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعاتي'**
+  String get paysTitle;
+
+  /// No description provided for @paysEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش مدفوعات'**
+  String get paysEmpty;
+
+  /// No description provided for @paysHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تحجز كشف أو تطلب دوا هتلاقي الدفع والإيصال هنا.'**
+  String get paysHint;
+
+  /// No description provided for @paysCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك'**
+  String get paysCredit;
+
+  /// No description provided for @paysCreditHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتخصم لوحده من اللي هتدفعه المرة الجاية في نفس المكان.'**
+  String get paysCreditHint;
+
+  /// No description provided for @paysVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف'**
+  String get paysVisit;
+
+  /// No description provided for @paysOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب أدوية'**
+  String get paysOrder;
+
+  /// No description provided for @shopCart.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة'**
+  String get shopCart;
+
+  /// No description provided for @shopFromRx.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهّزنالك أدوية روشتاتك اللي لسه مصرفتهاش.'**
+  String get shopFromRx;
+
+  /// No description provided for @shopEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة فاضية'**
+  String get shopEmpty;
+
+  /// No description provided for @shopEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على دوا من غير روشتة وضيفه، أو هات روشتة من الدكتور.'**
+  String get shopEmptyHint;
+
+  /// No description provided for @shopRefill.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّع أدوية الروشتات'**
+  String get shopRefill;
+
+  /// No description provided for @shopAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف حاجة تانية'**
+  String get shopAdd;
+
+  /// No description provided for @shopSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على دوا أو منتج'**
+  String get shopSearch;
+
+  /// No description provided for @shopAddOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف'**
+  String get shopAddOne;
+
+  /// No description provided for @shopNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نتيجة هنا'**
+  String get shopNone;
+
+  /// No description provided for @shopHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتستلم إزاي؟'**
+  String get shopHow;
+
+  /// No description provided for @shopDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل للبيت'**
+  String get shopDelivery;
+
+  /// No description provided for @shopPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'هستلم من الصيدلية'**
+  String get shopPickup;
+
+  /// No description provided for @shopAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان التوصيل'**
+  String get shopAddress;
+
+  /// No description provided for @shopChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر العنوان'**
+  String get shopChange;
+
+  /// No description provided for @shopPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'موبايل الاستلام'**
+  String get shopPhone;
+
+  /// No description provided for @shopBackup.
+  ///
+  /// In ar, this message translates to:
+  /// **'موبايل تاني (اختياري)'**
+  String get shopBackup;
+
+  /// No description provided for @shopNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملحوظة للمندوب (اختياري)'**
+  String get shopNote;
+
+  /// No description provided for @shopSubtotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوية'**
+  String get shopSubtotal;
+
+  /// No description provided for @shopFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل'**
+  String get shopFee;
+
+  /// No description provided for @shopTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get shopTotal;
+
+  /// No description provided for @shopEta.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيوصل خلال حوالي'**
+  String get shopEta;
+
+  /// No description provided for @shopReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيجهز خلال حوالي'**
+  String get shopReady;
+
+  /// No description provided for @shopMin.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة'**
+  String get shopMin;
+
+  /// No description provided for @shopGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد الطلب'**
+  String get shopGo;
+
+  /// No description provided for @shopPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار طريقة الدفع الأول'**
+  String get shopPick;
+
+  /// No description provided for @shopProblemAreaNotCovered.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيدلية مش بتوصّل للحي ده. غيّر العنوان، أو اختار الاستلام بنفسك، أو صيدلية تانية.'**
+  String get shopProblemAreaNotCovered;
+
+  /// No description provided for @shopProblemPharmacyClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيدلية قافلة دلوقتي. جرّب في مواعيد العمل أو اختار صيدلية تانية.'**
+  String get shopProblemPharmacyClosed;
+
+  /// No description provided for @shopProblemBlockedLines.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أدوية مينفعش تتطلب. شيلها أو عدّلها عشان تكمّل.'**
+  String get shopProblemBlockedLines;
+
+  /// No description provided for @shopProblemNotAccepting.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيدلية مش بتستقبل طلبات دلوقتي.'**
+  String get shopProblemNotAccepting;
+
+  /// No description provided for @lineLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّل'**
+  String get lineLess;
+
+  /// No description provided for @lineMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد'**
+  String get lineMore;
+
+  /// No description provided for @lineRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل'**
+  String get lineRemove;
+
+  /// No description provided for @lineRx.
+  ///
+  /// In ar, this message translates to:
+  /// **'بروشتة'**
+  String get lineRx;
+
+  /// No description provided for @lineControlled.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوا خاضع للرقابة'**
+  String get lineControlled;
+
+  /// No description provided for @lineApproval.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج موافقة الصيدلي'**
+  String get lineApproval;
+
+  /// No description provided for @lineApprovalWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر من المكتوب في الروشتة أو كمية كبيرة'**
+  String get lineApprovalWhy;
+
+  /// No description provided for @linePrescribed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتوب في الروشتة'**
+  String get linePrescribed;
+
+  /// No description provided for @linePack.
+  ///
+  /// In ar, this message translates to:
+  /// **'علبة'**
+  String get linePack;
+
+  /// No description provided for @lineEach.
+  ///
+  /// In ar, this message translates to:
+  /// **'للعلبة'**
+  String get lineEach;
+
+  /// No description provided for @lineLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح'**
+  String get lineLeft;
+
+  /// No description provided for @lineBlockedOutOfStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية مش موجودة'**
+  String get lineBlockedOutOfStock;
+
+  /// No description provided for @lineBlockedRxRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم روشتة'**
+  String get lineBlockedRxRequired;
+
+  /// No description provided for @lineBlockedRxExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الروشتة انتهت. اطلب من الدكتور يجددها'**
+  String get lineBlockedRxExpired;
+
+  /// No description provided for @lineBlockedRxCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدكتور لغى الروشتة'**
+  String get lineBlockedRxCancelled;
+
+  /// No description provided for @lineBlockedRxDispensed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدوا ده اتصرف قبل كده'**
+  String get lineBlockedRxDispensed;
+
+  /// No description provided for @lineBlockedRxInOtherOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'موجود في طلب تاني مفتوح'**
+  String get lineBlockedRxInOtherOrder;
+
+  /// No description provided for @lineBlockedControlledOverLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'مينفعش أكتر من المكتوب في الروشتة'**
+  String get lineBlockedControlledOverLimit;
+
+  /// No description provided for @lineBlockedNotSoldHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش موجود في الصيدلية دي'**
+  String get lineBlockedNotSoldHere;
+
+  /// No description provided for @ordOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب'**
+  String get ordOrder;
+
+  /// No description provided for @ordTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الطلب'**
+  String get ordTrack;
+
+  /// No description provided for @ordEta.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصول المتوقع'**
+  String get ordEta;
+
+  /// No description provided for @ordRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنجرّب تاني'**
+  String get ordRetry;
+
+  /// No description provided for @ordCourier.
+  ///
+  /// In ar, this message translates to:
+  /// **'المندوب'**
+  String get ordCourier;
+
+  /// No description provided for @ordCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلّم'**
+  String get ordCall;
+
+  /// No description provided for @ordItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوية'**
+  String get ordItems;
+
+  /// No description provided for @ordEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل الكميات'**
+  String get ordEdit;
+
+  /// No description provided for @ordSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ التعديل'**
+  String get ordSave;
+
+  /// No description provided for @ordBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get ordBack;
+
+  /// No description provided for @ordEditNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تعدّل لحد ما الصيدلي يراجع الطلب.'**
+  String get ordEditNote;
+
+  /// No description provided for @ordLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلّل'**
+  String get ordLess;
+
+  /// No description provided for @ordMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوّد'**
+  String get ordMore;
+
+  /// No description provided for @ordSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيدلية بتقترح بديل بنفس المادة الفعالة:'**
+  String get ordSub;
+
+  /// No description provided for @ordYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق على البديل'**
+  String get ordYes;
+
+  /// No description provided for @ordNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ، رجّعلي فلوسه'**
+  String get ordNo;
+
+  /// No description provided for @ordPacked.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجهّز'**
+  String get ordPacked;
+
+  /// No description provided for @ordPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء من الطلب مكانش موجود، وفلوسه بترجعلك.'**
+  String get ordPartial;
+
+  /// No description provided for @ordSubtotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوية'**
+  String get ordSubtotal;
+
+  /// No description provided for @ordFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل'**
+  String get ordFee;
+
+  /// No description provided for @ordTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get ordTotal;
+
+  /// No description provided for @ordPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع'**
+  String get ordPay;
+
+  /// No description provided for @ordCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغي الطلب'**
+  String get ordCancel;
+
+  /// No description provided for @ordCancelQ.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأكد؟ لو دفعت هترجعلك فلوسك.'**
+  String get ordCancelQ;
+
+  /// No description provided for @ordAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get ordAddress;
+
+  /// No description provided for @ordPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام من الصيدلية'**
+  String get ordPickup;
+
+  /// No description provided for @ordApproval.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج موافقة الصيدلي'**
+  String get ordApproval;
+
+  /// No description provided for @ordSPlaced.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتطلب'**
+  String get ordSPlaced;
+
+  /// No description provided for @ordSPharmacistVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيدلي راجعه'**
+  String get ordSPharmacistVerified;
+
+  /// No description provided for @ordSPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتجهّز'**
+  String get ordSPreparing;
+
+  /// No description provided for @ordSReadyForPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للاستلام'**
+  String get ordSReadyForPickup;
+
+  /// No description provided for @ordSOutForDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق'**
+  String get ordSOutForDelivery;
+
+  /// No description provided for @ordSDeliveryFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفناش نوصّله'**
+  String get ordSDeliveryFailed;
+
+  /// No description provided for @ordSDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسلّم'**
+  String get ordSDelivered;
+
+  /// No description provided for @ordSCodRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترفض عند الاستلام'**
+  String get ordSCodRefused;
+
+  /// No description provided for @ordSCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى'**
+  String get ordSCancelled;
+
+  /// No description provided for @ordSEventsEdited.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب اتعدّل'**
+  String get ordSEventsEdited;
+
+  /// No description provided for @ordSEventsSubstituteOffered.
+  ///
+  /// In ar, this message translates to:
+  /// **'بديل متقترح'**
+  String get ordSEventsSubstituteOffered;
+
+  /// No description provided for @ordSEventsSubstituteApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'البديل اتوافق عليه'**
+  String get ordSEventsSubstituteApproved;
+
+  /// No description provided for @ordSEventsSubstituteRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'البديل اترفض'**
+  String get ordSEventsSubstituteRefused;
+
+  /// No description provided for @ordSEventsPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء مش متاح'**
+  String get ordSEventsPartial;
+
+  /// No description provided for @pharTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار صيدلية'**
+  String get pharTitle;
+
+  /// No description provided for @pharNear.
+  ///
+  /// In ar, this message translates to:
+  /// **'رتّب حسب الأقرب ليا'**
+  String get pharNear;
+
+  /// No description provided for @pharDelivers.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتوصّل لحد عندي'**
+  String get pharDelivers;
+
+  /// No description provided for @pharKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم'**
+  String get pharKm;
+
+  /// No description provided for @pharOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتحة'**
+  String get pharOpen;
+
+  /// No description provided for @pharClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'قافلة دلوقتي'**
+  String get pharClosed;
+
+  /// No description provided for @pharAlways.
+  ///
+  /// In ar, this message translates to:
+  /// **'٢٤ ساعة'**
+  String get pharAlways;
+
+  /// No description provided for @pharDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل'**
+  String get pharDelivery;
+
+  /// No description provided for @pharPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام من الصيدلية'**
+  String get pharPickup;
+
+  /// No description provided for @pharFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجاني'**
+  String get pharFree;
+
+  /// No description provided for @pharNotHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش بتوصّل للحي ده'**
+  String get pharNotHere;
+
+  /// No description provided for @pharMin.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة'**
+  String get pharMin;
+
+  /// No description provided for @pharMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أدوية روشتاتك موجودة'**
+  String get pharMatch;
+
+  /// No description provided for @pharOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب من هنا'**
+  String get pharOrder;
+
+  /// No description provided for @pharEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صيدليات مشتركة هنا'**
+  String get pharEmpty;
+
+  /// No description provided for @pharHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب محافظة أو حي تاني، أو شيل علامة التوصيل.'**
+  String get pharHint;
+
+  /// No description provided for @pharDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز مش سامح بالموقع. اختار المحافظة والحي.'**
+  String get pharDenied;
+
+  /// No description provided for @ordsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي'**
+  String get ordsTitle;
+
+  /// No description provided for @ordsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مطلبتش أدوية'**
+  String get ordsEmpty;
+
+  /// No description provided for @ordsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب أدوية روشتتك من أقرب صيدلية وتابعها لحد ما توصل.'**
+  String get ordsHint;
+
+  /// No description provided for @ordsOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب دواك'**
+  String get ordsOrder;
+
+  /// No description provided for @ordsItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف'**
+  String get ordsItems;
+
+  /// No description provided for @profComplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملفك مكتمل بنسبة'**
+  String get profComplete;
+
+  /// No description provided for @profPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة'**
+  String get profPhoto;
+
+  /// No description provided for @profChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الصورة'**
+  String get profChange;
+
+  /// No description provided for @profRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الصورة'**
+  String get profRemove;
+
+  /// No description provided for @profPhotoHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة بتتصغّر على جهازك قبل ما تتبعت.'**
+  String get profPhotoHint;
+
+  /// No description provided for @profBadPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف ده مش صورة. جرّب JPEG أو PNG.'**
+  String get profBadPhoto;
+
+  /// No description provided for @profIdentity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم والهوية'**
+  String get profIdentity;
+
+  /// No description provided for @profAr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم بالكامل بالعربي'**
+  String get profAr;
+
+  /// No description provided for @profEn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم بالكامل بالإنجليزي'**
+  String get profEn;
+
+  /// No description provided for @profNid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي'**
+  String get profNid;
+
+  /// No description provided for @profNidSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظ. مش بنعرض غير آخر ٤ أرقام.'**
+  String get profNidSaved;
+
+  /// No description provided for @profNidHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'١٤ رقم. بيتحفظ مشفّر.'**
+  String get profNidHint;
+
+  /// No description provided for @profNidBad.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي ١٤ رقم'**
+  String get profNidBad;
+
+  /// No description provided for @profPhones.
+  ///
+  /// In ar, this message translates to:
+  /// **'التليفونات'**
+  String get profPhones;
+
+  /// No description provided for @profPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموبايل الأساسي'**
+  String get profPhone;
+
+  /// No description provided for @profSecond.
+  ///
+  /// In ar, this message translates to:
+  /// **'موبايل تاني (اختياري)'**
+  String get profSecond;
+
+  /// No description provided for @profPhoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'010 أو 011 أو 012 أو 015'**
+  String get profPhoneHint;
+
+  /// No description provided for @profBackup.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد نكلمه لو معرفناش نوصلك'**
+  String get profBackup;
+
+  /// No description provided for @profBackupOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف شخص للطوارئ'**
+  String get profBackupOn;
+
+  /// No description provided for @profBackupName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمه'**
+  String get profBackupName;
+
+  /// No description provided for @profRelation.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلته بيك'**
+  String get profRelation;
+
+  /// No description provided for @profBackupPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'موبايله'**
+  String get profBackupPhone;
+
+  /// No description provided for @profClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get profClear;
+
+  /// No description provided for @profAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get profAddress;
+
+  /// No description provided for @profAddAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف عنواني'**
+  String get profAddAddress;
+
+  /// No description provided for @profMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب استرجاع الفلوس'**
+  String get profMoney;
+
+  /// No description provided for @profIpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان إنستاباي بتاعك'**
+  String get profIpa;
+
+  /// No description provided for @profIpaHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو في مبلغ راجعلك بيتبعت هنا. مثال: name@instapay'**
+  String get profIpaHint;
+
+  /// No description provided for @profSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ'**
+  String get profSave;
+
+  /// No description provided for @profSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ'**
+  String get profSaved;
+
+  /// No description provided for @profWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الشغل'**
+  String get profWork;
+
+  /// No description provided for @profLicense.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الترخيص'**
+  String get profLicense;
+
+  /// No description provided for @profSpecialty.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصص'**
+  String get profSpecialty;
+
+  /// No description provided for @profPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكان الشغل'**
+  String get profPlace;
+
+  /// No description provided for @profClinic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيادة: الاسم والمكان والأسعار وإنستاباي'**
+  String get profClinic;
+
+  /// No description provided for @profHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواعيد وأيام الإجازة'**
+  String get profHours;
+
+  /// No description provided for @profPharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيدلية: المكان والتوصيل وإنستاباي'**
+  String get profPharmacy;
+
+  /// No description provided for @profRights.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلاحياتك'**
+  String get profRights;
+
+  /// No description provided for @addrGov.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحافظة'**
+  String get addrGov;
+
+  /// No description provided for @addrDistrict.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحي / المركز'**
+  String get addrDistrict;
+
+  /// No description provided for @addrChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار…'**
+  String get addrChoose;
+
+  /// No description provided for @addrStreet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشارع'**
+  String get addrStreet;
+
+  /// No description provided for @addrBuilding.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم العمارة'**
+  String get addrBuilding;
+
+  /// No description provided for @addrFloor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور'**
+  String get addrFloor;
+
+  /// No description provided for @addrApartment.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشقة'**
+  String get addrApartment;
+
+  /// No description provided for @addrLandmark.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامة مميزة'**
+  String get addrLandmark;
+
+  /// No description provided for @addrLandmarkHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي: جنب الجامع، فوق الصيدلية'**
+  String get addrLandmarkHint;
+
+  /// No description provided for @mapMap.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخريطة'**
+  String get mapMap;
+
+  /// No description provided for @mapHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم مكاني الحالي'**
+  String get mapHere;
+
+  /// No description provided for @mapSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على عنوان أو مكان'**
+  String get mapSearch;
+
+  /// No description provided for @mapFind.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث'**
+  String get mapFind;
+
+  /// No description provided for @mapDrag.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب العلامة أو دوس على الخريطة لتحديد المكان بالظبط.'**
+  String get mapDrag;
+
+  /// No description provided for @mapDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز مش سامح بالموقع. فعّله من إعدادات الموقع، أو حدد المكان على الخريطة.'**
+  String get mapDenied;
+
+  /// No description provided for @mapFar.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكانك الحالي بره مصر. حدد العنوان على الخريطة.'**
+  String get mapFar;
+
+  /// No description provided for @mapNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملقيناش العنوان ده. جرّب اسم الشارع والمدينة.'**
+  String get mapNone;
+
+  /// No description provided for @mapTrouble.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور الخريطة مش بتحمّل دلوقتي. اكتب العنوان بالتفصيل وهيوصل عادي.'**
+  String get mapTrouble;
+
+  /// No description provided for @queueNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورك دلوقتي، اتفضل'**
+  String get queueNow;
+
+  /// No description provided for @queueWait.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورك تقريباً الساعة'**
+  String get queueWait;
+
+  /// No description provided for @queueMin.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة'**
+  String get queueMin;
+
+  /// No description provided for @queueAhead.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبلك'**
+  String get queueAhead;
+
+  /// No description provided for @queueServing.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيكشف دلوقتي رقم'**
+  String get queueServing;
+
+  /// No description provided for @visitNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف جديد'**
+  String get visitNew;
+
+  /// No description provided for @visitFollowUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'استشارة'**
+  String get visitFollowUp;
+
+  /// No description provided for @visitToNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّرها لكشف'**
+  String get visitToNew;
+
+  /// No description provided for @visitToFollow.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّرها لاستشارة'**
+  String get visitToFollow;
+
+  /// No description provided for @mineRx.
+  ///
+  /// In ar, this message translates to:
+  /// **'روشتات جاهزة للصرف'**
+  String get mineRx;
+
+  /// No description provided for @mineRxHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلبها من أقرب صيدلية بضغطة، توصيل أو استلام.'**
+  String get mineRxHint;
+
+  /// No description provided for @mineOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب من الصيدلية'**
+  String get mineOrder;
+
+  /// No description provided for @mineOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر طلباتي'**
+  String get mineOrders;
+
+  /// No description provided for @minePays.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر مدفوعاتي'**
+  String get minePays;
+
+  /// No description provided for @mineNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش'**
+  String get mineNone;
+
+  /// No description provided for @eviSources.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصادر'**
+  String get eviSources;
+
+  /// No description provided for @eviConfidenceHigh.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثقة عالية'**
+  String get eviConfidenceHigh;
+
+  /// No description provided for @eviConfidenceMedium.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثقة متوسطة'**
+  String get eviConfidenceMedium;
+
+  /// No description provided for @eviConfidenceLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثقة ضعيفة، راجعها بنفسك'**
+  String get eviConfidenceLow;
+
+  /// No description provided for @eviKindDrug.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوا'**
+  String get eviKindDrug;
+
+  /// No description provided for @eviKindInteraction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعارض'**
+  String get eviKindInteraction;
+
+  /// No description provided for @eviKindTriage.
+  ///
+  /// In ar, this message translates to:
+  /// **'دليل أعراض'**
+  String get eviKindTriage;
+
+  /// No description provided for @eviKindAlternative.
+  ///
+  /// In ar, this message translates to:
+  /// **'بديل'**
+  String get eviKindAlternative;
+
+  /// No description provided for @errPayStateInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الدفع اتغيرت. حدّث الصفحة وشوف آخر حالة.'**
+  String get errPayStateInvalid;
+
+  /// No description provided for @errPayReferenceUsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم العملية ده اتسجل قبل كده. راجعه واكتب رقم العملية الجديدة.'**
+  String get errPayReferenceUsed;
+
+  /// No description provided for @errPayMethodUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع دي مش متاحة دلوقتي. اختار طريقة تانية، وحجزك أو سلتك زي ما هي.'**
+  String get errPayMethodUnavailable;
+
+  /// No description provided for @errPayGatewayUnresolved.
+  ///
+  /// In ar, this message translates to:
+  /// **'شركة الدفع لسه ما أكدتش. ما تدفعش تاني، وهنبلغك أول ما نعرف.'**
+  String get errPayGatewayUnresolved;
+
+  /// No description provided for @errOrderNotAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيدلية مش بتستقبل الطلب ده دلوقتي. جرّب صيدلية تانية أو الاستلام من الفرع.'**
+  String get errOrderNotAvailable;
+
+  /// No description provided for @errOrderOutOfStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية دي خلصت. قلل الكمية أو اختار صيدلية تانية.'**
+  String get errOrderOutOfStock;
+
+  /// No description provided for @errOrderStateInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش ممكن تعمل كده في المرحلة دي من الطلب.'**
+  String get errOrderStateInvalid;
+
+  /// No description provided for @errOrderCodBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عند الاستلام متوقف لحسابك بسبب طلبات مرفوضة. ادفع بإنستاباي أو أونلاين.'**
+  String get errOrderCodBlocked;
+
+  /// No description provided for @authRolesSecretary.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكرتارية'**
+  String get authRolesSecretary;
+
+  /// No description provided for @authRolesPharmacyManager.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدير صيدلية'**
+  String get authRolesPharmacyManager;
+
+  /// No description provided for @authRolesPharmacyStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'موظف صيدلية'**
+  String get authRolesPharmacyStaff;
+
+  /// No description provided for @homeActOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب دواك'**
+  String get homeActOrder;
+
+  /// No description provided for @homeActOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي'**
+  String get homeActOrders;
+
+  /// No description provided for @homeActPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعاتي'**
+  String get homeActPayments;
+
+  /// No description provided for @homeActProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتي'**
+  String get homeActProfile;
+
+  /// No description provided for @apptPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع الكشف'**
+  String get apptPay;
+
+  /// No description provided for @apptPaySee.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع والإيصال'**
+  String get apptPaySee;
+
+  /// No description provided for @apptKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الزيارة'**
+  String get apptKind;
+
+  /// No description provided for @rcpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصال رقمي'**
+  String get rcpTitle;
+
+  /// No description provided for @rcpNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الإيصال'**
+  String get rcpNo;
+
+  /// No description provided for @rcpPrint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطبع أو احفظ PDF'**
+  String get rcpPrint;
+
+  /// No description provided for @rcpScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الكود عشان تتأكد إن الإيصال سليم.'**
+  String get rcpScan;
+
+  /// No description provided for @rcpSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة محفوظة: تعذر الوصول لقاعدة البيانات دلوقتي.'**
+  String get rcpSaved;
+
+  /// No description provided for @rcpPayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدافع'**
+  String get rcpPayer;
+
+  /// No description provided for @rcpPayee.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستلم'**
+  String get rcpPayee;
+
+  /// No description provided for @rcpAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get rcpAt;
+
+  /// No description provided for @rcpMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطريقة'**
+  String get rcpMethod;
+
+  /// No description provided for @rcpVerify.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح صفحة التأكد'**
+  String get rcpVerify;
+
+  /// No description provided for @payLeftTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل'**
+  String get payLeftTime;
+
+  /// No description provided for @payYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأكد'**
+  String get payYes;
+
+  /// No description provided for @payNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ، رجوع'**
+  String get payNo;
+
+  /// No description provided for @roleGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'عام'**
+  String get roleGeneral;
+
+  /// No description provided for @appIcon.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيقونة التطبيق حسب دورك'**
+  String get appIcon;
+
+  /// No description provided for @appIconHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتغير على الشاشة الرئيسية للموبايل. ممكن الشاشة تاخد ثواني لحد ما تتحدّث.'**
+  String get appIconHint;
 }
 
 class _AppLocalizationsDelegate

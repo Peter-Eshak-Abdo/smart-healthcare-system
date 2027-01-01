@@ -59,7 +59,7 @@ export const AdminInviteUserRequestSchema = z
   .object({
     email: z.string().email(),
     full_name: z.string().trim().min(2).max(120),
-    role: z.enum(['doctor', 'pharmacist', 'paramedic', 'admin']),
+    role: z.enum(['doctor', 'pharmacist', 'pharmacy_manager', 'paramedic', 'admin']),
     practitioner: AdminInvitePractitionerSchema.optional(),
   })
   .strict()

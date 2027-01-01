@@ -31,6 +31,7 @@ import { requireFacilityMembership } from '../../security/facility-membership.js
 import { aad } from '../../security/crypto/field-cipher.js';
 import { toCanonicalJson } from '../../security/crypto/jcs.js';
 import { getEgyptDrugCatalog } from '../../ai/rag/retriever.js';
+import { posBridge } from '../commerce/pos.js';
 import { scheduleDispensedItems } from '../medications/routes.js';
 import { isInterchangeable, isOnMarket, normalizeStrength } from '../ref/medicines.js';
 import { AppError } from '../../shared/errors.js';
@@ -39,7 +40,8 @@ import { readPageParams, toPage, windowSize } from '../../shared/page-window.js'
 import { loadCriticalInfo } from '../patients/shared.js';
 import { loadPrescriptionDetail } from '../prescriptions/detail.js';
 import { consumePickupToken } from './pickup-token-guard.js';
-import { buildCanonicalRxPayload, verifyPickupToken } from '../prescriptions/signing.js';
+import { isSealIntact } from '../prescriptions/seal.js';
+import { verifyPickupToken } from '../prescriptions/signing.js';
 
 interface VerifyContextDoc {
   id: string;
@@ -210,36 +212,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
           .get();
         const items = itemsSnap.docs.map((d) => d.data() as PrescriptionItemDoc);
 
-        const canonical = buildCanonicalRxPayload(
-          {
-            id: rxDoc.id,
-            rx_number: rxDoc.rx_number,
-            patient_id: rxDoc.patient_id,
-            doctor_id: rxDoc.doctor_id,
-            facility_id: rxDoc.facility_id,
-            issued_at: rxDoc.issued_at,
-            expires_at: rxDoc.expires_at,
-          },
-          items.map((i) => ({
-            id: i.id,
-            drug_id: i.drug_id,
-            dose: i.dose,
-            route: i.route,
-            frequency: i.frequency,
-            frequency_interval_hours: i.frequency_interval_hours,
-            duration_days: i.duration_days,
-            quantity: i.quantity_prescribed,
-            quantity_unit: i.quantity_unit,
-            substitution_allowed: i.substitution_allowed,
-          })),
-          rxDoc.prescriber_license,
-        );
-
-        const sigOk = deps.signer.verifyRx(
-          canonical,
-          Buffer.from(rxDoc.signature_b64, 'base64'),
-          rxDoc.signature_kid,
-        );
+        const sigOk = isSealIntact(deps, rxDoc, items);
         if (!sigOk) {
           await writeAuditLog(db, auth, {
             action: 'RX_TAMPER_DETECTED',
@@ -737,6 +710,7 @@ export function pharmacyRoutes(deps: AppDeps): Router {
             patient_id: rx.patient_id,
             rx_number: rx.rx_number,
             items: outItems,
+            doc: dispDoc,
             dispensed_at: dispensedAt,
             version: nextVersion,
             to_schedule: body.items.map((it) => {
@@ -767,6 +741,8 @@ export function pharmacyRoutes(deps: AppDeps): Router {
             status: dispenseResult.prescription_status,
           },
         });
+
+        await posBridge(deps).dispensed(dispenseResult.doc);
 
         // The medicine is already handed over: a reminder problem must not fail the dispensing.
         await scheduleDispensedItems(

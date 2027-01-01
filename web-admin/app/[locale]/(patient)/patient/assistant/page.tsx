@@ -3,11 +3,12 @@
 import { Beat } from '@/components/skeletons/HoloSkeleton';
 import { Bot, PhoneCall, Send, ShieldCheck, Stethoscope, UserRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ComponentProps } from 'react';
 import { CalmCrisis, SpecialtyPicker, type TrustedContact } from '@/components/assistant/AssistantFallbacks';
 import { OfflineReply } from '@/components/offline/OfflineChat';
 import { AiOrb3D } from '@/components/three/AiOrb3D';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { Evidence } from '@/components/care/AskAgent';
 import { apiFetch } from '@/lib/api/client';
 import { ApiRequestError } from '@/lib/api/errors';
 import { detectSelfHarm, isAiUnavailable, type ManualSpecialty } from '@/lib/safety/crisis';
@@ -23,6 +24,7 @@ interface AssistantReply {
   recommended_specialty?: { name?: { en: string; ar: string } } | null;
   follow_up_questions?: string[];
   emergency_action?: { phone: string } | null;
+  evidence?: ComponentProps<typeof Evidence>;
 }
 interface Msg {
   from: 'me' | 'bot';
@@ -33,6 +35,7 @@ interface Msg {
   /** From the built-in assistant: no internet, or no AI service answered. */
   local?: OfflineAnswer;
   selfCare?: string[];
+  evidence?: ComponentProps<typeof Evidence>;
 }
 
 export default function PatientAssistantPage() {
@@ -90,6 +93,7 @@ export default function PatientAssistantPage() {
           ...(res.recommended_specialty?.name ? { specialty: res.recommended_specialty.name[locale] } : {}),
           followUps: res.follow_up_questions ?? [],
           selfCare: res.reply.self_care ?? [],
+          ...(res.evidence ? { evidence: res.evidence } : {}),
         },
       ]);
     } catch (e) {
@@ -251,6 +255,7 @@ export default function PatientAssistantPage() {
                   {t('specialty')}: {m.specialty}
                 </p>
               ) : null}
+              {m.evidence ? <Evidence {...m.evidence} /> : null}
               {m.followUps && m.followUps.length > 0 ? (
                 <div className="mt-2">
                   <p className="text-xs text-muted-foreground">{t('followUps')}</p>

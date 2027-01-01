@@ -5,13 +5,14 @@ import { Check, UserCheck, X } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import type { AppRole } from '@smarthealth/contracts';
 import { apiFetch } from '@/lib/api/client';
 
 interface AdminUserRow {
   id: string;
   full_name: string;
   email: string | null;
-  role: 'patient' | 'doctor' | 'pharmacist' | 'paramedic' | 'admin';
+  role: AppRole;
   status: string;
   created_at: string;
   practitioner: {
@@ -25,6 +26,7 @@ interface AdminUserRow {
 const ROLE_LABEL: Record<string, { ar: string; en: string }> = {
   doctor: { ar: 'طبيب', en: 'Doctor' },
   pharmacist: { ar: 'صيدلي', en: 'Pharmacist' },
+  pharmacy_manager: { ar: 'مدير صيدلية', en: 'Pharmacy manager' },
   paramedic: { ar: 'مسعف', en: 'Paramedic' },
 };
 

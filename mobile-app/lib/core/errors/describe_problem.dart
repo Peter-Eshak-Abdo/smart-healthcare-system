@@ -53,7 +53,7 @@ class DescribedProblem {
 String problemKey(Object error) {
   if (error is AuthFlowException) return error.key;
   if (error is ApiException) {
-    if (error.code.startsWith('APPT_')) return error.code;
+    if (RegExp('^(APPT|PAY|ORDER)_').hasMatch(error.code)) return error.code;
     final RegExp machine = RegExp(r'^[a-z_]+$');
     if (machine.hasMatch(error.message)) return error.message;
     for (final ApiFieldError f in error.fieldErrors) {
@@ -222,6 +222,22 @@ String _title(String key, Object error, ProblemCategory c, AppLocalizations l) {
       return l.errApptLimitReached;
     case 'APPT_STATE_INVALID':
       return l.errApptStateInvalid;
+    case 'PAY_STATE_INVALID':
+      return l.errPayStateInvalid;
+    case 'PAY_REFERENCE_USED':
+      return l.errPayReferenceUsed;
+    case 'PAY_METHOD_UNAVAILABLE':
+      return l.errPayMethodUnavailable;
+    case 'PAY_GATEWAY_UNRESOLVED':
+      return l.errPayGatewayUnresolved;
+    case 'ORDER_NOT_AVAILABLE':
+      return l.errOrderNotAvailable;
+    case 'ORDER_OUT_OF_STOCK':
+      return l.errOrderOutOfStock;
+    case 'ORDER_STATE_INVALID':
+      return l.errOrderStateInvalid;
+    case 'ORDER_COD_BLOCKED':
+      return l.errOrderCodBlocked;
   }
   // Existing, well-tested copy for sign-in/sign-up errors.
   final String fromAuth = describeAuthError(error, l);

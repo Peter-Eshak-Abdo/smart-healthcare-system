@@ -15,7 +15,8 @@ String formatDate(DateTime d, String pattern, String locale) =>
 String cairoFormat(BuildContext context, Object? iso, String pattern) {
   final DateTime? at = DateTime.tryParse('$iso');
   if (at == null) return '';
-  return formatDate(toCairo(at), pattern, Localizations.localeOf(context).languageCode);
+  final String lang = Localizations.localeOf(context).languageCode;
+  return formatDate(toCairo(at), lang == 'en' ? pattern.replaceAll('،', ',') : pattern, lang);
 }
 
 /// Says what went wrong in the user's language.
@@ -38,7 +39,10 @@ class PatientSection extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsetsDirectional.only(bottom: 16),
         child: ShGlassCard(
-          child: Column(
+          // Lists and switches inside draw their touch effect on this.
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Wrap(
@@ -61,6 +65,7 @@ class PatientSection extends StatelessWidget {
               const SizedBox(height: 12),
               ...children,
             ],
+            ),
           ),
         ),
       );

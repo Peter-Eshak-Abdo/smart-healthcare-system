@@ -31,6 +31,7 @@ import {
 import { requirePermission, requireRecentAuth } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
 import { removePushTokens } from '../notifications/routes.js';
+import { EMPLOYEE_ROLES } from '../../security/permissions.js';
 import { verifyAuditChain, writeAuditLog, type AuditCheckpoint } from '../../security/audit.js';
 import { toCsvRow } from '../../shared/csv.js';
 import { AppError } from '../../shared/errors.js';
@@ -146,7 +147,7 @@ export function adminRoutes(deps: AppDeps): Router {
         const body = res.locals.validated!.body as {
           email: string;
           full_name: string;
-          role: 'doctor' | 'pharmacist' | 'paramedic' | 'admin';
+          role: 'doctor' | 'pharmacist' | 'pharmacy_manager' | 'paramedic' | 'admin';
           practitioner?: {
             license_number: string;
             license_authority?: string | null;
@@ -182,7 +183,7 @@ export function adminRoutes(deps: AppDeps): Router {
         if (body.role !== 'admin' && body.practitioner) {
           batch.set(db.collection(COLLECTIONS.practitioners).doc(invited.id), {
             id: invited.id,
-            practitioner_type: body.role,
+            practitioner_type: body.role === 'pharmacy_manager' ? 'pharmacist' : body.role,
             license_number: body.practitioner.license_number,
             license_authority: body.practitioner.license_authority ?? null,
             license_status: 'pending',
@@ -270,6 +271,8 @@ export function adminRoutes(deps: AppDeps): Router {
         if (id === auth.userId) {
           throw new AppError('RBAC_FORBIDDEN', { detail: 'cannot_change_own_role' });
         }
+        // These accounts belong to a doctor or a pharmacy, and only that employer makes them.
+        if (EMPLOYEE_ROLES.has(body.role)) throw new AppError('VALIDATION_FAILED', { detail: 'employer_makes_this_account' });
         const db = requireDb(deps);
         const approvalId = randomUUID();
         await db.collection(COLLECTIONS.pendingApprovals).doc(approvalId).set({

@@ -185,3 +185,38 @@ export const VisionMedicineBoxResponseSchema = z
     image_hash: z.string(),
   })
   .strict();
+
+// ---- Clinical question: gate, draft from evidence, independent check, final wording ----
+export const ClinicalQuestionRequestSchema = z
+  .object({
+    question: z.string().trim().min(3).max(800),
+    locale: LocaleSchema.default('ar'),
+    /** A doctor's question about one of their patients. Needs the patient's access grant. */
+    patient_id: DocIdSchema.optional(),
+    /** Medicines chosen on the screen, in addition to the ones that the question names. */
+    drug_ids: z.array(DocIdSchema).max(4).default([]),
+  })
+  .strict();
+export const EvidenceSourceSchema = z
+  .object({ id: z.string(), kind: z.enum(['drug', 'interaction', 'triage', 'alternative']), title: z.string() })
+  .strict();
+export const AnswerConfidenceSchema = z.enum(['high', 'medium', 'low']);
+export const ClinicalAnswerSchema = z
+  .object({
+    scope: z.enum(['answered', 'no_evidence', 'emergency', 'out_of_scope', 'refused']),
+    answer: z.string(),
+    highlights: z.array(z.string()),
+    /** From the rule engine, never from a language model. */
+    warnings: z.array(z.object({ severity: z.enum(['minor', 'moderate', 'major', 'contraindicated']), title: z.string(), text: z.string() }).strict()),
+    sources: z.array(EvidenceSourceSchema),
+    confidence: AnswerConfidenceSchema,
+    specialty_code: z.string().nullable(),
+    checks: z.array(z.object({ pass: z.enum(['scope', 'draft', 'verify', 'polish']), ok: z.boolean(), note: z.string() }).strict()),
+    regenerated: z.boolean(),
+    provider: z.enum(['gemini', 'groq', 'deterministic_fallback']),
+    disclaimer: z.string(),
+    emergency_phone: z.string().nullable(),
+  })
+  .strict();
+export type ClinicalAnswer = z.infer<typeof ClinicalAnswerSchema>;
+export type ClinicalQuestionRequest = z.infer<typeof ClinicalQuestionRequestSchema>;

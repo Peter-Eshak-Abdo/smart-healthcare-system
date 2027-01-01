@@ -48,6 +48,6 @@ export default tseslint.config(
     languageOptions: { globals: { self: 'readonly', URL: 'readonly', caches: 'readonly', fetch: 'readonly', Response: 'readonly' } },
   },
   {
-    ignores: ['.next/**', 'out/**', 'playwright-report/**'],
+    ignores: ['.next/**', 'out/**', 'playwright-report/**', 'test-results/**'],
   },
 );

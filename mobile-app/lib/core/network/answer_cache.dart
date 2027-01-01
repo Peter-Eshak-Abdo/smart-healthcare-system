@@ -14,7 +14,7 @@ class AnswerCache {
   static final List<(RegExp, Duration)> _rules = <(RegExp, Duration)>[
     (RegExp(r'^/v1/ref/'), _long),
     (RegExp(r'^/v1/doctors$'), _long),
-    (RegExp(r'^/v1/(me|appointments|notifications)$'), _short),
+    (RegExp(r'^/v1/(me|me/profile|appointments|notifications|orders|payments|pharmacies)$'), _short),
     (
       RegExp(
         r'^/v1/patients/me/(critical-info|emergency-contacts|access-grants|access-log|prescriptions|doses|'

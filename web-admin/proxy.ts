@@ -6,7 +6,7 @@ import { isAppRole, portalPath, ROLE_COOKIE, roleInToken, roleOfPath, SESSION_CO
 const intlMiddleware = createMiddleware(routing);
 
 /** First path segment (after the optional locale) of every portal that needs a session. */
-const PROTECTED_SEGMENTS = new Set(['patient', 'doctor', 'pharmacy', 'er', 'admin', 'print']);
+const PROTECTED_SEGMENTS = new Set(['patient', 'doctor', 'desk', 'pharmacy', 'er', 'admin', 'print']);
 
 function portalSegment(pathname: string): { locale: 'ar' | 'en'; segment: string | undefined } {
   const parts = pathname.split('/').filter(Boolean);
@@ -50,5 +50,6 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
   // `v1` is the API, forwarded by the rewrite in next.config.ts; it has no locale.
-  matcher: ['/((?!api|v1/|_next|_vercel|.*\\..*).*)'],
+  // The code on a receipt contains a dot, which the first line takes for a file.
+  matcher: ['/((?!api|v1/|_next|_vercel|.*\\..*).*)', '/receipt/:path*', '/en/receipt/:path*'],
 };

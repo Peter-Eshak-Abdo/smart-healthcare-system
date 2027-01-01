@@ -14,18 +14,30 @@
       "retry": "Try again",
       "themeLight": "Light",
       "themeDark": "Dark",
-      "themeEmergency": "Emergency"
+      "themeEmergency": "Emergency",
+      "profile": "My profile",
+      "ask": "Ask the assistant"
     },
     "doctor": {
       "dashboard": "Dashboard",
       "patients": "Patients",
       "redeem": "Share Code",
       "prescriptions": "Prescriptions",
-      "clinic": "Clinic"
+      "clinic": "Clinic",
+      "formulary": "My medicines list",
+      "payments": "Payments"
     },
     "pharmacy": {
       "verify": "Verify & Dispense",
-      "history": "Dispense History"
+      "history": "Dispense History",
+      "home": "Home",
+      "orders": "Orders",
+      "payments": "Payments",
+      "stock": "Stock",
+      "shifts": "Shifts",
+      "team": "Team",
+      "settings": "Pharmacy settings",
+      "pos": "Till connection"
     },
     "er": {
       "console": "ER Console"
@@ -37,7 +49,28 @@
       "audit": "Audit Log",
       "emergencyReview": "ER Review",
       "securityFlags": "Security Flags",
-      "system": "System & backups"
+      "system": "System & backups",
+      "finance": "Payments"
+    },
+    "desk": {
+      "queue": "Queue",
+      "payments": "Payments",
+      "leaves": "Days off"
+    },
+    "patient": {
+      "overview": "Overview",
+      "prescriptions": "Prescriptions",
+      "history": "Visits",
+      "access": "Doctors & access",
+      "contacts": "Emergency contacts",
+      "assistant": "AI assistant",
+      "scanner": "Smart scanner",
+      "security": "Security & Face ID",
+      "appointments": "Appointments",
+      "medicines": "My medicines",
+      "pharmacies": "Order medicine",
+      "orders": "My orders",
+      "payments": "My payments"
     }
   },
   "auth": {
@@ -129,7 +162,10 @@
     "roles": {
       "patient": "Patient",
       "doctor": "Doctor",
+      "secretary": "Secretary",
       "pharmacist": "Pharmacist",
+      "pharmacy_manager": "Pharmacy manager",
+      "pharmacy_staff": "Pharmacy staff",
       "paramedic": "Emergency",
       "admin": "Admin"
     }
@@ -409,7 +445,18 @@
     "APPT_PATIENT_CONFLICT": "You already have an appointment at this time.",
     "APPT_NOT_AVAILABLE": "This time cannot be booked. Choose another one.",
     "APPT_LIMIT_REACHED": "You already have 5 upcoming appointments. Cancel one to book another.",
-    "APPT_STATE_INVALID": "This is not possible at this stage of the appointment."
+    "APPT_STATE_INVALID": "This is not possible at this stage of the appointment.",
+    "PAY_STATE_INVALID": "This payment has changed. Refresh the page to see where it is now.",
+    "PAY_REFERENCE_USED": "This transaction number was used before. Check it and enter the number of the new transfer.",
+    "PAY_METHOD_UNAVAILABLE": "This way to pay is not available now. Choose another one; your booking or cart is kept.",
+    "PAY_GATEWAY_UNRESOLVED": "The payment company has not confirmed yet. Do not pay again; we will tell you as soon as we know.",
+    "PAY_SIGNATURE_INVALID": "The message of the payment company could not be trusted and was refused.",
+    "ORDER_NOT_AVAILABLE": "This pharmacy cannot take the order now. Try another pharmacy or pick it up yourself.",
+    "ORDER_OUT_OF_STOCK": "There is not enough in stock. Lower the quantity or choose another pharmacy.",
+    "ORDER_STATE_INVALID": "This is not possible at this stage of the order.",
+    "ORDER_COD_BLOCKED": "Cash on delivery is switched off for your account after refused orders. Pay with InstaPay or online.",
+    "POS_KEY_INVALID": "The connection key is wrong or was revoked.",
+    "POS_SCOPE_FORBIDDEN": "The connection key may not do this."
   },
   "patient": {
     "title": "Patient portal",
@@ -613,18 +660,6 @@
     }
   },
   "patientPortal": {
-    "nav": {
-      "overview": "Overview",
-      "prescriptions": "Prescriptions",
-      "history": "Visits",
-      "access": "Doctors & access",
-      "contacts": "Emergency contacts",
-      "assistant": "AI assistant",
-      "scanner": "Smart scanner",
-      "security": "Security & Face ID",
-      "appointments": "Appointments",
-      "medicines": "My medicines"
-    },
     "overview": {
       "critical": "My key medical information",
       "bloodType": "Blood type",
@@ -878,7 +913,14 @@
         "completed": "Completed",
         "cancelled": "Cancelled",
         "no_show": "Missed"
-      }
+      },
+      "pay": "Pay now",
+      "payment": "Payment and receipt",
+      "mustMove": "The clinic is closed on this day. Choose another time, or cancel and get all your money back.",
+      "kind": "Kind of visit",
+      "kindNew": "New visit",
+      "kindFollowUp": "Follow-up",
+      "payAfter": "Your appointment is booked. Pay EGP {fee} now or at the clinic."
     },
     "medicines": {
       "today": "Today's doses",

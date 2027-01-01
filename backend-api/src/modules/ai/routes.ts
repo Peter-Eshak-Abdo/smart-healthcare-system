@@ -1,14 +1,17 @@
 import {
   AiLocaleQuerySchema,
   ChronicAnomaliesRequestSchema,
+  ClinicalQuestionRequestSchema,
   PatientAiSummaryParamSchema,
   PrescriptionExplainParamSchema,
   SmartSearchQuerySchema,
   SoapScribeRequestSchema,
+  type ClinicalQuestionRequest,
 } from '@smarthealth/contracts';
 import { Router } from 'express';
 import multer from 'multer';
 import type { AppDeps } from '../../app-deps.js';
+import { answerClinicalQuestion, type AgentInput } from '../../ai/agent/clinical-agent.js';
 import { mayUseAiProvider, requireAiConsent } from '../../ai/consent.js';
 import { explainPrescription } from '../../ai/clinical/prescription-explainer.js';
 import { summarizePatientHistory } from '../../ai/clinical/summarizer.js';
@@ -19,6 +22,7 @@ import {
 } from '../../ai/local-first.js';
 import { consumeAiQuota } from '../../ai/quota-guard.js';
 import { generateSoapFromTranscript } from '../../ai/scribe/soap-scribe.js';
+import { evaluateRedFlags } from '../../ai/triage/red-flags.js';
 import { runSmartSearch } from '../../ai/search/smart-search.js';
 import { scrubPii } from '../../ai/pii.js';
 import { getAiTelemetrySummary } from '../../ai/telemetry.js';
@@ -46,6 +50,7 @@ import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { AppError } from '../../shared/errors.js';
+import { readSafetyFacts, toEngineDrugId } from '../prescriptions/safety.js';
 import { loadCriticalInfo } from '../patients/shared.js';
 
 const uploadVision = multer({
@@ -94,6 +99,59 @@ export function aiRoutes(deps: AppDeps): Router {
           ? await deps.aiClient.smartSearch({ query: q, locale })
           : await runSmartSearch(deps.env, { query: q, locale });
         res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  // 1b. A question about medicines or health: gate, draft from evidence, independent check, final wording.
+  router.post(
+    '/ai/ask',
+    requirePermission('drug_catalog:read'),
+    deps.rateLimit.middleware('assistant_msg'),
+    validate({ body: ClinicalQuestionRequestSchema }),
+    async (_req, res, next) => {
+      try {
+        const auth = res.locals.auth!;
+        const body = res.locals.validated!.body as ClinicalQuestionRequest;
+        const db = requireDb(deps);
+        const audience = auth.role === 'patient' ? 'patient' : auth.role === 'doctor' ? 'doctor' : 'pharmacist';
+        // Only a doctor whom the patient let in can ask about a person; a pharmacist asks about medicines.
+        if (body.patient_id && audience !== 'doctor') throw new AppError('RBAC_FORBIDDEN');
+        const patientId = audience === 'patient' ? auth.userId : (body.patient_id ?? null);
+        if (body.patient_id) await requireDoctorGrant(db, body.patient_id, auth.userId);
+        if (audience !== 'patient' || evaluateRedFlags(body.question).highestLevel !== 'emergency') {
+          await consumeAiQuota({ db, env: deps.env, userId: auth.userId, bucket: audience === 'patient' ? 'patient_chat' : audience, locale: body.locale });
+        }
+        const context: AgentInput['context'] = { allergies: [], conditions: [], medications: [], knownNames: [auth.fullName].filter(Boolean) };
+        if (patientId) {
+          const [pat, facts] = await Promise.all([db.collection(COLLECTIONS.patients).doc(patientId).get(), readSafetyFacts(db, deps, patientId)]);
+          if (!pat.exists) throw new AppError('RESOURCE_NOT_FOUND');
+          const p = pat.data() as PatientDoc;
+          context.age_band = ageBandOf(p.date_of_birth);
+          context.sex = p.sex;
+          context.allergies = facts.allergies;
+          context.conditions = facts.conditions.map((c) => c.icd10_code);
+          context.pregnant = context.conditions.some((c) => /^(O|Z3[3-6])/i.test(c));
+          context.medications = await Promise.all(facts.currentMeds.map(async (m) => ({ id: await toEngineDrugId(db, m.drug_id), restricted: m.from_restricted_record })));
+          if (body.patient_id) {
+            const person = (await db.collection(COLLECTIONS.users).doc(patientId).get()).data() as { full_name?: string } | undefined;
+            if (person?.full_name) context.knownNames!.push(person.full_name);
+            await writeAuditLog(db, auth, { action: 'PATIENT_RECORD_READ', resourceType: 'clinical_question', resourceId: patientId, patientId });
+          }
+        }
+        const answer = await answerClinicalQuestion(deps.env, {
+          audience,
+          locale: body.locale,
+          question: body.question,
+          drugIds: await Promise.all(body.drug_ids.map((id) => toEngineDrugId(db, id))),
+          context,
+          localOnly: patientId !== null && !(await mayUseAiProvider(db, patientId)),
+          db,
+          role: auth.role,
+        });
+        res.status(200).json(answer);
       } catch (err) {
         next(err);
       }

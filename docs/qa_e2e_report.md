@@ -2,6 +2,13 @@
 
 Updated 1 January 2027. How to repeat it: `AI_HANDOFF.md`, section 7.
 
+**Version 1.4.0:** all 128 browser tests passed on local servers with the built portal and the built patient site. In the full run 109 passed; 8 failed and 11 were
+skipped behind them. Six of the eight needed demo records that the new database did not have yet, one ran out of time on the busy computer, and one had found a real
+fault: the pharmacy settings could be scrolled sideways on a phone. After filling in the records and mending the page, all 19 passed.
+New: paying a visit, ordering medicine to the door, the test payment company, the clinic desk, shifts and the key of a till, and an audit of every page of the new roles.
+These tests found and led to fixes for: a refused transfer that hid the form for the next one, a pin on the map that left the governorate empty, and long labels running out
+of their frame on phones. Reading the code again found one more: changing the encryption key would have failed for saved refund addresses; it is mended and tested.
+
 **Version 1.3.0:** all 109 browser tests passed on local servers with the built portal and the built patient site, run in groups. New: portal cards,
 both sites without internet, settings that are remembered, page guides, installation, and nothing of the patient left after signing out.
 These tests found and led to fixes for: the offline worker not installing for English visitors, a shifted screen-reader layer on the patient site, the Light
@@ -22,10 +29,10 @@ were confirmed by emergency lookups. One old duplicate `PENICILLIN` row of Mona 
 
 | Suite | Result |
 |---|---|
-| API, `npm test -w backend-api` | 453 of 453 |
-| Web components, `npm test -w web-admin` | 316 of 316 |
-| Flutter, `flutter test` | 152 of 152, analyzer clean |
-| Browser, `npx playwright test` | 109 of 109 |
+| API, `npm test -w backend-api` | 551 of 551 |
+| Web components, `npm test -w web-admin` | 356 of 356 |
+| Flutter, `flutter test` | 181 of 181, analyzer clean |
+| Browser, `npx playwright test` | 128 of 128 |
 | Restore drill, weekly on GitHub | Passed |
 | Lint, types, builds, contracts, contrast, design sync, CodeQL, `npm audit` | Passed |
 
@@ -42,6 +49,8 @@ Desktop is 1440 × 900 and phone 390 × 844. A journey fails on a failed step, a
 | Pharmacist: genuine and forged code, dispensing | Pass | Pass | Pass | Pass |
 | Emergency crew: National ID, profile, end | Pass | Pass | Pass | Pass |
 | Administrator: users, audit, health, backups | Pass | Pass | Led to the portal (by design) | Led to the portal |
+| Paying a visit, ordering medicine, test payment company | Pass | Pass | Component tests, pictures | Component tests, pictures |
+| Secretary, pharmacy manager, pharmacy staff | Pass | Pass | Led to the portal (by design) | Led to the portal |
 
 Across roles: allergy → blocked medicine → signature → dispensing; booking → queue → visit → reminder; two people booking one time; danger signs in
 the assistant; notifications in an open and a closed page; making, testing and downloading a backup.
@@ -139,4 +148,5 @@ separated by commas). Until then every answer comes from Groq.
 - Push on a real Android phone (the app is registered in Firebase; see `AI_HANDOFF.md`, section 9). SMS: no provider is connected.
 - An answer from Gemini with a valid key; Groq was tested.
 - Restoring on the real project, heavy load, a screen reader, an iPhone.
+- A real InstaPay transfer, a real card, a real till, and the icon of the role on the home screen of a real phone.
 - People outside the team did not take part.

@@ -7,7 +7,7 @@ are as they are, and how to release, test and rebuild the book.
 
 | What | Where |
 |---|---|
-| Web portal, all five roles | `web-admin` → Vercel, https://smart-healthcare-system-web-admin.vercel.app |
+| Web portal, all eight roles | `web-admin` → Vercel, https://smart-healthcare-system-web-admin.vercel.app |
 | Patient, pharmacist and crew site; Android app | `mobile-app` → Firebase Hosting, https://smart-healthcare-system-cce19.web.app; APK on GitHub Releases |
 | API | `backend-api` → Render. Clients reach it as `https://<web portal>/v1/...` |
 | State, tests, known limits, defence checklist | `docs/HANDOFF.md` |
@@ -45,6 +45,12 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
 | Saved records: own page only, encrypted, erased at sign-out | `web-admin/lib/offline/vault.ts` (IndexedDB) and `mobile-app/lib/core/offline/snapshots.dart`. Never emergency files or other people's records |
 | A phone that rings by itself tells the server so (`own_reminders`) | Otherwise the alarm of the app and the push would both ring. The server stays silent only for doses that this plan covers |
 | `sw.js` keeps files, never answers with personal data | A shared computer must not show the last patient |
+| Payments are one pure state machine (`payments/engine.ts`) around which the service reads and writes | All 30 special cases can be tested without a database |
+| A person confirms InstaPay transfers | InstaPay has no interface for programs. Each payment has its own number, and a transfer number works once |
+| The secretary is a role, not a doctor with fewer rights | There is no permission that could open a record by mistake |
+| The rights of an employee and the licence of the employer are read on the server (`staff_members`, `auth-context.ts`), not from the sign-in token | A switched-off account or right counts at once, without waiting for a new token |
+| A till never changes what a pharmacist must do | It reports "preparing" and "ready"; checking, packing and handing over need a signed-in person |
+| The map works without a Google key | OpenStreetMap with Leaflet, or `flutter_map`; if that fails too, the address can be typed |
 | QR decoder is part of the site (`mobile-app/web/vendor/zxing`) | The content policy refuses foreign scripts |
 
 ## 3. Settings (names only, never values)
@@ -53,8 +59,8 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
 
 - **Render:** `APP_ENV` `WEB_ORIGIN` `FIREBASE_PROJECT_ID` `FIREBASE_CLIENT_EMAIL` `FIREBASE_PRIVATE_KEY` `KEK_CURRENT_ID` `KEK_K1` `BLIND_INDEX_KEY`
   `RX_SIGNING_*` `EMERGENCY_CARD_SIGNING_*` `BIOMETRIC_TRANSFORM_SECRET` `UPSTASH_REDIS_REST_URL` `UPSTASH_REDIS_REST_TOKEN`
-  `GEMINI_API_KEYS` (several, separated by commas) `GROQ_API_KEY` `FCM_ENABLED` `BACKUP_DAILY` `STAFF_MFA_REQUIRED` `SMS_PROVIDER`
-- **Vercel:** `NEXT_PUBLIC_API_BASE_URL` `NEXT_PUBLIC_FIREBASE_*` (including `MESSAGING_SENDER_ID`, `APP_ID`)
+  `GEMINI_API_KEYS` (several, separated by commas) `GROQ_API_KEY` `FCM_ENABLED` `BACKUP_DAILY` `STAFF_MFA_REQUIRED` `SMS_PROVIDER` `PAYMENT_GATEWAY` `PAYMOB_*`
+- **Vercel:** `NEXT_PUBLIC_API_BASE_URL` `NEXT_PUBLIC_FIREBASE_*` (including `MESSAGING_SENDER_ID`, `APP_ID`), `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (optional)
 - **Flutter build (`--dart-define`):** `API_BASE_URL` `FIREBASE_API_KEY` `FIREBASE_APP_ID` `FIREBASE_MESSAGING_SENDER_ID` `FIREBASE_PROJECT_ID`
   `ANDROID_APK_DOWNLOAD_URL` `WEB_PORTAL_URL`
 
@@ -129,6 +135,26 @@ Open work:
 - A red-flag rule, topic or medicine changed? `npm run offline:build`, then the tests. CI fails while a copy is old.
 - Icons of all platforms come from one drawing: `node scripts/build-icons.mjs`. Do not replace single files.
 - Android: exact alarms need Android's permission "Alarms & reminders"; without it the alarm may come some minutes late. `compileSdk` is 37.
+
+### Version 1.4.0: payments, orders, teams, profiles
+
+| Part | API | Portal | App |
+|---|---|---|---|
+| Payments | `modules/payments` | `components/pay` | `features/payments` |
+| Pharmacy orders, stock, shifts, till | `modules/commerce` | `components/shop`, `components/pharmacy` | `features/shop` (patient only) |
+| Clinic queue, days off, team, medicine list, history | `modules/clinic` | `components/clinic`, `/desk`, `/doctor/clinic` | waiting time in the bookings |
+| Profiles, photo, address, map | `modules/me/profile.ts`, `contracts/src/geo` | `components/profile`, `components/map` | `features/profile` |
+| Checked answers | `ai/agent/clinical-agent.ts` | `components/assistant`, `/…/ask` | sources under the answer |
+| Icon of the role | – | `components/brand`, favicon | `core/brand/role_icon.dart`, Android `activity-alias` |
+
+- **Documents:** `docs/payment_edge_cases_and_stories.md` names a test in each row; `npm run test:scripts` fails when one is gone. `docs/pharmacy_integration_api.md` is for makers of tills.
+- **Demo data:** `npm run seed:commerce -w backend-api -- --apply` adds the four new accounts, clinic and pharmacy settings and stock. It does not overwrite what is there.
+  Live it also needs `SEED_CONFIRM_PROJECT=<project id>`.
+- **Real money:** sign a contract with Paymob, set `PAYMENT_GATEWAY=paymob` and the `PAYMOB_*` values, register the webhook `/v1/payments/webhooks/paymob`, and test with
+  their test cards first. Nobody has done this yet.
+- **Governorates** come from `packages/contracts/src/geo`; `npm run geo:build` writes the copy for the app, and CI fails while it is old.
+- The icon on the home screen changes on Android only, when the switch in the settings is on, and after the app is left: changing it while open would close the app. iPhones keep the general icon.
+- **The book** (`docs/Smart-Healthcare-System-Documentation.*`) still describes version 1.3.0. Section 8 says how to rebuild it.
 
 ## 7. Tests
 

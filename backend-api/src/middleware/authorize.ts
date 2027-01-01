@@ -1,4 +1,4 @@
-import type { StepUpPurpose } from '@smarthealth/contracts';
+import type { AppRole, StepUpPurpose } from '@smarthealth/contracts';
 import type { RequestHandler } from 'express';
 import type { Permission } from '../security/permissions.js';
 import type { StepUpService } from '../security/step-up.js';
@@ -21,7 +21,7 @@ export function requirePermission(...required: Permission[]): RequestHandler {
   };
 }
 
-export function requireRole(...roles: Array<'patient' | 'doctor' | 'pharmacist' | 'paramedic' | 'admin'>): RequestHandler {
+export function requireRole(...roles: AppRole[]): RequestHandler {
   return (_req, res, next) => {
     const auth = res.locals.auth;
     if (!auth) {

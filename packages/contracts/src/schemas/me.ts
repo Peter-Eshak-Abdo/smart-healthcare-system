@@ -63,6 +63,17 @@ export const MeResponseSchema = z
       .strict(),
     patient: MePatientSchema.nullable(),
     practitioner: MePractitionerSchema.nullable(),
+    /** Secretaries and pharmacy staff work for a doctor or a pharmacy, whose licence covers them. */
+    employment: z
+      .object({
+        employer_id: DocIdSchema,
+        employer_name: z.string(),
+        kind: z.enum(['clinic', 'pharmacy']),
+        permissions: z.array(z.string()),
+      })
+      .strict()
+      .nullable()
+      .optional(),
     permissions: z.array(z.string()),
   })
   .strict();

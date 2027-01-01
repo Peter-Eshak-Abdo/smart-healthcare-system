@@ -253,6 +253,7 @@ import {
   CreateBackupRequestSchema,
   VerifyBackupResponseSchema,
 } from '../src/schemas/operations.js';
+import { registerClinicAndCommerce } from './openapi-clinic-commerce.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(__dirname, '../openapi');
@@ -260,7 +261,7 @@ const outFile = path.join(outDir, 'smarthealth.v1.yaml');
 
 const PROBLEM_RESPONSE = {
   description: 'RFC 9457 Problem Details error',
-  content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+  content: { 'application/problem+json': { schema: { $ref: '#/components/schemas/ProblemDetails' } } },
 };
 
 const jsonBody = (schema: z.ZodTypeAny) => ({
@@ -1666,6 +1667,8 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     request: { params: IdParamSchema },
     responses: { 200: { description: 'Prescription detail', ...jsonBody(PrescriptionDetailSchema) }, 401: PROBLEM_RESPONSE, 403: PROBLEM_RESPONSE, 404: PROBLEM_RESPONSE },
   });
+
+  registerClinicAndCommerce(registry);
 
   const generator = new OpenApiGeneratorV31(registry.definitions);
   return generator.generateDocument({

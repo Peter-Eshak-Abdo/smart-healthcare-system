@@ -14,7 +14,9 @@
    "assistant:use",
    "appointment:manage:self",
    "medication:manage:self",
-   "drug_catalog:read"
+   "drug_catalog:read",
+   "payment:pay:self",
+   "order:manage:self"
   ],
   "doctor": [
    "profile:read:self",
@@ -25,14 +27,53 @@
    "prescription:create",
    "prescription:cancel:own",
    "appointment:manage:clinic",
-   "drug_catalog:read"
+   "drug_catalog:read",
+   "clinic:queue",
+   "clinic:leave",
+   "payment:desk",
+   "clinic:manage",
+   "formulary:manage"
+  ],
+  "secretary": [
+   "profile:read:self",
+   "profile:update:self",
+   "clinic:queue",
+   "clinic:leave",
+   "payment:desk"
   ],
   "pharmacist": [
    "profile:read:self",
    "profile:update:self",
    "prescription:verify",
    "prescription:dispense",
-   "drug_catalog:read"
+   "drug_catalog:read",
+   "pharmacy:orders",
+   "pharmacy:inventory",
+   "pharmacy:shift",
+   "payment:desk"
+  ],
+  "pharmacy_manager": [
+   "profile:read:self",
+   "profile:update:self",
+   "prescription:verify",
+   "prescription:dispense",
+   "drug_catalog:read",
+   "pharmacy:orders",
+   "pharmacy:inventory",
+   "pharmacy:shift",
+   "payment:desk",
+   "pharmacy:manage"
+  ],
+  "pharmacy_staff": [
+   "profile:read:self",
+   "profile:update:self",
+   "prescription:verify",
+   "prescription:dispense",
+   "drug_catalog:read",
+   "pharmacy:orders",
+   "pharmacy:inventory",
+   "pharmacy:shift",
+   "payment:desk"
   ],
   "paramedic": [
    "profile:read:self",
@@ -52,7 +93,8 @@
    "facility:manage",
    "drug_catalog:read",
    "drug_catalog:manage",
-   "system:manage"
+   "system:manage",
+   "finance:audit"
   ]
  },
  "buckets": {
@@ -63,6 +105,10 @@
   },
   "auth_connection": {
    "points": 60,
+   "duration": 60
+  },
+  "pos_key": {
+   "points": 240,
    "duration": 60
   },
   "global_user": {
@@ -166,6 +212,17 @@
   "APPT_NOT_AVAILABLE": 422,
   "APPT_LIMIT_REACHED": 409,
   "APPT_STATE_INVALID": 409,
+  "PAY_STATE_INVALID": 409,
+  "PAY_REFERENCE_USED": 409,
+  "PAY_METHOD_UNAVAILABLE": 422,
+  "PAY_GATEWAY_UNRESOLVED": 409,
+  "PAY_SIGNATURE_INVALID": 401,
+  "ORDER_NOT_AVAILABLE": 422,
+  "ORDER_OUT_OF_STOCK": 409,
+  "ORDER_STATE_INVALID": 409,
+  "ORDER_COD_BLOCKED": 403,
+  "POS_KEY_INVALID": 401,
+  "POS_SCOPE_FORBIDDEN": 403,
   "AI_SERVICE_UNAVAILABLE": 503,
   "AI_TIMEOUT": 504,
   "FEATURE_NOT_IMPLEMENTED": 501,
@@ -217,7 +274,29 @@
   "medication_schedules",
   "dose_logs",
   "system_logs",
-  "audit_meta"
+  "audit_meta",
+  "user_profiles",
+  "user_photos",
+  "staff_members",
+  "clinic_settings",
+  "clinic_leaves",
+  "queue_entries",
+  "formularies",
+  "payments",
+  "payment_ledger",
+  "payment_refs",
+  "payment_proofs",
+  "payment_keys",
+  "payment_credits",
+  "payment_config",
+  "pharmacy_settings",
+  "pharmacy_stock",
+  "pharmacy_orders",
+  "pharmacy_shifts",
+  "patient_standing",
+  "pos_connections",
+  "pos_keys",
+  "pos_deliveries"
  ],
  "endpoints": [
   {
@@ -352,6 +431,20 @@
    "summary": "Update self profile fields",
    "tag": "Account",
    "ok": "200, 202"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/me/preferences",
+   "summary": "How the apps look, speak and remind for this account; null before the first choice",
+   "tag": "Account",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/me/preferences",
+   "summary": "Save the display, voice and notification choices",
+   "tag": "Account",
+   "ok": "200"
   },
   {
    "method": "POST",
@@ -1159,6 +1252,20 @@
    "ok": "204"
   },
   {
+   "method": "POST",
+   "path": "/v1/patients/me/doses/snooze",
+   "summary": "Ask to be reminded of a dose again",
+   "tag": "Medications",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/adherence",
+   "summary": "Doses planned and taken over the last seven days",
+   "tag": "Medications",
+   "ok": "200"
+  },
+  {
    "method": "GET",
    "path": "/v1/ai/smart-search",
    "summary": "Turn a plain-language question into a medicine search",
@@ -1219,6 +1326,755 @@
    "path": "/v1/prescriptions/{id}",
    "summary": "Read a prescription as its prescriber",
    "tag": "Prescriptions",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/payments",
+   "summary": "My payments, newest first",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/payments",
+   "summary": "Pay for a booking or an order. The server works out the amount (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "201"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/payments/credits",
+   "summary": "Money that clinics and pharmacies hold for me",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/payments/options",
+   "summary": "Price and the ways to pay for a booking or an order",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/payments/{paymentId}",
+   "summary": "One payment, for the patient or the desk that receives it",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/payments/{paymentId}/proof",
+   "summary": "Send the InstaPay reference and, if wanted, a picture (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/payments/{paymentId}/method",
+   "summary": "Pay another way and keep the booking or cart (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/payments/{paymentId}/reconcile",
+   "summary": "Ask the provider again after an unclear answer",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/payments/{paymentId}/sandbox",
+   "summary": "Test gateway only: choose how the payment ends (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/payments/{paymentId}/cancel",
+   "summary": "Cancel; money already paid is refunded by the time rules (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/payments/{paymentId}/refund-choice",
+   "summary": "Choose where a refund goes (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/payments/{paymentId}/dispute",
+   "summary": "Report a problem with a payment (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/payments/{paymentId}/receipt",
+   "summary": "Digital receipt, also as a saved copy when the database is unavailable",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/payments/{paymentId}/ledger",
+   "summary": "Every change of a payment, in order",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/desk/payments",
+   "summary": "Payments of my clinic or pharmacy",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/desk/payments",
+   "summary": "Open a cash payment at the desk (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "201"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/desk/cash-up",
+   "summary": "Cash, InstaPay and gateway totals for some days",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/desk/payments/{paymentId}/proofs/{transferId}",
+   "summary": "Picture of a transfer",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/desk/payments/{paymentId}/claim",
+   "summary": "Take over the check of a transfer",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/desk/payments/{paymentId}/verify",
+   "summary": "Accept or reject a transfer, with a reason (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/desk/payments/{paymentId}/collect",
+   "summary": "Cash received (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/desk/payments/{paymentId}/void",
+   "summary": "Undo cash that was marked by mistake; nothing is deleted (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/desk/payments/{paymentId}/adjust",
+   "summary": "Correct a cash amount, with a reason (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/desk/payments/{paymentId}/refund",
+   "summary": "Start a refund (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/desk/payments/{paymentId}/refund-done",
+   "summary": "Refund handed over or transferred (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/desk/payments/{paymentId}/resolve-dispute",
+   "summary": "Close a dispute (Idempotency-Key required)",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/payments",
+   "summary": "Payments, disputes and suspicious transfers of the whole system",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/finance",
+   "summary": "Totals, disputes and how often payments moved to another way",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/admin/finance/instapay",
+   "summary": "Switch InstaPay on or off during an outage",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/finance/export",
+   "summary": "Ledger as CSV without names or medical data",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/public/receipts/{code}",
+   "summary": "Check a printed receipt by its code; no names",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/payments/webhooks/{provider}",
+   "summary": "Signed message of a payment provider; a repeated one changes nothing",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/clinic/queue",
+   "summary": "The queue of a day with an expected time for everybody",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/clinic/queue/next",
+   "summary": "Call the next person (Idempotency-Key required)",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/clinic/queue/walk-ins",
+   "summary": "Add a patient without a booking (Idempotency-Key required)",
+   "tag": "Clinic",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/clinic/queue/reps",
+   "summary": "Add a medical representative (no fee) (Idempotency-Key required)",
+   "tag": "Clinic",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/clinic/queue/{source}/{id}/status",
+   "summary": "Arrived, with the doctor, done or absent",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/clinic/queue/{source}/{id}/priority",
+   "summary": "Move an urgent case forward, with a reason",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/clinic/queue/{source}/{id}/move",
+   "summary": "Change the place in the queue",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/appointments/{appointmentId}/queue",
+   "summary": "My place and expected time",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/appointments/{appointmentId}/visit-type",
+   "summary": "Change between first visit and follow-up; the price difference is paid or refunded",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/clinic/settings",
+   "summary": "Fees, queue rules and payment address",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/clinic/settings",
+   "summary": "Change fees, queue rules and payment address",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/clinic/leaves",
+   "summary": "Days off",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/clinic/leaves",
+   "summary": "Close a day, a half day or now; new bookings stop (Idempotency-Key required)",
+   "tag": "Clinic",
+   "ok": "201"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/clinic/leaves/{leaveId}",
+   "summary": "Take back a leave",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/clinic/leaves/{leaveId}/resolve",
+   "summary": "Tell everybody and reschedule or refund (Idempotency-Key required)",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/clinic/team",
+   "summary": "Secretaries of my clinic",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/clinic/team",
+   "summary": "Create a secretary account (Idempotency-Key required)",
+   "tag": "Clinic",
+   "ok": "201"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/clinic/team/{staffId}",
+   "summary": "Change permissions or switch the account off",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/clinic/dashboard",
+   "summary": "Queue, approvals and income of my clinic",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/formulary",
+   "summary": "My own medicine list",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/doctor/formulary",
+   "summary": "Add a medicine to my list",
+   "tag": "Clinic",
+   "ok": "201"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/doctor/formulary/{itemId}",
+   "summary": "Change a medicine in my list",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/doctor/formulary/{itemId}",
+   "summary": "Remove a medicine from my list",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/ref/drugs/browse",
+   "summary": "Browse medicines by ingredient, company, group or form",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/patients/{patientId}/timeline",
+   "summary": "Visits at my clinic, and the whole record with the medicines of other doctors marked",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctors/{doctorId}/photo",
+   "summary": "Picture of a doctor",
+   "tag": "Clinic",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacies",
+   "summary": "Pharmacies near a place: distance, delivery, fee and which of my medicines they have",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacies/{pharmacyId}/catalog",
+   "summary": "What a pharmacy sells",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/orders/prefill",
+   "summary": "A cart made of my active prescriptions (`pharmacy_id`)",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/orders/quote",
+   "summary": "Prices, delivery fee and what a pharmacist has to approve",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/orders",
+   "summary": "My orders",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/orders",
+   "summary": "Place an order; stock is reserved and the price is worked out again (Idempotency-Key required)",
+   "tag": "Pharmacy orders",
+   "ok": "201"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/orders/{orderId}",
+   "summary": "One of my orders with its timeline",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/orders/{orderId}",
+   "summary": "Change an order that is not packed yet (needs the version I saw) (Idempotency-Key required)",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/orders/{orderId}/cancel",
+   "summary": "Cancel my order (Idempotency-Key required)",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/orders/{orderId}/substitute",
+   "summary": "Accept or refuse a substitute (Idempotency-Key required)",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacy/orders",
+   "summary": "Orders of my pharmacy",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacy/orders/{orderId}",
+   "summary": "One order of my pharmacy",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/orders/{orderId}/verify",
+   "summary": "Check the prescription seal and approve the lines",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/orders/{orderId}/substitute",
+   "summary": "Offer the same ingredient, strength and form of another maker",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/orders/{orderId}/pack",
+   "summary": "Dispense and pack; missing lines are refunded (Idempotency-Key required)",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/orders/{orderId}/dispatch",
+   "summary": "Hand over to the courier",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/orders/{orderId}/result",
+   "summary": "Delivered, refused or nobody there (Idempotency-Key required)",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/orders/{orderId}/cancel",
+   "summary": "Cancel an order as the pharmacy (Idempotency-Key required)",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacy/settings",
+   "summary": "Place, hours, delivery areas and payment address",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/pharmacy/settings",
+   "summary": "Change them",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacy/stock",
+   "summary": "Stock with low and soon expiring items",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/pharmacy/stock/{drugId}",
+   "summary": "Set batches and prices of a medicine",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/stock/import",
+   "summary": "Read stock from a CSV file",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacy/shifts",
+   "summary": "Shifts and the open one",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/shifts",
+   "summary": "Give somebody a shift",
+   "tag": "Pharmacy orders",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/shifts/clock-in",
+   "summary": "Start my shift",
+   "tag": "Pharmacy orders",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/shifts/clock-out",
+   "summary": "End my shift: counted cash, difference and a note for the next one",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacy/team",
+   "summary": "People who work in my pharmacy",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/team",
+   "summary": "Create a staff account",
+   "tag": "Pharmacy orders",
+   "ok": "201"
+  },
+  {
+   "method": "PATCH",
+   "path": "/v1/pharmacy/team/{staffId}",
+   "summary": "Change permissions or switch the account off",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacy/dashboard",
+   "summary": "Orders, income, stock warnings and the open shift",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/pharmacy/pos",
+   "summary": "Connection to the till program",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/pharmacy/pos",
+   "summary": "Choose what is shared and where messages go",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/pos/keys",
+   "summary": "Create a key; it is shown once",
+   "tag": "Pharmacy orders",
+   "ok": "201"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/pharmacy/pos/keys/{keyId}",
+   "summary": "Revoke a key",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/pos/secret",
+   "summary": "New secret for signed messages",
+   "tag": "Pharmacy orders",
+   "ok": "201"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/pharmacy/pos/simulate",
+   "summary": "Build a test message and, if wanted, send it",
+   "tag": "Pharmacy orders",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/me/profile",
+   "summary": "My full profile; the national ID is masked",
+   "tag": "Me",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/me/profile",
+   "summary": "Change names, numbers, address and backup contact",
+   "tag": "Me",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/me/photo",
+   "summary": "My picture",
+   "tag": "Me",
+   "ok": "200"
+  },
+  {
+   "method": "PUT",
+   "path": "/v1/me/photo",
+   "summary": "Set my picture",
+   "tag": "Me",
+   "ok": "200"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/me/photo",
+   "summary": "Remove my picture",
+   "tag": "Me",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/ai/ask",
+   "summary": "Ask about a medicine: scope check, answer from the references, independent check, final wording",
+   "tag": "Me",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/api/integrations/pharmacy/v1/status",
+   "summary": "Check the key and see what it may do",
+   "tag": "Till connection",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/api/integrations/pharmacy/v1/stock",
+   "summary": "Stock and, with READ_PRICES, selling prices",
+   "tag": "Till connection",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/api/integrations/pharmacy/v1/stock",
+   "summary": "Send stock from the till",
+   "tag": "Till connection",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/api/integrations/pharmacy/v1/orders",
+   "summary": "Online orders changed since a time",
+   "tag": "Till connection",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/api/integrations/pharmacy/v1/orders/{orderId}/status",
+   "summary": "Move an order forward from the till",
+   "tag": "Till connection",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/api/integrations/pharmacy/v1/dispenses",
+   "summary": "Medicines dispensed today, without the patient",
+   "tag": "Till connection",
    "ok": "200"
   }
  ],
@@ -1476,6 +2332,276 @@
    "route": {
     "web": "/",
     "mobile": "/"
+   }
+  },
+  {
+   "template": "appointment_must_move",
+   "ar": {
+    "title": "لازم تغيّر ميعادك",
+    "body": "العيادة هتقفل في يوم ميعادك. افتح سمارت هيلث واختار ميعاد تاني أو رجّع فلوسك."
+   },
+   "en": {
+    "title": "Please move your appointment",
+    "body": "The clinic is closed on your day. Open SmartHealth to choose another time or get your money back."
+   },
+   "route": {
+    "web": "/patient/appointments",
+    "mobile": "/p/appointments"
+   }
+  },
+  {
+   "template": "payment_confirmed",
+   "ar": {
+    "title": "الدفع اتأكد",
+    "body": "وصلنا المبلغ. الإيصال موجود في سمارت هيلث."
+   },
+   "en": {
+    "title": "Payment confirmed",
+    "body": "Your payment was received. The receipt is in SmartHealth."
+   },
+   "route": {
+    "web": "/patient/payments",
+    "mobile": "/p/payments"
+   }
+  },
+  {
+   "template": "payment_partial",
+   "ar": {
+    "title": "باقي جزء من المبلغ",
+    "body": "المبلغ اللي وصل أقل من المطلوب. افتح سمارت هيلث عشان تكمّل الباقي."
+   },
+   "en": {
+    "title": "Part of the amount is missing",
+    "body": "Less than the full amount arrived. Open SmartHealth to pay the rest."
+   },
+   "route": {
+    "web": "/patient/payments",
+    "mobile": "/p/payments"
+   }
+  },
+  {
+   "template": "payment_failed",
+   "ar": {
+    "title": "الدفع ما تمّش",
+    "body": "عملية الدفع ما اتقبلتش. افتح سمارت هيلث عشان تعرف السبب وتجرّب تاني."
+   },
+   "en": {
+    "title": "Payment not accepted",
+    "body": "Your payment was not accepted. Open SmartHealth to see why and try again."
+   },
+   "route": {
+    "web": "/patient/payments",
+    "mobile": "/p/payments"
+   }
+  },
+  {
+   "template": "payment_expired",
+   "ar": {
+    "title": "وقت الدفع خلص",
+    "body": "وقت الدفع انتهى. لو كنت حوّلت فعلاً، ابعت رقم التحويل من سمارت هيلث."
+   },
+   "en": {
+    "title": "Payment time is over",
+    "body": "The payment window has closed. If you already sent the money, send the reference in SmartHealth."
+   },
+   "route": {
+    "web": "/patient/payments",
+    "mobile": "/p/payments"
+   }
+  },
+  {
+   "template": "refund_started",
+   "ar": {
+    "title": "استرداد مبلغ",
+    "body": "بدأنا نرجّعلك مبلغ. افتح سمارت هيلث عشان تتابع أو تختار طريقة الاسترداد."
+   },
+   "en": {
+    "title": "Refund started",
+    "body": "A refund was started. Open SmartHealth to follow it or choose how to get it."
+   },
+   "route": {
+    "web": "/patient/payments",
+    "mobile": "/p/payments"
+   }
+  },
+  {
+   "template": "refund_done",
+   "ar": {
+    "title": "المبلغ رجعلك",
+    "body": "استرداد المبلغ خلص. افتح سمارت هيلث للتفاصيل."
+   },
+   "en": {
+    "title": "Refund sent",
+    "body": "Your refund was sent. Open SmartHealth for details."
+   },
+   "route": {
+    "web": "/patient/payments",
+    "mobile": "/p/payments"
+   }
+  },
+  {
+   "template": "payment_to_verify",
+   "ar": {
+    "title": "تحويل مستني تأكيد",
+    "body": "فيه مريض بعت إثبات تحويل. راجعه وأكّده."
+   },
+   "en": {
+    "title": "Transfer to check",
+    "body": "A patient sent proof of a transfer. Please check it."
+   },
+   "route": {
+    "web": "/desk",
+    "mobile": "/web-only"
+   }
+  },
+  {
+   "template": "payment_disputed",
+   "ar": {
+    "title": "شكوى على عملية دفع",
+    "body": "فيه مريض فتح شكوى على عملية دفع. راجع التفاصيل."
+   },
+   "en": {
+    "title": "Payment dispute",
+    "body": "A patient opened a dispute about a payment. Please review it."
+   },
+   "route": {
+    "web": "/desk",
+    "mobile": "/web-only"
+   }
+  },
+  {
+   "template": "payment_to_verify_pharmacy",
+   "ar": {
+    "title": "تحويل مستني تأكيد",
+    "body": "فيه طلب مستني تأكيد التحويل. راجعه وأكّده."
+   },
+   "en": {
+    "title": "Transfer to check",
+    "body": "An order is waiting for its transfer to be checked."
+   },
+   "route": {
+    "web": "/pharmacy/payments",
+    "mobile": "/web-only"
+   }
+  },
+  {
+   "template": "payment_disputed_pharmacy",
+   "ar": {
+    "title": "شكوى على عملية دفع",
+    "body": "فيه عميل فتح شكوى على عملية دفع. راجع التفاصيل."
+   },
+   "en": {
+    "title": "Payment dispute",
+    "body": "A customer opened a dispute about a payment. Please review it."
+   },
+   "route": {
+    "web": "/pharmacy/payments",
+    "mobile": "/web-only"
+   }
+  },
+  {
+   "template": "order_new",
+   "ar": {
+    "title": "طلب جديد",
+    "body": "وصل طلب جديد للصيدلية."
+   },
+   "en": {
+    "title": "New order",
+    "body": "A new order arrived at the pharmacy."
+   },
+   "route": {
+    "web": "/pharmacy/orders",
+    "mobile": "/web-only"
+   }
+  },
+  {
+   "template": "order_progress",
+   "ar": {
+    "title": "طلبك اتحرك",
+    "body": "حالة طلبك من الصيدلية اتغيّرت. افتح سمارت هيلث عشان تتابعه."
+   },
+   "en": {
+    "title": "Order update",
+    "body": "Your pharmacy order moved on. Open SmartHealth to follow it."
+   },
+   "route": {
+    "web": "/patient/orders",
+    "mobile": "/p/orders"
+   }
+  },
+  {
+   "template": "order_on_the_way",
+   "ar": {
+    "title": "طلبك في الطريق",
+    "body": "المندوب خرج بطلبك. خلّي تليفونك جنبك."
+   },
+   "en": {
+    "title": "Order on the way",
+    "body": "The courier has left with your order. Please keep your phone near you."
+   },
+   "route": {
+    "web": "/patient/orders",
+    "mobile": "/p/orders"
+   }
+  },
+  {
+   "template": "order_delivered",
+   "ar": {
+    "title": "الطلب وصل",
+    "body": "طلبك اتسلّم. الإيصال موجود في سمارت هيلث."
+   },
+   "en": {
+    "title": "Order delivered",
+    "body": "Your order was delivered. The receipt is in SmartHealth."
+   },
+   "route": {
+    "web": "/patient/orders",
+    "mobile": "/p/orders"
+   }
+  },
+  {
+   "template": "order_delivery_failed",
+   "ar": {
+    "title": "معرفناش نوصلّك",
+    "body": "المندوب ما قدرش يوصل لك. افتح سمارت هيلث عشان تشوف ميعاد المحاولة الجاية."
+   },
+   "en": {
+    "title": "We could not reach you",
+    "body": "The courier could not reach you. Open SmartHealth to see when the next attempt is."
+   },
+   "route": {
+    "web": "/patient/orders",
+    "mobile": "/p/orders"
+   }
+  },
+  {
+   "template": "order_cancelled",
+   "ar": {
+    "title": "الطلب اتلغى",
+    "body": "طلبك من الصيدلية اتلغى. افتح سمارت هيلث للتفاصيل."
+   },
+   "en": {
+    "title": "Order cancelled",
+    "body": "Your pharmacy order was cancelled. Open SmartHealth for details."
+   },
+   "route": {
+    "web": "/patient/orders",
+    "mobile": "/p/orders"
+   }
+  },
+  {
+   "template": "order_substitute",
+   "ar": {
+    "title": "سؤال من الصيدلية",
+    "body": "الصيدلية بتقترح بديل بنفس المادة الفعالة. افتح سمارت هيلث عشان توافق أو ترفض."
+   },
+   "en": {
+    "title": "Question from the pharmacy",
+    "body": "The pharmacy suggests an equivalent medicine. Open SmartHealth to accept or refuse."
+   },
+   "route": {
+    "web": "/patient/orders",
+    "mobile": "/p/orders"
    }
   }
  ],
@@ -2237,7 +3363,7 @@
    },
    {
     "file": "admin-users.test.ts",
-    "tests": 3
+    "tests": 4
    },
    {
     "file": "ai-consent.test.ts",
@@ -2262,6 +3388,18 @@
    {
     "file": "backup.test.ts",
     "tests": 12
+   },
+   {
+    "file": "cached-firestore.test.ts",
+    "tests": 15
+   },
+   {
+    "file": "clinic-ecosystem.test.ts",
+    "tests": 11
+   },
+   {
+    "file": "clinical-agent.test.ts",
+    "tests": 23
    },
    {
     "file": "crypto-readiness.test.ts",
@@ -2293,15 +3431,15 @@
    },
    {
     "file": "key-pool.test.ts",
-    "tests": 6
+    "tests": 9
    },
    {
     "file": "key-rotation.test.ts",
-    "tests": 3
+    "tests": 4
    },
    {
     "file": "medications.test.ts",
-    "tests": 16
+    "tests": 21
    },
    {
     "file": "notifications.test.ts",
@@ -2309,7 +3447,11 @@
    },
    {
     "file": "notifier.test.ts",
-    "tests": 11
+    "tests": 14
+   },
+   {
+    "file": "offline-kit.test.ts",
+    "tests": 2
    },
    {
     "file": "openapi-coverage.test.ts",
@@ -2328,12 +3470,32 @@
     "tests": 1
    },
    {
+    "file": "payment-edge-cases.test.ts",
+    "tests": 33
+   },
+   {
+    "file": "pharmacy-ecosystem.test.ts",
+    "tests": 13
+   },
+   {
     "file": "pharmacy-security.test.ts",
     "tests": 13
    },
    {
     "file": "pii-email.test.ts",
     "tests": 2
+   },
+   {
+    "file": "preferences.test.ts",
+    "tests": 2
+   },
+   {
+    "file": "profiles.test.ts",
+    "tests": 5
+   },
+   {
+    "file": "read-budget.test.ts",
+    "tests": 3
    },
    {
     "file": "record-allergy.test.ts",
@@ -2358,6 +3520,10 @@
    {
     "file": "seed-guard.test.ts",
     "tests": 7
+   },
+   {
+    "file": "server-load.test.ts",
+    "tests": 2
    },
    {
     "file": "signing-keys.test.ts",
@@ -2430,12 +3596,36 @@
     "tests": 6
    },
    {
+    "file": "offline-and-errors.test.tsx",
+    "tests": 7
+   },
+   {
+    "file": "offline-assistant.test.ts",
+    "tests": 5
+   },
+   {
     "file": "otp-input.test.tsx",
     "tests": 4
    },
    {
+    "file": "patient-header.test.tsx",
+    "tests": 1
+   },
+   {
     "file": "pending-staff.test.tsx",
     "tests": 1
+   },
+   {
+    "file": "portal-routing.test.ts",
+    "tests": 6
+   },
+   {
+    "file": "query-freshness.test.tsx",
+    "tests": 1
+   },
+   {
+    "file": "reminders.test.ts",
+    "tests": 6
    },
    {
     "file": "rtl-and-contrast.test.ts",
@@ -2470,6 +3660,10 @@
     "tests": 5
    },
    {
+    "file": "settings-guide-password.test.tsx",
+    "tests": 7
+   },
+   {
     "file": "signature-widgets.test.tsx",
     "tests": 5
    },
@@ -2500,12 +3694,20 @@
     "tests": 3
    },
    {
+    "file": "offline-and-access.spec.ts",
+    "tests": 6
+   },
+   {
     "file": "patient-journey.spec.ts",
     "tests": 6
    },
    {
     "file": "patient-site.spec.ts",
-    "tests": 8
+    "tests": 11
+   },
+   {
+    "file": "payments-and-orders.spec.ts",
+    "tests": 6
    },
    {
     "file": "portals-audit.spec.ts",
@@ -2513,7 +3715,7 @@
    },
    {
     "file": "roles.spec.ts",
-    "tests": 6
+    "tests": 7
    },
    {
     "file": "security-and-er.spec.ts",
@@ -2528,6 +3730,10 @@
    {
     "file": "add_allergy_test.dart",
     "tests": 2
+   },
+   {
+    "file": "answer_cache_test.dart",
+    "tests": 6
    },
    {
     "file": "api_base_url_test.dart",
@@ -2559,7 +3765,11 @@
    },
    {
     "file": "errors_and_status_test.dart",
-    "tests": 8
+    "tests": 9
+   },
+   {
+    "file": "inclusive_ui_test.dart",
+    "tests": 10
    },
    {
     "file": "notifications_test.dart",
@@ -2570,8 +3780,16 @@
     "tests": 6
    },
    {
+    "file": "offline_reliability_test.dart",
+    "tests": 11
+   },
+   {
     "file": "onboarding_legal_test.dart",
     "tests": 5
+   },
+   {
+    "file": "payments_orders_test.dart",
+    "tests": 26
    },
    {
     "file": "register_step2_test.dart",
@@ -2587,7 +3805,7 @@
    },
    {
     "file": "signature_widgets_test.dart",
-    "tests": 8
+    "tests": 9
    },
    {
     "file": "smart_vision_test.dart",
@@ -2601,24 +3819,24 @@
  },
  "size": {
   "contracts": {
-   "files": 26,
-   "lines": 5078
+   "files": 33,
+   "lines": 6925
   },
   "backend": {
-   "files": 104,
-   "lines": 20339
+   "files": 127,
+   "lines": 27991
   },
   "web": {
-   "files": 171,
-   "lines": 18908
+   "files": 315,
+   "lines": 29010
   },
   "mobile": {
-   "files": 77,
-   "lines": 21596
+   "files": 123,
+   "lines": 36589
   },
   "tests": {
-   "files": 98,
-   "lines": 10466
+   "files": 123,
+   "lines": 14689
   }
  },
  "versions": {
@@ -2628,6 +3846,7 @@
    "@smarthealth/contracts": "1.0.0",
    "argon2": "^0.44.0",
    "canonicalize": "^2.0.0",
+   "compression": "^1.8.2",
    "express": "^5.1.0",
    "express-rate-limit": "^8.7.6",
    "firebase-admin": "^14.7.0",
@@ -2646,6 +3865,7 @@
    "yaml": "^2.8.1",
    "zod": "^4.6.6",
    "@eslint/js": "^9.39.2",
+   "@types/compression": "^1.8.1",
    "@types/cors": "^2.8.19",
    "@types/express": "^5.0.5",
    "@types/multer": "^2.0.0",
@@ -2671,6 +3891,7 @@
    "firebase": "^13.5.1",
    "framer-motion": "^12.23.24",
    "jose": "^6.3.1",
+   "leaflet": "^1.9.4",
    "lucide-react": "^1.94.0",
    "motion": "^12.23.24",
    "next": "^16.0.4",
@@ -2688,6 +3909,7 @@
    "@tailwindcss/postcss": "^4.1.17",
    "@testing-library/jest-dom": "^6.9.1",
    "@testing-library/react": "^16.3.0",
+   "@types/leaflet": "^1.9.23",
    "@types/node": "^24.10.0",
    "@types/qrcode": "^1.5.6",
    "@types/react": "^19.2.6",
@@ -2731,7 +3953,15 @@
    "screen_brightness": "^2.1.2",
    "pointycastle": "^4.0.0",
    "google_fonts": "^9.0.0",
-   "firebase_messaging": "17.1.0"
+   "firebase_messaging": "17.1.0",
+   "flutter_local_notifications": "^23.2.0",
+   "timezone": "^0.11.2",
+   "flutter_tts": "^4.2.5",
+   "shared_preferences": "^2.5.6",
+   "video_player": "^2.14.1",
+   "flutter_map": "^8.4.0",
+   "latlong2": "^0.10.1",
+   "geolocator": "^14.0.2"
   }
  },
  "tokens": {

@@ -24,7 +24,16 @@ export const LocalizedTextSchema = z
 
 export type LocalizedText = z.infer<typeof LocalizedTextSchema>;
 
-export const AppRoleSchema = z.enum(['patient', 'doctor', 'pharmacist', 'paramedic', 'admin']);
+export const AppRoleSchema = z.enum([
+  'patient',
+  'doctor',
+  'secretary',
+  'pharmacist',
+  'pharmacy_manager',
+  'pharmacy_staff',
+  'paramedic',
+  'admin',
+]);
 export type AppRole = z.infer<typeof AppRoleSchema>;
 
 export const AccountStatusSchema = z.enum([

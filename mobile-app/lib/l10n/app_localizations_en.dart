@@ -2178,4 +2178,1090 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingLabel => 'Loading';
+
+  @override
+  String get payLStatusInitiated => 'Not started';
+
+  @override
+  String get payLStatusAwaitingProof => 'Waiting for your transfer';
+
+  @override
+  String get payLStatusPendingAtDesk => 'Pay in cash';
+
+  @override
+  String get payLStatusProcessingGateway => 'Payment running';
+
+  @override
+  String get payLStatusAwaitingVerification => 'Transfer being checked';
+
+  @override
+  String get payLStatusPendingReconciliation => 'Being reconciled';
+
+  @override
+  String get payLStatusConfirmed => 'Paid';
+
+  @override
+  String get payLStatusPartiallyPaid => 'Partly paid';
+
+  @override
+  String get payLStatusFailed => 'Payment failed';
+
+  @override
+  String get payLStatusExpired => 'Time is over';
+
+  @override
+  String get payLStatusCancelled => 'Cancelled';
+
+  @override
+  String get payLStatusRefundPending => 'Refund on its way';
+
+  @override
+  String get payLStatusRefunded => 'Refunded';
+
+  @override
+  String get payLStatusPartiallyRefunded => 'Partly refunded';
+
+  @override
+  String get payLStatusDisputed => 'Under dispute';
+
+  @override
+  String get payLMethodInstapay => 'InstaPay';
+
+  @override
+  String get payLMethodCash => 'Cash';
+
+  @override
+  String get payLMethodFallbackGateway => 'Card / wallet / Fawry';
+
+  @override
+  String get payLChannelCard => 'Bank card';
+
+  @override
+  String get payLChannelWallet => 'Mobile wallet';
+
+  @override
+  String get payLChannelFawry => 'Fawry';
+
+  @override
+  String get payLTest => 'Test only, no real money';
+
+  @override
+  String get payMTitle => 'How do you want to pay?';
+
+  @override
+  String get payMInstapay =>
+      'Transfer from your bank app and enter the transaction number';
+
+  @override
+  String get payMCash => 'Pay on the spot, or to the courier on delivery';
+
+  @override
+  String get payMGateway => 'Through a payment company';
+
+  @override
+  String get payMInstapayOutage => 'InstaPay is down now. Choose another way.';
+
+  @override
+  String get payMPayeeHasNoIpa => 'No InstaPay address yet';
+
+  @override
+  String get payMGatewayOff => 'Not available now';
+
+  @override
+  String get payMTestMode => 'Test mode: no real money';
+
+  @override
+  String get payMCod => 'Cash on delivery is off for your account';
+
+  @override
+  String get payTo => 'To';
+
+  @override
+  String get payDue => 'Due';
+
+  @override
+  String get payPaid => 'Paid';
+
+  @override
+  String get payBack => 'Refunded';
+
+  @override
+  String get payLeft => 'Remaining';
+
+  @override
+  String get payReference => 'Payment number';
+
+  @override
+  String get payCopied => 'Copied';
+
+  @override
+  String get payCopy => 'Copy';
+
+  @override
+  String get payReceipt => 'Receipt';
+
+  @override
+  String get payRefresh => 'Refresh';
+
+  @override
+  String get payHow => 'Transfer with InstaPay';
+
+  @override
+  String get payS1 => 'Open your bank app or InstaPay and send exactly:';
+
+  @override
+  String get payS2 => 'to this address:';
+
+  @override
+  String get payOrPhone => 'or to the mobile:';
+
+  @override
+  String get payS3 => 'Write this number in the note of the transfer:';
+
+  @override
+  String get payS4 =>
+      'Come back here and enter the transaction number you got.';
+
+  @override
+  String get payRef => 'Transaction number';
+
+  @override
+  String get payRefHint =>
+      'As on the transfer receipt: 6 or more letters or digits';
+
+  @override
+  String get payAmount => 'Amount you sent';
+
+  @override
+  String get payShot => 'Picture of the receipt (optional)';
+
+  @override
+  String get payShotOk => 'Picture added';
+
+  @override
+  String get payBadShot => 'This file is not a picture';
+
+  @override
+  String get paySend => 'I sent it';
+
+  @override
+  String get payLate =>
+      'The time is over, but if you did send the money, enter the transaction number and we will find it.';
+
+  @override
+  String get payAgain => 'The money left your account and nobody answered?';
+
+  @override
+  String get payPush => 'Remind them';
+
+  @override
+  String get payChecking =>
+      'We have your transaction number. The desk is checking it and your place is kept until they confirm.';
+
+  @override
+  String get payRecon =>
+      'The money left your account and we wait for confirmation. Your booking is kept, do not send it again. If it takes long, open a dispute.';
+
+  @override
+  String get payCash =>
+      'Pay in cash on the spot or to the courier. The receipt appears here as soon as they take it.';
+
+  @override
+  String get payOther => 'Pay another way';
+
+  @override
+  String get paySwitch => 'Continue with this';
+
+  @override
+  String get payFailed =>
+      'The payment did not go through and nothing was taken. Choose another way; your booking or order is kept.';
+
+  @override
+  String get payOpen => 'Open the payment page';
+
+  @override
+  String get payFawry => 'Fawry code: pay with it at any Fawry shop';
+
+  @override
+  String get payUnclear =>
+      'The payment company has not given a clear answer yet. Do not pay again now; we ask them every minute.';
+
+  @override
+  String get payAsk => 'Ask them again';
+
+  @override
+  String get payRefused =>
+      'The transfer you sent was not found. Check its number and send it again. If the money really left your account, open a dispute below.';
+
+  @override
+  String get paySandbox => 'Test payment page';
+
+  @override
+  String get paySandboxNote =>
+      'There is no real payment company behind it. Choose the result you want to try.';
+
+  @override
+  String get payApprove => 'Payment succeeds';
+
+  @override
+  String get payDecline => 'Card is declined';
+
+  @override
+  String get payTimeoutPaid => 'Connection drops (money was paid)';
+
+  @override
+  String get payTimeoutFailed => 'Connection drops (not paid)';
+
+  @override
+  String get payRefund => 'Money coming back to you';
+
+  @override
+  String get payRefundWhere => 'Where should it go?';
+
+  @override
+  String get payIpa => 'To InstaPay';
+
+  @override
+  String get payCredit => 'Credit for next time';
+
+  @override
+  String get payCashBack => 'Cash at the desk';
+
+  @override
+  String get payYourIpa => 'Your InstaPay address';
+
+  @override
+  String get payConfirm => 'Confirm';
+
+  @override
+  String get payRefundStateNeedsDestination => 'Waiting for your choice';
+
+  @override
+  String get payRefundStatePending => 'Will be sent soon';
+
+  @override
+  String get payRefundStateDone => 'Sent';
+
+  @override
+  String get payTransfers => 'Transfers';
+
+  @override
+  String get payTStatePending => 'Being checked';
+
+  @override
+  String get payTStateAccepted => 'Accepted';
+
+  @override
+  String get payTStateRejected => 'Refused';
+
+  @override
+  String get payTStateVoided => 'Cancelled';
+
+  @override
+  String get payTKindInstapay => 'InstaPay';
+
+  @override
+  String get payTKindCash => 'Cash';
+
+  @override
+  String get payTKindGateway => 'Payment company';
+
+  @override
+  String get payTKindCredit => 'Credit';
+
+  @override
+  String get payWhy => 'Reason';
+
+  @override
+  String get payDispute => 'Open a dispute';
+
+  @override
+  String get payDisputeAbout => 'What is it about?';
+
+  @override
+  String get payTell => 'Tell us what happened';
+
+  @override
+  String get payDisputeOpen =>
+      'Your dispute is open. The desk and the administration see it.';
+
+  @override
+  String get payDisputeDone => 'The dispute is closed';
+
+  @override
+  String get payUntil => 'You can open a dispute until';
+
+  @override
+  String get payCatsNotReceived => 'I paid and they say nothing arrived';
+
+  @override
+  String get payCatsWrongAmount => 'The amount is wrong';
+
+  @override
+  String get payCatsDoubleCharge => 'I was charged twice';
+
+  @override
+  String get payCatsRejectedProof => 'A correct receipt was refused';
+
+  @override
+  String get payCatsItemProblem => 'A problem with the medicines';
+
+  @override
+  String get payCatsServiceNotGiven => 'The visit or service did not happen';
+
+  @override
+  String get payCatsOther => 'Something else';
+
+  @override
+  String get payCancel => 'Cancel the payment';
+
+  @override
+  String get payCancelQ =>
+      'Cancel this payment? The booking or order itself is not cancelled.';
+
+  @override
+  String get payNTitle => 'Pay';
+
+  @override
+  String get payNDue => 'Due';
+
+  @override
+  String get payNCredit => 'Use your credit';
+
+  @override
+  String get payNCreditHint => 'It is taken off what is due';
+
+  @override
+  String get payNLeft => 'You pay';
+
+  @override
+  String get payNGo => 'Continue';
+
+  @override
+  String get payNFree => 'Nothing is due.';
+
+  @override
+  String get paysTitle => 'My payments';
+
+  @override
+  String get paysEmpty => 'No payments yet';
+
+  @override
+  String get paysHint =>
+      'When you book a visit or order medicine, the payment and the receipt appear here.';
+
+  @override
+  String get paysCredit => 'Your credit';
+
+  @override
+  String get paysCreditHint =>
+      'It is offered the next time you pay at the same place.';
+
+  @override
+  String get paysVisit => 'Visit';
+
+  @override
+  String get paysOrder => 'Medicine order';
+
+  @override
+  String get shopCart => 'Cart';
+
+  @override
+  String get shopFromRx =>
+      'The medicines of your prescriptions that were not dispensed yet are already here.';
+
+  @override
+  String get shopEmpty => 'The cart is empty';
+
+  @override
+  String get shopEmptyHint =>
+      'Search for something sold without a prescription and add it, or get a prescription from a doctor.';
+
+  @override
+  String get shopRefill => 'Add my prescribed medicines again';
+
+  @override
+  String get shopAdd => 'Add something else';
+
+  @override
+  String get shopSearch => 'Search for a medicine or product';
+
+  @override
+  String get shopAddOne => 'Add';
+
+  @override
+  String get shopNone => 'Nothing found here';
+
+  @override
+  String get shopHow => 'How do you want to get it?';
+
+  @override
+  String get shopDelivery => 'Home delivery';
+
+  @override
+  String get shopPickup => 'I pick it up';
+
+  @override
+  String get shopAddress => 'Delivery address';
+
+  @override
+  String get shopChange => 'Change the address';
+
+  @override
+  String get shopPhone => 'Mobile for the courier';
+
+  @override
+  String get shopBackup => 'Second mobile (optional)';
+
+  @override
+  String get shopNote => 'Note for the courier (optional)';
+
+  @override
+  String get shopSubtotal => 'Medicines';
+
+  @override
+  String get shopFee => 'Delivery';
+
+  @override
+  String get shopTotal => 'Total';
+
+  @override
+  String get shopEta => 'Arrives in about';
+
+  @override
+  String get shopReady => 'Ready in about';
+
+  @override
+  String get shopMin => 'min';
+
+  @override
+  String get shopGo => 'Confirm the order';
+
+  @override
+  String get shopPick => 'Choose how to pay first';
+
+  @override
+  String get shopProblemAreaNotCovered =>
+      'This pharmacy does not deliver to that district. Change the address, pick it up yourself, or choose another pharmacy.';
+
+  @override
+  String get shopProblemPharmacyClosed =>
+      'The pharmacy is closed now. Try during its opening hours or choose another one.';
+
+  @override
+  String get shopProblemBlockedLines =>
+      'Some medicines cannot be ordered. Remove or change them to go on.';
+
+  @override
+  String get shopProblemNotAccepting => 'The pharmacy takes no orders now.';
+
+  @override
+  String get lineLess => 'Less';
+
+  @override
+  String get lineMore => 'More';
+
+  @override
+  String get lineRemove => 'Remove';
+
+  @override
+  String get lineRx => 'Prescription';
+
+  @override
+  String get lineControlled => 'Controlled medicine';
+
+  @override
+  String get lineApproval => 'Requires pharmacist approval';
+
+  @override
+  String get lineApprovalWhy => 'More than prescribed, or a large amount';
+
+  @override
+  String get linePrescribed => 'Prescribed';
+
+  @override
+  String get linePack => 'packs';
+
+  @override
+  String get lineEach => 'a pack';
+
+  @override
+  String get lineLeft => 'Available';
+
+  @override
+  String get lineBlockedOutOfStock => 'Not enough in stock';
+
+  @override
+  String get lineBlockedRxRequired => 'Needs a prescription';
+
+  @override
+  String get lineBlockedRxExpired =>
+      'The prescription has expired. Ask the doctor to renew it';
+
+  @override
+  String get lineBlockedRxCancelled => 'The doctor cancelled the prescription';
+
+  @override
+  String get lineBlockedRxDispensed => 'Already dispensed';
+
+  @override
+  String get lineBlockedRxInOtherOrder => 'Already in another open order';
+
+  @override
+  String get lineBlockedControlledOverLimit => 'Not more than prescribed';
+
+  @override
+  String get lineBlockedNotSoldHere => 'Not sold at this pharmacy';
+
+  @override
+  String get ordOrder => 'Order';
+
+  @override
+  String get ordTrack => 'Where it is';
+
+  @override
+  String get ordEta => 'Expected';
+
+  @override
+  String get ordRetry => 'Next try';
+
+  @override
+  String get ordCourier => 'Courier';
+
+  @override
+  String get ordCall => 'Call';
+
+  @override
+  String get ordItems => 'Medicines';
+
+  @override
+  String get ordEdit => 'Change amounts';
+
+  @override
+  String get ordSave => 'Save the change';
+
+  @override
+  String get ordBack => 'Back';
+
+  @override
+  String get ordEditNote =>
+      'You can change it until the pharmacist checks the order.';
+
+  @override
+  String get ordLess => 'Less';
+
+  @override
+  String get ordMore => 'More';
+
+  @override
+  String get ordSub =>
+      'The pharmacy suggests a substitute with the same active ingredient:';
+
+  @override
+  String get ordYes => 'I accept the substitute';
+
+  @override
+  String get ordNo => 'No, give the money back';
+
+  @override
+  String get ordPacked => 'Packed';
+
+  @override
+  String get ordPartial =>
+      'Part of the order was not available and its price comes back to you.';
+
+  @override
+  String get ordSubtotal => 'Medicines';
+
+  @override
+  String get ordFee => 'Delivery';
+
+  @override
+  String get ordTotal => 'Total';
+
+  @override
+  String get ordPay => 'Payment';
+
+  @override
+  String get ordCancel => 'Cancel the order';
+
+  @override
+  String get ordCancelQ =>
+      'Are you sure? If you paid, you get your money back.';
+
+  @override
+  String get ordAddress => 'Address';
+
+  @override
+  String get ordPickup => 'Pick up at the pharmacy';
+
+  @override
+  String get ordApproval => 'Requires pharmacist approval';
+
+  @override
+  String get ordSPlaced => 'Placed';
+
+  @override
+  String get ordSPharmacistVerified => 'Pharmacist verified';
+
+  @override
+  String get ordSPreparing => 'Preparing';
+
+  @override
+  String get ordSReadyForPickup => 'Ready for pick-up';
+
+  @override
+  String get ordSOutForDelivery => 'Out for delivery';
+
+  @override
+  String get ordSDeliveryFailed => 'Delivery failed';
+
+  @override
+  String get ordSDelivered => 'Delivered';
+
+  @override
+  String get ordSCodRefused => 'Refused at the door';
+
+  @override
+  String get ordSCancelled => 'Cancelled';
+
+  @override
+  String get ordSEventsEdited => 'Order changed';
+
+  @override
+  String get ordSEventsSubstituteOffered => 'Substitute offered';
+
+  @override
+  String get ordSEventsSubstituteApproved => 'Substitute approved';
+
+  @override
+  String get ordSEventsSubstituteRefused => 'Substitute declined';
+
+  @override
+  String get ordSEventsPartial => 'Partly unavailable';
+
+  @override
+  String get pharTitle => 'Choose a pharmacy';
+
+  @override
+  String get pharNear => 'Nearest to me first';
+
+  @override
+  String get pharDelivers => 'Delivers to me';
+
+  @override
+  String get pharKm => 'km';
+
+  @override
+  String get pharOpen => 'Open';
+
+  @override
+  String get pharClosed => 'Closed now';
+
+  @override
+  String get pharAlways => '24 hours';
+
+  @override
+  String get pharDelivery => 'Delivery';
+
+  @override
+  String get pharPickup => 'Pick up';
+
+  @override
+  String get pharFree => 'free';
+
+  @override
+  String get pharNotHere => 'Does not deliver to this district';
+
+  @override
+  String get pharMin => 'min';
+
+  @override
+  String get pharMatch => 'of your prescribed medicines in stock';
+
+  @override
+  String get pharOrder => 'Order here';
+
+  @override
+  String get pharEmpty => 'No partner pharmacies here';
+
+  @override
+  String get pharHint =>
+      'Try another governorate or district, or switch off the delivery filter.';
+
+  @override
+  String get pharDenied =>
+      'The browser does not allow the location. Choose the governorate and district.';
+
+  @override
+  String get ordsTitle => 'My orders';
+
+  @override
+  String get ordsEmpty => 'No medicine orders yet';
+
+  @override
+  String get ordsHint =>
+      'Order your prescribed medicines from a pharmacy near you and follow them to your door.';
+
+  @override
+  String get ordsOrder => 'Order medicine';
+
+  @override
+  String get ordsItems => 'items';
+
+  @override
+  String get profComplete => 'Your profile is complete by';
+
+  @override
+  String get profPhoto => 'Picture';
+
+  @override
+  String get profChange => 'Change picture';
+
+  @override
+  String get profRemove => 'Remove picture';
+
+  @override
+  String get profPhotoHint =>
+      'The picture is made smaller on your device before it is sent.';
+
+  @override
+  String get profBadPhoto => 'This file is not a picture. Try a JPEG or PNG.';
+
+  @override
+  String get profIdentity => 'Name and identity';
+
+  @override
+  String get profAr => 'Full name in Arabic';
+
+  @override
+  String get profEn => 'Full name in English';
+
+  @override
+  String get profNid => 'National ID';
+
+  @override
+  String get profNidSaved => 'Saved. Only the last 4 digits are ever shown.';
+
+  @override
+  String get profNidHint => '14 digits. Stored encrypted.';
+
+  @override
+  String get profNidBad => 'The National ID has 14 digits';
+
+  @override
+  String get profPhones => 'Phones';
+
+  @override
+  String get profPhone => 'Main mobile';
+
+  @override
+  String get profSecond => 'Second mobile (optional)';
+
+  @override
+  String get profPhoneHint => '010, 011, 012 or 015';
+
+  @override
+  String get profBackup => 'Who to call when you cannot be reached';
+
+  @override
+  String get profBackupOn => 'Add an emergency person';
+
+  @override
+  String get profBackupName => 'Name';
+
+  @override
+  String get profRelation => 'Relationship';
+
+  @override
+  String get profBackupPhone => 'Mobile';
+
+  @override
+  String get profClear => 'Remove';
+
+  @override
+  String get profAddress => 'Address';
+
+  @override
+  String get profAddAddress => 'Add my address';
+
+  @override
+  String get profMoney => 'Where refunds go';
+
+  @override
+  String get profIpa => 'Your InstaPay address';
+
+  @override
+  String get profIpaHint =>
+      'Money that comes back to you is sent here. Example: name@instapay';
+
+  @override
+  String get profSave => 'Save';
+
+  @override
+  String get profSaved => 'Saved';
+
+  @override
+  String get profWork => 'Work details';
+
+  @override
+  String get profLicense => 'Licence number';
+
+  @override
+  String get profSpecialty => 'Specialty';
+
+  @override
+  String get profPlace => 'Workplace';
+
+  @override
+  String get profClinic => 'Clinic: name, place, prices and InstaPay';
+
+  @override
+  String get profHours => 'Working hours and days off';
+
+  @override
+  String get profPharmacy => 'Pharmacy: place, delivery and InstaPay';
+
+  @override
+  String get profRights => 'What you may do';
+
+  @override
+  String get addrGov => 'Governorate';
+
+  @override
+  String get addrDistrict => 'District';
+
+  @override
+  String get addrChoose => 'Choose…';
+
+  @override
+  String get addrStreet => 'Street';
+
+  @override
+  String get addrBuilding => 'Building';
+
+  @override
+  String get addrFloor => 'Floor';
+
+  @override
+  String get addrApartment => 'Apartment';
+
+  @override
+  String get addrLandmark => 'Landmark';
+
+  @override
+  String get addrLandmarkHint => 'For example: next to the mosque';
+
+  @override
+  String get mapMap => 'Map';
+
+  @override
+  String get mapHere => 'Use current location';
+
+  @override
+  String get mapSearch => 'Search for an address or place';
+
+  @override
+  String get mapFind => 'Search';
+
+  @override
+  String get mapDrag => 'Drag the pin or tap the map to mark the exact place.';
+
+  @override
+  String get mapDenied =>
+      'The browser does not allow the location. Turn it on in the site settings, or mark the place on the map.';
+
+  @override
+  String get mapFar =>
+      'You are outside Egypt now. Mark the address on the map.';
+
+  @override
+  String get mapNone =>
+      'That address was not found. Try the street and the city.';
+
+  @override
+  String get mapTrouble =>
+      'The pictures of the map do not load now. Write the address in detail and it still works.';
+
+  @override
+  String get queueNow => 'It is your turn, please go in';
+
+  @override
+  String get queueWait => 'Your turn is at about';
+
+  @override
+  String get queueMin => 'min';
+
+  @override
+  String get queueAhead => 'ahead of you';
+
+  @override
+  String get queueServing => 'Now with the doctor: number';
+
+  @override
+  String get visitNew => 'New visit';
+
+  @override
+  String get visitFollowUp => 'Follow-up';
+
+  @override
+  String get visitToNew => 'Change to a new visit';
+
+  @override
+  String get visitToFollow => 'Change to a follow-up';
+
+  @override
+  String get mineRx => 'Prescriptions ready to order';
+
+  @override
+  String get mineRxHint =>
+      'Order them from a pharmacy near you in one tap, delivered or picked up.';
+
+  @override
+  String get mineOrder => 'Order from a pharmacy';
+
+  @override
+  String get mineOrders => 'My latest orders';
+
+  @override
+  String get minePays => 'My latest payments';
+
+  @override
+  String get mineNone => 'Nothing yet';
+
+  @override
+  String get eviSources => 'Sources';
+
+  @override
+  String get eviConfidenceHigh => 'High confidence';
+
+  @override
+  String get eviConfidenceMedium => 'Medium confidence';
+
+  @override
+  String get eviConfidenceLow => 'Low confidence, check it yourself';
+
+  @override
+  String get eviKindDrug => 'Medicine';
+
+  @override
+  String get eviKindInteraction => 'Interaction';
+
+  @override
+  String get eviKindTriage => 'Symptom guide';
+
+  @override
+  String get eviKindAlternative => 'Substitute';
+
+  @override
+  String get errPayStateInvalid =>
+      'This payment has changed. Refresh the page to see where it is now.';
+
+  @override
+  String get errPayReferenceUsed =>
+      'This transaction number was used before. Check it and enter the number of the new transfer.';
+
+  @override
+  String get errPayMethodUnavailable =>
+      'This way to pay is not available now. Choose another one; your booking or cart is kept.';
+
+  @override
+  String get errPayGatewayUnresolved =>
+      'The payment company has not confirmed yet. Do not pay again; we will tell you as soon as we know.';
+
+  @override
+  String get errOrderNotAvailable =>
+      'This pharmacy cannot take the order now. Try another pharmacy or pick it up yourself.';
+
+  @override
+  String get errOrderOutOfStock =>
+      'There is not enough in stock. Lower the quantity or choose another pharmacy.';
+
+  @override
+  String get errOrderStateInvalid =>
+      'This is not possible at this stage of the order.';
+
+  @override
+  String get errOrderCodBlocked =>
+      'Cash on delivery is switched off for your account after refused orders. Pay with InstaPay or online.';
+
+  @override
+  String get authRolesSecretary => 'Secretary';
+
+  @override
+  String get authRolesPharmacyManager => 'Pharmacy manager';
+
+  @override
+  String get authRolesPharmacyStaff => 'Pharmacy staff';
+
+  @override
+  String get homeActOrder => 'Order medicines';
+
+  @override
+  String get homeActOrders => 'My orders';
+
+  @override
+  String get homeActPayments => 'My payments';
+
+  @override
+  String get homeActProfile => 'My details';
+
+  @override
+  String get apptPay => 'Pay for the visit';
+
+  @override
+  String get apptPaySee => 'Payment and receipt';
+
+  @override
+  String get apptKind => 'Kind of visit';
+
+  @override
+  String get rcpTitle => 'Digital receipt';
+
+  @override
+  String get rcpNo => 'Receipt number';
+
+  @override
+  String get rcpPrint => 'Print or save PDF';
+
+  @override
+  String get rcpScan => 'Scan the code to check that this receipt is genuine.';
+
+  @override
+  String get rcpSaved =>
+      'Saved copy: the database cannot be reached right now.';
+
+  @override
+  String get rcpPayer => 'Paid by';
+
+  @override
+  String get rcpPayee => 'Paid to';
+
+  @override
+  String get rcpAt => 'Date';
+
+  @override
+  String get rcpMethod => 'Method';
+
+  @override
+  String get rcpVerify => 'Open the check page';
+
+  @override
+  String get payLeftTime => 'Time left';
+
+  @override
+  String get payYes => 'I am sure';
+
+  @override
+  String get payNo => 'No, go back';
+
+  @override
+  String get roleGeneral => 'General';
+
+  @override
+  String get appIcon => 'App icon for your role';
+
+  @override
+  String get appIconHint =>
+      'Changes the icon on your home screen. The screen may need a few seconds to update.';
 }

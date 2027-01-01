@@ -19,6 +19,8 @@ import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { ageBandOf } from '../emergency/routes.js';
 import { AppError } from '../../shared/errors.js';
+import type { InternalAssistantTriageResponse } from '../../integrations/ai-client.js';
+import { readSafetyFacts, toEngineDrugId } from '../prescriptions/safety.js';
 import { evaluateConversation, evaluateRedFlags } from '../../ai/triage/red-flags.js';
 
 const DISCLAIMER = {
@@ -176,6 +178,7 @@ export function assistantRoutes(deps: AppDeps): Router {
         let specCode = 'general_practice';
         let specReason: string | null = null;
         let followUpQuestions: string[] = [];
+        let evidence: InternalAssistantTriageResponse['evidence'];
         let emergencyAction: {
           type: 'call';
           phone: string;
@@ -183,26 +186,11 @@ export function assistantRoutes(deps: AppDeps): Router {
         } | null = null;
 
         try {
-          const recSnap = await db
-            .collection(COLLECTIONS.medicalRecords)
-            .where('patient_id', '==', auth.userId)
-            .get();
-          const patRecords = recSnap.docs.map((d) => d.data() as {
-            kind?: string;
-            status?: string;
-            allergen_code?: string | null;
-            icd10_code?: string | null;
-            drug_id?: string | null;
-          });
-          const allergies = patRecords
-            .filter((r) => r.kind === 'allergy' && r.status !== 'refuted' && r.allergen_code)
-            .map((r) => r.allergen_code!);
-          const conditions = patRecords
-            .filter((r) => r.kind === 'condition' && r.status === 'active' && r.icd10_code)
-            .map((r) => r.icd10_code!);
-          const activeMedications = patRecords
-            .filter((r) => r.kind === 'medication' && r.status === 'active' && r.drug_id)
-            .map((r) => r.drug_id!);
+          const facts = await readSafetyFacts(db, deps, auth.userId);
+          const conditions = facts.conditions.map((c) => c.icd10_code);
+          const medications = await Promise.all(
+            facts.currentMeds.map(async (m) => ({ id: await toEngineDrugId(db, m.drug_id), restricted: m.from_restricted_record })),
+          );
 
           const aiTriage = await deps.aiClient.triageAssistant({
             session_ref: createHash('sha256').update(sessionId).digest('hex'),
@@ -214,9 +202,10 @@ export function assistantRoutes(deps: AppDeps): Router {
               sex: pat.sex,
               // ICD-10 chapter O and the pregnancy-supervision codes.
               pregnant: conditions.some((c) => /^(O|Z3[3-6])/i.test(c)) ? true : null,
-              allergies,
+              allergies: facts.allergies.flatMap((a) => a.allergen_code ?? []),
               conditions,
-              activeMedications,
+              activeMedications: medications.map((m) => m.id),
+              facts: { allergies: facts.allergies, medications },
               knownNames: [auth.fullName].filter(Boolean),
             },
             db,
@@ -237,6 +226,7 @@ export function assistantRoutes(deps: AppDeps): Router {
           specCode = aiTriage.recommended_specialty_code;
           specReason = aiTriage.specialty_reason;
           followUpQuestions = aiTriage.follow_up_questions;
+          evidence = aiTriage.evidence;
         } catch {
           const fb = evaluateConversation(history, body.text);
           replyLevel = fb.highestLevel ?? 'soon';
@@ -322,6 +312,7 @@ export function assistantRoutes(deps: AppDeps): Router {
           },
           follow_up_questions: followUpQuestions,
           disclaimer: DISCLAIMER[session.locale],
+          ...(evidence ? { evidence } : {}),
           emergency_action: emergencyAction,
         });
       } catch (err) {

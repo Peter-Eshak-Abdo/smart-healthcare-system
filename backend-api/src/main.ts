@@ -5,6 +5,7 @@ import { cryptoReadiness, signingReadiness } from './security/crypto/keyring.js'
 import { keyFingerprint } from './shared/seed-guard.js';
 import { createNotifier } from './integrations/notifier.js';
 import { setAiLogger } from './ai/key-pool.js';
+import { startCommerceWorker } from './workers/commerce.js';
 import { startMaintenanceWorker } from './workers/maintenance.js';
 import { startOutboxWorker } from './workers/outbox.js';
 import { startReminderWorker } from './workers/reminders.js';
@@ -44,6 +45,8 @@ const outboxHandle = deps.db
 
 const reminderHandle = deps.db ? startReminderWorker(deps.db, deps.logger) : null;
 
+const commerceHandle = deps.db ? startCommerceWorker(deps) : null;
+
 const maintenanceHandle =
   deps.db && env.BACKUP_DAILY && (env.APP_ENV === 'production' || env.APP_ENV === 'staging')
     ? startMaintenanceWorker({ ...deps, db: deps.db })
@@ -69,6 +72,7 @@ async function shutdown(signal: string): Promise<void> {
   deps.logger.info({ signal }, 'Shutting down backend-api');
   outboxHandle?.stop();
   reminderHandle?.stop();
+  commerceHandle?.stop();
   maintenanceHandle?.stop();
   server.close(async () => {
     await readMeterHandle.stop();

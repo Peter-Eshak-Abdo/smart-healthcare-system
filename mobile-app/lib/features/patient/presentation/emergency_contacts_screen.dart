@@ -42,6 +42,23 @@ Map<String, int> priorityChanges(List<Map<String, Object?>> ordered) {
   return out;
 }
 
+const List<String> relationships = <String>[
+  'spouse', 'mother', 'father', 'parent', 'sibling', 'child', 'relative', 'friend', 'guardian', 'other',
+];
+
+String relationLabel(String r, AppLocalizations l) => switch (r) {
+      'spouse' => l.relSpouse,
+      'mother' => l.relMother,
+      'father' => l.relFather,
+      'parent' => l.relParent,
+      'sibling' => l.relSibling,
+      'child' => l.relChild,
+      'relative' => l.relRelative,
+      'friend' => l.relFriend,
+      'guardian' => l.relGuardian,
+      _ => l.relOther,
+    };
+
 /// Emergency contacts the paramedics call, in priority order 1–5. Reorder by dragging the handle or
 /// with the ▲/▼ buttons (keyboard / screen-reader friendly). Every change is saved to the API and the
 /// encrypted offline emergency card is re-synced so it never shows a stale order.
@@ -54,9 +71,6 @@ class EmergencyContactsScreen extends ConsumerStatefulWidget {
 
 class _EmergencyContactsScreenState extends ConsumerState<EmergencyContactsScreen> {
   static const int _max = 5;
-  static const List<String> _relationships = <String>[
-    'spouse', 'mother', 'father', 'parent', 'sibling', 'child', 'relative', 'friend', 'guardian', 'other',
-  ];
 
   bool _loading = true;
   bool _busy = false;
@@ -75,19 +89,6 @@ class _EmergencyContactsScreenState extends ConsumerState<EmergencyContactsScree
     super.initState();
     _load();
   }
-
-  String _relLabel(String r, AppLocalizations l) => switch (r) {
-        'spouse' => l.relSpouse,
-        'mother' => l.relMother,
-        'father' => l.relFather,
-        'parent' => l.relParent,
-        'sibling' => l.relSibling,
-        'child' => l.relChild,
-        'relative' => l.relRelative,
-        'friend' => l.relFriend,
-        'guardian' => l.relGuardian,
-        _ => l.relOther,
-      };
 
   Future<void> _load() async {
     setState(() {
@@ -237,8 +238,8 @@ class _EmergencyContactsScreenState extends ConsumerState<EmergencyContactsScree
       context,
       builder: (BuildContext ctx) => _ContactEditorSheet(
         existing: existing,
-        relationships: _relationships,
-        relLabel: (String r) => _relLabel(r, AppLocalizations.of(ctx)),
+        relationships: relationships,
+        relLabel: (String r) => relationLabel(r, AppLocalizations.of(ctx)),
       ),
     );
     if (result == null || !mounted) return;
@@ -326,7 +327,7 @@ class _EmergencyContactsScreenState extends ConsumerState<EmergencyContactsScree
                   index: i,
                   count: _contacts.length,
                   contact: c,
-                  relationship: _relLabel(c['relationship']?.toString() ?? '', l10n),
+                  relationship: relationLabel(c['relationship']?.toString() ?? '', l10n),
                   busy: _busy,
                   arabic: ar,
                   onUp: () => _move(i, -1),

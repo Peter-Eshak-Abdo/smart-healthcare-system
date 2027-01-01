@@ -14,7 +14,9 @@ it('every route in the code is in the API document, and the reverse', () => {
     for (const file of readdirSync(new URL(`${dir}/`, ROUTES)).filter((f) => f.endsWith('.ts'))) {
       const source = readFileSync(new URL(`${dir}/${file}`, ROUTES), 'utf8');
       for (const [, method, path] of source.matchAll(/router\s*\.(get|post|put|patch|delete)\(\s*'([^']+)'/g)) {
-        inCode.add(`${method} ${shape(path!.replace(/^\/v1/, ''))}`);
+        // The till routes are mounted under their own address; a path there is at most two parts long.
+        const own = file === 'pos.ts' && !path!.startsWith('/pharmacy/') ? '/api/integrations/pharmacy/v1' : '';
+        inCode.add(`${method} ${shape(own + path!.replace(/^\/v1/, ''))}`);
       }
     }
   }

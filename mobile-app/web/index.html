@@ -37,9 +37,9 @@
     #sh-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
       background:radial-gradient(600px 400px at 85% 0%,rgba(96,165,250,.14),transparent 70%),radial-gradient(500px 400px at 0% 100%,rgba(45,212,191,.10),transparent 70%),#0B1220;
       color:#F9FAFB;font:600 18px system-ui,"Segoe UI",Tahoma,sans-serif;transition:opacity .35s ease;z-index:10}
-    #sh-splash svg{animation:sh-pulse 1.6s ease-in-out infinite}
+    #sh-splash svg,#sh-splash img{animation:sh-pulse 1.6s ease-in-out infinite}
     @keyframes sh-pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.06);opacity:1}}
-    @media (prefers-reduced-motion:reduce){#sh-splash svg{animation:none}}
+    @media (prefers-reduced-motion:reduce){#sh-splash svg,#sh-splash img{animation:none}}
     #sh-splash small{font-weight:500;font-size:13px;color:#9CA3AF}
   </style>
 </head>

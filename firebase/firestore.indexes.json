@@ -120,6 +120,39 @@
         { "fieldPath": "review_status", "order": "ASCENDING" },
         { "fieldPath": "started_at", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "dispensations",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "pharmacy_id", "order": "ASCENDING" },
+        { "fieldPath": "dispensed_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "system_logs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "actor_id", "order": "ASCENDING" },
+        { "fieldPath": "occurred_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "pharmacy_shifts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "pharmacy_id", "order": "ASCENDING" },
+        { "fieldPath": "date", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "pharmacy_orders",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "pharmacy_id", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "updated_at", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

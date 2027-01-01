@@ -55,7 +55,7 @@ export function shouldAutoVerifyStaff(env: AppDeps['env']): boolean {
   return flag && (env.APP_ENV === 'local' || env.APP_ENV === 'test');
 }
 
-function mapFirebaseAuthError(err: unknown): AppError | null {
+export function mapFirebaseAuthError(err: unknown): AppError | null {
   const code =
     typeof err === 'object' && err !== null && 'code' in err
       ? String((err as { code: unknown }).code)

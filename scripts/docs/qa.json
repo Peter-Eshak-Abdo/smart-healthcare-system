@@ -74,25 +74,25 @@
   {
    "name": "Service",
    "tool": "Vitest, Supertest",
-   "result": "453 of 453",
+   "result": "551 of 551",
    "command": "`npm test -w backend-api`"
   },
   {
    "name": "Web components",
    "tool": "Vitest",
-   "result": "316 of 316",
+   "result": "356 of 356",
    "command": "`npm test -w web-admin`"
   },
   {
    "name": "Application",
    "tool": "flutter_test",
-   "result": "152 of 152",
+   "result": "181 of 181",
    "command": "`flutter test`"
   },
   {
    "name": "Browser journeys, local",
    "tool": "Playwright",
-   "result": "109 of 109",
+   "result": "128 of 128",
    "command": "`npx playwright test`"
   },
   {
@@ -238,6 +238,18 @@
   {
    "name": "Backup",
    "steps": "Health page; make, test and download a backup",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Payments and orders",
+   "steps": "InstaPay, refused and accepted proof, receipt, refund; cart to delivery; test payment company",
+   "desktop": "passed",
+   "mobile": "passed"
+  },
+  {
+   "name": "Secretary and pharmacy team",
+   "steps": "Queue, walk-in, cash, days off; shift with a difference; key of a till",
    "desktop": "passed",
    "mobile": "passed"
   }

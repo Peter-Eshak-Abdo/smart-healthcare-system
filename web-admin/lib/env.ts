@@ -40,3 +40,5 @@ export const FIREBASE_WEB_CONFIG = {
   messagingSenderId: cleanEnv(process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID),
   appId: cleanEnv(process.env.NEXT_PUBLIC_FIREBASE_APP_ID),
 };
+/** Optional. Without it, or when Google refuses it, maps are drawn from OpenStreetMap. */
+export const GOOGLE_MAPS_KEY = cleanEnv(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);

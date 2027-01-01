@@ -28,8 +28,12 @@ const FULL = tile({ mark: 0.6, radius: 0 }); // iOS and macOS-style masks cut th
 const MASKABLE = tile({ mark: 0.48, radius: 0 }); // the inner 80 % circle is always visible
 const MAC = tile({ mark: 0.66, radius: 0.22, pad: 50 });
 
+// The sign of a role on the same emblem. The drawings are shared with components/brand/Logo.tsx.
+const ROLES = JSON.parse(readFileSync(join(ROOT, 'web-admin/lib/role-badges.json'), 'utf8'));
+const roleTile = ({ hex, d }, base = {}) =>
+  tile({ mark: 0.68, radius: 0.22, ...base }).replace('</svg>', `<g transform="translate(${base.at ?? 292} ${base.at ?? 292}) scale(8.4)"><circle cx="12" cy="12" r="12.4" fill="${WHITE}"/><path d="${d}" fill="none" stroke="${hex}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" transform="translate(2.2 2.2) scale(0.82)"/></g></svg>`);
+
 const text = {
-  'web-admin/app/icon.svg': APP,
   'web-admin/public/icon.svg': APP,
   'web-admin/public/brand/app-icon.svg': APP,
   'mobile-app/web/icons/icon.svg': APP,
@@ -47,6 +51,11 @@ const png = [
   ['mobile-app/web/icons/apple-touch-icon.png', FULL, 180],
 ];
 const RES = 'mobile-app/android/app/src/main/res';
+for (const [role, badge] of Object.entries(ROLES)) {
+  text[`web-admin/public/brand/roles/${role}.svg`] = roleTile(badge);
+  for (const dir of ['web-admin/public/brand/roles', 'mobile-app/assets/roles', 'mobile-app/web/icons/roles']) png.push([`${dir}/${role}.png`, roleTile(badge), 192]);
+  png.push([`${RES}/mipmap-xxhdpi/ic_role_${role}.png`, roleTile(badge), 144]);
+}
 for (const [name, size] of Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 })) {
   png.push([`${RES}/mipmap-${name}/ic_launcher.png`, APP, size], [`${RES}/mipmap-${name}/ic_launcher_round.png`, tile({ mark: 0.58, radius: 0.5 }), size]);
 }
@@ -99,6 +108,18 @@ Object.assign(text, {
     ]),
   ),
 });
+
+// One launcher picture per role, for the activity-alias entries of AndroidManifest.xml.
+for (const [role, { hex, d }] of Object.entries(ROLES)) {
+  const sign = `    <group android:translateX="61" android:translateY="61" android:scaleX="0.95" android:scaleY="0.95">
+        <path android:pathData="M0 12a12 12 0 1 0 24 0a12 12 0 1 0 -24 0" android:fillColor="${WHITE}" />
+        <group android:translateX="2.2" android:translateY="2.2" android:scaleX="0.82" android:scaleY="0.82">
+    ${line(d, hex, 2.3)}
+        </group>
+    </group>`;
+  text[`${RES}/drawable/ic_role_${role}_foreground.xml`] = vector(108, 108, `${centred(108, 1.2, emblem)}\n${sign}`);
+  text[`${RES}/mipmap-anydpi-v26/ic_role_${role}.xml`] = text[`${RES}/mipmap-anydpi-v26/ic_launcher.xml`].replace('@drawable/ic_launcher_foreground', `@drawable/ic_role_${role}_foreground`);
+}
 
 const save = (path, data) => {
   mkdirSync(dirname(join(ROOT, path)), { recursive: true });

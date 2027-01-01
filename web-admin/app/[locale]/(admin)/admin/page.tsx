@@ -6,6 +6,7 @@ import { Activity, Cpu, FileText, ShieldCheck, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { z } from 'zod';
 import { AnimatedNumber, AuditChainBadge, RadialGauge } from '@/components/admin/CommandCenterWidgets';
+import { FinanceStrip } from '@/components/home/RoleHome';
 import { QuickActions } from '@/components/home/QuickActions';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
@@ -41,6 +42,8 @@ export default function AdminOverviewPage() {
       </div>
 
       <QuickActions actions={['users', 'review', 'audit', 'system']} />
+
+      <FinanceStrip />
 
       {query.error !== null && query.error !== undefined && <ProblemAlert error={query.error} />}
 

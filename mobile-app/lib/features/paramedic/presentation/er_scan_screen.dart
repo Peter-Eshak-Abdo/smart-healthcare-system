@@ -13,6 +13,7 @@ import '../../../core/providers/app_providers.dart';
 import '../../../core/services/haptic_service.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/page_tools.dart';
+import '../../../core/widgets/role_emblem.dart';
 import '../../../core/widgets/face_mesh_scanner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
@@ -239,6 +240,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RoleEmblem(),
         title: Text(l10n.modeParamedic),
         actions: const <Widget>[PageTools(guide: 'er-scan'), NotificationBell(), SignOutButton()],
       ),

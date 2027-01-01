@@ -73,6 +73,10 @@ export function createAppDeps(
       async inviteStaffUser() {
         throw new Error('Firebase Admin not configured');
       },
+      async createEmployee(): Promise<never> {
+        throw new Error('Firebase Admin is not configured');
+      },
+      async deleteAccount() {},
       async setCustomClaims() {},
       async signOutUserGlobal() {},
       async getUserEmailAndMfa() {

@@ -18,7 +18,8 @@ class SnapshotStore {
       r'^/v1/patients/me/(critical-info|emergency-contacts|medication-schedules|adherence|access-grants|doses|'
       r'prescriptions|medical-history)$',
     ),
-    RegExp(r'^/v1/appointments$'),
+    RegExp(r'^/v1/(appointments|orders|payments|me/profile)$'),
+    RegExp(r'^/v1/payments/[^/]+/receipt$'),
   ];
 
   static bool keeps(String path) => _kept.any((RegExp re) => re.hasMatch(path));
@@ -47,6 +48,24 @@ class SnapshotStore {
       final DateTime? shown = shownSince.value;
       shownSince.value = shown == null || at.isBefore(shown) ? at : shown;
       return (saved['body']! as Map<Object?, Object?>).cast<String, Object?>();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Something the person is still working on, such as a cart. It has nothing to do with saved copies of answers.
+  Future<void> keep(String name, Map<String, Object?>? body) async {
+    try {
+      final Box<String> box = await _open();
+      await (body == null ? box.delete('keep $name') : box.put('keep $name', jsonEncode(body)));
+    } catch (_) {
+      // No storage: it lasts as long as the screen.
+    }
+  }
+
+  Future<Map<String, Object?>?> kept(String name) async {
+    try {
+      return (jsonDecode((await _open()).get('keep $name') ?? 'null') as Map<Object?, Object?>?)?.cast<String, Object?>();
     } catch (_) {
       return null;
     }

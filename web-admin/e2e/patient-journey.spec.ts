@@ -16,6 +16,9 @@ async function login(page: Page) {
   await page.locator('#login-password').fill(PASSWORD);
   await page.getByRole('button', { name: 'دخول', exact: true }).click();
   await page.waitForURL(/\/patient$/);
+  // A dose of the demo patient may be due just now: the reminder covers the page until it is answered.
+  const later = page.getByRole('button', { name: 'فكّرني بعدين', exact: true });
+  await page.addLocatorHandler(later, () => later.first().click(), { noWaitAfter: true });
 }
 
 test.describe.configure({ mode: 'serial' });

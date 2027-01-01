@@ -1,22 +1,8 @@
 'use client';
 
+import type { AppRole } from '@smarthealth/contracts';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  Activity,
-  CalendarDays,
-  ClipboardCheck,
-  FileText,
-  Fingerprint,
-  Globe,
-  LogOut,
-  Pill,
-  ScanLine,
-  Server,
-  ShieldAlert,
-  ShieldCheck,
-  Users,
-  Building2,
-} from 'lucide-react';
+import { Globe, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -25,21 +11,26 @@ import { PageTools } from '@/components/shell/PageTools';
 import { PreferencesSync } from '@/components/settings/PreferencesSync';
 import { IdleLock } from '@/components/shell/IdleLock';
 import { LogoMark } from '@/components/brand/Logo';
+import { navFor, type PortalKind } from '@/components/shell/nav';
 import { NetworkPill } from '@/components/net/NetworkBanner';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { setCurrentRole } from '@/lib/auth/current-role';
 import { signOutFirebaseBrowser } from '@/lib/firebase/client';
 import { usePreferences } from '@/lib/prefs/preferences';
 import { useRxBuilderStore } from '@/stores/rx-builder.store';
 
-export type PortalKind = 'patient' | 'doctor' | 'pharmacy' | 'er' | 'admin';
-
 export function AppShell({
   portal,
+  role,
+  permissions = [],
   userLabel,
   subtitle,
   children,
 }: {
   portal: PortalKind;
+  /** A portal can serve several roles: a pharmacy has a manager, pharmacists and staff. */
+  role: AppRole;
+  permissions?: readonly string[];
   userLabel: string;
   subtitle?: string;
   children: ReactNode;
@@ -55,11 +46,7 @@ export function AppShell({
   const tCommon = useTranslations('nav.common');
   const tAuth = useTranslations('auth');
   const tDoc = useTranslations('doctor');
-  const tNavDoc = useTranslations('nav.doctor');
-  const tNavPh = useTranslations('nav.pharmacy');
-  const tNavEr = useTranslations('nav.er');
-  const tNavAdm = useTranslations('nav.admin');
-  const tPortal = useTranslations('patientPortal.nav');
+  const tNav = useTranslations('nav');
 
   const timeoutMs = portal === 'admin' ? 10 * 60_000 : 15 * 60_000;
   const warnBeforeMs = 60_000;
@@ -72,6 +59,7 @@ export function AppShell({
     await signOutFirebaseBrowser();
     queryClient.clear();
     clearDrafts();
+    sessionStorage.removeItem('sh:cart');
     router.replace((locale === 'ar' ? '/login' : '/en/login') as never);
     router.refresh();
   }, [clearDrafts, locale, queryClient, router]);
@@ -109,44 +97,14 @@ export function AppShell({
   };
 
   const prefix = locale === 'ar' ? '' : '/en';
-  const navItems: Array<{ href: string; label: string; icon: ReactNode }> =
-    portal === 'patient'
-      ? [
-          { href: `${prefix}/patient`, label: tPortal('overview'), icon: <Activity className="h-4 w-4" /> },
-          { href: `${prefix}/patient/prescriptions`, label: tPortal('prescriptions'), icon: <FileText className="h-4 w-4" /> },
-          { href: `${prefix}/patient/appointments`, label: tPortal('appointments'), icon: <CalendarDays className="h-4 w-4" /> },
-          { href: `${prefix}/patient/medicines`, label: tPortal('medicines'), icon: <Pill className="h-4 w-4" /> },
-          { href: `${prefix}/patient/history`, label: tPortal('history'), icon: <ClipboardCheck className="h-4 w-4" /> },
-          { href: `${prefix}/patient/access`, label: tPortal('access'), icon: <ShieldCheck className="h-4 w-4" /> },
-          { href: `${prefix}/patient/contacts`, label: tPortal('contacts'), icon: <Users className="h-4 w-4" /> },
-          { href: `${prefix}/patient/assistant`, label: tPortal('assistant'), icon: <ShieldAlert className="h-4 w-4" /> },
-          { href: `${prefix}/patient/security`, label: tPortal('security'), icon: <Fingerprint className="h-4 w-4" /> },
-          { href: `${prefix}/patient/scanner`, label: tPortal('scanner'), icon: <ScanLine className="h-4 w-4" /> },
-        ]
-      : portal === 'doctor'
-      ? [
-          { href: `${prefix}/doctor`, label: tNavDoc('dashboard'), icon: <Activity className="h-4 w-4" /> },
-          { href: `${prefix}/doctor/clinic`, label: tNavDoc('clinic'), icon: <CalendarDays className="h-4 w-4" /> },
-          { href: `${prefix}/doctor/patients`, label: tNavDoc('patients'), icon: <Users className="h-4 w-4" /> },
-          { href: `${prefix}/doctor/access/redeem`, label: tNavDoc('redeem'), icon: <ShieldCheck className="h-4 w-4" /> },
-          { href: `${prefix}/doctor/prescriptions`, label: tNavDoc('prescriptions'), icon: <FileText className="h-4 w-4" /> },
-        ]
-      : portal === 'pharmacy'
-        ? [
-            { href: `${prefix}/pharmacy`, label: tNavPh('verify'), icon: <ClipboardCheck className="h-4 w-4" /> },
-            { href: `${prefix}/pharmacy/history`, label: tNavPh('history'), icon: <FileText className="h-4 w-4" /> },
-          ]
-        : portal === 'er'
-          ? [{ href: `${prefix}/er`, label: tNavEr('console'), icon: <ShieldAlert className="h-4 w-4" /> }]
-          : [
-              { href: `${prefix}/admin`, label: tNavAdm('overview'), icon: <Activity className="h-4 w-4" /> },
-              { href: `${prefix}/admin/users`, label: tNavAdm('users'), icon: <Users className="h-4 w-4" /> },
-              { href: `${prefix}/admin/facilities`, label: tNavAdm('facilities'), icon: <Building2 className="h-4 w-4" /> },
-              { href: `${prefix}/admin/audit`, label: tNavAdm('audit'), icon: <FileText className="h-4 w-4" /> },
-              { href: `${prefix}/admin/emergency-review`, label: tNavAdm('emergencyReview'), icon: <ShieldAlert className="h-4 w-4" /> },
-              { href: `${prefix}/admin/security-flags`, label: tNavAdm('securityFlags'), icon: <ShieldCheck className="h-4 w-4" /> },
-              { href: `${prefix}/admin/system`, label: tNavAdm('system'), icon: <Server className="h-4 w-4" /> },
-            ];
+  const navItems = navFor(portal, role, permissions).map((i) => {
+    const Icon = i.icon;
+    return { href: `${prefix}${i.path}`, label: tNav(i.label as never), icon: <Icon className="h-4 w-4" aria-hidden="true" /> };
+  });
+  useEffect(() => {
+    setCurrentRole(role, permissions);
+    return () => setCurrentRole(null);
+  }, [role, permissions.join()]);
 
   // Longest matching nav href wins, so /doctor/patients/123 highlights "Patients", not "Dashboard".
   const currentNav = [...navItems]
@@ -156,20 +114,20 @@ export function AppShell({
   return (
     <>
     <PreferencesSync />
-    <div id="app-shell-content" data-portal={portal} className="min-h-screen bg-background text-foreground flex flex-col">
+    <div id="app-shell-content" data-portal={portal} data-role={role} className="min-h-screen bg-background text-foreground flex flex-col">
       <div className="flex flex-1">
-        <aside className="no-print hidden md:flex w-64 shrink-0 flex-col border-e border-border sh-glass p-4">
+        <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-border p-4 sh-glass md:flex">
           <div className="mb-6 flex items-center gap-2 px-2">
-            <LogoMark variant={portal === 'er' || theme === 'emergency' ? 'emergency' : theme === 'light' || theme === 'sunlight' ? 'light' : 'dark'} size={36} className="shrink-0" />
+            <LogoMark variant={portal === 'er' || theme === 'emergency' ? 'emergency' : theme === 'light' || theme === 'sunlight' ? 'light' : 'dark'} size={36} className="shrink-0" role={role} />
             <div className="min-w-0">
               <p className="truncate font-display text-sm font-bold text-foreground">{tApp('name')}</p>
               <p className="truncate text-xs text-muted-foreground">{subtitle ?? portal.toUpperCase()}</p>
             </div>
           </div>
 
-          <nav className="flex flex-1 flex-col gap-1" aria-label={portal}>
+          <nav className="flex flex-1 flex-col gap-1 overflow-y-auto" aria-label={portal}>
             {navItems.map((item) => {
-              const active = pathname === item.href || pathname === `${item.href}/`;
+              const active = currentNav?.href === item.href;
               return (
                 <Link
                   key={item.href}
@@ -204,7 +162,10 @@ export function AppShell({
         <div className="flex flex-1 flex-col min-w-0">
           <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border sh-glass px-4 md:px-6">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-foreground md:hidden">{tApp('name')}</span>
+              <span className="flex items-center gap-2 text-sm font-semibold text-foreground md:hidden">
+                <LogoMark size={28} role={role} variant={theme === 'light' || theme === 'sunlight' ? 'light' : theme === 'emergency' ? 'emergency' : 'dark'} />
+                <span className="max-[22rem]:hidden">{tApp('name')}</span>
+              </span>
               <span className="hidden text-sm text-muted-foreground md:inline">
                 {portal === 'doctor' ? tDoc('welcome') : subtitle ?? tApp('tagline')}
               </span>
@@ -258,7 +219,7 @@ export function AppShell({
             aria-label={portal}
             className="no-print sh-glass fixed inset-x-3 bottom-3 z-40 flex items-stretch gap-1 overflow-x-auto rounded-2xl p-1 shadow-xl [scrollbar-width:none] md:hidden"
           >
-            {/* Every destination stays reachable (the admin portal has seven); the strip scrolls instead of dropping items. */}
+            {/* Every destination stays reachable (the patient portal has fourteen); the strip scrolls instead of dropping items. */}
             {navItems.map((item) => {
               const active = currentNav?.href === item.href;
               return (

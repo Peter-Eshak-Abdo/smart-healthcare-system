@@ -70,6 +70,7 @@ export const TEMPORARY_COLLECTIONS: readonly string[] = [
   COLLECTIONS.dispenseLeases,
   COLLECTIONS.shareCodes,
   COLLECTIONS.aiCache,
+  COLLECTIONS.posDeliveries,
 ];
 
 export function backupCollections(scope: 'clinical' | 'full'): string[] {

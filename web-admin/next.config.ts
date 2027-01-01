@@ -1,19 +1,23 @@
 import createNextIntlPlugin from 'next-intl/plugin';
 import type { NextConfig } from 'next';
-import { API_BASE_URL, AUTH_EMULATOR_HOST } from './lib/env';
+import { API_BASE_URL, AUTH_EMULATOR_HOST, GOOGLE_MAPS_KEY } from './lib/env';
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 // Local demo / E2E only: allow the browser to reach the Firebase Auth emulator.
 const authEmulatorOrigin = AUTH_EMULATOR_HOST ? `http://${AUTH_EMULATOR_HOST}` : '';
 
+// Maps: pictures of OpenStreetMap always, Google's own addresses only when a key is set.
+const OSM = 'https://tile.openstreetmap.org';
+const GOOGLE = GOOGLE_MAPS_KEY ? ' https://maps.googleapis.com https://maps.gstatic.com' : '';
+
 const cspDirectives = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://apis.google.com`,
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://apis.google.com${GOOGLE}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob: ${OSM}${GOOGLE}`,
   "font-src 'self' https: data:",
-  `connect-src 'self' ${authEmulatorOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com`.replace(/\s+/g, ' '),
+  `connect-src 'self' ${authEmulatorOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://nominatim.openstreetmap.org${GOOGLE}`.replace(/\s+/g, ' '),
   "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
   "frame-ancestors 'none'",
   "media-src 'self'",
@@ -31,7 +35,11 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD_ID: (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(0, 12) },
   async rewrites() {
     // The browser only talks to this site; see BROWSER_API_BASE in lib/env.ts.
-    return [{ source: '/v1/:path*', destination: `${API_BASE_URL}/v1/:path*` }];
+    return [
+      { source: '/v1/:path*', destination: `${API_BASE_URL}/v1/:path*` },
+      // For till programs of pharmacies; see docs/pharmacy_integration_api.md.
+      { source: '/api/integrations/:path*', destination: `${API_BASE_URL}/api/integrations/:path*` },
+    ];
   },
   async headers() {
     return [
@@ -56,7 +64,7 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(self), microphone=(self), geolocation=()',
+            value: 'camera=(self), microphone=(self), geolocation=(self)',
           },
           { key: 'X-Frame-Options', value: 'DENY' },
           {
@@ -66,14 +74,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/:locale/(patient|doctor|pharmacy|er|admin|print)/:path*',
+        source: '/:locale/(patient|doctor|desk|pharmacy|er|admin|print)/:path*',
         headers: [
           { key: 'Cache-Control', value: 'no-store, private' },
           { key: 'Pragma', value: 'no-cache' },
         ],
       },
       {
-        source: '/(patient|doctor|pharmacy|er|admin|print)/:path*',
+        source: '/(patient|doctor|desk|pharmacy|er|admin|print|profile)/:path*',
         headers: [
           { key: 'Cache-Control', value: 'no-store, private' },
           { key: 'Pragma', value: 'no-cache' },

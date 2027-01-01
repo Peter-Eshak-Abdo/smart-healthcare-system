@@ -17,6 +17,7 @@ import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { OverrideDialog } from '@/components/prescription/OverrideDialog';
 import { SafetyAlertBanner } from '@/components/prescription/SafetyAlertBanner';
 import { RxAuthenticitySeal } from '@/components/three/RxAuthenticitySeal';
+import { MedicinePicker, TIMES_A_DAY, type UsualDose } from '@/components/clinic/MedicinePicker';
 import { apiFetch } from '@/lib/api/client';
 import { isApiErrorCode } from '@/lib/api/errors';
 import { reauthWithPassword, reauthWithTotp } from '@/lib/auth/reauth';
@@ -177,7 +178,7 @@ export function RxBuilder({
     },
   });
 
-  const handleSelectDrug = (drug: RefDrugDto) => {
+  const handleSelectDrug = (drug: RefDrugDto, usual?: UsualDose) => {
     addItem(patientId, {
       client_key: `i-${crypto.randomUUID().slice(0, 8)}`,
       drug_id: drug.id,
@@ -187,13 +188,13 @@ export function RxBuilder({
       dosage_form: drug.dosage_form,
       is_controlled: drug.is_controlled,
       base_unit: drug.base_unit,
-      dose: `1 ${drug.base_unit}`,
+      dose: usual?.dose || `1 ${drug.base_unit}`,
       route: drug.route,
-      frequency: 'twice_daily',
+      frequency: usual?.frequency ?? 'twice_daily',
       frequency_interval_hours: null,
-      duration_days: 7,
-      quantity: 14,
-      instructions: '',
+      duration_days: usual?.days ?? 7,
+      quantity: (usual?.days ?? 7) * (usual?.frequency ? (TIMES_A_DAY[usual.frequency] ?? 1) : 2),
+      instructions: usual?.notes ?? '',
       substitution_allowed: !drug.is_controlled,
     });
     setDrugQuery('');
@@ -311,6 +312,11 @@ export function RxBuilder({
               onChange={(e) => setDrugQuery(e.target.value)}
               placeholder={tRx('searchDrug')}
               className="w-full rounded-xl border border-input bg-background py-2.5 ps-10 pe-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+
+            <MedicinePicker
+              onPick={handleSelectDrug}
+              onCustom={(line) => setNotes(patientId, [draft.notesToPharmacist.trim(), line].filter(Boolean).join('\n'))}
             />
 
             {debouncedQuery.length >= 2 && drugSearch.data?.data.length ? (

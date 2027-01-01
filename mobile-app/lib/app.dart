@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/brand/role_icon.dart';
 import 'core/config/firebase_config.dart';
 import 'core/prefs/preferences.dart';
 import 'core/providers/app_providers.dart';
@@ -37,9 +38,16 @@ import 'features/patient/presentation/medicines_screen.dart';
 import 'features/patient/presentation/patient_onboarding_screen.dart';
 import 'features/patient/presentation/smart_vision_screen.dart';
 import 'features/patient/presentation/patient_shell.dart';
+import 'features/payments/payment_screen.dart';
+import 'features/payments/payments_screen.dart';
+import 'features/payments/receipt_screen.dart';
 import 'features/pharmacist/presentation/rx_dispense_screen.dart';
 import 'features/pharmacist/presentation/rx_scan_screen.dart';
+import 'features/profile/details_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/shop/checkout_screen.dart';
+import 'features/shop/orders_screen.dart';
+import 'features/shop/pharmacies_screen.dart';
 import 'l10n/app_localizations.dart';
 
 /// Whose page this is; null for pages that do not belong to one role.
@@ -67,11 +75,13 @@ String? portalAddress(Uri uri) {
     '/er': '/er/scan',
     '/doctor': '/web-only',
     '/admin': '/web-only',
+    '/pharmacy': '/web-only',
+    '/desk': '/web-only',
   };
   final String? home = homes[page];
   if (home == null) return uri.path == page ? null : Uri(path: page, query: uri.hasQuery ? uri.query : null).toString();
   // Doctors and administrators work in the web portal, which the page after sign-in opens.
-  if (home == '/web-only') return '/login?role=${page.substring(1)}';
+  if (home == '/web-only') return '/login?role=${const <String, String>{'/pharmacy': 'pharmacy_manager', '/desk': 'secretary'}[page] ?? page.substring(1)}';
   return home;
 }
 
@@ -101,7 +111,7 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
       };
       if (publicPaths.contains(path)) return null;
       final String? role = roleOfPath(path);
-      const Set<String> anyRole = <String>{'/pending', '/web-only', '/notifications', '/not-authorized'};
+      const Set<String> anyRole = <String>{'/pending', '/web-only', '/notifications', '/not-authorized', '/me'};
       if (role == null && !anyRole.contains(path)) return null; // -> errorBuilder (404)
       if (!FirebaseConfig.isSignedIn) return signInRoute(role, state.uri);
       final String? own = role == null ? null : await FirebaseConfig.currentRole();
@@ -204,6 +214,18 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext context, GoRouterState state) =>
             const AppointmentsScreen(),
       ),
+      GoRoute(path: '/me', builder: (_, _) => const DetailsScreen()),
+      GoRoute(path: '/p/pharmacies', builder: (_, _) => const PharmaciesScreen()),
+      GoRoute(path: '/p/pharmacies/:id', builder: (_, GoRouterState s) => CheckoutScreen(pharmacyId: s.pathParameters['id']!)),
+      GoRoute(path: '/p/orders', builder: (_, _) => const OrdersScreen()),
+      GoRoute(path: '/p/orders/:id', builder: (_, GoRouterState s) => OrderScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/p/payments', builder: (_, _) => const PaymentsScreen()),
+      GoRoute(path: '/p/payments/:id', builder: (_, GoRouterState s) => PaymentScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/p/receipt/:id', builder: (_, GoRouterState s) => ReceiptScreen(id: s.pathParameters['id']!)),
+      GoRoute(
+        path: '/p/pay',
+        builder: (_, GoRouterState s) => StartPaymentScreen(type: s.uri.queryParameters['type'] ?? 'appointment', id: s.uri.queryParameters['id'] ?? ''),
+      ),
       GoRoute(
         path: '/p/medicines',
         builder: (BuildContext context, GoRouterState state) =>
@@ -266,6 +288,7 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    restoreRole(ref.read(sharedPreferencesProvider));
     _stopPush = ref.read(pushServiceProvider).listen(
           onMessage: () => ref.read(pushArrivedProvider.notifier).state++,
           // The router sends a signed-out person to the sign-in page.
@@ -282,6 +305,7 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
         unawaited(_begin());
       } else {
         ref.read(preferencesProvider.notifier).leave();
+        unawaited(showRole(null, ref.read(sharedPreferencesProvider)));
         unawaited(alarms.cancelAll());
       }
     });
@@ -291,7 +315,10 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
   /// After a sign-in, and when the app opens with somebody signed in.
   Future<void> _begin() async {
     unawaited(ref.read(preferencesProvider.notifier).follow(ref.read(apiClientProvider)));
-    if (await FirebaseConfig.currentRole() != 'patient' || !mounted) return;
+    final String? role = await FirebaseConfig.currentRole();
+    if (!mounted) return;
+    if (role != null) unawaited(showRole(role, ref.read(sharedPreferencesProvider)));
+    if (role != 'patient') return;
     // Plans the alarms of the coming days with the newest times.
     await ref.read(doseBookProvider.notifier).load();
     final RingAnswer? first = await ref.read(reminderServiceProvider).firstAnswer();

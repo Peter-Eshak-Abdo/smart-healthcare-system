@@ -4,9 +4,9 @@
  * Needs the three local servers (AGENTS.md), `npm run demo:journey -w backend-api` with DEMO_FORCE=1, Chrome and ffmpeg.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { chromium, type BrowserContext, type Page } from '@playwright/test';
-import { signedPrescription } from '../e2e/api';
+import { as, signedPrescription } from '../e2e/api';
 import { DEMO_PASSWORD, digits } from '../e2e/helpers';
 import pages from '../lib/guides/pages.json';
 
@@ -21,10 +21,11 @@ mkdirSync(`${OUT}/images`, { recursive: true });
 mkdirSync(`${OUT}/videos`, { recursive: true });
 
 type Guide = (typeof pages)[number];
-type Who = 'guest' | 'patient' | 'doctor' | 'pharmacist' | 'paramedic' | 'admin' | 'pending';
+type Who = 'guest' | 'patient' | 'doctor' | 'pharmacist' | 'paramedic' | 'admin' | 'pending' | 'secretary' | 'manager';
 const EMAIL: Record<string, string> = {
   patient: 'mona.patient@smarthealth.eg', doctor: 'karim.doctor@smarthealth.eg', pharmacist: 'khaled.pharmacist@smarthealth.eg',
   paramedic: 'tarek.paramedic@smarthealth.eg', admin: 'admin@smarthealth.eg',
+  secretary: 'noha.secretary@smarthealth.eg', manager: 'hany.manager@smarthealth.eg',
 };
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -58,11 +59,48 @@ async function pageOf(who: Who): Promise<Page> {
   return page;
 }
 
+/** An order, a payment that waits for its transfer, a receipt and somebody in the queue, for the pages that show one. */
+type Samples = { order: string; payment: string; receipt: string; unpaid: string };
+/** Shared by the Arabic and the English run, because a patient may hold only three visits at a time. */
+const SAMPLES = `${process.env.CLAUDE_JOB_DIR ?? '.'}/tmp/guide-samples.json`;
+let samples: Promise<Samples> | undefined;
+async function makeSamples(): Promise<Samples> {
+  if (existsSync(SAMPLES)) return JSON.parse(readFileSync(SAMPLES, 'utf8')) as Samples;
+  const [mona, noha, karim] = await Promise.all([as(EMAIL.patient!), as(EMAIL.secretary!), as(EMAIL.doctor!)]);
+  const send = (call: typeof mona, path: string, body: unknown = {}) => call('POST', path, body, { 'Idempotency-Key': crypto.randomUUID() });
+  const doctor = (await karim('GET', '/v1/me')).id as string;
+  const { days } = await mona('GET', `/v1/doctors/${doctor}/slots?days=14`);
+  const free = (days as { slots: string[] }[]).flatMap((d) => d.slots);
+  const held = (await mona('GET', '/v1/appointments')).data as { id: string; status: string }[];
+  for (const a of held.filter((x) => x.status === 'booked')) await mona('POST', `/v1/appointments/${a.id}/cancel`, {}, { 'Idempotency-Key': crypto.randomUUID() });
+  const book = (starts_at: string) => send(mona, '/v1/appointments', { doctor_id: doctor, starts_at });
+  const pay = async (starts_at: string, method: string) => {
+    const visit = await book(starts_at);
+    return send(mona, '/v1/payments', { subject_type: 'appointment', subject_id: visit.id, method });
+  };
+  const payment = await pay(free.at(-1)!, 'INSTAPAY');
+  const unpaid = await book(free.at(-3)!);
+  const cash = await pay(free.at(-2)!, 'CASH');
+  await send(noha, `/v1/desk/payments/${cash.id}/collect`, { amount_egp: cash.due_egp });
+  const { receipt } = await mona('GET', `/v1/payments/${cash.id}/receipt`);
+  await send(noha, '/v1/clinic/queue/walk-ins', { name: 'سعاد محمود', visit_type: 'new' }).catch(() => undefined);
+  const shop = { pharmacy_id: 'fac-cairo-pharm-01', fulfilment: 'pickup', district: null, items: [] as object[] };
+  const { data } = await mona('GET', `/v1/pharmacies/${shop.pharmacy_id}/catalog?query=adolor`);
+  shop.items = [{ drug_id: data[0].drug_id, quantity: 1, prescription_item_id: null }];
+  const quote = await send(mona, '/v1/orders/quote', shop);
+  const { order } = await send(mona, '/v1/orders', { ...shop, method: 'CASH', expected_total_egp: quote.total_egp, delivery: null });
+  const made = { order: order.id as string, payment: payment.id as string, receipt: new URL(receipt.verify_url).pathname, unpaid: unpaid.id as string };
+  writeFileSync(SAMPLES, JSON.stringify(made));
+  return made;
+}
+
 const whoOf = (g: Guide): Who => {
   if (g.id === 'not-authorized') return 'patient';
   if (g.id === 'pending') return 'pending';
   if (g.match.startsWith('/print')) return 'doctor';
-  const portal = /^\/(patient|doctor|pharmacy|er|admin)\b/.exec(g.match)?.[1];
+  const portal = /^\/(patient|doctor|pharmacy|er|admin|desk)\b/.exec(g.match)?.[1];
+  if (portal === 'desk') return 'secretary';
+  if (portal === 'pharmacy' && !['pharmacy-home', 'pharmacy-rx', 'pharmacy-history'].includes(g.id)) return 'manager';
   return portal === 'pharmacy' ? 'pharmacist' : portal === 'er' ? 'paramedic' : ((portal ?? 'guest') as Who);
 };
 
@@ -74,7 +112,16 @@ async function visit(page: Page, g: Guide): Promise<void> {
     const link = page.locator('main a[href*="/doctor/patients/"]').filter({ hasText: /SH-EG000102/ }).first();
     return (await link.getAttribute('href'))!.split('/').pop()!;
   };
-  if (g.id === 'pharmacy-rx') {
+  const sample = async () => (samples ??= makeSamples());
+  if (g.id === 'order') await go(`/patient/orders/${(await sample()).order}`);
+  else if (g.id === 'payment') await go(`/patient/payments/${(await sample()).payment}`);
+  else if (g.id === 'receipt') await go((await sample()).receipt);
+  else if (g.id === 'cart') await go('/patient/pharmacies/fac-cairo-pharm-01');
+  else if (g.id === 'pay-new') await go(`/patient/payments/new?type=appointment&id=${(await sample()).unpaid}`);
+  else if (['orders', 'payments', 'desk', 'doctor-queue', 'money-desk', 'pharmacy-orders', 'admin-finance'].includes(g.id)) {
+    await sample();
+    await go(g.match.split('|')[0]!);
+  } else if (g.id === 'pharmacy-rx') {
     const { token } = await signedPrescription();
     await go('/pharmacy');
     await page.locator('#pickup-token').fill(token);
@@ -93,7 +140,7 @@ async function visit(page: Page, g: Guide): Promise<void> {
     await link.waitFor({ timeout: 15_000 });
     await page.goto(BASE + (await link.getAttribute('href'))!);
   } else {
-    await go({ legal: '/terms', mfa: '/mfa/verify', 'not-authorized': '/admin', 'not-found': '/this-page-is-missing' }[g.id] ?? g.match);
+    await go({ legal: '/terms', mfa: '/mfa/verify', 'not-authorized': '/admin', 'not-found': '/this-page-is-missing' }[g.id] ?? g.match.split('|')[0]!);
   }
   await page.waitForLoadState('networkidle').catch(() => undefined);
   await page.locator('[data-testid^="holo"], .sh-holo-loader').first().waitFor({ state: 'detached', timeout: 8_000 }).catch(() => undefined);
