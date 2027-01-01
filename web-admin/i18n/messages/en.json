@@ -449,6 +449,7 @@
     "PAY_STATE_INVALID": "This payment has changed. Refresh the page to see where it is now.",
     "PAY_REFERENCE_USED": "This transaction number was used before. Check it and enter the number of the new transfer.",
     "PAY_METHOD_UNAVAILABLE": "This way to pay is not available now. Choose another one; your booking or cart is kept.",
+    "IDEMPOTENCY_KEY_CONFLICT": "This request is still being worked on. Wait a minute, then press the same button again.",
     "PAY_GATEWAY_UNRESOLVED": "The payment company has not confirmed yet. Do not pay again; we will tell you as soon as we know.",
     "PAY_SIGNATURE_INVALID": "The message of the payment company could not be trusted and was refused.",
     "ORDER_NOT_AVAILABLE": "This pharmacy cannot take the order now. Try another pharmacy or pick it up yourself.",

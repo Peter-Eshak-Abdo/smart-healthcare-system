@@ -19,8 +19,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-1d6fd8.svg)](LICENSE)
 
 ![API tests](https://img.shields.io/badge/API_tests-551%2F551-2ea44f)
-![Web tests](https://img.shields.io/badge/web_tests-357%2F357-2ea44f)
-![Flutter tests](https://img.shields.io/badge/Flutter_tests-181%2F181-2ea44f)
+![Web tests](https://img.shields.io/badge/web_tests-358%2F358-2ea44f)
+![Flutter tests](https://img.shields.io/badge/Flutter_tests-182%2F182-2ea44f)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -28,7 +28,7 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20FCM-DD2C00?logo=firebase&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-APK-34A853?logo=android&logoColor=white)
 
-<img src="docs/assets/readme/numbers.svg" alt="8 roles, 1,089 automated tests, 2 live sites and an Android app, AES-256 field encryption, Ed25519 signed prescriptions">
+<img src="docs/assets/readme/numbers.svg" alt="8 roles, 1,091 automated tests, 2 live sites and an Android app, AES-256 field encryption, Ed25519 signed prescriptions">
 
 </div>
 
@@ -202,8 +202,8 @@ Windows notes and cloud setup: [req.md](req.md). Settings: [env.example](env.exa
 | Suite | Command | Result |
 |---|---|---|
 | API | `npm test -w backend-api` | 551 of 551 |
-| Web | `npm test -w web-admin` | 357 of 357 |
-| Flutter | `cd mobile-app && flutter test` | 181 of 181 |
+| Web | `npm test -w web-admin` | 358 of 358 |
+| Flutter | `cd mobile-app && flutter test` | 182 of 182 |
 | Browser, local | `cd web-admin && npx playwright test --workers=2` | Every role on desktop, tablet and phone |
 | Browser, live sites | `gh workflow run live-e2e.yml` | [Test report](docs/qa_e2e_report.md) |
 

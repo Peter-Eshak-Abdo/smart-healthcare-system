@@ -1027,6 +1027,7 @@
   "errPayStateInvalid": "This payment has changed. Refresh the page to see where it is now.",
   "errPayReferenceUsed": "This transaction number was used before. Check it and enter the number of the new transfer.",
   "errPayMethodUnavailable": "This way to pay is not available now. Choose another one; your booking or cart is kept.",
+  "errStillWorking": "This request is still being worked on. Wait a minute, then press the same button again.",
   "errPayGatewayUnresolved": "The payment company has not confirmed yet. Do not pay again; we will tell you as soon as we know.",
   "errOrderNotAvailable": "This pharmacy cannot take the order now. Try another pharmacy or pick it up yourself.",
   "errOrderOutOfStock": "There is not enough in stock. Lower the quantity or choose another pharmacy.",

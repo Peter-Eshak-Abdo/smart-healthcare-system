@@ -3125,6 +3125,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'طريقة الدفع دي مش متاحة دلوقتي. اختار طريقة تانية، وحجزك أو سلتك زي ما هي.';
 
   @override
+  String get errStillWorking =>
+      'الطلب ده لسه بيتنفّذ. استنى دقيقة، وبعدين اضغط نفس الزرار تاني.';
+
+  @override
   String get errPayGatewayUnresolved =>
       'شركة الدفع لسه ما أكدتش. ما تدفعش تاني، وهنبلغك أول ما نعرف.';
 
