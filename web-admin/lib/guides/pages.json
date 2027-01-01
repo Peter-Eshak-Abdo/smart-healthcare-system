@@ -1,0 +1,1066 @@
+[
+ {
+  "id": "home",
+  "match": "/",
+  "title": {
+   "ar": "الصفحة الأولى",
+   "en": "Start page"
+  },
+  "intro": {
+   "ar": "دي بداية الموقع. من هنا كل واحد يدخل على مكانه.",
+   "en": "This is the front door. Everyone finds their own way in from here."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"portals\"]",
+    "ar": "اختار الكارت اللي بيقول انت مين: مريض، دكتور، صيدلي، طوارئ، أو إدارة.",
+    "en": "Pick the card that says who you are: patient, doctor, pharmacist, emergency or administration."
+   },
+   {
+    "target": "[data-guide=\"sign-in\"]",
+    "ar": "عندك حساب؟ دوس هنا عشان تدخل.",
+    "en": "Already have an account? Press here to sign in."
+   },
+   {
+    "target": "[data-guide=\"sign-up\"]",
+    "ar": "أول مرة؟ دوس هنا واعمل حساب جديد.",
+    "en": "First time? Press here to make a new account."
+   },
+   {
+    "target": "[data-testid=\"open-settings\"]",
+    "ar": "من هنا تكبّر الخط أو تغيّر الألوان أو تختار راحة الكبار.",
+    "en": "Make the letters bigger, change colours, or choose Senior Comfort here."
+   }
+  ]
+ },
+ {
+  "id": "login",
+  "match": "/login",
+  "title": {
+   "ar": "تسجيل الدخول",
+   "en": "Sign in"
+  },
+  "intro": {
+   "ar": "هنا تدخل لحسابك بالإيميل وكلمة السر.",
+   "en": "Here you enter your account with your email and password."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"role-selector\"]",
+    "ar": "اختار انت مين. لون الشاشة هيتغير معاك.",
+    "en": "Choose who you are. The colour of the screen follows you."
+   },
+   {
+    "target": "#login-email",
+    "ar": "اكتب الإيميل بتاعك.",
+    "en": "Write your email address."
+   },
+   {
+    "target": "#login-password",
+    "ar": "اكتب كلمة السر. دوس على صورة العين عشان تشوفها.",
+    "en": "Write your password. Press the eye to see it."
+   },
+   {
+    "target": "form button[type=\"submit\"]",
+    "ar": "دوس «دخول».",
+    "en": "Press “Sign in”."
+   },
+   {
+    "target": "[data-testid=\"demo-accounts\"]",
+    "ar": "بتجرّب الموقع بس؟ استخدم حساب تجربة من هنا.",
+    "en": "Only trying the site? Use a demo account from here."
+   }
+  ]
+ },
+ {
+  "id": "register",
+  "match": "/register",
+  "title": {
+   "ar": "حساب جديد",
+   "en": "New account"
+  },
+  "intro": {
+   "ar": "هنا تعمل حساب. جهّز بطاقتك الشخصية.",
+   "en": "Here you make an account. Have your national ID card ready."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"role\"]",
+    "ar": "اختار نوع الحساب.",
+    "en": "Choose the kind of account."
+   },
+   {
+    "target": "#reg-name",
+    "ar": "اكتب اسمك زي البطاقة.",
+    "en": "Write your name as on your ID card."
+   },
+   {
+    "target": "#reg-password",
+    "ar": "اختار كلمة سر محدش يعرفها. العين بتظهرها لك.",
+    "en": "Choose a password nobody knows. The eye shows it to you."
+   },
+   {
+    "target": "#terms-consent",
+    "ar": "اقرا الشروط وعلّم هنا لو موافق.",
+    "en": "Read the terms and tick here if you agree."
+   },
+   {
+    "target": "form button[type=\"submit\"]",
+    "ar": "دوس وخلاص، حسابك اتعمل.",
+    "en": "Press, and your account is ready."
+   }
+  ]
+ },
+ {
+  "id": "forgot",
+  "match": "/forgot-password",
+  "title": {
+   "ar": "نسيت كلمة السر",
+   "en": "Forgot password"
+  },
+  "intro": {
+   "ar": "مفيش مشكلة. هنبعتلك لينك تختار بيه كلمة سر جديدة.",
+   "en": "No problem. We send you a link to choose a new password."
+  },
+  "steps": [
+   {
+    "target": "#reset-email",
+    "ar": "اكتب الإيميل اللي عملت بيه الحساب.",
+    "en": "Write the email of your account."
+   },
+   {
+    "target": "form button[type=\"submit\"]",
+    "ar": "دوس «ابعت اللينك»، وبعدين افتح إيميلك. بص في الرسايل المزعجة كمان.",
+    "en": "Press “Send the link”, then open your email. Look in the spam folder too."
+   }
+  ]
+ },
+ {
+  "id": "mfa",
+  "match": "/mfa/*",
+  "title": {
+   "ar": "كود الأمان",
+   "en": "Security code"
+  },
+  "intro": {
+   "ar": "كود من 6 أرقام بيأكد إنك انت صاحب الحساب.",
+   "en": "A 6-digit code proves the account is yours."
+  },
+  "steps": [
+   {
+    "target": "main input",
+    "ar": "افتح تطبيق الأكواد على موبايلك واكتب الـ 6 أرقام.",
+    "en": "Open the code app on your phone and write the 6 digits."
+   },
+   {
+    "target": "main button[type=\"submit\"], main button",
+    "ar": "دوس للتأكيد. لو الكود خلص، استنى الجديد.",
+    "en": "Press to confirm. If the code ran out, wait for the next one."
+   }
+  ]
+ },
+ {
+  "id": "pending",
+  "match": "/pending-approval",
+  "title": {
+   "ar": "في انتظار الموافقة",
+   "en": "Waiting for approval"
+  },
+  "intro": {
+   "ar": "الإدارة بتراجع ترخيصك قبل ما تشتغل على النظام.",
+   "en": "The administration checks your licence before you can work here."
+  },
+  "steps": [
+   {
+    "target": "main",
+    "ar": "مفيش حاجة مطلوبة منك دلوقتي. ارجع بص هنا بعد شوية.",
+    "en": "You have nothing to do now. Look here again later."
+   }
+  ]
+ },
+ {
+  "id": "not-authorized",
+  "match": "/not-authorized",
+  "title": {
+   "ar": "الصفحة مش ليك",
+   "en": "Not your page"
+  },
+  "intro": {
+   "ar": "دخلت على صفحة حساب من نوع تاني. ملفك في أمان.",
+   "en": "You opened a page for another kind of account. Your data is safe."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"go-home\"]",
+    "ar": "دوس هنا ترجع لصفحتك.",
+    "en": "Press here to go back to your own page."
+   },
+   {
+    "target": "[data-testid=\"switch-account\"]",
+    "ar": "أو اخرج وادخل بحساب تاني.",
+    "en": "Or sign out and use another account."
+   }
+  ]
+ },
+ {
+  "id": "offline",
+  "match": "/offline",
+  "title": {
+   "ar": "من غير إنترنت",
+   "en": "Without internet"
+  },
+  "intro": {
+   "ar": "النت فاصل؟ الحاجات المهمة لسه معاك.",
+   "en": "No internet? The important things are still with you."
+  },
+  "steps": [
+   {
+    "target": "#tab-assistant",
+    "ar": "اسأل المساعد: بيرد من غير إنترنت.",
+    "en": "Ask the assistant: it answers without internet."
+   },
+   {
+    "target": "#tab-card",
+    "ar": "الكارت الطبي فيه فصيلة دمك والحساسية. وريه للمسعف.",
+    "en": "Your medical card has your blood type and allergies. Show it to the paramedic."
+   },
+   {
+    "target": "#tab-medicines",
+    "ar": "مواعيد دوا النهارده. علّم على اللي خدته.",
+    "en": "Today’s medicine times. Tick what you took."
+   }
+  ]
+ },
+ {
+  "id": "legal",
+  "match": "/terms|/privacy",
+  "title": {
+   "ar": "الشروط والخصوصية",
+   "en": "Terms and privacy"
+  },
+  "intro": {
+   "ar": "هنا مكتوب إزاي بنحافظ على بياناتك.",
+   "en": "This says how we look after your data."
+  },
+  "steps": [
+   {
+    "target": "main",
+    "ar": "اقرا على مهلك، أو دوس «اسمع الشرح» وهنقرالك.",
+    "en": "Read slowly, or press “Listen” and we read to you."
+   }
+  ]
+ },
+ {
+  "id": "patient-home",
+  "match": "/patient",
+  "title": {
+   "ar": "صفحتي",
+   "en": "My page"
+  },
+  "intro": {
+   "ar": "كل المهم عن صحتك في مكان واحد.",
+   "en": "Everything important about your health in one place."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"blood-type\"]",
+    "ar": "دي فصيلة دمك.",
+    "en": "This is your blood type."
+   },
+   {
+    "target": "[data-testid=\"critical-info\"]",
+    "ar": "هنا الحساسية والأمراض والأدوية. راجعها كل فترة.",
+    "en": "Your allergies, conditions and medicines. Check them now and then."
+   },
+   {
+    "target": "[data-testid=\"share-card\"]",
+    "ar": "هتزور دكتور؟ اعمل كود وقوله عليه، فيقدر يشوف ملفك.",
+    "en": "Seeing a doctor? Make a code and tell it to them, so they can open your file."
+   },
+   {
+    "target": "[data-testid=\"notification-bell\"]",
+    "ar": "الجرس بيقولك لو في جديد.",
+    "en": "The bell tells you when something is new."
+   }
+  ]
+ },
+ {
+  "id": "patient-rx",
+  "match": "/patient/prescriptions",
+  "title": {
+   "ar": "روشتاتي",
+   "en": "My prescriptions"
+  },
+  "intro": {
+   "ar": "كل الروشتات اللي الدكاترة كتبوهالك.",
+   "en": "All the prescriptions your doctors wrote."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"rx-page\"]",
+    "ar": "كل كارت روشتة. اللون بيقولك اتصرفت ولا لسه.",
+    "en": "Each card is a prescription. The colour says whether it was collected."
+   },
+   {
+    "target": "[data-testid=\"explain-rx-button\"]",
+    "ar": "دوس هنا ونشرحلك الدوا بكلام سهل.",
+    "en": "Press here and we explain the medicine in simple words."
+   },
+   {
+    "target": "[data-testid=\"pickup-button\"]",
+    "ar": "عند الصيدلي؟ دوس وورّيه الكود.",
+    "en": "At the pharmacy? Press and show the code."
+   }
+  ]
+ },
+ {
+  "id": "patient-appointments",
+  "match": "/patient/appointments",
+  "title": {
+   "ar": "مواعيدي",
+   "en": "My appointments"
+  },
+  "intro": {
+   "ar": "احجز كشف، أو غيّر ميعادك.",
+   "en": "Book a visit, or change one."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"my-appointments\"]",
+    "ar": "هنا مواعيدك الجاية. تقدر تغيرها أو تلغيها.",
+    "en": "Your coming visits. You can move or cancel them."
+   },
+   {
+    "target": "[data-testid=\"doctor-search\"]",
+    "ar": "دوّر على دكتور بالاسم أو التخصص، واختار ميعاد فاضي.",
+    "en": "Find a doctor by name or specialty and choose a free time."
+   }
+  ]
+ },
+ {
+  "id": "patient-medicines",
+  "match": "/patient/medicines",
+  "title": {
+   "ar": "أدويتي",
+   "en": "My medicines"
+  },
+  "intro": {
+   "ar": "هنا نفتكر الدوا مع بعض.",
+   "en": "Here we remember your medicines together."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"adherence\"]",
+    "ar": "الدايرة دي بتقولك خدت كام جرعة النهارده.",
+    "en": "This ring shows how many doses you took today."
+   },
+   {
+    "target": "[data-testid=\"today-doses\"]",
+    "ar": "خدت الدوا؟ دوس «خدته». مشغول؟ دوس «فكّرني بعدين».",
+    "en": "Took it? Press “Taken”. Busy? Press “Remind me later”."
+   },
+   {
+    "target": "[data-testid=\"reminders\"]",
+    "ar": "هنا تغيّر المواعيد، أو تقفل التنبيه لدوا معين.",
+    "en": "Change the times here, or switch one reminder off."
+   },
+   {
+    "target": "[data-testid=\"drug-prices\"]",
+    "ar": "دوّر على سعر دوا أو بديل له.",
+    "en": "Look up the price of a medicine or another brand."
+   }
+  ]
+ },
+ {
+  "id": "patient-history",
+  "match": "/patient/history",
+  "title": {
+   "ar": "تاريخي المرضي",
+   "en": "My history"
+  },
+  "intro": {
+   "ar": "كل الكشوفات اللي فاتت، الجديد فوق.",
+   "en": "All past visits, the newest on top."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"history-page\"]",
+    "ar": "كل نقطة في الخط كشف. دوس عليه تشوف التفاصيل.",
+    "en": "Every dot on the line is a visit. Press it for details."
+   }
+  ]
+ },
+ {
+  "id": "patient-access",
+  "match": "/patient/access",
+  "title": {
+   "ar": "مين يشوف ملفي",
+   "en": "Who can see my file"
+  },
+  "intro": {
+   "ar": "انت صاحب القرار: مين يشوف ملفك ولحد إمتى.",
+   "en": "You decide who sees your file and for how long."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"grants\"]",
+    "ar": "دول الدكاترة اللي معاهم إذن دلوقتي. دوس «إيقاف» عشان تقفله.",
+    "en": "These doctors have permission now. Press “Stop” to end it."
+   },
+   {
+    "target": "[data-testid=\"access-log\"]",
+    "ar": "هنا كل مرة حد فتح ملفك فيها.",
+    "en": "Here is every time someone opened your file."
+   }
+  ]
+ },
+ {
+  "id": "patient-contacts",
+  "match": "/patient/contacts",
+  "title": {
+   "ar": "أرقام الطوارئ",
+   "en": "Emergency contacts"
+  },
+  "intro": {
+   "ar": "ناس نكلمهم لو تعبت.",
+   "en": "People we call if you are ill."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"contact-form\"]",
+    "ar": "اكتب اسم ورقم حد من أهلك.",
+    "en": "Write the name and phone of someone in your family."
+   },
+   {
+    "target": "[data-testid=\"contact-add\"]",
+    "ar": "دوس «إضافة» عشان يتحفظ.",
+    "en": "Press “Add” to save."
+   },
+   {
+    "target": "[data-testid=\"contacts-list\"]",
+    "ar": "رقم 1 بنكلمه الأول. تقدر تغيّر الترتيب.",
+    "en": "Number 1 is called first. You can change the order."
+   }
+  ]
+ },
+ {
+  "id": "patient-assistant",
+  "match": "/patient/assistant",
+  "title": {
+   "ar": "المساعد الطبي",
+   "en": "Medical assistant"
+  },
+  "intro": {
+   "ar": "احكيله حاسس بإيه، وهيقولك تعمل إيه وتروح لمين.",
+   "en": "Say how you feel, and it tells you what to do and whom to see."
+  },
+  "steps": [
+   {
+    "target": "#assistant-input",
+    "ar": "اكتب بكلامك العادي: «بطني بتوجعني من امبارح».",
+    "en": "Write in your own words: “My stomach hurts since yesterday”."
+   },
+   {
+    "target": "[data-testid=\"assistant-send\"]",
+    "ar": "دوس «إرسال» واستنى الرد.",
+    "en": "Press “Send” and wait for the answer."
+   },
+   {
+    "target": "[data-testid=\"assistant-chat\"]",
+    "ar": "الرد بيظهر هنا. ده مش بدل الدكتور.",
+    "en": "The answer appears here. It does not replace a doctor."
+   }
+  ]
+ },
+ {
+  "id": "patient-security",
+  "match": "/patient/security",
+  "title": {
+   "ar": "الأمان والوش",
+   "en": "Security and face"
+  },
+  "intro": {
+   "ar": "احمي حسابك، واختار لو المسعف يقدر يعرفك بوشك.",
+   "en": "Protect your account, and choose whether a paramedic may find you by your face."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"passkeys\"]",
+    "ar": "ادخل ببصمتك بدل كلمة السر.",
+    "en": "Use your fingerprint instead of a password."
+   },
+   {
+    "target": "[data-testid=\"emergency-face\"]",
+    "ar": "سجّل وشك عشان المسعف يعرفك لو مغمى عليك. تقدر تمسحه في أي وقت.",
+    "en": "Save your face so a paramedic can know you if you faint. You can delete it any time."
+   },
+   {
+    "target": "[data-testid=\"ai-consent\"]",
+    "ar": "هنا توافق أو توقف استخدام الذكاء الاصطناعي.",
+    "en": "Agree to or stop the use of AI here."
+   }
+  ]
+ },
+ {
+  "id": "patient-scanner",
+  "match": "/patient/scanner",
+  "title": {
+   "ar": "صوّر الدوا",
+   "en": "Scan a medicine"
+  },
+  "intro": {
+   "ar": "صوّر العلبة أو التحليل ونقولك ده إيه.",
+   "en": "Take a picture of a box or a lab result and we say what it is."
+  },
+  "steps": [
+   {
+    "target": "main",
+    "ar": "افتح الكاميرا وقرّبها من العلبة في نور كويس.",
+    "en": "Open the camera and hold it near the box in good light."
+   },
+   {
+    "target": "[data-testid=\"vision-gallery-input\"], main button",
+    "ar": "مفيش كاميرا؟ اختار صورة من الجهاز.",
+    "en": "No camera? Choose a picture from the device."
+   }
+  ]
+ },
+ {
+  "id": "doctor-home",
+  "match": "/doctor",
+  "title": {
+   "ar": "لوحة الدكتور",
+   "en": "Doctor dashboard"
+  },
+  "intro": {
+   "ar": "نظرة سريعة على مرضاك وروشتاتك.",
+   "en": "A quick look at your patients and prescriptions."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"stats\"]",
+    "ar": "الأرقام دي شغل النهارده.",
+    "en": "These numbers are today’s work."
+   },
+   {
+    "target": "[data-guide=\"quick\"]",
+    "ar": "من هنا تفتح ملف مريض بالكود اللي معاه.",
+    "en": "Open a patient’s file here with the code they give you."
+   },
+   {
+    "target": "main input[type=\"search\"], main input",
+    "ar": "دوّر على مريض باسمه.",
+    "en": "Look for a patient by name."
+   }
+  ]
+ },
+ {
+  "id": "doctor-clinic",
+  "match": "/doctor/clinic",
+  "title": {
+   "ar": "العيادة",
+   "en": "Clinic"
+  },
+  "intro": {
+   "ar": "كشوفات اليوم ومواعيد شغلك.",
+   "en": "Today’s visits and your working hours."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"clinic-day\"]",
+    "ar": "المرضى بالترتيب. دوس «التالي» لما تخلص.",
+    "en": "Patients in order. Press “Next” when you finish."
+   },
+   {
+    "target": "[data-testid=\"clinic-hours\"]",
+    "ar": "حدد أيام وساعات شغلك هنا.",
+    "en": "Set your working days and hours here."
+   },
+   {
+    "target": "[data-testid=\"save-hours\"]",
+    "ar": "متنساش تحفظ.",
+    "en": "Remember to save."
+   }
+  ]
+ },
+ {
+  "id": "doctor-patients",
+  "match": "/doctor/patients",
+  "title": {
+   "ar": "مرضايا",
+   "en": "My patients"
+  },
+  "intro": {
+   "ar": "المرضى اللي ادوك إذن تشوف ملفهم.",
+   "en": "Patients who let you see their file."
+  },
+  "steps": [
+   {
+    "target": "main input",
+    "ar": "اكتب اسم المريض.",
+    "en": "Write the patient’s name."
+   },
+   {
+    "target": "main a[href*=\"/patients/\"], main table",
+    "ar": "دوس على المريض تفتح ملفه.",
+    "en": "Press a patient to open the file."
+   }
+  ]
+ },
+ {
+  "id": "doctor-redeem",
+  "match": "/doctor/access/redeem",
+  "title": {
+   "ar": "كود المشاركة",
+   "en": "Share code"
+  },
+  "intro": {
+   "ar": "المريض بيديك كود، وانت بتكتبه هنا.",
+   "en": "The patient gives you a code and you write it here."
+  },
+  "steps": [
+   {
+    "target": "#redeem-mrn",
+    "ar": "اكتب رقم ملف المريض.",
+    "en": "Write the patient’s file number."
+   },
+   {
+    "target": "main form button[type=\"submit\"], main button",
+    "ar": "اكتب الكود ودوس «فتح».",
+    "en": "Write the code and press “Open”."
+   }
+  ]
+ },
+ {
+  "id": "doctor-rx",
+  "match": "/doctor/prescriptions",
+  "title": {
+   "ar": "الروشتات",
+   "en": "Prescriptions"
+  },
+  "intro": {
+   "ar": "كل الروشتات اللي كتبتها.",
+   "en": "All the prescriptions you wrote."
+  },
+  "steps": [
+   {
+    "target": "main table, main ul",
+    "ar": "كل سطر روشتة وحالتها.",
+    "en": "Each line is a prescription with its state."
+   },
+   {
+    "target": "main button, main a",
+    "ar": "من هنا تطبع أو تلغي.",
+    "en": "Print or cancel from here."
+   }
+  ]
+ },
+ {
+  "id": "doctor-patient",
+  "match": "/doctor/patients/:id",
+  "title": {
+   "ar": "ملف المريض",
+   "en": "Patient file"
+  },
+  "intro": {
+   "ar": "ملخص المريض قبل ما تبدأ.",
+   "en": "The patient at a glance before you begin."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"patient-header\"], main header, main section",
+    "ar": "بص على الحساسية الأول، دايماً.",
+    "en": "Look at the allergies first, always."
+   },
+   {
+    "target": "main a[href*=\"prescribe\"]",
+    "ar": "اكتب روشتة جديدة من هنا.",
+    "en": "Write a new prescription here."
+   },
+   {
+    "target": "main a[href*=\"history\"]",
+    "ar": "شوف الكشوفات القديمة.",
+    "en": "See earlier visits."
+   }
+  ]
+ },
+ {
+  "id": "doctor-history",
+  "match": "/doctor/patients/:id/history",
+  "title": {
+   "ar": "تاريخ المريض",
+   "en": "Patient history"
+  },
+  "intro": {
+   "ar": "كل اللي حصل للمريض بالترتيب.",
+   "en": "Everything that happened, in order."
+  },
+  "steps": [
+   {
+    "target": "main button",
+    "ar": "فلتر بالنوع: كشف، روشتة، تحليل.",
+    "en": "Filter by kind: visit, prescription, lab."
+   },
+   {
+    "target": "main ul, main ol, main section",
+    "ar": "الجديد فوق.",
+    "en": "The newest is on top."
+   }
+  ]
+ },
+ {
+  "id": "doctor-prescribe",
+  "match": "/doctor/patients/:id/prescribe",
+  "title": {
+   "ar": "كتابة روشتة",
+   "en": "Write a prescription"
+  },
+  "intro": {
+   "ar": "اكتب الدوا، والنظام يتأكد إنه آمن.",
+   "en": "Write the medicine, and the system checks it is safe."
+  },
+  "steps": [
+   {
+    "target": "main input",
+    "ar": "دوّر على الدوا بالاسم.",
+    "en": "Look up the medicine by name."
+   },
+   {
+    "target": "[data-testid=\"safety-idle\"], [data-testid=\"safety-partial\"]",
+    "ar": "هنا نتيجة فحص الأمان. الأحمر يعني وقف.",
+    "en": "The safety check shows here. Red means stop."
+   },
+   {
+    "target": "main button[type=\"submit\"]",
+    "ar": "راجع، وبعدين وقّع.",
+    "en": "Check again, then sign."
+   }
+  ]
+ },
+ {
+  "id": "doctor-encounter",
+  "match": "/doctor/patients/:id/encounters/:id",
+  "title": {
+   "ar": "تسجيل الكشف",
+   "en": "Record a visit"
+  },
+  "intro": {
+   "ar": "اكتب الشكوى والتشخيص.",
+   "en": "Write the complaint and the diagnosis."
+  },
+  "steps": [
+   {
+    "target": "main textarea, main input",
+    "ar": "اكتب اللي المريض قاله واللي لقيته.",
+    "en": "Write what the patient said and what you found."
+   },
+   {
+    "target": "main button",
+    "ar": "احفظ لما تخلص.",
+    "en": "Save when you finish."
+   }
+  ]
+ },
+ {
+  "id": "pharmacy-home",
+  "match": "/pharmacy",
+  "title": {
+   "ar": "التحقق والصرف",
+   "en": "Verify and dispense"
+  },
+  "intro": {
+   "ar": "اتأكد إن الروشتة حقيقية قبل ما تصرف.",
+   "en": "Make sure a prescription is real before you dispense."
+  },
+  "steps": [
+   {
+    "target": "#pickup-token",
+    "ar": "صوّر الكود اللي مع المريض، أو اكتبه.",
+    "en": "Scan the patient’s code, or write it."
+   },
+   {
+    "target": "#rx-number",
+    "ar": "مفيش كود؟ اكتب رقم الروشتة والكود الورقي.",
+    "en": "No code? Write the prescription number and the paper code."
+   },
+   {
+    "target": "main form button[type=\"submit\"], main button",
+    "ar": "دوس «تحقق». الأخضر يعني سليمة.",
+    "en": "Press “Verify”. Green means genuine."
+   }
+  ]
+ },
+ {
+  "id": "pharmacy-rx",
+  "match": "/pharmacy/prescriptions/:id",
+  "title": {
+   "ar": "صرف الروشتة",
+   "en": "Dispense"
+  },
+  "intro": {
+   "ar": "اصرف كل الدوا أو جزء منه.",
+   "en": "Give all of the medicine or part of it."
+  },
+  "steps": [
+   {
+    "target": "main input",
+    "ar": "اكتب الكمية اللي هتصرفها.",
+    "en": "Write how much you give."
+   },
+   {
+    "target": "main button",
+    "ar": "راجع الاسم والكمية، وبعدين أكّد.",
+    "en": "Check the name and the amount, then confirm."
+   }
+  ]
+ },
+ {
+  "id": "pharmacy-history",
+  "match": "/pharmacy/history",
+  "title": {
+   "ar": "سجل الصرف",
+   "en": "Dispensing log"
+  },
+  "intro": {
+   "ar": "كل اللي اتصرف من صيدليتك.",
+   "en": "Everything dispensed by your pharmacy."
+  },
+  "steps": [
+   {
+    "target": "main table, main ul, main section",
+    "ar": "كل سطر فيه الميعاد والكمية.",
+    "en": "Each line has the time and the amount."
+   }
+  ]
+ },
+ {
+  "id": "er",
+  "match": "/er",
+  "title": {
+   "ar": "وحدة الطوارئ",
+   "en": "Emergency console"
+  },
+  "intro": {
+   "ar": "اعرف المريض بسرعة وشوف اللي يهمك بس.",
+   "en": "Find the patient fast and see only what matters."
+  },
+  "steps": [
+   {
+    "target": "main select",
+    "ar": "اختار ليه بتفتح الملف. ده بيتسجل.",
+    "en": "Choose why you open the file. This is recorded."
+   },
+   {
+    "target": "[data-testid=\"er-card\"]",
+    "ar": "معاه كارت الطوارئ؟ اكتب الكود.",
+    "en": "Do they have an emergency card? Write the code."
+   },
+   {
+    "target": "#er-id-number",
+    "ar": "أو اكتب الرقم القومي. ده شغال من غير كاميرا.",
+    "en": "Or write the National ID. This works without a camera."
+   }
+  ]
+ },
+ {
+  "id": "admin-home",
+  "match": "/admin",
+  "title": {
+   "ar": "لوحة الإدارة",
+   "en": "Administration"
+  },
+  "intro": {
+   "ar": "حالة النظام في صفحة واحدة.",
+   "en": "The state of the system on one page."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"stats\"]",
+    "ar": "أرقام النهارده.",
+    "en": "Today’s numbers."
+   },
+   {
+    "target": "main a",
+    "ar": "دوس على أي كارت يفتح تفاصيله.",
+    "en": "Press a card to open its details."
+   }
+  ]
+ },
+ {
+  "id": "admin-users",
+  "match": "/admin/users",
+  "title": {
+   "ar": "المستخدمين",
+   "en": "Users"
+  },
+  "intro": {
+   "ar": "راجع التراخيص وفعّل الحسابات.",
+   "en": "Check licences and activate accounts."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"pending-staff\"]",
+    "ar": "الطلبات الجديدة هنا. اتأكد من رقم الترخيص الأول.",
+    "en": "New requests are here. Check the licence number first."
+   },
+   {
+    "target": "main input",
+    "ar": "دوّر على مستخدم.",
+    "en": "Look for a user."
+   },
+   {
+    "target": "main table, main ul",
+    "ar": "من هنا توقف أو تفعّل حساب.",
+    "en": "Stop or activate an account here."
+   }
+  ]
+ },
+ {
+  "id": "admin-facilities",
+  "match": "/admin/facilities",
+  "title": {
+   "ar": "المنشآت",
+   "en": "Facilities"
+  },
+  "intro": {
+   "ar": "المستشفيات والصيدليات المسجلة.",
+   "en": "Registered hospitals and pharmacies."
+  },
+  "steps": [
+   {
+    "target": "main form, main input",
+    "ar": "ضيف منشأة جديدة.",
+    "en": "Add a new facility."
+   },
+   {
+    "target": "main table, main ul",
+    "ar": "غيّر بيانات منشأة أو وقفها.",
+    "en": "Change or stop a facility."
+   }
+  ]
+ },
+ {
+  "id": "admin-audit",
+  "match": "/admin/audit",
+  "title": {
+   "ar": "سجل الرقابة",
+   "en": "Audit log"
+  },
+  "intro": {
+   "ar": "كل حركة على النظام، ومحدش يقدر يمسحها.",
+   "en": "Every action on the system. Nobody can erase it."
+  },
+  "steps": [
+   {
+    "target": "main button",
+    "ar": "دوس للتأكد إن السجل سليم ومحدش لعب فيه.",
+    "en": "Press to check that nobody changed the log."
+   },
+   {
+    "target": "main table, [data-testid=\"audit-cards\"]",
+    "ar": "مين عمل إيه وإمتى.",
+    "en": "Who did what, and when."
+   }
+  ]
+ },
+ {
+  "id": "admin-er",
+  "match": "/admin/emergency-review",
+  "title": {
+   "ar": "مراجعة الطوارئ",
+   "en": "Emergency review"
+  },
+  "intro": {
+   "ar": "كل مرة اتفتح ملف في طوارئ لازم حد يراجعها.",
+   "en": "Someone must review every emergency opening."
+  },
+  "steps": [
+   {
+    "target": "main",
+    "ar": "اقرا السبب، واكتب ملاحظتك، واختار سليم أو مشكوك فيه.",
+    "en": "Read the reason, write a note, and choose fine or suspicious."
+   }
+  ]
+ },
+ {
+  "id": "admin-flags",
+  "match": "/admin/security-flags",
+  "title": {
+   "ar": "تنبيهات الأمان",
+   "en": "Security flags"
+  },
+  "intro": {
+   "ar": "حاجات النظام شك فيها.",
+   "en": "Things the system finds strange."
+  },
+  "steps": [
+   {
+    "target": "main",
+    "ar": "الأحمر الأول. افتحه وشوف الحساب.",
+    "en": "Red first. Open it and look at the account."
+   }
+  ]
+ },
+ {
+  "id": "admin-system",
+  "match": "/admin/system",
+  "title": {
+   "ar": "صحة النظام",
+   "en": "System health"
+  },
+  "intro": {
+   "ar": "كل الخدمات شغالة ولا لأ.",
+   "en": "Whether all services work."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"health-monitor\"]",
+    "ar": "أخضر يعني شغال.",
+    "en": "Green means working."
+   },
+   {
+    "target": "[data-testid=\"backup-panel\"]",
+    "ar": "خد نسخة احتياطية من هنا.",
+    "en": "Make a backup copy here."
+   }
+  ]
+ },
+ {
+  "id": "print",
+  "match": "/print/*",
+  "title": {
+   "ar": "طباعة الروشتة",
+   "en": "Print"
+  },
+  "intro": {
+   "ar": "ورقة جاهزة للطباعة.",
+   "en": "A sheet ready for printing."
+  },
+  "steps": [
+   {
+    "target": "main button, main",
+    "ar": "دوس «طباعة».",
+    "en": "Press “Print”."
+   }
+  ]
+ },
+ {
+  "id": "not-found",
+  "match": "*",
+  "title": {
+   "ar": "صفحة مش موجودة",
+   "en": "Page not found"
+  },
+  "intro": {
+   "ar": "العنوان ده مش عندنا.",
+   "en": "We have no page at this address."
+  },
+  "steps": [
+   {
+    "target": "main a, main button",
+    "ar": "دوس هنا ترجع للبداية.",
+    "en": "Press here to go back to the start."
+   }
+  ]
+ }
+]

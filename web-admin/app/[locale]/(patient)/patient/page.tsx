@@ -1,5 +1,6 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { MeResponse } from '@smarthealth/contracts';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -8,7 +9,6 @@ import {
   Copy,
   Droplets,
   HeartPulse,
-  Loader2,
   Pill,
   QrCode,
   Stethoscope,
@@ -292,7 +292,7 @@ function ShareCodeCard() {
             disabled={busy}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <QrCode className="h-4 w-4" aria-hidden="true" />}
+            {busy ? <Beat className="h-4 w-4" /> : <QrCode className="h-4 w-4" aria-hidden="true" />}
             {t('generate')}
           </button>
         </div>

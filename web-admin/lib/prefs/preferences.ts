@@ -123,11 +123,20 @@ export function getPreferences(): Preferences {
   return current;
 }
 
+let forced: ThemeChoice | null = null;
+
+/** The emergency console is always drawn in emergency colours. The person's own choice comes back when it closes. */
+export function forceTheme(theme: ThemeChoice | null): void {
+  forced = theme;
+  applyPreferences(getPreferences());
+}
+
 /** Writes the choices on <html>; the styles in globals.css and accessibility.css do the rest. */
 export function applyPreferences(p: Preferences): void {
   const root = document.documentElement;
   const light = window.matchMedia?.('(prefers-color-scheme: light)').matches;
-  root.setAttribute('data-theme', p.theme === 'system' ? (light ? 'light' : 'dark') : p.theme);
+  const theme = forced ?? p.theme;
+  root.setAttribute('data-theme', theme === 'system' ? (light ? 'light' : 'dark') : theme);
   root.style.fontSize = `${FONT_SCALE[p.font] * 100}%`;
   root.setAttribute('data-motion', p.motion);
   root.setAttribute('data-vision', p.vision);

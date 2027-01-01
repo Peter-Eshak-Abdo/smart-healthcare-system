@@ -16,6 +16,9 @@ const cspDirectives = [
   `connect-src 'self' ${authEmulatorOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com`.replace(/\s+/g, ' '),
   "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
   "frame-ancestors 'none'",
+  "media-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -24,12 +27,23 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   typedRoutes: true,
+  // Names the offline copy of the site (public/sw.js): a new version replaces the old copy.
+  env: { NEXT_PUBLIC_BUILD_ID: (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(0, 12) },
   async rewrites() {
     // The browser only talks to this site; see BROWSER_API_BASE in lib/env.ts.
     return [{ source: '/v1/:path*', destination: `${API_BASE_URL}/v1/:path*` }];
   },
   async headers() {
     return [
+      {
+        // The browser must notice a new worker at once.
+        source: '/sw.js',
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }, { key: 'Service-Worker-Allowed', value: '/' }],
+      },
+      {
+        source: '/guides/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
       {
         source: '/(.*)',
         headers: [

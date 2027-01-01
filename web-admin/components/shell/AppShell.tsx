@@ -9,13 +9,11 @@ import {
   Fingerprint,
   Globe,
   LogOut,
-  Moon,
   Pill,
   ScanLine,
   Server,
   ShieldAlert,
   ShieldCheck,
-  Sun,
   Users,
   Building2,
 } from 'lucide-react';
@@ -23,12 +21,14 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { useThemeMode } from '@/components/providers/AppProviders';
+import { PageTools } from '@/components/shell/PageTools';
+import { PreferencesSync } from '@/components/settings/PreferencesSync';
 import { IdleLock } from '@/components/shell/IdleLock';
 import { LogoMark } from '@/components/brand/Logo';
-import { OfflineRibbon } from '@/components/common/OfflineRibbon';
+import { NetworkPill } from '@/components/net/NetworkBanner';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { signOutFirebaseBrowser } from '@/lib/firebase/client';
+import { usePreferences } from '@/lib/prefs/preferences';
 import { useRxBuilderStore } from '@/stores/rx-builder.store';
 
 export type PortalKind = 'patient' | 'doctor' | 'pharmacy' | 'er' | 'admin';
@@ -49,7 +49,7 @@ export function AppShell({
   const router = useRouter();
   const queryClient = useQueryClient();
   const clearDrafts = useRxBuilderStore((s) => s.clearAllDrafts);
-  const { theme, setTheme, fontScale, setFontScale, reduceMotion, setReduceMotion } = useThemeMode();
+  const { theme } = usePreferences();
 
   const tApp = useTranslations('app');
   const tCommon = useTranslations('nav.common');
@@ -60,7 +60,6 @@ export function AppShell({
   const tNavEr = useTranslations('nav.er');
   const tNavAdm = useTranslations('nav.admin');
   const tPortal = useTranslations('patientPortal.nav');
-  const tErr = useTranslations('errors');
 
   const timeoutMs = portal === 'admin' ? 10 * 60_000 : 15 * 60_000;
   const warnBeforeMs = 60_000;
@@ -156,12 +155,12 @@ export function AppShell({
 
   return (
     <>
+    <PreferencesSync />
     <div id="app-shell-content" data-portal={portal} className="min-h-screen bg-background text-foreground flex flex-col">
-      <OfflineRibbon message={tErr('OFFLINE')} />
       <div className="flex flex-1">
         <aside className="no-print hidden md:flex w-64 shrink-0 flex-col border-e border-border sh-glass p-4">
           <div className="mb-6 flex items-center gap-2 px-2">
-            <LogoMark variant={portal === 'er' || theme === 'emergency' ? 'emergency' : theme === 'light' ? 'light' : 'dark'} size={36} className="shrink-0" />
+            <LogoMark variant={portal === 'er' || theme === 'emergency' ? 'emergency' : theme === 'light' || theme === 'sunlight' ? 'light' : 'dark'} size={36} className="shrink-0" />
             <div className="min-w-0">
               <p className="truncate font-display text-sm font-bold text-foreground">{tApp('name')}</p>
               <p className="truncate text-xs text-muted-foreground">{subtitle ?? portal.toUpperCase()}</p>
@@ -212,64 +211,9 @@ export function AppShell({
             </div>
 
             <div className="flex items-center gap-2">
+              <NetworkPill />
               <NotificationBell />
-              <div className="flex items-center rounded-xl border border-border bg-muted p-1">
-                <button
-                  type="button"
-                  onClick={() => setTheme('light')}
-                  aria-label={tCommon('themeLight')}
-                  className={`rounded-lg p-1.5 text-xs ${theme === 'light' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
-                >
-                  <Sun className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme('dark')}
-                  aria-label={tCommon('themeDark')}
-                  className={`rounded-lg p-1.5 text-xs ${theme === 'dark' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
-                >
-                  <Moon className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme('emergency')}
-                  aria-label={tCommon('themeEmergency')}
-                  className={`rounded-lg px-2 py-1 text-xs font-semibold ${theme === 'emergency' ? 'bg-destructive text-destructive-foreground' : 'text-muted-foreground'}`}
-                >
-                  ER
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme('sunlight')}
-                  aria-label={locale === 'ar' ? 'وضع الشمس عالي التباين' : 'Sunlight high-contrast theme'}
-                  className={`rounded-lg px-2 py-1 text-xs font-semibold ${theme === 'sunlight' ? 'bg-foreground text-background' : 'text-muted-foreground'}`}
-                >
-                  ☀
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setFontScale(fontScale === '1' ? '1.15' : fontScale === '1.15' ? '1.3' : '1')}
-                aria-label={locale === 'ar' ? 'حجم الخط' : 'Font size'}
-                className="hidden sm:inline-flex items-center rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-bold text-foreground hover:bg-muted"
-              >
-                <bdi>{`${fontScale}×`}</bdi>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setReduceMotion(!reduceMotion)}
-                aria-pressed={reduceMotion}
-                aria-label={locale === 'ar' ? 'تقليل الحركة' : 'Reduce motion'}
-                className={`hidden sm:inline-flex items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${
-                  reduceMotion
-                    ? 'border-primary bg-primary/15 text-primary'
-                    : 'border-border bg-card text-muted-foreground hover:bg-muted'
-                }`}
-              >
-                {locale === 'ar' ? 'ثابت' : 'Still'}
-              </button>
+              <PageTools placement="header" />
 
               <button
                 type="button"

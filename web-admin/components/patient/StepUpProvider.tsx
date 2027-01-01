@@ -1,7 +1,8 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { StepUpPurpose } from '@smarthealth/contracts';
-import { Fingerprint, Loader2, ShieldCheck } from 'lucide-react';
+import { Fingerprint, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
@@ -172,7 +173,7 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
                 data-testid="step-up-confirm"
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                {busy ? <Beat className="h-4 w-4" /> : null}
                 {t('confirm')}
               </button>
             </div>

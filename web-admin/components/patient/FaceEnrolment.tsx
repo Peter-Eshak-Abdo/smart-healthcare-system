@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2 } from 'lucide-react';
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
@@ -101,7 +101,7 @@ export function FaceEnrolment({ onDone }: { onDone: () => void }) {
       <div aria-live="assertive" className="min-h-16 text-center">
         {sending ? (
           <p className="inline-flex items-center gap-2 text-base font-bold text-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+            <Beat className="h-5 w-5" />
             {t('checking')}
           </p>
         ) : pose ? (

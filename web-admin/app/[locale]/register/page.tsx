@@ -1,8 +1,9 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { RegisterAccountRequest, RegisterAccountResponse } from '@smarthealth/contracts';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { Ambulance, Loader2, Pill, Stethoscope, UserRound, UserPlus } from 'lucide-react';
+import { Ambulance, Pill, Stethoscope, UserRound, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -308,7 +309,7 @@ export default function RegisterPage() {
                 {tAuth('back')}
               </button>
               <button type="submit" disabled={submitting} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-95 disabled:opacity-50">
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                {submitting ? <Beat className="h-4 w-4" /> : null}
                 <span>{submitting ? tAuth('registering') : tAuth('submitRegister')}</span>
               </button>
             </div>

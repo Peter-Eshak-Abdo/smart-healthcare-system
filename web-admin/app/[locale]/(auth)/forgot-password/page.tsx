@@ -1,8 +1,9 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import { FirebaseError } from 'firebase/app';
 import { sendPasswordResetEmail } from 'firebase/auth';
-import { Loader2, MailCheck } from 'lucide-react';
+import { MailCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -87,7 +88,7 @@ export default function ForgotPasswordPage() {
             disabled={sending}
             className="flex min-h-13 w-full items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-50"
           >
-            {sending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
+            {sending ? <Beat className="h-5 w-5" /> : null}
             <span>{sending ? tAuth('resetSending') : sent ? tAuth('resetAgain') : tAuth('resetSend')}</span>
           </button>
         </form>

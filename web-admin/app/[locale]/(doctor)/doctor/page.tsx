@@ -1,5 +1,6 @@
 'use client';
 
+import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 import type { DoctorPatientListItemSchema, DoctorPrescriptionsResponseSchema } from '@smarthealth/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Clock, FileText, KeyRound, Search, ShieldAlert, Users } from 'lucide-react';
@@ -152,7 +153,8 @@ export default function DoctorDashboardPage() {
         )}
 
         <div className="mt-4 space-y-2">
-          {(patientsQuery.data?.data ?? []).length === 0 && !patientsQuery.isLoading ? (
+          {patientsQuery.isLoading ? <HoloLoader shape="list" className="p-3" /> : null}
+      {(patientsQuery.data?.data ?? []).length === 0 && !patientsQuery.isLoading ? (
             <EmptyState
               title={tDoc('emptyPatients')}
               action={

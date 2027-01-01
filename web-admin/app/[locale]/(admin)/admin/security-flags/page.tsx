@@ -1,5 +1,6 @@
 'use client';
 
+import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 import type { AdminSecurityFlagsResponseSchema } from '@smarthealth/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { ShieldAlert } from 'lucide-react';
@@ -25,6 +26,7 @@ export default function AdminSecurityFlagsPage() {
     <div className="space-y-4">
       {query.error !== null && query.error !== undefined && <ProblemAlert error={query.error} />}
 
+      {query.isLoading ? <HoloLoader shape="list" className="p-3" /> : null}
       {(query.data?.data ?? []).length === 0 && !query.isLoading ? (
         <EmptyState title={isEn ? 'No security flags active.' : 'مفيش تنبيهات أمنية مفتوحة.'} />
       ) : (

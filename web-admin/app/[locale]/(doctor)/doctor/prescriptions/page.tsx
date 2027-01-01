@@ -1,5 +1,6 @@
 'use client';
 
+import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 import type { DoctorPrescriptionsResponseSchema } from '@smarthealth/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Printer } from 'lucide-react';
@@ -70,6 +71,7 @@ export default function DoctorPrescriptionsPage() {
         <ProblemAlert error={listQuery.error} />
       )}
 
+      {listQuery.isLoading ? <HoloLoader shape="rx" className="p-3" /> : null}
       {(listQuery.data?.data ?? []).length === 0 && !listQuery.isLoading ? (
         <EmptyState title={isEn ? 'No prescriptions found.' : 'مفيش روشتات لسه.'} />
       ) : (

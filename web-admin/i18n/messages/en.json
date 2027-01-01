@@ -115,7 +115,24 @@
     "resetSend": "Send the link",
     "resetSending": "Sending the link…",
     "resetSent": "If this address has an account, a link will arrive within a few minutes. Check your spam folder too.",
-    "resetAgain": "Send again"
+    "resetAgain": "Send again",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "chooseRole": "I am signing in as",
+    "roleHint": "This only prepares the screen. Your account decides what you can open.",
+    "demo": "Demo accounts",
+    "demoNote": "Made-up data for trying out. Tap an account to fill the form.",
+    "demoUse": "Use the {role} account",
+    "emailInvalid": "Write the full email, such as name@example.com",
+    "passwordShort": "The password has at least 8 characters",
+    "capsLock": "Caps Lock is on",
+    "roles": {
+      "patient": "Patient",
+      "doctor": "Doctor",
+      "pharmacist": "Pharmacist",
+      "paramedic": "Emergency",
+      "admin": "Admin"
+    }
   },
   "doctor": {
     "welcome": "Welcome, Doctor",
@@ -1017,5 +1034,182 @@
       "restoreTitle": "How to restore",
       "restoreBody": "A restore can overwrite live records, so it runs from the server’s command line and not from this page. The first command only shows what would change; the second does it."
     }
+  },
+  "net": {
+    "online": "Online",
+    "degraded": "Saved copy",
+    "offline": "Offline",
+    "snapshot": "Showing saved medical snapshot — live sync paused until service resumes",
+    "snapshotAt": "Saved {time}",
+    "hub": "Assistant and saved card"
+  },
+  "guard": {
+    "title": "Internet needed",
+    "body": "This action requires an internet connection to sync with the medical network. Your offline chatbot and saved medical card remain available.",
+    "retry": "Retry when back online",
+    "waiting": "Waiting for the connection… we continue by ourselves",
+    "cancel": "Not now",
+    "open": "Open assistant and card"
+  },
+  "pwa": {
+    "title": "Install SmartHealth",
+    "body": "Opens faster, and your assistant and medical card work without internet.",
+    "install": "Install App",
+    "ios": "On iPhone: tap Share, then “Add to Home Screen”.",
+    "later": "Later"
+  },
+  "hub": {
+    "title": "SmartHealth without internet",
+    "subtitle": "Everything here is saved on this device and needs no internet.",
+    "back": "You are back online",
+    "continue": "Continue to the site",
+    "tabs": {
+      "assistant": "Assistant",
+      "card": "Medical card",
+      "medicines": "Today’s medicines"
+    },
+    "assistant": {
+      "hello": "Hello! I work without internet. Tell me how you feel, or ask about a medicine.",
+      "placeholder": "For example: I have a headache",
+      "send": "Send",
+      "steps": "What to do",
+      "warn": "When to worry",
+      "call": "Call an ambulance: 123",
+      "helpline": "Talk to someone now: 08008880700",
+      "note": "General information, not a diagnosis. In danger, call 123.",
+      "failed": "The saved knowledge is not on this device yet. Open this page once while online."
+    },
+    "card": {
+      "empty": "No card is saved on this device. Sign in as a patient once while online and it is saved by itself.",
+      "blood": "Blood type",
+      "unknown": "Unknown",
+      "allergies": "Allergies",
+      "conditions": "Long-term conditions",
+      "medicines": "Current medicines",
+      "prescriptions": "Prescriptions to collect",
+      "contacts": "Family to call",
+      "none": "None",
+      "saved": "Saved {time}"
+    },
+    "meds": {
+      "empty": "No medicine times are saved for today.",
+      "taken": "Taken",
+      "queued": "Noted here and sent when you are back online"
+    }
+  },
+  "boundary": {
+    "title": "This part stopped",
+    "body": "The rest of the page works.",
+    "retry": "Retry",
+    "offline": "Use Offline Mode",
+    "home": "Return Home"
+  },
+  "settings": {
+    "open": "Settings",
+    "title": "Settings and accessibility",
+    "close": "Close",
+    "saved": "Saved by itself on this device and in your account.",
+    "presets": {
+      "title": "Choose what suits you",
+      "standard": {
+        "name": "Standard Medical",
+        "about": "All details and motion"
+      },
+      "senior": {
+        "name": "Senior Comfort",
+        "about": "Large text, big buttons, no motion, reads aloud"
+      },
+      "junior": {
+        "name": "Junior / Simple",
+        "about": "Less text and a word next to every picture"
+      }
+    },
+    "font": {
+      "title": "Text size",
+      "small": "Small",
+      "normal": "Normal",
+      "large": "Large",
+      "xl": "Extra Large",
+      "xxl": "Largest (XXL)",
+      "sample": "Your medicine is at 8:30 am"
+    },
+    "theme": {
+      "title": "Theme",
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Same as device",
+      "sunlight": "High Contrast",
+      "emergency": "Emergency"
+    },
+    "vision": {
+      "title": "Colours for colour blindness",
+      "none": "Usual colours",
+      "deuteranopia": "Green-weak (Deuteranopia)",
+      "protanopia": "Red-weak (Protanopia)",
+      "tritanopia": "Blue-weak (Tritanopia)",
+      "ok": "Good",
+      "care": "Take care",
+      "danger": "Danger"
+    },
+    "motion": {
+      "title": "Motion",
+      "full": "Full 3D",
+      "subtle": "Subtle",
+      "reduced": "Reduced"
+    },
+    "labels": "A word next to every icon",
+    "simple": "Simpler screens and bigger buttons",
+    "language": {
+      "title": "Language",
+      "ar": "العربية (right to left)",
+      "en": "English (left to right)"
+    },
+    "voice": {
+      "title": "Voice help",
+      "auto": "Read alerts aloud by itself",
+      "rate": "Speaking speed",
+      "slow": "Slow",
+      "fast": "Fast",
+      "test": "Try the voice",
+      "sample": "Hello, I will read important alerts to you calmly.",
+      "none": "This browser cannot read aloud."
+    },
+    "notify": {
+      "title": "Notifications",
+      "medicines": "Medicine reminders",
+      "appointments": "Appointments",
+      "emergency": "When someone opens my file in an emergency",
+      "quiet": "Quiet hours",
+      "quietNote": "The phone stays silent and everything waits in your inbox. Emergency warnings always arrive.",
+      "from": "From",
+      "to": "To"
+    },
+    "install": "Install the app on this device",
+    "reset": "Reset everything"
+  },
+  "guide": {
+    "open": "Guide",
+    "title": "Guide: {page}",
+    "close": "Close guide",
+    "steps": "Step by step",
+    "listen": "Listen to Guide",
+    "stop": "Stop",
+    "tour": "Show me step-by-step on this page",
+    "picture": "The page with numbers",
+    "pictureAlt": "Picture of {page} with the steps numbered",
+    "zoom": "Enlarge the picture",
+    "video": "Short silent video",
+    "playing": "Moving storyboard of the steps",
+    "next": "Next",
+    "back": "Back",
+    "done": "Got it",
+    "of": "{now} of {all}",
+    "help": "In danger, call 123 right away."
+  },
+  "notAuth": {
+    "signedInAs": "You are signed in as: {role}",
+    "body": "This page belongs to another kind of account. Go to your own page, or sign in with another account.",
+    "home": "Go to my page",
+    "switch": "Use another account"
   }
 }

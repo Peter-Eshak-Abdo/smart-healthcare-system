@@ -4,6 +4,7 @@ import type { MeResponse } from '@smarthealth/contracts';
 import type { User } from 'firebase/auth';
 import { apiFetch } from '@/lib/api/client';
 import { ApiRequestError } from '@/lib/api/errors';
+import { isAppRole, portalPath } from '@/lib/auth/roles';
 import {
   AuthFlowError,
   isPathWithinPortal,
@@ -11,6 +12,7 @@ import {
   safeNextPath,
   type WebLocale,
 } from '@/lib/auth/portal';
+import { claimVault } from '@/lib/offline/vault';
 import { signOutFirebaseBrowser, syncFirebaseSessionCookie } from '@/lib/firebase/client';
 
 /**
@@ -23,14 +25,25 @@ export async function completeSignIn(
   user: User,
   locale: WebLocale,
   next?: string | null,
-): Promise<{ me: MeResponse; destination: string }> {
+): Promise<{ me: MeResponse | null; destination: string }> {
   const token = await user.getIdToken(true);
   await syncFirebaseSessionCookie(token);
+
+  const nextPath = safeNextPath(next);
+  const choose = (home: string) => (nextPath && isPathWithinPortal(nextPath, home) ? nextPath : home);
+
+  // What is saved on this device must belong to the person who just signed in.
+  await claimVault(user.uid);
 
   let me: MeResponse;
   try {
     me = await apiFetch<MeResponse>('/v1/me', { locale });
   } catch (err) {
+    // The password was right and only our server is down (or at its daily limit): the role in the signed token is
+    // enough to open the portal, which then shows saved copies.
+    const down = err instanceof ApiRequestError ? err.status >= 500 : true;
+    const role = down ? (await user.getIdTokenResult().catch(() => null))?.claims.app_role : null;
+    if (isAppRole(role)) return { me: null, destination: choose(portalPath(role, locale)) };
     if (err instanceof ApiRequestError) {
       if (err.code === 'AUTH_TOKEN_INVALID' && err.problem.detail === 'profile_not_found') {
         await signOutFirebaseBrowser();
@@ -49,9 +62,6 @@ export async function completeSignIn(
     throw err;
   }
 
-  const home = resolvePortalHome(me, locale);
-  const nextPath = safeNextPath(next);
   // Only honour `next` when it points strictly inside the account's own portal.
-  const destination = nextPath && isPathWithinPortal(nextPath, home) ? nextPath : home;
-  return { me, destination };
+  return { me, destination: choose(resolvePortalHome(me, locale)) };
 }

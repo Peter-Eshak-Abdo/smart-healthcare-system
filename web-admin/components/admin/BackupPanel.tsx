@@ -1,8 +1,9 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { BackupDto, BackupsResponseSchema, VerifyBackupResponseSchema } from '@smarthealth/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, Download, LoaderCircle, ShieldCheck } from 'lucide-react';
+import { Archive, Download, ShieldCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import type { z } from 'zod';
@@ -125,7 +126,7 @@ export function BackupPanel() {
               onClick={() => start.mutate()}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60"
             >
-              {running ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Archive className="h-4 w-4" aria-hidden="true" />}
+              {running ? <Beat className="h-4 w-4" /> : <Archive className="h-4 w-4" aria-hidden="true" />}
               {running ? t('running') : t('start')}
             </button>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">

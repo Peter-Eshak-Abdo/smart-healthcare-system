@@ -3,6 +3,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { HoloLoader, type HoloShape } from '@/components/skeletons/HoloSkeleton';
 import { cn } from '@/lib/utils';
 
 export function Section({
@@ -60,12 +61,7 @@ export function Muted({ children }: { children: ReactNode }) {
   return <p className="text-sm text-muted-foreground">{children}</p>;
 }
 
-export function SkeletonRows({ rows = 3 }: { rows?: number }) {
-  return (
-    <div className="space-y-3" aria-hidden="true">
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-14 animate-pulse rounded-2xl bg-muted" />
-      ))}
-    </div>
-  );
+/** Loading rows in the shape of what is coming. */
+export function SkeletonRows({ rows = 3, shape = 'list' }: { rows?: number; shape?: HoloShape }) {
+  return <HoloLoader rows={rows} shape={shape} />;
 }

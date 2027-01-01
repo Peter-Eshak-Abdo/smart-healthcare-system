@@ -1,6 +1,7 @@
 'use client';
 
-import { Bot, Loader2, PhoneCall, Send, ShieldCheck, Stethoscope, UserRound } from 'lucide-react';
+import { Beat } from '@/components/skeletons/HoloSkeleton';
+import { Bot, PhoneCall, Send, ShieldCheck, Stethoscope, UserRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CalmCrisis, SpecialtyPicker, type TrustedContact } from '@/components/assistant/AssistantFallbacks';
@@ -230,7 +231,7 @@ export default function PatientAssistantPage() {
         ))}
         {busy ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <Beat className="h-4 w-4" />
             {t('thinking')}
           </p>
         ) : null}

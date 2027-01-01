@@ -42,7 +42,7 @@ export function SlotPicker({ doctorId, value, onPick }: { doctorId: string; valu
         </div>
       </div>
       {slots.error ? <ProblemAlert error={slots.error} onRetry={() => void slots.refetch()} /> : null}
-      {slots.isLoading ? <SkeletonRows /> : null}
+      {slots.isLoading ? <SkeletonRows shape="slots" /> : null}
       {slots.data && days.length === 0 ? <Muted>{t('noSlots')}</Muted> : null}
       {days.map((d) => (
         <fieldset key={d.date}>

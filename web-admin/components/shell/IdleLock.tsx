@@ -1,7 +1,8 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { MultiFactorResolver } from 'firebase/auth';
-import { Loader2, LockKeyhole } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { reauthWithPassword, reauthWithTotp } from '@/lib/auth/reauth';
 
@@ -134,7 +135,7 @@ export function IdleLock({
           data-testid="idle-lock-submit"
           className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-bold text-primary-foreground disabled:opacity-50"
         >
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {busy ? <Beat className="h-4 w-4" /> : null}
           {arabic ? 'افتح' : 'Unlock'}
         </button>
         <button

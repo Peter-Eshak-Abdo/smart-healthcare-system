@@ -244,3 +244,152 @@ h3 {
     color: black !important;
   }
 }
+
+@keyframes sh-modal-in {
+  from { opacity: 0; transform: translateY(24px) rotateX(-8deg) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.sh-modal-in {
+  animation: sh-modal-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Loading plates: glass in depth, with one heartbeat that runs across all of them at the same time. */
+.sh-holo-stage {
+  perspective: 900px;
+}
+.sh-holo-plate {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--primary) 9%, transparent), transparent 55%),
+    color-mix(in srgb, var(--card) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--foreground) 9%, transparent),
+    0 14px 26px -18px color-mix(in srgb, var(--primary) 55%, transparent);
+  transform: rotateX(5deg) translateZ(0);
+  transform-origin: 50% 100%;
+  animation: sh-holo-breathe 2.4s ease-in-out infinite;
+}
+.sh-holo-bar {
+  background: linear-gradient(90deg, var(--muted), color-mix(in srgb, var(--primary) 24%, var(--muted)), var(--muted));
+}
+.sh-holo-ecg path {
+  stroke: var(--sh-brand-bio-cyan);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-dasharray: 22 100;
+  animation: sh-ecg 2.4s linear infinite;
+  filter: drop-shadow(0 0 6px var(--sh-brand-bio-cyan));
+}
+.sh-beat path {
+  stroke-dasharray: 60 40;
+  animation: sh-ecg 1.1s linear infinite;
+}
+@keyframes sh-ecg {
+  from { stroke-dashoffset: 122; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes sh-holo-breathe {
+  0%, 100% { opacity: 0.75; transform: rotateX(5deg) translateZ(0); }
+  50% { opacity: 1; transform: rotateX(1deg) translateZ(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-holo-ecg { display: none; }
+  .sh-holo-plate { transform: none; }
+}
+[data-motion='reduced'] .sh-holo-ecg { display: none; }
+[data-motion='reduced'] .sh-holo-plate { transform: none; }
+
+@keyframes sh-drawer-in {
+  from { opacity: 0; transform: translateX(var(--drawer-from, 3rem)); }
+  to { opacity: 1; transform: none; }
+}
+.sh-drawer-in { animation: sh-drawer-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+[dir='rtl'] .sh-drawer-in { --drawer-from: -3rem; }
+/* The hole in the dark layer of the guided tour. */
+.sh-spot { box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--background) 80%, transparent), 0 0 32px var(--sh-brand-bio-cyan); }
+
+/* The sign-in scene. Every layer floats at its own depth; the world turns with --rx and --ry. */
+.sh-scene { perspective: 1100px; }
+.sh-scene-world {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 4deg)) rotateY(var(--ry, -8deg));
+  transition: transform 220ms ease-out;
+}
+.sh-scene-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--light) 42%, transparent), transparent 68%);
+  transform: translateZ(-120px) scale(1.2);
+  transition: background 400ms;
+}
+.sh-scene-shield {
+  display: grid;
+  place-items: center;
+  margin: -75px;
+  transform: translateZ(50px);
+  animation: sh-scene-float 6s ease-in-out infinite;
+}
+.sh-scene-ring {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--light) 70%, transparent);
+  animation: sh-scene-ring 3.2s ease-out infinite;
+}
+.sh-scene-ring + .sh-scene-ring { animation-delay: 1.6s; }
+.sh-scene-card {
+  color: var(--light);
+  background:
+    linear-gradient(140deg, color-mix(in srgb, var(--light) 20%, transparent), transparent 60%),
+    color-mix(in srgb, var(--card) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--light) 45%, transparent);
+  box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--light) 65%, transparent);
+  transition: color 400ms, border-color 400ms;
+}
+.sh-scene-id { width: 190px; height: 118px; inset-inline-end: 4%; top: 9%; transform: translateZ(95px) rotateZ(4deg); animation: sh-scene-id 7s ease-in-out infinite; }
+.sh-scene-pulse { inset-inline-end: 8%; bottom: 10%; transform: translateZ(125px); animation: sh-scene-pulse 5.5s ease-in-out infinite; }
+.sh-scene-pulse path { stroke-dasharray: 60 40; animation: sh-ecg 1.8s linear infinite; }
+.sh-scene-check { inset-inline-start: 24%; top: 8%; transform: translateZ(70px); animation: sh-scene-check 8s ease-in-out infinite; }
+.sh-helix { width: 78px; height: 300px; margin-top: -150px; transform-style: preserve-3d; transform: translateZ(-10px); }
+.sh-helix span {
+  position: absolute;
+  top: calc(var(--i) * 22px);
+  width: 100%;
+  height: 2px;
+  background: color-mix(in srgb, var(--light) 35%, transparent);
+  transform-style: preserve-3d;
+  animation: sh-helix 7s linear infinite;
+  animation-delay: calc(var(--i) * -0.5s);
+}
+.sh-helix :is(i, b) { position: absolute; top: -5px; width: 12px; height: 12px; border-radius: 99px; background: var(--light); }
+.sh-helix i { left: -6px; }
+.sh-helix b { right: -6px; background: var(--sh-brand-bio-cyan); }
+.sh-scene[data-still='true'] * { animation: none !important; transition: none !important; }
+.sh-scene[data-still='true'] .sh-helix span { transform: rotateY(calc(var(--i) * 26deg)); }
+.sh-scene[data-still='true'] .sh-scene-ring + .sh-scene-ring { display: none; }
+@keyframes sh-helix { to { transform: rotateY(360deg); } }
+@keyframes sh-scene-ring { from { transform: scale(0.75); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes sh-scene-float { 50% { transform: translateZ(75px) translateY(-10px); } }
+@keyframes sh-scene-id { 50% { transform: translateZ(120px) rotateZ(1deg) translateY(-12px); } }
+@keyframes sh-scene-pulse { 50% { transform: translateZ(100px) translateY(10px); } }
+@keyframes sh-scene-check { 50% { transform: translateZ(95px) translateY(12px) rotateZ(-6deg); } }
+.sh-role-on {
+  color: var(--light);
+  border-color: var(--light);
+  background: color-mix(in srgb, var(--light) 14%, var(--card));
+  box-shadow: 0 0 0 1px var(--light), 0 10px 24px -14px var(--light);
+  transform: translateY(-2px);
+}
+
+/* Cards lean a little towards the finger or the mouse. */
+.sh-tilt { transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms, border-color 260ms; }
+@media (hover: hover) {
+  .sh-tilt:hover {
+    transform: perspective(900px) rotateX(3deg) rotateY(-4deg) translateY(-4px);
+    border-color: color-mix(in srgb, var(--sh-brand-bio-cyan) 60%, transparent);
+    box-shadow: 0 22px 40px -22px color-mix(in srgb, var(--portal-a, var(--primary)) 70%, transparent);
+  }
+  [dir='rtl'] .sh-tilt:hover { transform: perspective(900px) rotateX(3deg) rotateY(4deg) translateY(-4px); }
+}
+:is([data-motion='reduced'], [data-motion='subtle']) .sh-tilt:hover { transform: none; }
+.sh-tilt:active { transform: scale(0.985); }

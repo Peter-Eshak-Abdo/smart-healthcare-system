@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Activity, Building2, ClipboardList, Stethoscope, Pill, UserRound } from 'lucide-react';
 import { LogoMark } from '@/components/brand/Logo';
+import { InstallBanner } from '@/components/pwa/InstallApp';
+import { portalLoginHref } from '@/lib/auth/roles';
 import { MedicalIdCard3D } from '@/components/three/MedicalIdCard3D';
 
 export default async function HomePage({
@@ -21,7 +23,7 @@ export default async function HomePage({
 
   const portals = [
     {
-      href: `${prefix}/patient`,
+      role: 'patient' as const,
       title: isEn ? 'Patient portal' : 'بوابة المريض',
       badge: isEn ? 'My record' : 'ملفي الطبي',
       description: isEn
@@ -30,7 +32,7 @@ export default async function HomePage({
       icon: UserRound,
     },
     {
-      href: `${prefix}/doctor`,
+      role: 'doctor' as const,
       title: isEn ? 'Doctor portal' : 'بوابة الدكتور والعيادات',
       badge: tNavDoc('dashboard'),
       description: isEn
@@ -39,7 +41,7 @@ export default async function HomePage({
       icon: Stethoscope,
     },
     {
-      href: `${prefix}/pharmacy`,
+      role: 'pharmacist' as const,
       title: isEn ? 'Pharmacist portal' : 'بوابة الصيدلي وصرف الدواء',
       badge: tNavPh('verify'),
       description: isEn
@@ -48,7 +50,7 @@ export default async function HomePage({
       icon: Pill,
     },
     {
-      href: `${prefix}/er`,
+      role: 'paramedic' as const,
       title: isEn ? 'Emergency console' : 'وحدة الطوارئ',
       badge: tNavEr('console'),
       description: isEn
@@ -57,7 +59,7 @@ export default async function HomePage({
       icon: Activity,
     },
     {
-      href: `${prefix}/admin`,
+      role: 'admin' as const,
       title: isEn ? 'Administration and audit' : 'لوحة الإدارة وسجل الرقابة',
       badge: tNavAdm('overview'),
       description: isEn
@@ -68,7 +70,7 @@ export default async function HomePage({
   ];
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-6xl flex-col justify-between gap-10 px-6 py-12">
+    <main className="mx-auto flex min-h-screen max-w-6xl flex-col justify-between gap-10 px-6 pb-24 pt-12">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
         <div className="flex items-center gap-3">
           <LogoMark variant="dark" size={44} />
@@ -85,6 +87,7 @@ export default async function HomePage({
             {isEn ? 'العربية' : 'English'}
           </Link>
           <Link
+            data-guide="sign-in"
             href={`${prefix}/login` as never}
             className="rounded-xl bg-primary px-5 py-2 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95"
           >
@@ -110,6 +113,7 @@ export default async function HomePage({
               : 'الدكتور والصيدلي بيشتغلوا بعد مراجعة الترخيص، وكل فتح لملف بيتسجّل في سجل بيكشف أي تعديل.'}
           </p>
           <Link
+            data-guide="sign-up"
             href={`${prefix}/register` as never}
             className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-95"
           >
@@ -126,14 +130,16 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {portals.map((portal) => {
+      <section data-guide="portals" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {portals.map((portal, i) => {
           const Icon = portal.icon;
           return (
             <Link
-              key={portal.href}
-              href={portal.href as never}
-              className="group sh-glass rounded-2xl p-6 transition hover:border-brand-cyan/60 hover:shadow-lg"
+              key={portal.role}
+              href={portalLoginHref(portal.role, isEn ? 'en' : 'ar') as never}
+              data-testid={`portal-${portal.role}`}
+              className="group sh-glass sh-tilt sh-bento-enter rounded-2xl p-6"
+              style={{ animationDelay: `${i * 70}ms` }}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -153,6 +159,7 @@ export default async function HomePage({
           );
         })}
       </section>
+      <InstallBanner />
     </main>
   );
 }

@@ -62,7 +62,7 @@ export async function requireRole(
     me = await serverApiFetch<MeResponse>('/v1/me', idToken, locale);
   } catch (err) {
     // No answer at all (network, timeout) counts as an outage.
-    failure = err instanceof ApiRequestError ? err : new ApiRequestError(503, { code: 'SERVICE_UNAVAILABLE' });
+    failure = err instanceof ApiRequestError ? err : new ApiRequestError(503, { code: 'INTERNAL_ERROR' });
   }
 
   if (!me) {

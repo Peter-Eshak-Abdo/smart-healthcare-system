@@ -93,6 +93,7 @@ export function authErrorKey(err: unknown): string {
     return err.code;
   }
   if (err instanceof TypeError && /fetch|network/i.test(err.message)) return 'API_UNREACHABLE';
+  if (err instanceof DOMException && err.name === 'TimeoutError') return 'API_UNREACHABLE';
   const code =
     typeof err === 'object' && err !== null && 'code' in err
       ? String((err as { code: unknown }).code)

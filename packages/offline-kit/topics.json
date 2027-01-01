@@ -1,0 +1,1101 @@
+[
+ {
+  "id": "fever",
+  "specialty": "internal_medicine",
+  "title": {
+   "ar": "السخونية",
+   "en": "Fever"
+  },
+  "words": [
+   "سخونيه",
+   "سخونه",
+   "حراره",
+   "سخن",
+   "سخنه",
+   "حمي",
+   "حرارتي",
+   "fever",
+   "temperature",
+   "feverish"
+  ],
+  "answer": {
+   "ar": "السخونية غالباً علامة إن جسمك بيقاوم عدوى، ومعظمها بيروح في يومين تلاتة.",
+   "en": "A fever is usually the body fighting an infection. Most fevers settle within two or three days."
+  },
+  "steps": {
+   "ar": [
+    "اشرب مية وسوايل كتير",
+    "ارتاح والبس هدوم خفيفة",
+    "قيس الحرارة كل 4 ساعات واكتبها",
+    "خافض الحرارة بالجرعة المكتوبة على العلبة بس"
+   ],
+   "en": [
+    "Drink plenty of water",
+    "Rest and wear light clothes",
+    "Take your temperature every 4 hours and write it down",
+    "Use a fever medicine only as its box says"
+   ]
+  },
+  "warn": {
+   "ar": "روح لدكتور لو السخونية فوق 39، أو عدّت 3 أيام، أو معاها طفح أو رقبة ناشفة. رضيع أقل من 3 شهور وسخن: طوارئ فوراً.",
+   "en": "See a doctor if it is above 39 °C, lasts more than 3 days, or comes with a rash or stiff neck. A baby under 3 months with a fever: emergency now."
+  }
+ },
+ {
+  "id": "cold",
+  "specialty": "internal_medicine",
+  "title": {
+   "ar": "البرد والإنفلونزا",
+   "en": "Cold and flu"
+  },
+  "words": [
+   "برد",
+   "انفلونزا",
+   "رشح",
+   "زكام",
+   "مناخيري",
+   "عطس",
+   "cold",
+   "flu",
+   "influenza",
+   "runny nose",
+   "sneezing",
+   "blocked nose"
+  ],
+  "answer": {
+   "ar": "البرد بيخف لوحده في أسبوع تقريباً. المضاد الحيوي مش بيعالج الفيروسات.",
+   "en": "A cold gets better by itself in about a week. Antibiotics do not work on viruses."
+  },
+  "steps": {
+   "ar": [
+    "ارتاح واشرب سوايل دافية",
+    "محلول ملح للمناخير بيريح",
+    "اغسل إيدك كتير وغطي بقك وانت بتعطس",
+    "متاخدش مضاد حيوي من غير دكتور"
+   ],
+   "en": [
+    "Rest and take warm drinks",
+    "A salt-water nose spray helps",
+    "Wash your hands and cover sneezes",
+    "Do not take antibiotics without a doctor"
+   ]
+  },
+  "warn": {
+   "ar": "روح لدكتور لو في نهجان، أو ألم في الصدر، أو السخونية رجعت بعد ما راحت.",
+   "en": "See a doctor for breathlessness, chest pain, or a fever that comes back after going away."
+  }
+ },
+ {
+  "id": "cough",
+  "specialty": "pulmonology",
+  "title": {
+   "ar": "الكحة",
+   "en": "Cough"
+  },
+  "words": [
+   "كحه",
+   "بكح",
+   "بيكح",
+   "سعال",
+   "بلغم",
+   "cough",
+   "coughing",
+   "phlegm",
+   "mucus"
+  ],
+  "answer": {
+   "ar": "الكحة بعد البرد ممكن تفضل لحد 3 أسابيع وتخف لوحدها.",
+   "en": "A cough after a cold can last up to three weeks and then clears by itself."
+  },
+  "steps": {
+   "ar": [
+    "اشرب سوايل دافية",
+    "معلقة عسل قبل النوم للكبار والأطفال فوق سنة",
+    "ابعد عن التدخين والتراب",
+    "ارفع راسك وانت نايم"
+   ],
+   "en": [
+    "Take warm drinks",
+    "A spoon of honey at bedtime, for anyone over one year old",
+    "Stay away from smoke and dust",
+    "Raise your head when sleeping"
+   ]
+  },
+  "warn": {
+   "ar": "روح لدكتور لو عدّت 3 أسابيع، أو فيها دم، أو معاها نهجان أو نزول في الوزن.",
+   "en": "See a doctor if it passes 3 weeks, has blood in it, or comes with breathlessness or weight loss."
+  }
+ },
+ {
+  "id": "sore-throat",
+  "specialty": "ent",
+  "title": {
+   "ar": "التهاب الزور",
+   "en": "Sore throat"
+  },
+  "words": [
+   "زوري",
+   "زور",
+   "حلقي",
+   "حلق",
+   "لوز",
+   "اللوز",
+   "بلعي",
+   "sore throat",
+   "throat",
+   "tonsils",
+   "swallowing hurts"
+  ],
+  "answer": {
+   "ar": "أغلب التهابات الزور فيروسية وبتخف في أسبوع.",
+   "en": "Most sore throats are viral and ease within a week."
+  },
+  "steps": {
+   "ar": [
+    "غرغرة بمية دافية وملح 3 مرات في اليوم",
+    "اشرب سوايل واكل أكل طري",
+    "بلاش تدخين",
+    "ريح صوتك"
+   ],
+   "en": [
+    "Gargle warm salt water three times a day",
+    "Drink and eat soft food",
+    "Avoid smoking",
+    "Rest your voice"
+   ]
+  },
+  "warn": {
+   "ar": "روح لدكتور لو مش قادر تبلع ريقك، أو في صديد على اللوز، أو سخونية عالية أكتر من 3 أيام.",
+   "en": "See a doctor if you cannot swallow your saliva, see pus on the tonsils, or have a high fever for more than 3 days."
+  }
+ },
+ {
+  "id": "headache",
+  "specialty": "neurology",
+  "title": {
+   "ar": "الصداع",
+   "en": "Headache"
+  },
+  "words": [
+   "صداع",
+   "راسي",
+   "دماغي",
+   "مصدع",
+   "الصداع النصفي",
+   "headache",
+   "migraine",
+   "head hurts",
+   "head pain"
+  ],
+  "answer": {
+   "ar": "معظم الصداع بييجي من قلة النوم أو المية أو من التوتر والشاشات.",
+   "en": "Most headaches come from too little sleep or water, from stress, or from screens."
+  },
+  "steps": {
+   "ar": [
+    "اشرب كوبايتين مية",
+    "ارتاح في أوضة هادية وضلمة",
+    "اقفل الشاشات نص ساعة",
+    "قيس ضغطك لو عندك جهاز"
+   ],
+   "en": [
+    "Drink two glasses of water",
+    "Rest in a quiet, dark room",
+    "Leave screens for half an hour",
+    "Check your blood pressure if you can"
+   ]
+  },
+  "warn": {
+   "ar": "اتصل بـ 123 لو الصداع جه فجأة وشديد جداً، أو معاه ترجيع أو لخبطة أو ضعف في ناحية من الجسم.",
+   "en": "Call 123 if it is sudden and very severe, or comes with vomiting, confusion or weakness on one side."
+  }
+ },
+ {
+  "id": "stomach",
+  "specialty": "gastroenterology",
+  "title": {
+   "ar": "وجع البطن",
+   "en": "Stomach ache"
+  },
+  "words": [
+   "بطني",
+   "مغص",
+   "معدتي",
+   "بطن",
+   "معده",
+   "انتفاخ",
+   "غازات",
+   "stomach",
+   "belly",
+   "abdominal",
+   "cramps",
+   "bloating",
+   "gas"
+  ],
+  "answer": {
+   "ar": "المغص البسيط غالباً من الأكل أو الغازات وبيروح في ساعات.",
+   "en": "Mild cramps are usually from food or gas and pass within hours."
+  },
+  "steps": {
+   "ar": [
+    "اشرب مية على مهلك",
+    "كل أكل خفيف زي الرز والموز",
+    "قربة مية دافية على بطنك",
+    "بلاش أكل دسم وحراق"
+   ],
+   "en": [
+    "Sip water slowly",
+    "Eat light food such as rice and bananas",
+    "Use a warm water bottle",
+    "Avoid fatty and spicy food"
+   ]
+  },
+  "warn": {
+   "ar": "روح الطوارئ لو الوجع شديد وثابت، أو تحت يمين، أو بطنك ناشفة زي الخشب، أو في دم.",
+   "en": "Go to the ER if the pain is strong and constant, low on the right, the belly is hard, or there is blood."
+  }
+ },
+ {
+  "id": "diarrhoea",
+  "specialty": "gastroenterology",
+  "title": {
+   "ar": "الإسهال",
+   "en": "Diarrhoea"
+  },
+  "words": [
+   "اسهال",
+   "بطني ماشيه",
+   "نزله معويه",
+   "diarrhoea",
+   "diarrhea",
+   "loose stools",
+   "stomach bug"
+  ],
+  "answer": {
+   "ar": "أهم حاجة في الإسهال إنك تعوّض المية والأملاح.",
+   "en": "The most important thing with diarrhoea is replacing water and salts."
+  },
+  "steps": {
+   "ar": [
+    "محلول معالجة الجفاف من الصيدلية بعد كل مرة",
+    "كل رز وموز وبطاطس مسلوقة",
+    "اغسل إيدك بالصابون",
+    "كمّل رضاعة لو طفل رضيع"
+   ],
+   "en": [
+    "Take oral rehydration solution after every loose stool",
+    "Eat rice, bananas and boiled potatoes",
+    "Wash your hands with soap",
+    "Keep breastfeeding a baby"
+   ]
+  },
+  "warn": {
+   "ar": "روح لدكتور لو في دم، أو سخونية عالية، أو دوخة وقلة بول، أو عدّى يومين. الأطفال والكبار أسرع.",
+   "en": "See a doctor for blood, high fever, dizziness with little urine, or if it lasts over 2 days. Sooner for children and older people."
+  }
+ },
+ {
+  "id": "constipation",
+  "specialty": "gastroenterology",
+  "title": {
+   "ar": "الإمساك",
+   "en": "Constipation"
+  },
+  "words": [
+   "امساك",
+   "مش عارف ادخل الحمام",
+   "constipation",
+   "constipated",
+   "hard stools"
+  ],
+  "answer": {
+   "ar": "الإمساك غالباً بيتحسن بالمية والألياف والحركة.",
+   "en": "Constipation usually improves with water, fibre and movement."
+  },
+  "steps": {
+   "ar": [
+    "اشرب 8 كوبايات مية في اليوم",
+    "كل خضار وفاكهة وعيش سن",
+    "امشي نص ساعة كل يوم",
+    "ادخل الحمام في ميعاد ثابت"
+   ],
+   "en": [
+    "Drink 8 glasses of water a day",
+    "Eat vegetables, fruit and brown bread",
+    "Walk half an hour daily",
+    "Go to the toilet at a fixed time"
+   ]
+  },
+  "warn": {
+   "ar": "روح لدكتور لو في دم أو وجع شديد أو ترجيع، أو نزول وزن من غير سبب.",
+   "en": "See a doctor for blood, strong pain, vomiting, or weight loss without a reason."
+  }
+ },
+ {
+  "id": "heartburn",
+  "specialty": "gastroenterology",
+  "title": {
+   "ar": "الحموضة",
+   "en": "Heartburn"
+  },
+  "words": [
+   "حموضه",
+   "حرقان المعده",
+   "ارتجاع",
+   "الارتجاع",
+   "heartburn",
+   "acid reflux",
+   "acidity",
+   "reflux"
+  ],
+  "answer": {
+   "ar": "الحموضة بتزيد مع الأكل التقيل والنوم بعد الأكل على طول.",
+   "en": "Heartburn gets worse with heavy meals and lying down right after eating."
+  },
+  "steps": {
+   "ar": [
+    "كل وجبات صغيرة",
+    "استنى 3 ساعات قبل ما تنام",
+    "قلل القهوة والدسم والحراق",
+    "ارفع راس السرير"
+   ],
+   "en": [
+    "Eat small meals",
+    "Wait 3 hours before lying down",
+    "Cut down on coffee, fat and spice",
+    "Raise the head of the bed"
+   ]
+  },
+  "warn": {
+   "ar": "لو الحرقان معاه ضغط في الصدر أو عرق أو ألم في الدراع: اتصل بـ 123، ممكن يكون القلب.",
+   "en": "If the burning comes with chest pressure, sweating or arm pain, call 123: it may be the heart."
+  }
+ },
+ {
+  "id": "back-pain",
+  "specialty": "orthopedics",
+  "title": {
+   "ar": "وجع الضهر",
+   "en": "Back pain"
+  },
+  "words": [
+   "ضهري",
+   "ضهر",
+   "ظهري",
+   "ظهر",
+   "عمودي الفقري",
+   "back pain",
+   "backache",
+   "lower back"
+  ],
+  "answer": {
+   "ar": "وجع الضهر في الغالب شد عضلي وبيتحسن في أسابيع مع الحركة الخفيفة.",
+   "en": "Back pain is mostly a muscle strain and improves within weeks with gentle movement."
+  },
+  "steps": {
+   "ar": [
+    "اتحرك حركة خفيفة ومتنامش طول اليوم",
+    "كمادات دافية 20 دقيقة",
+    "متشيلش تقيل",
+    "اقعد مفرود"
+   ],
+   "en": [
+    "Keep moving gently instead of staying in bed",
+    "Use warm packs for 20 minutes",
+    "Do not lift heavy things",
+    "Sit straight"
+   ]
+  },
+  "warn": {
+   "ar": "روح الطوارئ لو في تنميل بين رجليك، أو مش قادر تتحكم في البول، أو ضعف في رجلك.",
+   "en": "Go to the ER for numbness between the legs, loss of bladder control, or a weak leg."
+  }
+ },
+ {
+  "id": "burn",
+  "specialty": "emergency_medicine",
+  "title": {
+   "ar": "الحروق البسيطة",
+   "en": "Minor burns"
+  },
+  "words": [
+   "حرق",
+   "اتحرقت",
+   "اتلسعت",
+   "حروق",
+   "burn",
+   "burned",
+   "burnt",
+   "scald"
+  ],
+  "answer": {
+   "ar": "برّد الحرق بمية جارية عادية 20 دقيقة في أسرع وقت.",
+   "en": "Cool the burn under running tap water for 20 minutes as soon as you can."
+  },
+  "steps": {
+   "ar": [
+    "مية جارية 20 دقيقة، مش تلج",
+    "شيل الخاتم والساعة قبل الورم",
+    "غطيه بشاش نضيف",
+    "بلاش معجون سنان ولا زيت ولا بن"
+   ],
+   "en": [
+    "Running water for 20 minutes, not ice",
+    "Take off rings and watches before swelling",
+    "Cover with clean gauze",
+    "No toothpaste, oil or coffee"
+   ]
+  },
+  "warn": {
+   "ar": "روح الطوارئ لو الحرق أكبر من كف الإيد، أو في الوش أو الإيد، أو من كهربا أو كيماويات، أو لطفل.",
+   "en": "Go to the ER if it is bigger than a palm, on the face or hands, electrical or chemical, or on a child."
+  }
+ },
+ {
+  "id": "wound",
+  "specialty": "emergency_medicine",
+  "title": {
+   "ar": "الجروح",
+   "en": "Cuts and wounds"
+  },
+  "words": [
+   "جرح",
+   "اتعورت",
+   "متعور",
+   "خياطه",
+   "cut",
+   "wound",
+   "bleeding finger",
+   "stitches"
+  ],
+  "answer": {
+   "ar": "اضغط على الجرح بقماشة نضيفة 10 دقايق من غير ما ترفعها.",
+   "en": "Press a clean cloth on the cut for 10 minutes without lifting it."
+  },
+  "steps": {
+   "ar": [
+    "اضغط 10 دقايق",
+    "اغسله بمية نضيفة",
+    "غطيه بشاش",
+    "اسأل على حقنة التيتانوس"
+   ],
+   "en": [
+    "Press for 10 minutes",
+    "Rinse with clean water",
+    "Cover with gauze",
+    "Ask about a tetanus shot"
+   ]
+  },
+  "warn": {
+   "ar": "روح الطوارئ لو النزيف مش بيقف، أو الجرح عميق أو مفتوح، أو عضة حيوان.",
+   "en": "Go to the ER if the bleeding does not stop, the cut is deep or open, or it is an animal bite."
+  }
+ },
+ {
+  "id": "nosebleed",
+  "specialty": "ent",
+  "title": {
+   "ar": "نزيف المناخير",
+   "en": "Nosebleed"
+  },
+  "words": [
+   "مناخيري بتنزف",
+   "نزيف المناخير",
+   "دم من مناخيري",
+   "رعاف",
+   "nosebleed",
+   "nose bleed",
+   "nose is bleeding"
+  ],
+  "answer": {
+   "ar": "اقعد ووطّي راسك لقدام شوية، واقفل مناخيرك بصوابعك 10 دقايق.",
+   "en": "Sit, lean slightly forward and pinch the soft part of your nose for 10 minutes."
+  },
+  "steps": {
+   "ar": [
+    "وطي لقدام مش لورا",
+    "اضغط 10 دقايق وتنفس من بقك",
+    "كمادة باردة على المناخير",
+    "متنفخش مناخيرك بعدها"
+   ],
+   "en": [
+    "Lean forward, not back",
+    "Pinch for 10 minutes and breathe through the mouth",
+    "Put a cold pack on the nose",
+    "Do not blow your nose afterwards"
+   ]
+  },
+  "warn": {
+   "ar": "روح الطوارئ لو عدّى 20 دقيقة، أو بعد خبطة على الراس، أو بتاخد دوا سيولة.",
+   "en": "Go to the ER if it passes 20 minutes, follows a head injury, or you take a blood thinner."
+  }
+ },
+ {
+  "id": "heat",
+  "specialty": "emergency_medicine",
+  "title": {
+   "ar": "ضربة الشمس",
+   "en": "Heatstroke"
+  },
+  "words": [
+   "ضربه شمس",
+   "الشمس",
+   "الحر",
+   "heatstroke",
+   "sunstroke",
+   "heat exhaustion",
+   "too hot"
+  ],
+  "answer": {
+   "ar": "انقل الشخص لمكان بارد وبرّد جسمه بالمية فوراً.",
+   "en": "Move the person somewhere cool and cool the body with water at once."
+  },
+  "steps": {
+   "ar": [
+    "مكان ضل وهوا",
+    "بل الهدوم بمية",
+    "اشرب مية رشفات لو فايق",
+    "ارفع رجليه"
+   ],
+   "en": [
+    "Shade and moving air",
+    "Wet the clothes",
+    "Sip water if awake",
+    "Raise the legs"
+   ]
+  },
+  "warn": {
+   "ar": "اتصل بـ 123 لو في لخبطة أو فقدان وعي أو الجلد سخن وناشف.",
+   "en": "Call 123 for confusion, fainting, or hot dry skin."
+  }
+ },
+ {
+  "id": "low-sugar",
+  "specialty": "endocrinology",
+  "title": {
+   "ar": "هبوط السكر",
+   "en": "Low blood sugar"
+  },
+  "words": [
+   "سكري واطي",
+   "السكر نزل",
+   "هبوط سكر",
+   "هبوط السكر",
+   "بترعش وعرقان",
+   "low sugar",
+   "low blood sugar",
+   "hypoglycemia",
+   "hypoglycaemia",
+   "sugar dropped"
+  ],
+  "answer": {
+   "ar": "لو فايق: خد 15 جرام سكر سريع، زي نص كوباية عصير أو 3 معالق سكر، وقيس بعد 15 دقيقة.",
+   "en": "If awake, take 15 g of fast sugar, such as half a glass of juice or 3 teaspoons of sugar, and check again after 15 minutes."
+  },
+  "steps": {
+   "ar": [
+    "عصير أو سكر دلوقتي",
+    "استنى 15 دقيقة وقيس",
+    "كرر لو لسه أقل من 70",
+    "كل وجبة خفيفة بعدها"
+   ],
+   "en": [
+    "Juice or sugar now",
+    "Wait 15 minutes and measure",
+    "Repeat if still below 70",
+    "Eat a small snack afterwards"
+   ]
+  },
+  "warn": {
+   "ar": "لو مغمى عليه أو مش بيبلع: متحطش حاجة في بقه واتصل بـ 123 فوراً.",
+   "en": "If unconscious or unable to swallow, put nothing in the mouth and call 123 now."
+  }
+ },
+ {
+  "id": "high-sugar",
+  "specialty": "endocrinology",
+  "title": {
+   "ar": "السكر العالي",
+   "en": "High blood sugar"
+  },
+  "words": [
+   "السكر عالي",
+   "سكري عالي",
+   "السكري",
+   "مرض السكر",
+   "السكر",
+   "high sugar",
+   "high blood sugar",
+   "diabetes",
+   "diabetic"
+  ],
+  "answer": {
+   "ar": "السكر بيتظبط بالأكل والحركة والدوا في ميعاده. متغيرش جرعة من نفسك.",
+   "en": "Diabetes is controlled with food, movement and medicine on time. Do not change a dose by yourself."
+  },
+  "steps": {
+   "ar": [
+    "اشرب مية",
+    "قيس السكر واكتبه بالميعاد",
+    "امشي بعد الأكل لو الدكتور سامح",
+    "متفوتش ميعاد الدوا"
+   ],
+   "en": [
+    "Drink water",
+    "Measure and write it down with the time",
+    "Walk after meals if your doctor agrees",
+    "Do not miss a dose"
+   ]
+  },
+  "warn": {
+   "ar": "روح الطوارئ لو فوق 300 ومعاه ترجيع أو نهجان أو ريحة أسيتون.",
+   "en": "Go to the ER if above 300 with vomiting, fast breathing or a fruity smell."
+  }
+ },
+ {
+  "id": "pressure",
+  "specialty": "cardiology",
+  "title": {
+   "ar": "ضغط الدم",
+   "en": "Blood pressure"
+  },
+  "words": [
+   "ضغطي",
+   "الضغط",
+   "ضغط الدم",
+   "ضغط عالي",
+   "ضغط واطي",
+   "blood pressure",
+   "hypertension",
+   "high pressure",
+   "low pressure"
+  ],
+  "answer": {
+   "ar": "الضغط الطبيعي حوالي 120 على 80. قراءة واحدة عالية مش معناها مرض.",
+   "en": "Normal is about 120 over 80. One high reading does not mean illness."
+  },
+  "steps": {
+   "ar": [
+    "اقعد 5 دقايق وقيس تاني",
+    "قلل الملح",
+    "خد دواك في ميعاده",
+    "اكتب القراءات وورّيها لدكتورك"
+   ],
+   "en": [
+    "Sit for 5 minutes and measure again",
+    "Use less salt",
+    "Take your medicine on time",
+    "Write the readings down for your doctor"
+   ]
+  },
+  "warn": {
+   "ar": "لو 180 على 120 أو أكتر: قيس تاني بعد 5 دقايق. ولو معاه ألم صدر أو زغللة أو ضعف، اتصل بـ 123.",
+   "en": "At 180 over 120 or more, measure again after 5 minutes. With chest pain, blurred vision or weakness, call 123."
+  }
+ },
+ {
+  "id": "allergy",
+  "specialty": "dermatology",
+  "title": {
+   "ar": "حساسية الجلد",
+   "en": "Skin allergy"
+  },
+  "words": [
+   "حساسيه",
+   "هرش",
+   "بهرش",
+   "طفح",
+   "حكه",
+   "ارتيكاريا",
+   "allergy",
+   "itch",
+   "itching",
+   "rash",
+   "hives",
+   "eczema"
+  ],
+  "answer": {
+   "ar": "ابعد عن الحاجة اللي بدأت بعدها الحساسية، والكمادات الباردة بتهدي الهرش.",
+   "en": "Stay away from whatever started it. Cold packs calm the itching."
+  },
+  "steps": {
+   "ar": [
+    "كمادات باردة",
+    "صابون من غير ريحة",
+    "متهرش وقص ضوافرك",
+    "اكتب أكلت أو خدت إيه قبلها"
+   ],
+   "en": [
+    "Cold packs",
+    "Soap without perfume",
+    "Do not scratch and keep nails short",
+    "Write down what you ate or took before it"
+   ]
+  },
+  "warn": {
+   "ar": "ورم في الوش أو اللسان أو صعوبة نفس: اتصل بـ 123 فوراً.",
+   "en": "Swelling of the face or tongue, or trouble breathing: call 123 now."
+  }
+ },
+ {
+  "id": "tooth",
+  "specialty": "dentistry",
+  "title": {
+   "ar": "وجع السنان",
+   "en": "Toothache"
+  },
+  "words": [
+   "سناني",
+   "سنه",
+   "ضرسي",
+   "ضرس",
+   "اسنان",
+   "لثه",
+   "tooth",
+   "toothache",
+   "teeth",
+   "gum"
+  ],
+  "answer": {
+   "ar": "المسكن بيهدي الوجع بس مش بيعالج السبب. احجز عند دكتور سنان.",
+   "en": "A painkiller calms the pain but does not treat the cause. Book a dentist."
+  },
+  "steps": {
+   "ar": [
+    "مضمضة بمية دافية وملح",
+    "نضف حوالين السنة بالخيط",
+    "كمادة باردة على الخد",
+    "بلاش سكر وساقع جداً"
+   ],
+   "en": [
+    "Rinse with warm salt water",
+    "Floss around the tooth",
+    "Cold pack on the cheek",
+    "Avoid sugar and very cold drinks"
+   ]
+  },
+  "warn": {
+   "ar": "روح الطوارئ لو في ورم في الوش أو الرقبة مع سخونية أو صعوبة بلع.",
+   "en": "Go to the ER for swelling of the face or neck with fever or trouble swallowing."
+  }
+ },
+ {
+  "id": "sleep",
+  "specialty": "psychiatry",
+  "title": {
+   "ar": "النوم والقلق",
+   "en": "Sleep and worry"
+  },
+  "words": [
+   "نوم",
+   "مش عارف انام",
+   "ارق",
+   "قلق",
+   "قلقان",
+   "توتر",
+   "متوتر",
+   "زعلان",
+   "sleep",
+   "insomnia",
+   "cannot sleep",
+   "anxiety",
+   "anxious",
+   "stress",
+   "worried"
+  ],
+  "answer": {
+   "ar": "القلق وقلة النوم بيحصلوا لناس كتير، وفي خطوات بسيطة بتساعد.",
+   "en": "Worry and poor sleep happen to many people, and small steps help."
+  },
+  "steps": {
+   "ar": [
+    "نام واصحى في ميعاد ثابت",
+    "اقفل الموبايل قبل النوم بساعة",
+    "قلل القهوة بعد العصر",
+    "خد نفس 4 ثواني وطلعه 6، عشر مرات"
+   ],
+   "en": [
+    "Keep fixed sleeping times",
+    "Put the phone away an hour before bed",
+    "Less coffee after the afternoon",
+    "Breathe in for 4 seconds and out for 6, ten times"
+   ]
+  },
+  "warn": {
+   "ar": "لو الموضوع عدّى أسبوعين أو بقى يمنعك من يومك، كلم دكتور. الخط الساخن للصحة النفسية 08008880700.",
+   "en": "If it lasts over two weeks or stops your day, talk to a doctor. Mental health line: 08008880700."
+  }
+ },
+ {
+  "id": "pregnancy",
+  "specialty": "obstetrics_gynecology",
+  "title": {
+   "ar": "الحمل",
+   "en": "Pregnancy"
+  },
+  "words": [
+   "حامل",
+   "الحمل",
+   "حمل",
+   "pregnant",
+   "pregnancy",
+   "morning sickness"
+  ],
+  "answer": {
+   "ar": "متابعة الحمل بانتظام بتحميكي انتي والبيبي. متاخديش أي دوا من غير ما تسألي.",
+   "en": "Regular check-ups protect you and the baby. Ask before taking any medicine."
+  },
+  "steps": {
+   "ar": [
+    "تابعي مع دكتور من أول الحمل",
+    "حمض الفوليك زي ما الدكتور قال",
+    "وجبات صغيرة للغثيان",
+    "بلاش تدخين"
+   ],
+   "en": [
+    "See a doctor from the start",
+    "Take folic acid as advised",
+    "Eat small meals for nausea",
+    "No smoking"
+   ]
+  },
+  "warn": {
+   "ar": "نزيف، صداع شديد مع زغللة، أو البيبي حركته قلت: روحي الطوارئ فوراً.",
+   "en": "Bleeding, strong headache with blurred vision, or a baby moving less: go to the ER now."
+  }
+ },
+ {
+  "id": "missed-dose",
+  "specialty": "pharmacy",
+  "title": {
+   "ar": "نسيت جرعة",
+   "en": "Missed dose"
+  },
+  "words": [
+   "نسيت الدوا",
+   "نسيت الجرعه",
+   "نسيت اخد",
+   "فاتني ميعاد",
+   "جرعه فاتت",
+   "missed dose",
+   "forgot my medicine",
+   "forgot a dose",
+   "missed my pill"
+  ],
+  "answer": {
+   "ar": "القاعدة العامة: خدها أول ما تفتكر، إلا لو قرب ميعاد اللي بعدها. ومتاخدش جرعتين مع بعض أبداً.",
+   "en": "In general, take it when you remember, unless the next one is close. Never take two doses together."
+  },
+  "steps": {
+   "ar": [
+    "شوف ميعاد الجرعة الجاية",
+    "لو قريبة، فوّت اللي نسيتها",
+    "متضاعفش الجرعة",
+    "ظبط تنبيه الدوا في التطبيق"
+   ],
+   "en": [
+    "Look at when the next dose is",
+    "If it is close, skip the missed one",
+    "Do not double the dose",
+    "Set a reminder in this app"
+   ]
+  },
+  "warn": {
+   "ar": "أدوية السيولة والصرع والإنسولين ومنع الحمل ليها قواعد خاصة: اسأل الصيدلي أو دكتورك.",
+   "en": "Blood thinners, epilepsy medicine, insulin and birth control have their own rules: ask your pharmacist or doctor."
+  }
+ },
+ {
+  "id": "antibiotic",
+  "specialty": "pharmacy",
+  "title": {
+   "ar": "المضاد الحيوي",
+   "en": "Antibiotics"
+  },
+  "words": [
+   "مضاد حيوي",
+   "المضاد الحيوي",
+   "مضاد",
+   "antibiotic",
+   "antibiotics"
+  ],
+  "answer": {
+   "ar": "المضاد الحيوي بيعالج البكتيريا بس، وبيتصرف بروشتة.",
+   "en": "Antibiotics treat bacteria only and need a prescription."
+  },
+  "steps": {
+   "ar": [
+    "كمّل المدة كلها حتى لو بقيت كويس",
+    "خده في مواعيد ثابتة",
+    "قول لدكتورك على أي حساسية",
+    "متديش باقي الدوا لحد تاني"
+   ],
+   "en": [
+    "Finish the whole course even if you feel well",
+    "Take it at fixed times",
+    "Tell your doctor about any allergy",
+    "Do not give what is left to others"
+   ]
+  },
+  "warn": {
+   "ar": "طفح أو ورم أو صعوبة نفس بعد الجرعة: وقف الدوا واتصل بـ 123.",
+   "en": "Rash, swelling or trouble breathing after a dose: stop and call 123."
+  }
+ },
+ {
+  "id": "painkiller",
+  "specialty": "pharmacy",
+  "title": {
+   "ar": "المسكنات",
+   "en": "Painkillers"
+  },
+  "words": [
+   "مسكن",
+   "مسكنات",
+   "باراسيتامول",
+   "painkiller",
+   "painkillers",
+   "paracetamol",
+   "acetaminophen",
+   "ibuprofen"
+  ],
+  "answer": {
+   "ar": "الباراسيتامول موجود في أدوية برد كتير، فممكن تاخده مرتين من غير ما تعرف.",
+   "en": "Paracetamol is in many cold medicines, so you can take it twice without knowing."
+  },
+  "steps": {
+   "ar": [
+    "اقرا المادة الفعالة على العلبة",
+    "متعديش الجرعة المكتوبة",
+    "اترك 4 إلى 6 ساعات بين الجرعات",
+    "خد الإيبوبروفين بعد الأكل"
+   ],
+   "en": [
+    "Read the active ingredient on the box",
+    "Never pass the written dose",
+    "Leave 4 to 6 hours between doses",
+    "Take ibuprofen after food"
+   ]
+  },
+  "warn": {
+   "ar": "لو عندك قرحة أو كلى أو سيولة أو حامل، اسأل الصيدلي قبل الإيبوبروفين. جرعة زيادة بالغلط: اتصل بـ 123.",
+   "en": "With an ulcer, kidney disease, a blood thinner or pregnancy, ask before ibuprofen. Took too much: call 123."
+  }
+ },
+ {
+  "id": "store",
+  "specialty": "pharmacy",
+  "title": {
+   "ar": "تخزين الدوا",
+   "en": "Storing medicine"
+  },
+  "words": [
+   "تخزين",
+   "احفظ الدوا",
+   "انسولين في التلاجه",
+   "التلاجه",
+   "store medicine",
+   "storage",
+   "fridge",
+   "keep insulin"
+  ],
+  "answer": {
+   "ar": "احفظ الدوا في مكان ناشف وضلمة وبعيد عن الأطفال، مش في الحمام.",
+   "en": "Keep medicine dry, dark and away from children, not in the bathroom."
+  },
+  "steps": {
+   "ar": [
+    "الإنسولين اللي لسه متفتحش في رف التلاجة، مش الفريزر",
+    "شوف تاريخ الصلاحية",
+    "سيب الدوا في علبته",
+    "رجّع القديم للصيدلية"
+   ],
+   "en": [
+    "Unopened insulin goes on a fridge shelf, never the freezer",
+    "Check the expiry date",
+    "Leave medicine in its box",
+    "Take old medicine back to a pharmacy"
+   ]
+  },
+  "warn": {
+   "ar": "دوا لونه أو ريحته اتغيروا: متستخدمهوش.",
+   "en": "If the colour or smell has changed, do not use it."
+  }
+ },
+ {
+  "id": "app-share",
+  "specialty": "general_practice",
+  "title": {
+   "ar": "مشاركة الملف مع دكتور",
+   "en": "Sharing your file with a doctor"
+  },
+  "words": [
+   "كود المشاركه",
+   "اشارك ملفي",
+   "ادي الدكتور",
+   "مشاركه",
+   "share code",
+   "share my file",
+   "give my doctor"
+  ],
+  "answer": {
+   "ar": "من صفحة «مين يشوف ملفي» اعمل كود مشاركة وقوله للدكتور. محتاجة إنترنت.",
+   "en": "Open “Who can see my file”, create a share code and give it to the doctor. This needs internet."
+  },
+  "steps": {
+   "ar": [
+    "افتح «مين يشوف ملفي»",
+    "اختار المدة",
+    "قول الكود للدكتور",
+    "تقدر توقفه في أي وقت"
+   ],
+   "en": [
+    "Open “Who can see my file”",
+    "Choose how long",
+    "Tell the doctor the code",
+    "You can stop it at any time"
+   ]
+  },
+  "warn": {
+   "ar": "متديش الكود لحد متعرفوش.",
+   "en": "Do not give the code to someone you do not know."
+  }
+ },
+ {
+  "id": "app-card",
+  "specialty": "general_practice",
+  "title": {
+   "ar": "كارت الطوارئ",
+   "en": "Emergency card"
+  },
+  "words": [
+   "كارت الطوارئ",
+   "الكارت الطبي",
+   "كارتي",
+   "بطاقه الطوارئ",
+   "emergency card",
+   "medical card",
+   "my card"
+  ],
+  "answer": {
+   "ar": "الكارت الطبي المحفوظ على جهازك بيفتح من غير إنترنت، وفيه فصيلة الدم والحساسية والأدوية.",
+   "en": "The medical card saved on this device opens without internet and shows blood type, allergies and medicines."
+  },
+  "steps": {
+   "ar": [
+    "افتح «الكارت المحفوظ»",
+    "اعرضه للمسعف",
+    "حدّث بياناتك لما النت يرجع"
+   ],
+   "en": [
+    "Open “Saved card”",
+    "Show it to the paramedic",
+    "Update your details when you are online"
+   ]
+  },
+  "warn": {
+   "ar": "لو في خطر على الحياة اتصل بـ 123 الأول.",
+   "en": "If a life is in danger, call 123 first."
+  }
+ }
+]
