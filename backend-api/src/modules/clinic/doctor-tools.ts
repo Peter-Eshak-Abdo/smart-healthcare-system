@@ -113,8 +113,6 @@ export function doctorToolRoutes(deps: AppDeps): Router {
   router.get('/ref/drugs/browse', requirePermission('drug_catalog:read'), validate({ query: DrugBrowseQuerySchema }), async (_req, res, next) => {
     try {
       const q = res.locals.validated!.query as { by: GroupBy; value?: string; query?: string; limit: number };
-      const allowedGroupBy: ReadonlySet<GroupBy> = new Set<GroupBy>(['company', 'category', 'form', 'strength']);
-      if (!allowedGroupBy.has(q.by)) throw new AppError('BAD_REQUEST', 'Invalid group by value');
       const group = (d: EgyptDrugCatalogItem) => groupOf(d, q.by);
       const words = q.query ? normalizeText(q.query).split(/\s+/).filter(Boolean) : [];
       const all = [...getEgyptDrugCatalog().values()].filter((d) => isOnMarket(d) && group(d));
