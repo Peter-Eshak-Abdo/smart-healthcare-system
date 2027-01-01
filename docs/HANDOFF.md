@@ -89,7 +89,7 @@ Updated 1 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDO
 | Suite | Command | Result |
 |---|---|---|
 | API | `npm test -w backend-api` | 551 passed |
-| Web components | `npm test -w web-admin` | 356 passed |
+| Web components | `npm test -w web-admin` | 357 passed |
 | Mobile | `flutter test` in `mobile-app` | 181 passed, analyzer clean |
 | Browser, on a running system | `npx playwright test` in `web-admin` | 128 passed: every role on both sites, on desktop, tablet and phone sizes. Live sites: see `qa_e2e_report.md` |
 | Lint, types, builds, contracts, tokens, contrast | see `CLAUDE.md` | All pass; no pending design changes |
