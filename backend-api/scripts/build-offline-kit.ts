@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /**
  * Builds the knowledge that the apps carry with them, so that the assistant answers without internet:
  * the red-flag rules of this server, the topics written by hand, and the Egyptian medicine list.

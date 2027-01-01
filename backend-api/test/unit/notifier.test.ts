@@ -74,7 +74,7 @@ describe('#22 push notifications (FCM)', () => {
     const { db, redis } = world();
     db.seed(COLLECTIONS.pushTokens, 'app', { user_id: 'u1', token: 'tok-app', platform: 'android', own_reminders: { at: '2026-05-02T08:00:00.000Z', until: '2026-05-09T08:00:00.000Z' } });
     db.seed(COLLECTIONS.pushTokens, 'web', { user_id: 'u1', token: 'tok-web', platform: 'web', own_reminders: null });
-    const sendToTokens = vi.fn(async (_tokens: string[]) => ({ invalidTokens: [] }));
+    const sendToTokens = vi.fn<(tokens: string[]) => Promise<{ invalidTokens: string[] }>>(async () => ({ invalidTokens: [] }));
     const notifier = createNotifier({ fieldCipher, logger, env: baseEnv, db: db.asFirestore(), redis, pushSender: { sendToTokens } });
     const remind = (plan_changed_at: string, due_at: string) =>
       notifier.send(item({ template: 'medication_reminder', payload: { schedule_id: 's1', due_at, plan_changed_at } }));
