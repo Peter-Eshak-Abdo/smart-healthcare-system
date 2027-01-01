@@ -555,7 +555,7 @@ export interface ClinicLeaveDoc {
   created_at: string;
 }
 
-/** Document id = the user. Everything that says who or where a person is, is encrypted. */
+/** Document id = the user. Numbers, addresses and other people are encrypted. */
 export interface UserProfileDoc {
   id: string;
   full_name_ar: string | null;

@@ -216,7 +216,7 @@ export function createOrderService(deps: AppDeps, onEvent: (event: 'order.create
       orders(db).where('patient_id', '==', patientId).where('open', '==', true).get(),
     ]);
     const now = new Date().toISOString();
-    const active = new Map(rxSnap.docs.map((d) => d.data() as PrescriptionDoc).filter((p) => ['active', 'partially_dispensed'].includes(p.status) && p.expires_at > now).map((p) => [p.id, p]));
+    const active = new Map(rxSnap.docs.map((d) => d.data() as PrescriptionDoc).filter((p) => ['pending', 'partially_dispensed'].includes(p.status) && p.expires_at > now).map((p) => [p.id, p]));
     const ordered = new Set(openSnap.docs.flatMap((d) => (d.data() as OrderDoc).items.flatMap((i) => i.prescription_item_id ?? [])));
     const rows = itemSnap.docs.map((d) => d.data() as PrescriptionItemDoc).filter((i) => active.has(i.prescription_id) && i.status !== 'cancelled' && i.quantity_dispensed < i.quantity_prescribed && !ordered.has(i.id));
     const items = await Promise.all(
@@ -587,7 +587,7 @@ export function createOrderService(deps: AppDeps, onEvent: (event: 'order.create
         // The line in the dispensing ledger stays and says that the medicines came back.
         writes.push(() => {
           tx.update(db.collection(COLLECTIONS.dispensations).doc(dispId), { reversed_at: at, reversal_reason: reason });
-          if (rx.status !== 'cancelled') tx.update(db.collection(COLLECTIONS.prescriptions).doc(rx.id), { status: none ? 'active' : 'partially_dispensed', version: rx.version + 1 });
+          if (rx.status !== 'cancelled') tx.update(db.collection(COLLECTIONS.prescriptions).doc(rx.id), { status: none ? 'pending' : 'partially_dispensed', version: rx.version + 1 });
         });
       }
     }

@@ -302,7 +302,7 @@ describe('The 30 payment edge cases', () => {
     expect((await call('returned')).body.status).toBe('cancelled');
     expect(shelf(w, RX.id).batches[0]!.quantity).toBe(10);
     // The prescription can be used again, and the dispensing ledger keeps both lines.
-    expect(w.db.row<{ status: string }>(COLLECTIONS.prescriptions, rx.id)!.status).toBe('active');
+    expect(w.db.row<{ status: string }>(COLLECTIONS.prescriptions, rx.id)!.status).toBe('pending');
     expect(w.db.rows<{ reversed_at: string | null }>(COLLECTIONS.dispensations)[0]!.reversed_at).toBeTruthy();
   });
 
