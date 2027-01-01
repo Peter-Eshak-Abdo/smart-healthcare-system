@@ -65,7 +65,7 @@
     if (!('serviceWorker' in navigator)) return;
     window.addEventListener('flutter-first-frame', async () => {
       try {
-        await navigator.serviceWorker.register('sw.js');
+        if (navigator.onLine) await navigator.serviceWorker.register('sw.js');
         const ready = await navigator.serviceWorker.ready;
         const tell = () => {
           const urls = performance.getEntriesByType('resource').map((e) => e.name);

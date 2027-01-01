@@ -16,7 +16,7 @@ export function AppWorker() {
     // `next dev` changes its files without changing their names, so a cache would show old ones.
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
     const register = () =>
-      void navigator.serviceWorker.register(`/sw.js?v=${process.env.NEXT_PUBLIC_BUILD_ID ?? '1'}`, { scope: '/' }).catch(() => undefined);
+      navigator.onLine && void navigator.serviceWorker.register(`/sw.js?v=${process.env.NEXT_PUBLIC_BUILD_ID ?? '1'}`, { scope: '/' }).catch(() => undefined);
     // After the page itself: the worker downloads the offline page and the visitor should not wait for that.
     if (document.readyState === 'complete') register();
     else window.addEventListener('load', register, { once: true });

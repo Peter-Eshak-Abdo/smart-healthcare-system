@@ -37,13 +37,15 @@ test('terms and privacy pages exist and are linked from sign-up (new tab keeps t
   await expect(consent.getByRole('link', { name: 'سياسة الخصوصية' })).toHaveAttribute('href', '/privacy');
 });
 
-test('offline screen shows when the connection drops and moves on when it is back', async ({ page, context }) => {
-  await page.goto('/offline'); // full load: without the page's scripts nothing can notice the connection
+test('the offline page says when the connection drops and offers the way back', async ({ page, context }) => {
+  await page.goto('/offline?from=/terms'); // full load: without the page's scripts nothing can notice the connection
   await context.setOffline(true);
-  await expect(page.locator('h1')).toHaveText('انت مش متصل بالإنترنت');
-  await expect(page.getByText('اتصل بالإسعاف على 123')).toBeVisible();
+  await expect(page.locator('h1')).toHaveText('سمارت هيلث من غير إنترنت');
+  await expect(page.getByTestId('offline-chat')).toBeVisible();
+  await expect(page.locator('a[href="/terms"]')).toBeHidden();
   await context.setOffline(false);
-  await page.waitForURL((u) => !u.pathname.endsWith('/offline'), { timeout: 15_000 });
+  await page.locator('a[href="/terms"]').click();
+  await page.waitForURL(/\/terms$/);
 });
 
 test('sign-up validation error explains what to do and points at the field', async ({ page }) => {

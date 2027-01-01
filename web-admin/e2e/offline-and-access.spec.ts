@@ -29,7 +29,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         await page.goto(`${prefix}/`);
         await page.getByTestId(`portal-${role}`).click();
         await page.waitForURL((u) => u.pathname === `${prefix}/login` && u.searchParams.get('role') === role && u.searchParams.get('next') === `${prefix}${home}`);
-        await expect(page.locator(`[data-testid="role-selector"] [aria-checked="true"], [data-testid="role-selector"] input:checked`)).toHaveCount(1);
+        await expect(page.locator(`button[data-role="${role}"]`)).toHaveAttribute('aria-pressed', 'true');
       }
       await page.goto(`${prefix}/`);
       await page.getByTestId('portal-doctor').click();
@@ -55,13 +55,13 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await signInHere(page, MONA);
       await page.waitForURL((u) => u.pathname === `${prefix}/patient`);
       await page.waitForLoadState('networkidle');
-      await page.goto(`${prefix}/patient/medications`);
+      await page.goto(`${prefix}/patient/medicines`);
       const remind = page.getByTestId('reminder-switch').first();
       await expect(remind).toBeVisible();
       await workerReady(page);
 
       await context.setOffline(true);
-      await expect(page.getByTestId('network-pill')).toBeVisible();
+      await expect(page.getByTestId('network-banner')).toBeVisible();
       await remind.click();
       await expect(page.getByTestId('online-guard')).toBeVisible();
       await shot(page, `web-online-guard-${device}`);
@@ -117,7 +117,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await page.goto(`${prefix}/login`);
       await signInHere(page, MONA);
       await page.waitForURL((u) => u.pathname === `${prefix}/patient`);
-      for (const path of ['/patient', '/patient/medications', '/patient/appointments']) {
+      for (const path of ['/patient', '/patient/medicines', '/patient/appointments']) {
         await page.goto(`${prefix}${path}`);
         await page.getByTestId('open-guide').first().click();
         const picture = page.getByTestId('guide-picture');

@@ -30,7 +30,10 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(SHELL);
       for (const page of PAGES) {
-        const res = await fetch(page, { cache: 'no-cache' });
+        // Without cookies and with its own language: a visitor who reads English would be sent from /offline to /en/offline.
+        const res = await fetch(page, {
+          cache: 'no-cache', credentials: 'omit', headers: { 'Accept-Language': page.startsWith('/en') ? 'en' : 'ar' },
+        });
         if (!res.ok || res.redirected) throw new Error(`offline page ${res.status}`);
         const html = await res.clone().text();
         await cache.put(page, res);
