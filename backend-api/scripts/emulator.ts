@@ -6,7 +6,7 @@
  *   npx firebase-tools emulators:start --only auth,firestore --project demo-smarthealth
  *   npm run dev:emulator -w backend-api            # API on :4000
  *   npm run dev:emulator -w backend-api -- --seed  # seed 5 demo accounts first, then serve
- *   npm run dev:emulator -w backend-api -- --seed-lite  # all 20 accounts, 30 doctors, 50 patients
+ *   npm run dev:emulator -w backend-api -- --seed-lite  # all 24 accounts, 30 doctors, 50 patients
  *   npm run dev:emulator -w backend-api -- --seed-lite --seed-only  # fill the emulators and stop
  *   npm run dev:emulator -w backend-api -- --dist  # serve the compiled dist/ build instead of src/
  */
@@ -50,6 +50,7 @@ const seedSteps = process.argv.includes('--seed-lite')
         ? []
         : [['scripts/seed/generate-synthetic-egypt-data.ts', '--seed=2026', '--doctors=300']]),
       ['scripts/seed/seed-firestore.ts', '--preset=lite'],
+      ['scripts/seed/seed-commerce.ts', '--apply'],
     ]
   : process.argv.includes('--seed')
     ? [['scripts/seed-firebase.ts']]
