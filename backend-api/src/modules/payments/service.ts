@@ -153,6 +153,7 @@ export function createPaymentService(deps: AppDeps, provider: PaymentProvider | 
   const payments = () => db().collection(COLLECTIONS.payments);
   /** Receipts that were answered from the saved copy while the database had no reads left. */
   const resync = new Set<string>();
+  const listeners: Array<(p: PaymentDoc) => Promise<void>> = [];
 
   const ipaAad = (paymentId: string) => aad('payments', 'refund_ipa', paymentId);
 
@@ -292,6 +293,7 @@ export function createPaymentService(deps: AppDeps, provider: PaymentProvider | 
       }
     }
     if (now.receipt_no) await saveSnapshot(now).catch(() => undefined);
+    if (before?.status !== now.status) for (const tell of listeners) await tell(now).catch(() => undefined);
     if (before?.status !== now.status) await announce(now).catch((err: unknown) => deps.logger.warn({ err: err instanceof Error ? err.message : 'unknown' }, 'payment notification failed'));
     return now;
   }
@@ -485,8 +487,11 @@ export function createPaymentService(deps: AppDeps, provider: PaymentProvider | 
   }
 
   async function sweep(limit = 40): Promise<number> {
-    const due = await payments().where('open_until', '<=', new Date().toISOString()).limit(limit).get();
-    for (const d of due.docs) {
+    // The question is the same each time, so the cache answers it as long as no payment has changed.
+    const open = await payments().where('open_until', '>', '').limit(500).get();
+    const now = new Date().toISOString();
+    const due = open.docs.filter((d) => (d.data() as PaymentDoc).open_until! <= now).slice(0, limit);
+    for (const d of due) {
       await tick(d.data() as PaymentDoc).catch((err: unknown) => deps.logger.error({ err: err instanceof Error ? err.message : 'unknown', payment_id: d.id }, 'payment check failed'));
     }
     for (const id of [...resync]) {
@@ -494,7 +499,7 @@ export function createPaymentService(deps: AppDeps, provider: PaymentProvider | 
       if (p) await saveSnapshot(p);
       resync.delete(id);
     }
-    return due.size;
+    return due.length;
   }
 
   // ── Answers ────────────────────────────────────────────────────────────────────────────────
@@ -584,6 +589,7 @@ export function createPaymentService(deps: AppDeps, provider: PaymentProvider | 
   return {
     provider, apply, start, createTx, checkout, switchTo, gatewayEvent, pollGateway, tick, sweep, toDto, receipt, receiptOf, receiptMac, cashUp, loadSubject, subjectRef, payeeAccount, config,
     savedRefundIpa, assertMethod, afterChange, backIfCancelled, saveTx, ipaAad, toSubject, deskPeople,
+    onChange: (tell: (p: PaymentDoc) => Promise<void>) => void listeners.push(tell),
     ref: (id: string) => payments().doc(id),
     query: () => payments(),
   };

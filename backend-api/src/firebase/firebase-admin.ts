@@ -33,6 +33,9 @@ export interface FirebaseAdminPort {
     licenseStatus?: string;
     facilityId?: string | null;
   }): Promise<{ id: string }>;
+  /** An account that an employer makes for an employee, who can change the password later. */
+  createEmployee(input: { email: string; password: string; fullName: string; role: string; facilityId: string | null }): Promise<{ id: string }>;
+  deleteAccount(userId: string): Promise<void>;
   setCustomClaims(userId: string, claims: FirebaseCustomClaims): Promise<void>;
   signOutUserGlobal(userId: string): Promise<void>;
   getUserEmailAndMfa(userId: string): Promise<FirebaseAccountSummary>;
@@ -127,6 +130,17 @@ export function createFirebaseBundle(env: AppEnv): FirebaseBundle {
         session_epoch: 0,
       });
       return { id: user.uid };
+    },
+
+    async createEmployee({ email, password, fullName, role, facilityId }) {
+      const fbAuth = requireAuth();
+      const user = await fbAuth.createUser({ email, password, displayName: fullName, emailVerified: false });
+      await fbAuth.setCustomUserClaims(user.uid, { role, status: 'active', licenseStatus: null, facilityId, session_epoch: 0 });
+      return { id: user.uid };
+    },
+
+    async deleteAccount(userId) {
+      await requireAuth().deleteUser(userId);
     },
 
     async setCustomClaims(userId, claims) {

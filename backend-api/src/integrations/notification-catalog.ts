@@ -8,6 +8,12 @@ const ROUTES = {
   medicines: { web: '/patient/medicines', mobile: '/p/medicines' },
   access: { web: '/patient/access', mobile: '/p/profile' },
   clinic: { web: '/doctor/clinic', mobile: '/web-only' },
+  payments: { web: '/patient/payments', mobile: '/p/payments' },
+  orders: { web: '/patient/orders', mobile: '/p/orders' },
+  // One address for doctors and secretaries; the page sends each to their own desk.
+  desk: { web: '/desk', mobile: '/web-only' },
+  pharmacyDesk: { web: '/pharmacy/payments', mobile: '/web-only' },
+  pharmacyOrders: { web: '/pharmacy/orders', mobile: '/web-only' },
   approvals: { web: '/admin/users', mobile: '/web-only' },
   home: { web: '/', mobile: '/' },
 } as const;
@@ -145,6 +151,139 @@ const CATALOG: Record<string, Entry> = {
     copy: {
       ar: { title: 'حالة الترخيص اتغيّرت', body: 'الإدارة غيّرت حالة ترخيصك. افتح سمارت هيلث للتفاصيل.' },
       en: { title: 'Licence status changed', body: 'An administrator changed your licence status. Open SmartHealth for details.' },
+    },
+  },
+  appointment_must_move: {
+    route: 'appointments',
+    urgent: true,
+    copy: {
+      ar: { title: 'لازم تغيّر ميعادك', body: 'العيادة هتقفل في يوم ميعادك. افتح سمارت هيلث واختار ميعاد تاني أو رجّع فلوسك.' },
+      en: { title: 'Please move your appointment', body: 'The clinic is closed on your day. Open SmartHealth to choose another time or get your money back.' },
+    },
+  },
+  payment_confirmed: {
+    route: 'payments',
+    copy: {
+      ar: { title: 'الدفع اتأكد', body: 'وصلنا المبلغ. الإيصال موجود في سمارت هيلث.' },
+      en: { title: 'Payment confirmed', body: 'Your payment was received. The receipt is in SmartHealth.' },
+    },
+  },
+  payment_partial: {
+    route: 'payments',
+    urgent: true,
+    copy: {
+      ar: { title: 'باقي جزء من المبلغ', body: 'المبلغ اللي وصل أقل من المطلوب. افتح سمارت هيلث عشان تكمّل الباقي.' },
+      en: { title: 'Part of the amount is missing', body: 'Less than the full amount arrived. Open SmartHealth to pay the rest.' },
+    },
+  },
+  payment_failed: {
+    route: 'payments',
+    urgent: true,
+    copy: {
+      ar: { title: 'الدفع ما تمّش', body: 'عملية الدفع ما اتقبلتش. افتح سمارت هيلث عشان تعرف السبب وتجرّب تاني.' },
+      en: { title: 'Payment not accepted', body: 'Your payment was not accepted. Open SmartHealth to see why and try again.' },
+    },
+  },
+  payment_expired: {
+    route: 'payments',
+    copy: {
+      ar: { title: 'وقت الدفع خلص', body: 'وقت الدفع انتهى. لو كنت حوّلت فعلاً، ابعت رقم التحويل من سمارت هيلث.' },
+      en: { title: 'Payment time is over', body: 'The payment window has closed. If you already sent the money, send the reference in SmartHealth.' },
+    },
+  },
+  refund_started: {
+    route: 'payments',
+    copy: {
+      ar: { title: 'استرداد مبلغ', body: 'بدأنا نرجّعلك مبلغ. افتح سمارت هيلث عشان تتابع أو تختار طريقة الاسترداد.' },
+      en: { title: 'Refund started', body: 'A refund was started. Open SmartHealth to follow it or choose how to get it.' },
+    },
+  },
+  refund_done: {
+    route: 'payments',
+    copy: {
+      ar: { title: 'المبلغ رجعلك', body: 'استرداد المبلغ خلص. افتح سمارت هيلث للتفاصيل.' },
+      en: { title: 'Refund sent', body: 'Your refund was sent. Open SmartHealth for details.' },
+    },
+  },
+  payment_to_verify: {
+    route: 'desk',
+    copy: {
+      ar: { title: 'تحويل مستني تأكيد', body: 'فيه مريض بعت إثبات تحويل. راجعه وأكّده.' },
+      en: { title: 'Transfer to check', body: 'A patient sent proof of a transfer. Please check it.' },
+    },
+  },
+  payment_disputed: {
+    route: 'desk',
+    urgent: true,
+    copy: {
+      ar: { title: 'شكوى على عملية دفع', body: 'فيه مريض فتح شكوى على عملية دفع. راجع التفاصيل.' },
+      en: { title: 'Payment dispute', body: 'A patient opened a dispute about a payment. Please review it.' },
+    },
+  },
+  payment_to_verify_pharmacy: {
+    route: 'pharmacyDesk',
+    copy: {
+      ar: { title: 'تحويل مستني تأكيد', body: 'فيه طلب مستني تأكيد التحويل. راجعه وأكّده.' },
+      en: { title: 'Transfer to check', body: 'An order is waiting for its transfer to be checked.' },
+    },
+  },
+  payment_disputed_pharmacy: {
+    route: 'pharmacyDesk',
+    urgent: true,
+    copy: {
+      ar: { title: 'شكوى على عملية دفع', body: 'فيه عميل فتح شكوى على عملية دفع. راجع التفاصيل.' },
+      en: { title: 'Payment dispute', body: 'A customer opened a dispute about a payment. Please review it.' },
+    },
+  },
+  order_new: {
+    route: 'pharmacyOrders',
+    copy: {
+      ar: { title: 'طلب جديد', body: 'وصل طلب جديد للصيدلية.' },
+      en: { title: 'New order', body: 'A new order arrived at the pharmacy.' },
+    },
+  },
+  order_progress: {
+    route: 'orders',
+    copy: {
+      ar: { title: 'طلبك اتحرك', body: 'حالة طلبك من الصيدلية اتغيّرت. افتح سمارت هيلث عشان تتابعه.' },
+      en: { title: 'Order update', body: 'Your pharmacy order moved on. Open SmartHealth to follow it.' },
+    },
+  },
+  order_on_the_way: {
+    route: 'orders',
+    copy: {
+      ar: { title: 'طلبك في الطريق', body: 'المندوب خرج بطلبك. خلّي تليفونك جنبك.' },
+      en: { title: 'Order on the way', body: 'The courier has left with your order. Please keep your phone near you.' },
+    },
+  },
+  order_delivered: {
+    route: 'orders',
+    copy: {
+      ar: { title: 'الطلب وصل', body: 'طلبك اتسلّم. الإيصال موجود في سمارت هيلث.' },
+      en: { title: 'Order delivered', body: 'Your order was delivered. The receipt is in SmartHealth.' },
+    },
+  },
+  order_delivery_failed: {
+    route: 'orders',
+    urgent: true,
+    copy: {
+      ar: { title: 'معرفناش نوصلّك', body: 'المندوب ما قدرش يوصل لك. افتح سمارت هيلث عشان تشوف ميعاد المحاولة الجاية.' },
+      en: { title: 'We could not reach you', body: 'The courier could not reach you. Open SmartHealth to see when the next attempt is.' },
+    },
+  },
+  order_cancelled: {
+    route: 'orders',
+    copy: {
+      ar: { title: 'الطلب اتلغى', body: 'طلبك من الصيدلية اتلغى. افتح سمارت هيلث للتفاصيل.' },
+      en: { title: 'Order cancelled', body: 'Your pharmacy order was cancelled. Open SmartHealth for details.' },
+    },
+  },
+  order_substitute: {
+    route: 'orders',
+    urgent: true,
+    copy: {
+      ar: { title: 'سؤال من الصيدلية', body: 'الصيدلية بتقترح بديل بنفس المادة الفعالة. افتح سمارت هيلث عشان توافق أو ترفض.' },
+      en: { title: 'Question from the pharmacy', body: 'The pharmacy suggests an equivalent medicine. Open SmartHealth to accept or refuse.' },
     },
   },
 };

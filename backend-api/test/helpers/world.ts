@@ -1,4 +1,4 @@
-import type { AppRole } from '@smarthealth/contracts';
+import type { AppRole, StaffPermission } from '@smarthealth/contracts';
 import { randomUUID } from 'node:crypto';
 import type { Express } from 'express';
 import request from 'supertest';
@@ -38,6 +38,8 @@ export class World {
       storage: null,
       firebaseAdmin: {
         inviteStaffUser: async () => ({ id: randomUUID() }),
+        createEmployee: async () => ({ id: randomUUID() }),
+        deleteAccount: async () => undefined,
         setCustomClaims: async () => undefined,
         signOutUserGlobal: async () => undefined,
         getUserEmailAndMfa: async () => ({ email: null, phone: null, mfaEnrolled: false }),
@@ -78,8 +80,9 @@ export class World {
   /** Registers a signed-in user; the returned id doubles as their bearer token. */
   user(role: AppRole, over: Partial<AuthContextRecord> & { aal?: 'aal1' | 'aal2' } = {}): string {
     const id = randomUUID();
-    const staff = role === 'doctor' || role === 'pharmacist' || role === 'paramedic';
-    const facility = role === 'pharmacist' ? PHARMACY : CLINIC;
+    const staff = role === 'doctor' || role === 'pharmacist' || role === 'pharmacy_manager' || role === 'paramedic';
+    const facility = role.startsWith('pharma') ? PHARMACY : CLINIC;
+    const practitioner = role === 'pharmacy_manager' ? 'pharmacist' : role;
     const { aal = 'aal1', ...ctxOver } = over;
     this.users.set(id, {
       id,
@@ -92,7 +95,7 @@ export class World {
         sessionEpoch: 0,
         fullName: `Test ${role}`,
         preferredLocale: 'en',
-        practitionerType: staff ? role : null,
+        practitionerType: staff ? practitioner : null,
         licenseNumber: staff ? 'EG-1' : null,
         licenseStatus: staff ? 'verified' : null,
         licenseExpiresAt: staff ? '2099-01-01T00:00:00Z' : null,
@@ -113,7 +116,7 @@ export class World {
     });
     if (staff) {
       this.db.seed(COLLECTIONS.practitioners, id, {
-        practitioner_type: role,
+        practitioner_type: practitioner,
         license_status: 'verified',
         license_expires_at: '2099-01-01',
         specialty_code: null,
@@ -121,6 +124,18 @@ export class World {
         active_facility_id: facility,
       });
     }
+    return id;
+  }
+
+  /** An employee of a doctor or a pharmacy, with everything switched on unless told otherwise. */
+  employee(role: 'secretary' | 'pharmacy_staff', employerId: string, permissions?: StaffPermission[]): string {
+    const facility = role === 'secretary' ? CLINIC : PHARMACY;
+    const granted = permissions ?? (role === 'secretary' ? ['queue', 'leave', 'payments'] : ['dispense', 'orders', 'inventory', 'cash', 'payments']);
+    const id = this.user(role, { employerId, staffPermissions: granted, facilityIds: [facility], licenseNumber: role === 'pharmacy_staff' ? 'EG-2' : null });
+    this.db.seed(COLLECTIONS.staffMembers, id, {
+      role, employer_id: employerId, facility_id: facility, full_name: `Test ${role}`, email: null, active: true, permissions: granted, license_number: null,
+      created_by: employerId, created_at: '2026-01-01T00:00:00.000Z', updated_at: '2026-01-01T00:00:00.000Z',
+    });
     return id;
   }
 

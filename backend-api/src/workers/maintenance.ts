@@ -15,9 +15,19 @@ export async function removeOldNotifications(db: Firestore, now = Date.now()): P
   return old.size;
 }
 
+/** Messages to outside tills are a log of a week, not a record. */
+export async function removeOldPosMessages(db: Firestore, now = Date.now()): Promise<number> {
+  const old = await db.collection(COLLECTIONS.posDeliveries).where('at', '<', new Date(now - 7 * 86_400_000).toISOString()).limit(BATCH).get();
+  const batch = db.batch();
+  for (const d of old.docs) batch.delete(d.ref);
+  if (!old.empty) await batch.commit();
+  return old.size;
+}
+
 /** Makes the daily backup as soon as the last good one is a day old, also after the server was asleep. */
 export async function runMaintenance(deps: BackupDeps, now = Date.now()): Promise<'backup' | 'nothing_due'> {
   await removeOldNotifications(deps.db, now);
+  await removeOldPosMessages(deps.db, now);
   const last = await lastGoodBackup(deps.db);
   if (last && now - Date.parse(last.started_at) < BACKUP_POLICY.interval_hours * 3_600_000) return 'nothing_due';
   const { done } = await startBackup(deps, { scope: 'clinical', trigger: 'scheduled' });

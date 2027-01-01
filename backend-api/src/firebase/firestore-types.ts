@@ -1,7 +1,10 @@
 import type { z } from 'zod';
 import type {
   ClinicSettings,
+  DeliveryArea,
+  OrderStatus,
   PaymentStatus,
+  PosScope,
   QueueKind,
   StaffPermission,
   VisitType,
@@ -520,7 +523,7 @@ export interface QueueEntryDoc {
   ends_at: string | null;
   status: AppointmentStatus;
   queue_number: number;
-  queue_order: number;
+  queue_order: number | null;
   priority_reason: string | null;
   payment_id: string | null;
   payment_status: PaymentStatus | null;
@@ -552,6 +555,22 @@ export interface ClinicLeaveDoc {
   created_at: string;
 }
 
+/** Document id = the user. Everything that says who or where a person is, is encrypted. */
+export interface UserProfileDoc {
+  id: string;
+  full_name_ar: string | null;
+  full_name_en: string | null;
+  /** Staff only; the number of a patient belongs to the medical file. */
+  national_id_enc: string | null;
+  national_id_last4: string | null;
+  phone_secondary_enc: string | null;
+  backup_contact_enc: string | null;
+  address_enc: string | null;
+  refund_ipa_enc: string | null;
+  photo_version: string | null;
+  updated_at: string;
+}
+
 /** Document id = the user id of the employee. The licence of the employer covers this person. */
 export interface StaffMemberDoc {
   id: string;
@@ -566,6 +585,154 @@ export interface StaffMemberDoc {
   license_number: string | null;
   created_by: string;
   created_at: string;
+  updated_at: string;
+}
+
+/** Document id = the pharmacy. */
+export interface PharmacySettingsDoc {
+  id: string;
+  name: string;
+  address: string | null;
+  phone: string | null;
+  license_number: string | null;
+  accepting_orders: boolean;
+  delivery: boolean;
+  pickup: boolean;
+  instapay_ipa: string | null;
+  instapay_phone: string | null;
+  always_open: boolean;
+  hours: Array<{ weekday: number; start: string; end: string }>;
+  governorate: string;
+  district: string | null;
+  geo: { lat: number; lng: number } | null;
+  areas: DeliveryArea[];
+  updated_at: string;
+}
+
+/** Document id = `{pharmacy}_{drug}`. Quantities are packs. */
+export interface StockDoc {
+  id: string;
+  pharmacy_id: string;
+  drug_id: string;
+  batches: Array<{ batch: string; expires: string; quantity: number }>;
+  /** Promised to orders that are not packed yet. */
+  reserved: number;
+  low_at: number;
+  /** Null: the price of the catalogue. */
+  sell_price_pt: number | null;
+  cost_price_pt: number | null;
+  updated_at: string;
+}
+
+export interface OrderItemDoc {
+  key: string;
+  drug_id: string;
+  prescription_id: string | null;
+  prescription_item_id: string | null;
+  rx_number: string | null;
+  name: string;
+  name_ar: string;
+  strength: string;
+  quantity: number;
+  packed: number | null;
+  /** What was taken from the shelf, so that it can go back to the same batch. */
+  taken: Array<{ batch: string; expires: string; quantity: number }>;
+  unit_price_pt: number;
+  requires_prescription: boolean;
+  is_controlled: boolean;
+  needs_approval: boolean;
+  substitute: { drug_id: string; name: string; name_ar: string; unit_price_pt: number; approved: boolean | null } | null;
+}
+
+export interface OrderDoc {
+  id: string;
+  number: string;
+  patient_id: string;
+  patient_name: string;
+  pharmacy_id: string;
+  pharmacy_name: string;
+  pharmacy_phone: string | null;
+  status: OrderStatus;
+  /** False as soon as nothing will happen with it any more. */
+  open: boolean;
+  fulfilment: 'delivery' | 'pickup';
+  district: string | null;
+  items: OrderItemDoc[];
+  subtotal_pt: number;
+  delivery_fee_pt: number;
+  payment_id: string | null;
+  payment_status: PaymentStatus | null;
+  /** Address, phone numbers and note, encrypted. */
+  delivery_enc: string | null;
+  note_enc: string | null;
+  courier: { name: string; phone: string | null } | null;
+  eta: string | null;
+  attempts: number;
+  next_attempt_at: string | null;
+  timeline: Array<{ status: string; at: string; by: string; note: string | null }>;
+  signature_ok: boolean | null;
+  partial_dispensed: boolean;
+  dispensation_ids: string[];
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ShiftDoc {
+  id: string;
+  pharmacy_id: string;
+  date: string;
+  name: 'morning' | 'evening' | 'night';
+  staff_id: string;
+  staff_name: string;
+  status: 'planned' | 'open' | 'closed';
+  started_at: string | null;
+  ended_at: string | null;
+  opening_pt: number;
+  cash_in_pt: number;
+  instapay_in_pt: number;
+  counted_pt: number | null;
+  notes: string;
+}
+
+/** Document id = the pharmacy. */
+export interface PosConnectionDoc {
+  id: string;
+  enabled: boolean;
+  scopes: PosScope[];
+  webhook_url: string | null;
+  secret_enc: string | null;
+  last_seen_at: string | null;
+  updated_at: string;
+}
+/** Only a hash of the key is kept. Document id = the public part of the key. */
+export interface PosKeyDoc {
+  id: string;
+  pharmacy_id: string;
+  label: string;
+  hash: string;
+  scopes: PosScope[];
+  created_by: string;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+}
+export interface PosDeliveryDoc {
+  id: string;
+  pharmacy_id: string;
+  event: string;
+  body: string;
+  status: 'pending' | 'sent' | 'failed';
+  attempts: number;
+  http_status: number | null;
+  next_at: string;
+  at: string;
+}
+
+/** Document id = the patient. Counts refused deliveries and locks the cart while an order is placed. */
+export interface PatientStandingDoc {
+  id: string;
+  cod_refusals: number;
   updated_at: string;
 }
 

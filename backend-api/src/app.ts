@@ -21,10 +21,16 @@ import { assistantRoutes } from './modules/assistant/routes.js';
 import { passkeyRoutes } from './modules/auth/passkeys.js';
 import { authRoutes, publicAuthRoutes } from './modules/auth/routes.js';
 import { biometricRoutes, type BiometricAnalyzerPort } from './modules/biometrics/routes.js';
+import { clinicRoutes } from './modules/clinic/routes.js';
+import { doctorToolRoutes } from './modules/clinic/doctor-tools.js';
+import { posApiRoutes, posSettingsRoutes } from './modules/commerce/pos.js';
+import { commerceRoutes } from './modules/commerce/routes.js';
+import { pharmacyStaffRoutes } from './modules/commerce/staff.js';
 import { doctorRoutes } from './modules/doctor/routes.js';
 import { emergencyRoutes } from './modules/emergency/routes.js';
 import { medicationRoutes } from './modules/medications/routes.js';
 import { meRoutes } from './modules/me/routes.js';
+import { profileRoutes } from './modules/me/profile.js';
 import { notificationRoutes } from './modules/notifications/routes.js';
 import { operationsRoutes } from './modules/operations/routes.js';
 import { patientRoutes } from './modules/patients/routes.js';
@@ -87,6 +93,9 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
   // Public system routes (liveness, readiness, JWKS, mobile config) before version/auth gates
   app.use('/v1', systemRoutes(deps));
 
+  // Tills of other companies sign in with an API key of their pharmacy, not with an account.
+  app.use('/api/integrations/pharmacy/v1', posApiRoutes(deps));
+
   // 5. Client minimum version enforcement (426 Upgrade Required)
   app.use(clientVersionMiddleware(deps.env));
 
@@ -123,6 +132,7 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
     authRoutes(deps),
     passkeyRoutes(deps),
     meRoutes(deps),
+    profileRoutes(deps),
     notificationRoutes(deps),
     patientRoutes(deps),
     biometricRoutes(deps, opts.biometricAnalyzer),
@@ -131,6 +141,11 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
     refRoutes(deps),
     appointmentRoutes(deps),
     paymentRoutes(deps),
+    clinicRoutes(deps),
+    doctorToolRoutes(deps),
+    commerceRoutes(deps),
+    pharmacyStaffRoutes(deps),
+    posSettingsRoutes(deps),
     medicationRoutes(deps),
     prescriptionRoutes(deps),
     pharmacyRoutes(deps),

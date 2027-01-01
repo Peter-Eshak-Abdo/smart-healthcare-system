@@ -12,6 +12,7 @@ import {
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
+import { LICENSED_ROLES } from '../../security/auth-context.js';
 import { STAFF_ROLES } from '../../security/permissions.js';
 import { isMinorPatient } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
@@ -57,11 +58,7 @@ export function meRoutes(deps: AppDeps): Router {
     }
 
     let practitionerSummary = null;
-    if (
-      profile.role === 'doctor' ||
-      profile.role === 'pharmacist' ||
-      profile.role === 'paramedic'
-    ) {
+    if (LICENSED_ROLES.has(profile.role)) {
       const prSnap = await db.collection(COLLECTIONS.practitioners).doc(auth.userId).get();
       if (prSnap.exists) {
         const pr = prSnap.data() as PractitionerDoc;
@@ -99,6 +96,19 @@ export function meRoutes(deps: AppDeps): Router {
       }
     }
 
+    let employment = null;
+    if (auth.employerId) {
+      const clinic = profile.role === 'secretary';
+      const boss = await db.collection(clinic ? COLLECTIONS.users : COLLECTIONS.facilities).doc(auth.employerId).get();
+      const data = boss.data() as { full_name?: string; name?: string } | undefined;
+      employment = {
+        employer_id: auth.employerId,
+        employer_name: data?.full_name ?? data?.name ?? '',
+        kind: clinic ? ('clinic' as const) : ('pharmacy' as const),
+        permissions: [...(auth.staffPermissions ?? [])],
+      };
+    }
+
     return {
       id: profile.id,
       role: profile.role,
@@ -114,6 +124,7 @@ export function meRoutes(deps: AppDeps): Router {
       },
       patient: patientSummary,
       practitioner: practitionerSummary,
+      employment,
       permissions: [...auth.permissions],
     };
   }
