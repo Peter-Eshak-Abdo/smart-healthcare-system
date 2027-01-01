@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/offline/offline_assistant.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/security/confirm_identity.dart';
 import '../../../core/services/haptic_service.dart';
@@ -22,6 +23,7 @@ class _ChatEntry {
     this.specialty,
     this.redFlag = false,
     this.followUps = const <String>[],
+    this.offline = false,
   });
 
   final bool isUser;
@@ -29,6 +31,9 @@ class _ChatEntry {
   final String? specialty;
   final bool redFlag;
   final List<String> followUps;
+
+  /// Answered by the assistant in the app, without internet or AI.
+  final bool offline;
 }
 
 class AiAssistantScreen extends ConsumerStatefulWidget {
@@ -185,14 +190,38 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
         }
         return;
       }
-      if (isAiUnavailable(e)) {
-        await _manualSpecialty();
+      if (isAiUnavailable(e) || (e is ApiException && e.statusCode == 429)) {
+        // Third line of help after Gemini and Groq: the assistant that lives in the app.
+        if (!await _answerHere(text)) await _manualSpecialty();
         return;
       }
       await showProblemSheet(context, e, onRetry: () => _deliver(text));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
+  }
+
+  Future<bool> _answerHere(String text) async {
+    final OfflineAssistant own;
+    try {
+      own = await ref.read(offlineAssistantProvider.future);
+    } catch (_) {
+      return false;
+    }
+    if (!mounted) return true;
+    final OfflineAnswer a = own.answer(
+      text,
+      earlier: _messages.where((_ChatEntry m) => m.isUser).map((_ChatEntry m) => m.text).toList()..removeLast(),
+      locale: ref.read(localeProvider).languageCode,
+    );
+    final bool danger = a.kind == 'emergency';
+    if (danger) await HapticService.heavy();
+    if (!mounted) return true;
+    setState(() {
+      _redFlagTakeover = danger;
+      _messages.add(_ChatEntry(isUser: false, text: a.full, redFlag: danger, offline: true));
+    });
+    return true;
   }
 
   /// Highest-priority contact the patient allowed paramedics to see. Best-effort, never blocks the crisis screen.
@@ -367,6 +396,22 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                               : colors.foreground,
                         ),
                       ),
+                      if (m.offline) ...<Widget>[
+                        const SizedBox(height: 8),
+                        Row(
+                          key: const Key('assistant-offline'),
+                          children: <Widget>[
+                            Icon(Icons.cloud_off_outlined, size: 16, color: colors.mutedForeground),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                l10n.assistantOfflineNote,
+                                style: TextStyle(fontSize: 12, color: colors.mutedForeground),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       if (m.specialty != null) ...<Widget>[
                         const SizedBox(height: 6),
                         Text(
@@ -409,6 +454,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
             child: Wrap(
+              key: const Key('assistant-ideas'),
               spacing: 8,
               runSpacing: 8,
               children: (Localizations.localeOf(context).languageCode == 'ar'
@@ -448,6 +494,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
             children: <Widget>[
               Expanded(
                 child: TextField(
+                  key: const Key('assistant-question'),
                   controller: _inputCtrl,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _send(),
@@ -474,6 +521,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
               ),
               const SizedBox(width: 10),
               IconButton.filled(
+                key: const Key('assistant-send'),
                 tooltip: l10n.assistantSend,
                 onPressed: _sending ? null : _send,
                 icon: const Icon(Icons.arrow_upward_rounded),

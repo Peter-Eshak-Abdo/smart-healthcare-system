@@ -1,4 +1,4 @@
-import { PatchMeRequestSchema } from '@smarthealth/contracts';
+import { PatchMeRequestSchema, PreferencesSchema, type PreferencesDto } from '@smarthealth/contracts';
 import { Router } from 'express';
 import type { AppDeps } from '../../app-deps.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
@@ -123,6 +123,25 @@ export function meRoutes(deps: AppDeps): Router {
       const auth = res.locals.auth!;
       const dto = await buildMeDto(auth);
       res.status(200).json(dto);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/me/preferences', async (_req, res, next) => {
+    try {
+      const snap = await requireDb(deps).collection(COLLECTIONS.users).doc(res.locals.auth!.userId).get();
+      res.status(200).json({ preferences: (snap.data() as UserDoc | undefined)?.preferences ?? null });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.put('/me/preferences', validate({ body: PreferencesSchema }), async (_req, res, next) => {
+    try {
+      const preferences = res.locals.validated!.body as PreferencesDto;
+      await requireDb(deps).collection(COLLECTIONS.users).doc(res.locals.auth!.userId).update({ preferences });
+      res.status(200).json({ preferences });
     } catch (err) {
       next(err);
     }

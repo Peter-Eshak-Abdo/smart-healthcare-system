@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IdleLock } from '@/components/shell/IdleLock';
+import ar from '@/i18n/messages/ar.json';
 
 const reauthWithPassword = vi.fn();
 const reauthWithTotp = vi.fn();
@@ -37,13 +39,13 @@ const lockIt = () => fireEvent.click(screen.getByText('lock'));
 
 describe('IdleLock', () => {
   it('renders nothing while unlocked', () => {
-    render(<Shell />);
+    render(<NextIntlClientProvider locale="ar" messages={ar}><Shell /></NextIntlClientProvider>);
     expect(screen.queryByTestId('idle-lock')).toBeNull();
   });
 
   it('locks: dialog appears, app behind is inert, and the unsaved draft is kept after re-auth', async () => {
     reauthWithPassword.mockResolvedValue({ status: 'ok' });
-    render(<Shell />);
+    render(<NextIntlClientProvider locale="ar" messages={ar}><Shell /></NextIntlClientProvider>);
     fireEvent.change(screen.getByLabelText('draft'), { target: { value: 'Augmentin 1g x2' } });
     lockIt();
 
@@ -63,7 +65,7 @@ describe('IdleLock', () => {
 
   it('a wrong password shows an error and stays locked', async () => {
     reauthWithPassword.mockRejectedValue(new Error('auth/wrong-password'));
-    render(<Shell />);
+    render(<NextIntlClientProvider locale="ar" messages={ar}><Shell /></NextIntlClientProvider>);
     lockIt();
     fireEvent.change(screen.getByTestId('idle-lock-password'), { target: { value: 'nope' } });
     fireEvent.click(screen.getByTestId('idle-lock-submit'));
@@ -74,7 +76,7 @@ describe('IdleLock', () => {
   it('MFA accounts continue with the 6-digit authenticator code', async () => {
     reauthWithPassword.mockResolvedValue({ status: 'mfa', resolver: { hints: [] } });
     reauthWithTotp.mockResolvedValue(undefined);
-    render(<Shell />);
+    render(<NextIntlClientProvider locale="ar" messages={ar}><Shell /></NextIntlClientProvider>);
     lockIt();
     fireEvent.change(screen.getByTestId('idle-lock-password'), { target: { value: 'pw' } });
     fireEvent.click(screen.getByTestId('idle-lock-submit'));
@@ -89,7 +91,7 @@ describe('IdleLock', () => {
 
   it('offers sign out', () => {
     const onSignOut = vi.fn();
-    render(<Shell onSignOut={onSignOut} />);
+    render(<NextIntlClientProvider locale="ar" messages={ar}><Shell onSignOut={onSignOut} /></NextIntlClientProvider>);
     lockIt();
     fireEvent.click(screen.getByTestId('idle-lock-signout'));
     expect(onSignOut).toHaveBeenCalled();

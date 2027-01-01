@@ -19,7 +19,7 @@ const LOCAL = 'http://localhost:* http://127.0.0.1:*';
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
   '.wasm': 'application/wasm', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
-  '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff2': 'font/woff2', '.webp': 'image/webp', '.webm': 'video/webm',
 };
 
 /** The part of Firebase's glob syntax that firebase.json uses: `**`, `*`, `{a,b}` and `@(a|b)`. */

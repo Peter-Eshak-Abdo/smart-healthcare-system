@@ -122,6 +122,7 @@ import {
   SetAppointmentStatusRequestSchema,
 } from '../src/schemas/appointments.js';
 import {
+  AdherenceResponseSchema,
   CreateMedicationScheduleRequestSchema,
   DosesQuerySchema,
   DosesResponseSchema,
@@ -130,8 +131,16 @@ import {
   MedicationSchedulesResponseSchema,
   PatchMedicationScheduleRequestSchema,
   RecordDoseRequestSchema,
+  SnoozeDoseRequestSchema,
+  SnoozeDoseResponseSchema,
 } from '../src/schemas/medications.js';
-import { MeResponseSchema, PatchMePendingResponseSchema, PatchMeRequestSchema } from '../src/schemas/me.js';
+import {
+  MeResponseSchema,
+  PatchMePendingResponseSchema,
+  PatchMeRequestSchema,
+  PreferencesResponseSchema,
+  PreferencesSchema,
+} from '../src/schemas/me.js';
 import {
   AllergyDtoSchema,
   ConsentRequestSchema,
@@ -451,6 +460,23 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     tags: ['Account'],
     security: authSec,
     responses: { 200: { description: 'Account summary', ...jsonBody(MeResponseSchema) }, 401: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/me/preferences',
+    summary: 'How the apps look, speak and remind for this account; null before the first choice',
+    tags: ['Account'],
+    security: authSec,
+    responses: { 200: { description: 'Saved choices', ...jsonBody(PreferencesResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'put',
+    path: '/v1/me/preferences',
+    summary: 'Save the display, voice and notification choices',
+    tags: ['Account'],
+    security: authSec,
+    request: { body: jsonBody(PreferencesSchema) },
+    responses: { 200: { description: 'Saved choices', ...jsonBody(PreferencesResponseSchema) }, 422: PROBLEM_RESPONSE },
   });
   registry.registerPath({
     method: 'patch',
@@ -1541,6 +1567,23 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     security: authSec,
     request: { body: { content: { 'application/json': { schema: RecordDoseRequestSchema } } } },
     responses: { 204: { description: 'Recorded' } },
+  });
+  registry.registerPath({
+    method: 'post',
+    path: '/v1/patients/me/doses/snooze',
+    summary: 'Ask to be reminded of a dose again',
+    tags: ['Medications'],
+    security: authSec,
+    request: { body: { content: { 'application/json': { schema: SnoozeDoseRequestSchema } } } },
+    responses: { 200: { description: 'When the reminder comes again', ...jsonBody(SnoozeDoseResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/patients/me/adherence',
+    summary: 'Doses planned and taken over the last seven days',
+    tags: ['Medications'],
+    security: authSec,
+    responses: { 200: { description: 'One entry per day', ...jsonBody(AdherenceResponseSchema) } },
   });
 
   // Local rules and AI helpers. Without the patient's AI consent the answer is built on this server.

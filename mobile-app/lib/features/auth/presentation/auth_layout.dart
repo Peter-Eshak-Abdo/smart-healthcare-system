@@ -3,15 +3,14 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/motion_tokens.dart';
 import '../../../core/theme/sh_colors.dart';
-import '../../../core/widgets/medical_id_card_3d.dart';
 import '../../../core/widgets/sh_logo.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
+import 'medical_scene.dart';
 
 /// Breakpoint where the auth screens switch from a centered glass card (mobile) to the flagship
-/// split layout: form on the inline-start side, brand showcase with a live 3D Medical ID card on
+/// split layout: form on the inline-start side, brand showcase with the 3D medical scene on
 /// the other (Stitch screens 02a/02b + UI-08).
 const double kAuthSplitBreakpoint = 900;
 
@@ -25,7 +24,11 @@ class AuthLayout extends StatelessWidget {
     this.actions = const <Widget>[],
     this.formWidth = 460,
     this.dock,
+    this.role = 'patient',
   });
+
+  /// Whose light the scene has.
+  final String role;
 
   final String title;
   final String subtitle;
@@ -42,9 +45,9 @@ class AuthLayout extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final ShColors colors = context.shColors;
 
-    final Widget form = ShGlassCard(
+    Widget formOf({required bool split}) => ShGlassCard(
       radius: ShRadii.xl,
-      padding: const EdgeInsetsDirectional.all(28),
+      padding: EdgeInsetsDirectional.all(split ? 28 : 18),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,7 +66,12 @@ class AuthLayout extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 26),
+          if (!split) ...<Widget>[
+            const SizedBox(height: 10),
+            MedicalScene(role: role, height: 168),
+            const SizedBox(height: 10),
+          ] else
+            const SizedBox(height: 26),
           Text(title, style: text.headlineLarge),
           const SizedBox(height: 6),
           Text(
@@ -85,12 +93,12 @@ class AuthLayout extends StatelessWidget {
             child: Center(
               child: SingleChildScrollView(
                 padding: EdgeInsetsDirectional.symmetric(
-                  horizontal: split ? 40 : 16,
-                  vertical: 24,
+                  horizontal: split ? 40 : 14,
+                  vertical: split ? 24 : 60,
                 ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: formWidth),
-                  child: form,
+                  child: formOf(split: split),
                 ),
               ),
             ),
@@ -106,7 +114,7 @@ class AuthLayout extends StatelessWidget {
                 Row(
                   children: <Widget>[
                     Expanded(flex: 5, child: formColumn),
-                    const Expanded(flex: 6, child: _Showcase()),
+                    Expanded(flex: 6, child: _Showcase(role: role)),
                   ],
                 )
               else
@@ -124,16 +132,17 @@ class AuthLayout extends StatelessWidget {
   }
 }
 
-/// Brand showcase: big logo, value proposition, the live 3D holographic Medical ID card, trust badges.
+/// Brand showcase: the medical scene, value proposition, trust badges.
 class _Showcase extends StatelessWidget {
-  const _Showcase();
+  const _Showcase({required this.role});
+
+  final String role;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final ShColors colors = context.shColors;
-    final bool ar = Localizations.localeOf(context).languageCode == 'ar';
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -150,7 +159,7 @@ class _Showcase extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const LivingShield(),
+                  MedicalScene(role: role, height: 300),
                   const SizedBox(height: 20),
                   Text(
                     l10n.authShowcaseKicker,
@@ -164,14 +173,6 @@ class _Showcase extends StatelessWidget {
                     style: text.bodyLarge?.copyWith(
                       color: colors.mutedForeground,
                     ),
-                  ),
-                  const SizedBox(height: 32),
-                  MedicalIdCard3D(
-                    fullName: ar ? 'أحمد حسن' : 'Ahmed Hassan',
-                    mrn: 'SH-EG-000102',
-                    bloodType: 'O+',
-                    allergies: <String>[ar ? 'بنسلين' : 'Penicillin'],
-                    qrPayload: 'SHEC1.preview',
                   ),
                   const SizedBox(height: 28),
                   Wrap(
@@ -241,122 +242,4 @@ class LatticePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant LatticePainter old) => old.color != color;
-}
-
-/// Brand shield with a slow heartbeat: a soft expanding ring and an ECG line that draws itself.
-class LivingShield extends StatefulWidget {
-  const LivingShield({super.key});
-
-  @override
-  State<LivingShield> createState() => LivingShieldState();
-}
-
-class LivingShieldState extends State<LivingShield>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2600),
-  );
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final ShColors colors = context.shColors;
-    if (MotionTokens.shouldReduceMotion(context)) {
-      _ctrl
-        ..stop()
-        ..value = 0.55;
-    } else if (!_ctrl.isAnimating) {
-      _ctrl.repeat();
-    }
-    return SizedBox(
-      height: 84,
-      child: Row(
-        children: <Widget>[
-          SizedBox(
-            width: 84,
-            height: 84,
-            child: AnimatedBuilder(
-              animation: _ctrl,
-              builder: (BuildContext context, Widget? _) {
-                final double t = _ctrl.value;
-                final double beat = 1 + 0.06 * math.sin(t * math.pi * 2);
-                return Stack(
-                  alignment: Alignment.center,
-                  children: <Widget>[
-                    Container(
-                      width: 56 + 36 * t,
-                      height: 56 + 36 * t,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: colors.info.withValues(alpha: (1 - t) * 0.5),
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                    Transform.scale(scale: beat, child: const ShLogoMark(size: 56)),
-                  ],
-                );
-              },
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: AnimatedBuilder(
-              animation: _ctrl,
-              builder: (BuildContext context, Widget? _) => CustomPaint(
-                size: const Size(double.infinity, 44),
-                painter: _EcgPainter(_ctrl.value, colors.info),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EcgPainter extends CustomPainter {
-  const _EcgPainter(this.t, this.color);
-
-  final double t;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double mid = size.height / 2;
-    final Path path = Path()..moveTo(0, mid);
-    const int n = 120;
-    for (int i = 1; i <= n; i++) {
-      final double x = size.width * i / n;
-      final double u = (i / n * 3) % 1; // three beats across the width
-      double y = 0;
-      if (u > 0.40 && u < 0.46) y = -0.25 * math.sin((u - 0.40) / 0.06 * math.pi);
-      if (u >= 0.46 && u < 0.52) y = 1.0 * math.sin((u - 0.46) / 0.06 * math.pi);
-      if (u >= 0.52 && u < 0.58) y = -0.45 * math.sin((u - 0.52) / 0.06 * math.pi);
-      path.lineTo(x, mid - y * size.height * 0.45);
-    }
-    final Paint p = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..shader = LinearGradient(
-        colors: <Color>[
-          color.withValues(alpha: 0),
-          color,
-          color.withValues(alpha: 0),
-        ],
-        stops: <double>[(t - 0.35).clamp(0.0, 1.0), t, (t + 0.35).clamp(0.0, 1.0)],
-      ).createShader(Offset.zero & size);
-    canvas.drawPath(path, p);
-  }
-
-  @override
-  bool shouldRepaint(covariant _EcgPainter old) => old.t != t;
 }

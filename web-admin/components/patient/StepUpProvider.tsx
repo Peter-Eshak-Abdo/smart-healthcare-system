@@ -1,7 +1,9 @@
 'use client';
 
+import { PasswordField } from '@/components/common/PasswordField';
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { StepUpPurpose } from '@smarthealth/contracts';
-import { Fingerprint, Loader2, ShieldCheck } from 'lucide-react';
+import { Fingerprint, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
@@ -147,15 +149,13 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
             <label className="mt-4 block text-sm font-medium text-foreground" htmlFor="stepup-password">
               {t('password')}
             </label>
-            <input
+            <PasswordField
               id="stepup-password"
-              type="password"
               autoFocus
               autoComplete="current-password"
-              dir="ltr"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
+              className="mt-1"
             />
             <div className="mt-5 flex gap-2">
               <button
@@ -172,7 +172,7 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
                 data-testid="step-up-confirm"
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                {busy ? <Beat className="h-4 w-4" /> : null}
                 {t('confirm')}
               </button>
             </div>

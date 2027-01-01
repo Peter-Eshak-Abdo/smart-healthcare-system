@@ -18,7 +18,7 @@ class AnswerCache {
     (
       RegExp(
         r'^/v1/patients/me/(critical-info|emergency-contacts|access-grants|access-log|prescriptions|doses|'
-        r'medication-schedules|medical-history)$',
+        r'medication-schedules|adherence|medical-history)$',
       ),
       _short,
     ),

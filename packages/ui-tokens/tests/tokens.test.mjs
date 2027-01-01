@@ -27,6 +27,11 @@ test('every mode meets its WCAG contrast floor', () => {
   assert.deepEqual(failing, []);
 });
 
+test('the standard colours stand before every other theme, or Light would never show', () => {
+  const css = readFileSync(resolve(here, '../../../web-admin/app/tokens.css'), 'utf8');
+  for (const mode of ['light', 'emergency', 'sunlight']) assert.ok(css.indexOf(':root, [data-theme="dark"]') < css.indexOf(`[data-theme="${mode}"]`), mode);
+});
+
 test('contrastRatio is correct for known pairs', () => {
   assert.ok(Math.abs(contrastRatio('#000000', '#FFFFFF') - 21) < 0.01);
   assert.ok(Math.abs(contrastRatio('#777777', '#777777') - 1) < 0.01);

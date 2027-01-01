@@ -74,25 +74,25 @@
   {
    "name": "Service",
    "tool": "Vitest, Supertest",
-   "result": "409 of 409",
+   "result": "453 of 453",
    "command": "`npm test -w backend-api`"
   },
   {
    "name": "Web components",
    "tool": "Vitest",
-   "result": "107 of 107",
+   "result": "316 of 316",
    "command": "`npm test -w web-admin`"
   },
   {
    "name": "Application",
    "tool": "flutter_test",
-   "result": "120 of 120",
+   "result": "152 of 152",
    "command": "`flutter test`"
   },
   {
    "name": "Browser journeys, local",
    "tool": "Playwright",
-   "result": "95 of 95",
+   "result": "109 of 109",
    "command": "`npx playwright test`"
   },
   {

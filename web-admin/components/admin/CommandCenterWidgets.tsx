@@ -1,8 +1,9 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import { useQuery } from '@tanstack/react-query';
 import { animate, useMotionValue, useTransform, motion } from 'motion/react';
-import { Link2, Link2Off, Loader2 } from 'lucide-react';
+import { Link2, Link2Off } from 'lucide-react';
 import { useEffect } from 'react';
 import { apiFetch } from '@/lib/api/client';
 import { detectMotionTier } from '@/lib/motion/tier';
@@ -82,7 +83,7 @@ export function AuditChainBadge({ locale }: { locale: 'ar' | 'en' }) {
   if (q.isLoading) {
     return (
       <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        <Beat className="h-4 w-4" />
         {isEn ? 'Verifying audit chain…' : 'جاري فحص سجل المراجعة…'}
       </span>
     );

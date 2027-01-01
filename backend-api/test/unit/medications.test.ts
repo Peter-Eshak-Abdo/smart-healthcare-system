@@ -166,6 +166,74 @@ describe('Medicine reminders', () => {
     expect(Date.parse(row(id).next_due_at!)).toBeGreaterThan(late.getTime());
   });
 
+  it('stays silent when reminders are off for a medicine, and keeps the medicine in the list', async () => {
+    const id = (await create(patient)).body.id as string;
+    expect((await w.call('patch', `${base}/medication-schedules/${id}`, patient, { remind: false, snooze_minutes: 15 })).body).toMatchObject({
+      active: true,
+      remind: false,
+      snooze_minutes: 15,
+    });
+    expect(row(id).next_due_at).toBeNull();
+    await w.call('patch', `${base}/medication-schedules/${id}`, patient, { remind: true });
+    expect(row(id).next_due_at).not.toBeNull();
+    expect(row(id).snooze_minutes).toBe(15);
+  });
+
+  describe('snoozing', () => {
+    let id: string;
+    let due_at: string;
+    const snooze = (body: object = {}, as = patient) =>
+      w.call('post', `${base}/doses/snooze`, as, { schedule_id: id, due_at, ...body });
+
+    beforeEach(async () => {
+      id = (await create(patient)).body.id as string;
+      const day = addDays(cairoDate(), -1);
+      due_at = cairoToUtc(day, '09:00')!.toISOString();
+      w.db.seed(COLLECTIONS.medicationSchedules, id, { ...row(id), start_date: addDays(day, -5), starts_at: '2020-01-01T00:00:00.000Z' });
+    });
+
+    it('rings once more after the chosen minutes, then goes back to the plan', async () => {
+      const res = await snooze({ minutes: 5 });
+      expect(res.status).toBe(200);
+      const until = Date.parse(res.body.snoozed_until);
+      expect(until - Date.now()).toBeGreaterThan(4 * 60_000);
+      expect(Date.parse(row(id).next_due_at!)).toBeLessThanOrEqual(until);
+      expect((await w.call('get', `${base}/doses?date=${cairoDate(new Date(due_at))}`, patient)).body.data[0].snoozed_until).toBe(res.body.snoozed_until);
+      w.db.seed(COLLECTIONS.medicationSchedules, id, { ...row(id), next_due_at: res.body.snoozed_until });
+      expect(await processReminders(w.deps.db!, new Date(until + 1000))).toBe(1);
+      expect(outbox().at(-1)!.payload).toMatchObject({ due_at });
+      expect(row(id).snoozed).toBeNull();
+      expect(Date.parse(row(id).next_due_at!)).toBeGreaterThan(until);
+    });
+
+    it('does not ring again for a dose that was taken meanwhile', async () => {
+      await snooze({ minutes: 5 });
+      await w.call('put', `${base}/doses`, patient, { schedule_id: id, due_at, status: 'taken' });
+      expect(row(id).snoozed).toBeNull();
+    });
+
+    it('refuses an unknown dose and another patient', async () => {
+      expect((await snooze({ due_at: '2026-01-01T00:00:00.000Z' })).body.detail).toBe('no_such_dose');
+      expect((await snooze({}, w.patient())).status).toBe(404);
+      expect((await snooze({ minutes: 1 })).status).toBe(422);
+    });
+  });
+
+  it('counts planned and taken doses of the week, and the days in a row without a gap', async () => {
+    const id = (await create(patient)).body.id as string;
+    const today = cairoDate();
+    w.db.seed(COLLECTIONS.medicationSchedules, id, { ...row(id), start_date: addDays(today, -30), starts_at: '2020-01-01T00:00:00.000Z' });
+    const mark = (back: number, status: string) =>
+      w.call('put', `${base}/doses`, patient, { schedule_id: id, due_at: cairoToUtc(addDays(today, -back), '09:00')!.toISOString(), status });
+    await Promise.all([mark(1, 'taken'), mark(2, 'taken'), mark(3, 'skipped')]);
+    const { body } = await w.call('get', `${base}/adherence`, patient);
+    expect(body.days).toHaveLength(7);
+    expect(body.days[5]).toMatchObject({ date: addDays(today, -1), planned: 1, taken: 1 });
+    expect(body.days[3]).toMatchObject({ planned: 1, taken: 0, skipped: 1 });
+    expect(body.streak).toBe(2);
+    expect((await w.call('get', `${base}/adherence`, w.patient())).body.days.every((d: { planned: number }) => d.planned === 0)).toBe(true);
+  });
+
   it('stops when the patient pauses the schedule', async () => {
     const id = (await create(patient)).body.id as string;
     const due = new Date(Date.parse(row(id).next_due_at!) + 1000);

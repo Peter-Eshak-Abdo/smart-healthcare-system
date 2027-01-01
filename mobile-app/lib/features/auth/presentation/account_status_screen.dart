@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/config/firebase_config.dart';
 import '../../../core/theme/sh_colors.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 import 'sign_out_button.dart';
@@ -56,7 +57,7 @@ class _AccountStatusScreenState extends ConsumerState<AccountStatusScreen> {
     final bool pending = widget.kind == AccountStatusKind.pendingLicence;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appName), actions: const <Widget>[NotificationBell(), SignOutButton()]),
+      appBar: AppBar(title: Text(l10n.appName), actions: const <Widget>[PageTools(guide: 'status'), NotificationBell(), SignOutButton()]),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

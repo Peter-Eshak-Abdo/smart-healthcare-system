@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/providers/app_providers.dart';
+import '../../../core/widgets/holo_skeleton.dart';
 import '../../../core/security/confirm_identity.dart';
 import '../../../core/security/step_up_service.dart';
 import '../../../core/services/haptic_service.dart';
@@ -18,7 +19,9 @@ import '../../../core/widgets/sh_bdi.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
 import 'add_allergy_sheet.dart';
+import '../../../core/pwa/install.dart';
 import 'home_bento.dart';
+import 'home_next.dart';
 import '../../../core/widgets/sh_motion.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../core/widgets/countdown_ring.dart';
@@ -386,9 +389,10 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
         key: const Key('patient-home'),
         padding: const EdgeInsets.all(16),
         children: <Widget>[
+          const InstallCard(later: true),
           if (_loadError != null) ShProblemCard(error: _loadError!, onRetry: _load),
           if (_loading && _me == null)
-            const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
+            ...const <Widget>[HoloLoader(shape: HoloShape.card), SizedBox(height: 16), HoloLoader(shape: HoloShape.rx, rows: 2)],
           if (_me != null) ...<Widget>[
             MedicalIdCard3D(
               fullName: fullName,
@@ -398,6 +402,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
               qrPayload: _card?['qr_payload']?.toString(),
             ),
             const SizedBox(height: 16),
+            const ShStaggerIn(index: 1, child: HomeNext()),
             HomeBento(
               firstName: fullName.trim().split(' ').first,
               medCount: meds.length,
@@ -527,7 +532,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                       key: const Key('generate-share-code'),
                       onPressed: _sharing ? null : _generateShareCode,
                       icon: _sharing
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const Beat()
                           : const Icon(Icons.qr_code_2),
                       label: Text(l10n.patientGenerateCode),
                     )

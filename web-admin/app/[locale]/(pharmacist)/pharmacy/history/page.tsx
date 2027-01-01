@@ -1,5 +1,6 @@
 'use client';
 
+import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 import type { PharmacyHistoryResponseSchema } from '@smarthealth/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
@@ -27,10 +28,11 @@ export default function PharmacyHistoryPage() {
 
       {query.error !== null && query.error !== undefined && <ProblemAlert error={query.error} />}
 
+      {query.isLoading ? <HoloLoader shape="timeline" className="p-3" /> : null}
       {(query.data?.data ?? []).length === 0 && !query.isLoading ? (
         <EmptyState title={isEn ? 'No dispensations recorded yet.' : 'مفيش عمليات صرف مسجلة لسه.'} />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3" data-guide="list">
           {(query.data?.data ?? []).map((d) => (
             <div
               key={d.dispensation_id}

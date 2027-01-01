@@ -2,25 +2,23 @@
 
 import { AlertOctagon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EmergencyProfile } from '@/components/er/EmergencyProfile';
+import { QuickActions, SafeSteps } from '@/components/home/QuickActions';
 import { IdentifyPanel } from '@/components/er/IdentifyPanel';
-import { useThemeMode } from '@/components/providers/AppProviders';
+import { forceTheme } from '@/lib/prefs/preferences';
 
 const REASONS = ['unconscious', 'unable_to_communicate', 'altered_mental_status', 'language_barrier', 'other'] as const;
 
 export default function ErConsolePage() {
   const t = useTranslations('er');
-  const { theme, setTheme } = useThemeMode();
   const [reason, setReason] = useState<(typeof REASONS)[number]>('unconscious');
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const initialThemeRef = useRef(theme);
 
   useEffect(() => {
-    const previous = initialThemeRef.current;
-    setTheme('emergency');
-    return () => setTheme(previous === 'emergency' ? 'dark' : previous);
-  }, [setTheme]);
+    forceTheme('emergency');
+    return () => forceTheme(null);
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -49,7 +47,11 @@ export default function ErConsolePage() {
       {sessionId ? (
         <EmergencyProfile sessionId={sessionId} onClosed={() => setSessionId(null)} />
       ) : (
-        <IdentifyPanel reason={reason} onSession={setSessionId} />
+        <>
+          <IdentifyPanel reason={reason} onSession={setSessionId} />
+          <SafeSteps of="er" />
+          <QuickActions actions={['call']} />
+        </>
       )}
     </div>
   );

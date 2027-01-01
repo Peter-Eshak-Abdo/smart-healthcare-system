@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/problem_card.dart';
-import '../../../core/widgets/sh_display_settings.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 import 'auth_layout.dart';
@@ -55,7 +55,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     return AuthLayout(
       title: l10n.authResetTitle,
       subtitle: l10n.authResetBody,
-      actions: const <Widget>[ShDisplaySettingsButton()],
+      actions: const <Widget>[PageTools(guide: 'reset')],
       child: Form(
         key: _form,
         child: Column(

@@ -1,5 +1,6 @@
 'use client';
 
+import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 import type {
   AdminEmergencySessionsResponseSchema,
   AdminReviewEmergencySessionResponseSchema,
@@ -50,6 +51,7 @@ export default function AdminEmergencyReviewPage() {
       {error !== null && <ProblemAlert error={error} />}
       {query.error !== null && query.error !== undefined && <ProblemAlert error={query.error} />}
 
+      {query.isLoading ? <HoloLoader shape="list" className="p-3" /> : null}
       {(query.data?.data ?? []).length === 0 && !query.isLoading ? (
         <EmptyState title={isEn ? 'No emergency sessions to review.' : 'مفيش جلسات طوارئ للمراجعة.'} />
       ) : (

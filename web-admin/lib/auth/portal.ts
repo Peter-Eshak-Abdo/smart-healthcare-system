@@ -44,7 +44,9 @@ export function resolvePortalHome(
 /** Only allow same-origin relative `next` targets (no open redirects). */
 export function safeNextPath(next: string | null | undefined): string | null {
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return null;
-  if (/[\r\n\0]/.test(next)) return null;
+  // Browsers drop tabs and line breaks inside an address: '/<tab>/evil.example' would become '//evil.example'.
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f]/.test(next)) return null;
   if (/^\/(en\/)?(login|register|pending-approval|mfa)(?:\/|\?|$)/.test(next)) return null;
   return next;
 }
@@ -93,6 +95,7 @@ export function authErrorKey(err: unknown): string {
     return err.code;
   }
   if (err instanceof TypeError && /fetch|network/i.test(err.message)) return 'API_UNREACHABLE';
+  if (err instanceof DOMException && err.name === 'TimeoutError') return 'API_UNREACHABLE';
   const code =
     typeof err === 'object' && err !== null && 'code' in err
       ? String((err as { code: unknown }).code)

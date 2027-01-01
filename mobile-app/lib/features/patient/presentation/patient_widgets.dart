@@ -1,29 +1,12 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/describe_problem.dart';
-import '../../../core/providers/app_providers.dart';
 import '../../../core/time/cairo_time.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
-import '../data/patient_repository.dart';
 
-typedef Json = Map<String, Object?>;
-
-final patientRepositoryProvider = Provider<PatientRepository>(
-  (Ref ref) => PatientRepository(
-    api: ref.watch(apiClientProvider),
-    encryptedStorage: ref.watch(encryptedStorageProvider),
-  ),
-);
-
-Json jsonMap(Object? raw) => raw is Map<Object?, Object?>
-    ? raw.map((Object? k, Object? v) => MapEntry<String, Object?>('$k', v))
-    : const <String, Object?>{};
-
-List<Json> jsonList(Object? raw) =>
-    raw is List<Object?> ? raw.map(jsonMap).toList() : const <Json>[];
+export '../data/patient_repository.dart' show Json, jsonList, jsonMap, patientRepositoryProvider;
 
 /// Dates with 0-9 digits in Arabic too, like the rest of the app.
 String formatDate(DateTime d, String pattern, String locale) =>

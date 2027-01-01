@@ -21,3 +21,16 @@ export function cairoFormat(locale: string) {
     dayOf: (date: string) => at(`${date}T10:00:00Z`, { weekday: 'short', day: 'numeric', month: 'short' }),
   };
 }
+
+const wall = new Intl.DateTimeFormat('en-CA', { timeZone: CAIRO, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+/** The instant when Cairo clocks show `date time`, or null when the spring change skips that time. Same as the API. */
+export function cairoToUtc(date: string, time: string): Date | null {
+  const asUtc = Date.parse(`${date}T${time}:00Z`);
+  for (const offsetHours of [2, 3]) {
+    const at = new Date(asUtc - offsetHours * 3_600_000);
+    const p = Object.fromEntries(wall.formatToParts(at).map((x) => [x.type, x.value]));
+    if (`${p.year}-${p.month}-${p.day}` === date && `${p.hour}:${p.minute}` === time) return at;
+  }
+  return null;
+}

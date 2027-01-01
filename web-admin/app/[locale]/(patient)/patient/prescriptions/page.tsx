@@ -1,12 +1,12 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import { Overlay } from '@/components/common/Overlay';
 import { useQuery } from '@tanstack/react-query';
 import {
   ChevronDown,
   Clock,
   FileText,
-  Loader2,
   Pill,
   QrCode,
   RefreshCw,
@@ -60,7 +60,7 @@ export default function PatientPrescriptionsPage() {
     <div className="mx-auto max-w-4xl space-y-5">
       <Section icon={FileText} title={t('title')} testId="rx-page">
         {list.error ? <ProblemAlert error={list.error} onRetry={() => void list.refetch()} /> : null}
-        {list.isLoading ? <SkeletonRows rows={3} /> : null}
+        {list.isLoading ? <SkeletonRows shape="rx" rows={3} /> : null}
         {list.data && list.data.data.length === 0 ? <Muted>{t('empty')}</Muted> : null}
         <ul className="space-y-4">
           {(list.data?.data ?? []).map((rx, idx) => (
@@ -184,7 +184,7 @@ function RxRow({ rx, index }: { rx: RxSummary; index: number }) {
             disabled={busy}
             className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:opacity-60"
           >
-            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <QrCode className="h-3.5 w-3.5" aria-hidden="true" />}
+            {busy ? <Beat className="h-3.5 w-3.5" /> : <QrCode className="h-3.5 w-3.5" aria-hidden="true" />}
             {t('rx.pickup')}
           </button>
         ) : null}
@@ -209,7 +209,7 @@ function RxRow({ rx, index }: { rx: RxSummary; index: number }) {
 
           {explain.isLoading ? (
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin text-ai" aria-hidden="true" />
+              <Beat className="h-4 w-4 text-ai" />
               <span>{t('rx.explainLoading')}</span>
             </div>
           ) : null}
@@ -270,7 +270,7 @@ function RxRow({ rx, index }: { rx: RxSummary; index: number }) {
       {open ? (
         <div className="mt-4 space-y-3" data-testid="rx-details">
           {detail.error ? <ProblemAlert error={detail.error} onRetry={() => void detail.refetch()} /> : null}
-          {detail.isLoading ? <SkeletonRows rows={2} /> : null}
+          {detail.isLoading ? <SkeletonRows shape="rx" rows={2} /> : null}
           {detail.data ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background/60 px-3 py-2 text-xs text-muted-foreground">
@@ -375,7 +375,7 @@ function RxRow({ rx, index }: { rx: RxSummary; index: number }) {
                     disabled={busy}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm"
                   >
-                    {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                    {busy ? <Beat className="h-3.5 w-3.5" /> : <RefreshCw className="h-3.5 w-3.5" />}
                     {t('rx.pickupRegenerate')}
                   </button>
                 </div>

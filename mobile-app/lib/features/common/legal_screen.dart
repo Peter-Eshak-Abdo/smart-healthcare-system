@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/sh_colors.dart';
+import '../../core/widgets/page_tools.dart';
 import '../../core/widgets/sh_motion.dart';
 import '../../core/widgets/sh_surfaces.dart';
 import '../../l10n/app_localizations.dart';
@@ -49,7 +50,7 @@ class LegalScreen extends StatelessWidget {
 
     return Scaffold(
       key: Key(terms ? 'terms-screen' : 'privacy-screen'),
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(title), actions: <Widget>[PageTools(guide: terms ? 'terms' : 'privacy')]),
       body: Stack(
         children: <Widget>[
           Positioned.fill(

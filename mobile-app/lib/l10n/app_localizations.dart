@@ -2803,6 +2803,1272 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'افتح بوابة الويب'**
   String get authOpenPortal;
+
+  /// No description provided for @setOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get setOpen;
+
+  /// No description provided for @setTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات وسهولة الاستخدام'**
+  String get setTitle;
+
+  /// No description provided for @setClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل'**
+  String get setClose;
+
+  /// No description provided for @setSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتحفظ لوحده على جهازك وفي حسابك.'**
+  String get setSaved;
+
+  /// No description provided for @setPresetsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار اللي يناسبك'**
+  String get setPresetsTitle;
+
+  /// No description provided for @setPresetsStandardName.
+  ///
+  /// In ar, this message translates to:
+  /// **'العادي'**
+  String get setPresetsStandardName;
+
+  /// No description provided for @setPresetsStandardAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل التفاصيل والحركة'**
+  String get setPresetsStandardAbout;
+
+  /// No description provided for @setPresetsSeniorName.
+  ///
+  /// In ar, this message translates to:
+  /// **'راحة الكبار'**
+  String get setPresetsSeniorName;
+
+  /// No description provided for @setPresetsSeniorAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط كبير، زراير كبيرة، من غير حركة، وقراءة بالصوت'**
+  String get setPresetsSeniorAbout;
+
+  /// No description provided for @setPresetsJuniorName.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبسّط للصغيرين'**
+  String get setPresetsJuniorName;
+
+  /// No description provided for @setPresetsJuniorAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلام أقل وكلمة جنب كل صورة'**
+  String get setPresetsJuniorAbout;
+
+  /// No description provided for @setFontTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط'**
+  String get setFontTitle;
+
+  /// No description provided for @setFontSmall.
+  ///
+  /// In ar, this message translates to:
+  /// **'صغير'**
+  String get setFontSmall;
+
+  /// No description provided for @setFontNormal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادي'**
+  String get setFontNormal;
+
+  /// No description provided for @setFontLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبير'**
+  String get setFontLarge;
+
+  /// No description provided for @setFontXl.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبير جداً'**
+  String get setFontXl;
+
+  /// No description provided for @setFontXxl.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكبر'**
+  String get setFontXxl;
+
+  /// No description provided for @setFontSample.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاد الدوا 8:30 الصبح'**
+  String get setFontSample;
+
+  /// No description provided for @setThemeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألوان'**
+  String get setThemeTitle;
+
+  /// No description provided for @setThemeDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'غامق'**
+  String get setThemeDark;
+
+  /// No description provided for @setThemeLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get setThemeLight;
+
+  /// No description provided for @setThemeSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي الجهاز'**
+  String get setThemeSystem;
+
+  /// No description provided for @setThemeSunlight.
+  ///
+  /// In ar, this message translates to:
+  /// **'تباين عالي'**
+  String get setThemeSunlight;
+
+  /// No description provided for @setThemeEmergency.
+  ///
+  /// In ar, this message translates to:
+  /// **'طوارئ'**
+  String get setThemeEmergency;
+
+  /// No description provided for @setVisionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان لعمى الألوان'**
+  String get setVisionTitle;
+
+  /// No description provided for @setVisionNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان عادية'**
+  String get setVisionNone;
+
+  /// No description provided for @setVisionDeuteranopia.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعف الأخضر (ديوتيرانوبيا)'**
+  String get setVisionDeuteranopia;
+
+  /// No description provided for @setVisionProtanopia.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعف الأحمر (بروتانوبيا)'**
+  String get setVisionProtanopia;
+
+  /// No description provided for @setVisionTritanopia.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعف الأزرق (تريتانوبيا)'**
+  String get setVisionTritanopia;
+
+  /// No description provided for @setVisionOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get setVisionOk;
+
+  /// No description provided for @setVisionCare.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلي بالك'**
+  String get setVisionCare;
+
+  /// No description provided for @setVisionDanger.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطر'**
+  String get setVisionDanger;
+
+  /// No description provided for @setMotionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحركة'**
+  String get setMotionTitle;
+
+  /// No description provided for @setMotionFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'3D كاملة'**
+  String get setMotionFull;
+
+  /// No description provided for @setMotionSubtle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هادية'**
+  String get setMotionSubtle;
+
+  /// No description provided for @setMotionReduced.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير حركة'**
+  String get setMotionReduced;
+
+  /// No description provided for @setLabels.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة جنب كل أيقونة'**
+  String get setLabels;
+
+  /// No description provided for @setSimple.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاشات أبسط وزراير أكبر'**
+  String get setSimple;
+
+  /// No description provided for @setLanguageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get setLanguageTitle;
+
+  /// No description provided for @setLanguageAr.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية (من اليمين)'**
+  String get setLanguageAr;
+
+  /// No description provided for @setLanguageEn.
+  ///
+  /// In ar, this message translates to:
+  /// **'English (left to right)'**
+  String get setLanguageEn;
+
+  /// No description provided for @setVoiceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة بالصوت'**
+  String get setVoiceTitle;
+
+  /// No description provided for @setVoiceAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرا التنبيهات بصوت عالي لوحدك'**
+  String get setVoiceAuto;
+
+  /// No description provided for @setVoiceRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعة الكلام'**
+  String get setVoiceRate;
+
+  /// No description provided for @setVoiceSlow.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطيء'**
+  String get setVoiceSlow;
+
+  /// No description provided for @setVoiceFast.
+  ///
+  /// In ar, this message translates to:
+  /// **'سريع'**
+  String get setVoiceFast;
+
+  /// No description provided for @setVoiceTest.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب الصوت'**
+  String get setVoiceTest;
+
+  /// No description provided for @setVoiceSample.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً، أنا هقرالك التنبيهات المهمة بهدوء.'**
+  String get setVoiceSample;
+
+  /// No description provided for @setVoiceNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتصفح ده مش بيقرا بصوت.'**
+  String get setVoiceNone;
+
+  /// No description provided for @setNotifyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get setNotifyTitle;
+
+  /// No description provided for @setNotifyMedicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد الدوا'**
+  String get setNotifyMedicines;
+
+  /// No description provided for @setNotifyAppointments.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد الكشف'**
+  String get setNotifyAppointments;
+
+  /// No description provided for @setNotifyEmergency.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما حد يفتح ملفي في طوارئ'**
+  String get setNotifyEmergency;
+
+  /// No description provided for @setNotifyQuiet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعات هدوء'**
+  String get setNotifyQuiet;
+
+  /// No description provided for @setNotifyQuietNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الساعات دي الموبايل مش هيرن، وكل حاجة هتلاقيها في صندوق الإشعارات. تنبيهات الطوارئ بتوصل دايماً.'**
+  String get setNotifyQuietNote;
+
+  /// No description provided for @setNotifyFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من'**
+  String get setNotifyFrom;
+
+  /// No description provided for @setNotifyTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد'**
+  String get setNotifyTo;
+
+  /// No description provided for @setInstall.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت التطبيق على الجهاز'**
+  String get setInstall;
+
+  /// No description provided for @setReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّع كل حاجة زي الأول'**
+  String get setReset;
+
+  /// No description provided for @guideOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرح الصفحة'**
+  String get guideOpen;
+
+  /// No description provided for @guideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرح صفحة: {page}'**
+  String guideTitle(Object page);
+
+  /// No description provided for @guideClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل الشرح'**
+  String get guideClose;
+
+  /// No description provided for @guideSteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوة بخطوة'**
+  String get guideSteps;
+
+  /// No description provided for @guideListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمع الشرح'**
+  String get guideListen;
+
+  /// No description provided for @guideStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف الصوت'**
+  String get guideStop;
+
+  /// No description provided for @guideTour.
+  ///
+  /// In ar, this message translates to:
+  /// **'وريني خطوة بخطوة على الصفحة'**
+  String get guideTour;
+
+  /// No description provided for @guidePicture.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة بالأرقام'**
+  String get guidePicture;
+
+  /// No description provided for @guidePictureAlt.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة صفحة {page} وعليها أرقام الخطوات'**
+  String guidePictureAlt(Object page);
+
+  /// No description provided for @guideZoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبّر الصورة'**
+  String get guideZoom;
+
+  /// No description provided for @guideVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو قصير من غير صوت'**
+  String get guideVideo;
+
+  /// No description provided for @guidePlaying.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض متحرك للخطوات'**
+  String get guidePlaying;
+
+  /// No description provided for @guideNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي بعده'**
+  String get guideNext;
+
+  /// No description provided for @guideBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي قبله'**
+  String get guideBack;
+
+  /// No description provided for @guideDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلاص، فهمت'**
+  String get guideDone;
+
+  /// No description provided for @guideOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{now} من {all}'**
+  String guideOf(Object all, Object now);
+
+  /// No description provided for @guideHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الخطر اتصل بـ 123 على طول.'**
+  String get guideHelp;
+
+  /// No description provided for @guardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج إنترنت'**
+  String get guardTitle;
+
+  /// No description provided for @guardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة دي محتاجة إنترنت عشان تتسجل على الشبكة الطبية. المساعد والكارت الطبي المحفوظ شغالين من غير إنترنت.'**
+  String get guardBody;
+
+  /// No description provided for @guardRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل أول ما النت يرجع'**
+  String get guardRetry;
+
+  /// No description provided for @guardWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين النت… هنكمّل لوحدنا أول ما يرجع'**
+  String get guardWaiting;
+
+  /// No description provided for @guardCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش دلوقتي'**
+  String get guardCancel;
+
+  /// No description provided for @guardOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح المساعد والكارت'**
+  String get guardOpen;
+
+  /// No description provided for @netOnline.
+  ///
+  /// In ar, this message translates to:
+  /// **'متصل'**
+  String get netOnline;
+
+  /// No description provided for @netDegraded.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة محفوظة'**
+  String get netDegraded;
+
+  /// No description provided for @netOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير إنترنت'**
+  String get netOffline;
+
+  /// No description provided for @netSnapshot.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنعرض نسخة محفوظة من ملفك — التحديث واقف لحد ما الخدمة ترجع'**
+  String get netSnapshot;
+
+  /// No description provided for @netSnapshotAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظة {time}'**
+  String netSnapshotAt(Object time);
+
+  /// No description provided for @netHub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعد والكارت المحفوظ'**
+  String get netHub;
+
+  /// No description provided for @hubTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير إنترنت'**
+  String get hubTitle;
+
+  /// No description provided for @hubSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل اللي هنا محفوظ على جهازك ومش محتاج إنترنت.'**
+  String get hubSubtitle;
+
+  /// No description provided for @hubBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'النت رجع'**
+  String get hubBack;
+
+  /// No description provided for @hubContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل في الموقع'**
+  String get hubContinue;
+
+  /// No description provided for @hubTabsAssistant.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعد'**
+  String get hubTabsAssistant;
+
+  /// No description provided for @hubTabsCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت الطبي'**
+  String get hubTabsCard;
+
+  /// No description provided for @hubTabsMedicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوا النهارده'**
+  String get hubTabsMedicines;
+
+  /// No description provided for @hubAssistantHello.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً! أنا بشتغل من غير إنترنت. احكيلي حاسس بإيه، أو اسأل عن دوا.'**
+  String get hubAssistantHello;
+
+  /// No description provided for @hubAssistantPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: عندي صداع'**
+  String get hubAssistantPlaceholder;
+
+  /// No description provided for @hubAssistantSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت'**
+  String get hubAssistantSend;
+
+  /// No description provided for @hubAssistantSteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل كده'**
+  String get hubAssistantSteps;
+
+  /// No description provided for @hubAssistantWarn.
+  ///
+  /// In ar, this message translates to:
+  /// **'امتى تقلق'**
+  String get hubAssistantWarn;
+
+  /// No description provided for @hubAssistantCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالإسعاف 123'**
+  String get hubAssistantCall;
+
+  /// No description provided for @hubAssistantHelpline.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلّم حد دلوقتي: 08008880700'**
+  String get hubAssistantHelpline;
+
+  /// No description provided for @hubAssistantNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات عامة، مش تشخيص. في الخطر اتصل بـ 123.'**
+  String get hubAssistantNote;
+
+  /// No description provided for @hubAssistantFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعلومات المحفوظة مش موجودة على الجهاز ده. افتح الصفحة مرة وانت متصل.'**
+  String get hubAssistantFailed;
+
+  /// No description provided for @hubCardEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش كارت محفوظ على الجهاز ده. سجّل دخول كمريض مرة وانت متصل، وهيتحفظ لوحده.'**
+  String get hubCardEmpty;
+
+  /// No description provided for @hubCardBlood.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصيلة الدم'**
+  String get hubCardBlood;
+
+  /// No description provided for @hubCardUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش معروفة'**
+  String get hubCardUnknown;
+
+  /// No description provided for @hubCardAllergies.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساسية'**
+  String get hubCardAllergies;
+
+  /// No description provided for @hubCardConditions.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمراض مزمنة'**
+  String get hubCardConditions;
+
+  /// No description provided for @hubCardMedicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوية الحالية'**
+  String get hubCardMedicines;
+
+  /// No description provided for @hubCardPrescriptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'روشتات لسه متصرفتش'**
+  String get hubCardPrescriptions;
+
+  /// No description provided for @hubCardContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بحد من أهلك'**
+  String get hubCardContacts;
+
+  /// No description provided for @hubCardNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش'**
+  String get hubCardNone;
+
+  /// No description provided for @hubCardSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ {time}'**
+  String hubCardSaved(Object time);
+
+  /// No description provided for @hubMedsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مواعيد دوا محفوظة لليوم ده.'**
+  String get hubMedsEmpty;
+
+  /// No description provided for @hubMedsTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدته'**
+  String get hubMedsTaken;
+
+  /// No description provided for @hubMedsQueued.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل على الجهاز وهيتبعت لما النت يرجع'**
+  String get hubMedsQueued;
+
+  /// No description provided for @stopTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء ده وقف'**
+  String get stopTitle;
+
+  /// No description provided for @stopBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي الصفحة شغال عادي.'**
+  String get stopBody;
+
+  /// No description provided for @stopRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get stopRetry;
+
+  /// No description provided for @stopOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم وضع عدم الاتصال'**
+  String get stopOffline;
+
+  /// No description provided for @stopHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة الرئيسية'**
+  String get stopHome;
+
+  /// No description provided for @notAuthSignedInAs.
+  ///
+  /// In ar, this message translates to:
+  /// **'انت داخل بحساب: {role}'**
+  String notAuthSignedInAs(Object role);
+
+  /// No description provided for @notAuthBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة دي لحسابات تانية. صفحتك مستنياك، أو ادخل بحساب تاني.'**
+  String get notAuthBody;
+
+  /// No description provided for @notAuthHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'روح لصفحتي'**
+  String get notAuthHome;
+
+  /// No description provided for @notAuthSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل بحساب تاني'**
+  String get notAuthSwitch;
+
+  /// No description provided for @pwaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثبّت سمارت هيلث'**
+  String get pwaTitle;
+
+  /// No description provided for @pwaBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح أسرع، ومساعدك وكارتك الطبي يشتغلوا من غير إنترنت.'**
+  String get pwaBody;
+
+  /// No description provided for @pwaInstall.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت التطبيق'**
+  String get pwaInstall;
+
+  /// No description provided for @pwaIos.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الآيفون: دوس زر المشاركة، وبعدين «إضافة للشاشة الرئيسية».'**
+  String get pwaIos;
+
+  /// No description provided for @pwaLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدين'**
+  String get pwaLater;
+
+  /// No description provided for @homeNextTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي جاي'**
+  String get homeNextTitle;
+
+  /// No description provided for @homeNextVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكشف الجاي'**
+  String get homeNextVisit;
+
+  /// No description provided for @homeNextNoVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش كشف محجوز. تحب تحجز؟'**
+  String get homeNextNoVisit;
+
+  /// No description provided for @homeNextDose.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرعة الجاية'**
+  String get homeNextDose;
+
+  /// No description provided for @homeNextNoDose.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش جرعات فاضلة النهارده'**
+  String get homeNextNoDose;
+
+  /// No description provided for @homeNextDoses.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوا النهارده'**
+  String get homeNextDoses;
+
+  /// No description provided for @homeNextOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{taken} من {all}'**
+  String homeNextOf(Object all, Object taken);
+
+  /// No description provided for @homeActTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل بسرعة'**
+  String get homeActTitle;
+
+  /// No description provided for @homeActBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز كشف'**
+  String get homeActBook;
+
+  /// No description provided for @homeActMedicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدويتي'**
+  String get homeActMedicines;
+
+  /// No description provided for @homeActAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل المساعد'**
+  String get homeActAsk;
+
+  /// No description provided for @homeActPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الصيدلية'**
+  String get homeActPickup;
+
+  /// No description provided for @homeActScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر علبة دوا'**
+  String get homeActScan;
+
+  /// No description provided for @homeActOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكارت من غير نت'**
+  String get homeActOffline;
+
+  /// No description provided for @homeActCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالإسعاف 123'**
+  String get homeActCall;
+
+  /// No description provided for @homeActRedeem.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود المشاركة'**
+  String get homeActRedeem;
+
+  /// No description provided for @homeActClinic.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيادة النهارده'**
+  String get homeActClinic;
+
+  /// No description provided for @homeActPatients.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملفات المرضى'**
+  String get homeActPatients;
+
+  /// No description provided for @homeActPrescriptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الروشتات'**
+  String get homeActPrescriptions;
+
+  /// No description provided for @homeActUsers.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستخدمين'**
+  String get homeActUsers;
+
+  /// No description provided for @homeActAudit.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الرقابة'**
+  String get homeActAudit;
+
+  /// No description provided for @homeActReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة الطوارئ'**
+  String get homeActReview;
+
+  /// No description provided for @homeActSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحة النظام'**
+  String get homeActSystem;
+
+  /// No description provided for @homeActHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الصرف'**
+  String get homeActHistory;
+
+  /// No description provided for @safeRxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزاي تصرف بأمان'**
+  String get safeRxTitle;
+
+  /// No description provided for @safeRxS1.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر الكود أو اكتب رقم الروشتة'**
+  String get safeRxS1;
+
+  /// No description provided for @safeRxS2.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى الختم الأخضر'**
+  String get safeRxS2;
+
+  /// No description provided for @safeRxS3.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع الاسم والحساسية والكمية'**
+  String get safeRxS3;
+
+  /// No description provided for @safeRxS4.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد الصرف'**
+  String get safeRxS4;
+
+  /// No description provided for @safeErTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالترتيب'**
+  String get safeErTitle;
+
+  /// No description provided for @safeErS1.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمّن المكان واطلب دعم لو محتاج'**
+  String get safeErS1;
+
+  /// No description provided for @safeErS2.
+  ///
+  /// In ar, this message translates to:
+  /// **'النفس والنبض الأول'**
+  String get safeErS2;
+
+  /// No description provided for @safeErS3.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرف المريض: وش، كارت، أو رقم قومي'**
+  String get safeErS3;
+
+  /// No description provided for @safeErS4.
+  ///
+  /// In ar, this message translates to:
+  /// **'بص على الحساسية قبل أي دوا'**
+  String get safeErS4;
+
+  /// No description provided for @medProgressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التزامك بالدوا'**
+  String get medProgressTitle;
+
+  /// No description provided for @medProgressToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'{taken} من {all} النهارده'**
+  String medProgressToday(Object all, Object taken);
+
+  /// No description provided for @medProgressNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش جرعات النهارده'**
+  String get medProgressNone;
+
+  /// No description provided for @medProgressStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =0 {ابدأ النهارده} one {يوم كامل ورا بعض} other {# أيام كاملة ورا بعض}}'**
+  String medProgressStreak(num days);
+
+  /// No description provided for @medProgressDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date}: {taken} من {all}'**
+  String medProgressDay(Object all, Object date, Object taken);
+
+  /// No description provided for @medSnooze.
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني بعدين'**
+  String get medSnooze;
+
+  /// No description provided for @medSnoozed.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنفكّرك الساعة {time}'**
+  String medSnoozed(Object time);
+
+  /// No description provided for @medQueued.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل على جهازك، وهيتبعت لما النت يرجع'**
+  String get medQueued;
+
+  /// No description provided for @medRemind.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيه'**
+  String get medRemind;
+
+  /// No description provided for @medRemindFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه {name}'**
+  String medRemindFor(Object name);
+
+  /// No description provided for @medEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر المواعيد'**
+  String get medEdit;
+
+  /// No description provided for @medSaveTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ المواعيد'**
+  String get medSaveTimes;
+
+  /// No description provided for @medEvery8.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل 8 ساعات'**
+  String get medEvery8;
+
+  /// No description provided for @medEvery12.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصبح وبالليل'**
+  String get medEvery12;
+
+  /// No description provided for @medDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة في اليوم'**
+  String get medDaily;
+
+  /// No description provided for @medCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد تانية'**
+  String get medCustom;
+
+  /// No description provided for @medSnoozeFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'«بعدين» يعني بعد'**
+  String get medSnoozeFor;
+
+  /// No description provided for @medMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} دقيقة'**
+  String medMinutes(Object n);
+
+  /// No description provided for @medAlertTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد الدوا'**
+  String get medAlertTitle;
+
+  /// No description provided for @authChooseRole.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتدخل بصفتك'**
+  String get authChooseRole;
+
+  /// No description provided for @authRoleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده بيجهّز الشاشة بس. حسابك هو اللي بيحدد صلاحياتك.'**
+  String get authRoleHint;
+
+  /// No description provided for @authDemo.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات تجربة'**
+  String get authDemo;
+
+  /// No description provided for @authDemoNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات وهمية للتجربة. دوس على حساب وهيملّي الخانات.'**
+  String get authDemoNote;
+
+  /// No description provided for @authDemoUse.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم حساب {role}'**
+  String authDemoUse(Object role);
+
+  /// No description provided for @authRolesPatient.
+  ///
+  /// In ar, this message translates to:
+  /// **'مريض'**
+  String get authRolesPatient;
+
+  /// No description provided for @authRolesDoctor.
+  ///
+  /// In ar, this message translates to:
+  /// **'دكتور'**
+  String get authRolesDoctor;
+
+  /// No description provided for @authRolesPharmacist.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيدلي'**
+  String get authRolesPharmacist;
+
+  /// No description provided for @authRolesParamedic.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسعف'**
+  String get authRolesParamedic;
+
+  /// No description provided for @authRolesAdmin.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة'**
+  String get authRolesAdmin;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الإيميل كامل، زي name@example.com'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authStaffWeb.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات الدكاترة والإدارة بتفتح من بوابة الويب. لو سجّلت هنا هنوصّلك لها.'**
+  String get authStaffWeb;
+
+  /// No description provided for @medAlertAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بالإشعارات عشان نفكّرك بالدوا حتى والتطبيق مقفول'**
+  String get medAlertAllow;
+
+  /// No description provided for @medAlertAllowButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بالإشعارات'**
+  String get medAlertAllowButton;
+
+  /// No description provided for @medAlertBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات التطبيق مقفولة من إعدادات الموبايل. افتح الإعدادات، بعدين التطبيقات، بعدين سمارت هيلث، واسمح بالإشعارات.'**
+  String get medAlertBlocked;
+
+  /// No description provided for @medAlertOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير شغال، حتى والتطبيق مقفول أو من غير إنترنت'**
+  String get medAlertOn;
+
+  /// No description provided for @medAlertUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتصفح ده مش بيفكّرك والصفحة مقفولة. نزّل تطبيق أندرويد عشان التذكير يوصلك دايماً.'**
+  String get medAlertUnsupported;
+
+  /// No description provided for @medAlertBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، {dose}'**
+  String medAlertBody(Object dose, Object name);
+
+  /// No description provided for @medChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير الدوا'**
+  String get medChannel;
+
+  /// No description provided for @setVoiceNoneApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز ده مفيهوش صوت للقراءة.'**
+  String get setVoiceNoneApp;
+
+  /// No description provided for @hubOpenCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح كارت الطوارئ كامل'**
+  String get hubOpenCard;
+
+  /// No description provided for @assistantOfflineNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بترد دلوقتي من المعلومات المحفوظة على جهازك، من غير إنترنت ولا ذكاء اصطناعي.'**
+  String get assistantOfflineNote;
+
+  /// No description provided for @assistantIdeasTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل عن حاجة من دي'**
+  String get assistantIdeasTitle;
+
+  /// No description provided for @assistantIdea1.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي صداع من الصبح'**
+  String get assistantIdea1;
+
+  /// No description provided for @assistantIdea2.
+  ///
+  /// In ar, this message translates to:
+  /// **'سخونية ابني أعمل إيه؟'**
+  String get assistantIdea2;
+
+  /// No description provided for @assistantIdea3.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت جرعة الدوا'**
+  String get assistantIdea3;
+
+  /// No description provided for @loadingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنحمّل البيانات'**
+  String get loadingLabel;
 }
 
 class _AppLocalizationsDelegate

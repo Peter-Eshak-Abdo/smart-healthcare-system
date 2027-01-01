@@ -1,5 +1,6 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { MeResponse } from '@smarthealth/contracts';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -8,7 +9,6 @@ import {
   Copy,
   Droplets,
   HeartPulse,
-  Loader2,
   Pill,
   QrCode,
   Stethoscope,
@@ -18,6 +18,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { DoseText } from '@/components/clinical/DoseText';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { ComingUp } from '@/components/home/ComingUp';
+import { QuickActions } from '@/components/home/QuickActions';
 import { AddAllergy } from '@/components/patient/AddAllergy';
 import { useStepUp } from '@/components/patient/StepUpProvider';
 import {
@@ -101,6 +103,9 @@ export default function PatientOverviewPage() {
       </section>
 
       {firstError ? <ProblemAlert error={firstError} onRetry={() => void Promise.all([me.refetch(), critical.refetch()])} /> : null}
+
+      <ComingUp />
+      <QuickActions actions={['book', 'medicines', 'ask', 'pickup', 'scan', 'offline']} />
 
       <div className="grid gap-5 lg:grid-cols-5">
         {/* key medical info */}
@@ -292,7 +297,7 @@ function ShareCodeCard() {
             disabled={busy}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <QrCode className="h-4 w-4" aria-hidden="true" />}
+            {busy ? <Beat className="h-4 w-4" /> : <QrCode className="h-4 w-4" aria-hidden="true" />}
             {t('generate')}
           </button>
         </div>

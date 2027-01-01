@@ -6,6 +6,7 @@ import { Activity, Cpu, FileText, ShieldCheck, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { z } from 'zod';
 import { AnimatedNumber, AuditChainBadge, RadialGauge } from '@/components/admin/CommandCenterWidgets';
+import { QuickActions } from '@/components/home/QuickActions';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
 
@@ -39,12 +40,14 @@ export default function AdminOverviewPage() {
         </div>
       </div>
 
+      <QuickActions actions={['users', 'review', 'audit', 'system']} />
+
       {query.error !== null && query.error !== undefined && <ProblemAlert error={query.error} />}
 
       {query.data && (
         <>
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="sh-glass rounded-2xl p-5">
+          <section data-guide="stats" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="sh-glass sh-tilt sh-bento-enter rounded-2xl p-5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{tAdm('activePatients')}</span>
                 <Users className="h-4 w-4 text-primary" />
@@ -54,7 +57,7 @@ export default function AdminOverviewPage() {
               </p>
             </div>
 
-            <div className="sh-glass rounded-2xl p-5">
+            <div className="sh-glass sh-tilt sh-bento-enter rounded-2xl p-5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{tAdm('rxIssued7d')}</span>
                 <FileText className="h-4 w-4 text-primary" />
@@ -64,7 +67,7 @@ export default function AdminOverviewPage() {
               </p>
             </div>
 
-            <div className="sh-glass rounded-2xl p-5">
+            <div className="sh-glass sh-tilt sh-bento-enter rounded-2xl p-5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{tAdm('dispenseRate')}</span>
                 <Activity className="h-4 w-4 text-success" />
@@ -74,7 +77,7 @@ export default function AdminOverviewPage() {
               </p>
             </div>
 
-            <div className="sh-glass rounded-2xl p-5">
+            <div className="sh-glass sh-tilt sh-bento-enter rounded-2xl p-5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{isEn ? 'AI Red Flags (7d)' : 'تنبيهات الطوارئ (7 أيام)'}</span>
                 <ShieldCheck className="h-4 w-4 text-warning" />
@@ -85,7 +88,7 @@ export default function AdminOverviewPage() {
             </div>
           </section>
 
-          <section className="sh-glass rounded-2xl p-5">
+          <section className="sh-glass sh-tilt sh-bento-enter rounded-2xl p-5">
             <h2 className="text-base font-bold text-foreground">
               {isEn ? 'Safety Override Rate by Prescriber' : 'نسبة تجاوز تنبيهات الأدوية حسب الدكتور'}
             </h2>

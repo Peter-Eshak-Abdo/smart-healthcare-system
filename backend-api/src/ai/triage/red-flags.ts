@@ -28,7 +28,7 @@ interface RedFlagRule {
   replyEn: string;
 }
 
-function normalize(input: string): string {
+export function normalize(input: string): string {
   return input
     .toLowerCase()
     .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
@@ -368,11 +368,11 @@ export const RULES: RedFlagRule[] = [
   },
 ];
 
-const NEGATED =
+export const NEGATED =
   /(?:^|\s)(?:مفيش|مافيش|مفيهوش|ماعنديش|معنديش|ماعندوش|معندوش|ماعندهاش|بدون|من غير|no|not|without|dont have|doesnt have|havent|never|deny|denies)(?:\s+(?:اي|any|a|the|had|have|and|و|عندي))*\s*$/;
 
 /** "What are the symptoms of a stroke", "how do I protect my son from poisoning": asking, not having. */
-const ASKING =
+export const ASKING =
   /(?:^|\s)(?:what (?:is|are)(?: \S+){0,2} (?:symptoms|signs|causes) of|how (?:can i|do i|to) (?:prevent|avoid|protect)|(?:ازاي|كيف|عايز|عايزه)\s+(?:احمي|امنع|اتجنب|اقي|اوقي|اعرف\s+(?:اعراض|اسباب|علامات)))(?:\s|$)/u;
 
 /** Splits on punctuation and "but", so "مفيش سخونية بس صدري واجعني" only denies the fever. */

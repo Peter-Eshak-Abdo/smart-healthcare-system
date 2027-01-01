@@ -1,15 +1,18 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import { FirebaseError } from 'firebase/app';
 import { sendPasswordResetEmail } from 'firebase/auth';
-import { Loader2, MailCheck } from 'lucide-react';
+import { MailCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, type FormEvent } from 'react';
+import { MedicalScene } from '@/components/auth/MedicalScene';
 import { LogoMark } from '@/components/brand/Logo';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
 import { getFirebaseBrowserAuth } from '@/lib/firebase/client';
+import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 
 /** Sends the password-reset link. The answer is the same whether or not the address has an account. */
 export default function ForgotPasswordPage() {
@@ -48,7 +51,8 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="sh-lattice flex min-h-screen items-center justify-center bg-background p-4 sm:p-6">
+    <main className="sh-lattice flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6">
+      <WidgetBoundary fallback={null}><MedicalScene role="patient" compact /></WidgetBoundary>
       <div className="w-full max-w-md space-y-5 sh-glass rounded-2xl p-6 shadow-md sm:p-8">
         <div className="flex items-center gap-3">
           <LogoMark variant="dark" size={42} />
@@ -87,7 +91,7 @@ export default function ForgotPasswordPage() {
             disabled={sending}
             className="flex min-h-13 w-full items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-50"
           >
-            {sending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
+            {sending ? <Beat className="h-5 w-5" /> : null}
             <span>{sending ? tAuth('resetSending') : sent ? tAuth('resetAgain') : tAuth('resetSend')}</span>
           </button>
         </form>

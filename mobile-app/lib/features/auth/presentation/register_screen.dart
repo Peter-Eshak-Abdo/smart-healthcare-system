@@ -9,12 +9,16 @@ import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/problem_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
-import '../../../core/widgets/sh_display_settings.dart';
+import '../../../core/widgets/holo_skeleton.dart';
+import '../../../core/widgets/page_tools.dart';
+import '../../../core/widgets/password_field.dart';
 import 'auth_layout.dart';
 
 /// Self-service sign-up (patient or clinical staff) wired to `POST /v1/auth/register`.
 class RegisterScreen extends ConsumerStatefulWidget {
-  const RegisterScreen({super.key});
+  const RegisterScreen({super.key, this.role});
+
+  final String? role;
 
   @override
   ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
@@ -25,13 +29,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final GlobalKey<FormState> _step2Key = GlobalKey<FormState>();
 
   int _step = 0;
-  String _role = 'patient';
+  late String _role = const <String>{'doctor', 'pharmacist', 'paramedic'}.contains(widget.role) ? widget.role! : 'patient';
   String _sex = 'male';
   String _bloodType = 'unknown';
   String? _specialty;
   DateTime? _dob;
   bool _acceptTerms = false;
-  bool _obscure = true;
   bool _submitting = false;
   String? _error;
 
@@ -210,8 +213,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       title: l10n.authRegisterTitle,
       subtitle: l10n.appTagline,
       formWidth: 560,
+      role: _role,
       actions: <Widget>[
-        const ShDisplaySettingsButton(),
+        const PageTools(guide: 'register'),
         TextButton(
           onPressed: _submitting ? null : () => context.go('/login'),
           child: Text(l10n.authHaveAccount),
@@ -270,6 +274,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
+                    autovalidateMode: AutovalidateMode.onUnfocus,
                     key: const Key('reg-name'),
                     controller: _name,
                     decoration: InputDecoration(labelText: l10n.authFullName),
@@ -279,6 +284,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    autovalidateMode: AutovalidateMode.onUnfocus,
                     key: const Key('reg-email'),
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
@@ -292,6 +298,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    autovalidateMode: AutovalidateMode.onUnfocus,
                     key: const Key('reg-phone'),
                     controller: _phone,
                     keyboardType: TextInputType.phone,
@@ -308,34 +315,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         : l10n.authErrPhone,
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(
+                  PasswordField(
                     key: const Key('reg-password'),
                     controller: _password,
-                    obscureText: _obscure,
-                    textDirection: TextDirection.ltr,
-                    decoration: InputDecoration(
-                      labelText: l10n.authPassword,
-                      suffixIcon: IconButton(
-                        tooltip: _obscure ? l10n.showPassword : l10n.hidePassword,
-                        icon: Icon(
-                          _obscure ? Icons.visibility_off : Icons.visibility,
-                        ),
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                      ),
-                    ),
+                    label: l10n.authPassword,
+                    newPassword: true,
                     validator: (String? v) => (v == null || v.length < 8)
                         ? l10n.authErrPasswordShort
                         : null,
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(
+                  PasswordField(
                     key: const Key('reg-confirm'),
                     controller: _confirm,
-                    obscureText: _obscure,
-                    textDirection: TextDirection.ltr,
-                    decoration: InputDecoration(
-                      labelText: l10n.authConfirmPassword,
-                    ),
+                    label: l10n.authConfirmPassword,
+                    newPassword: true,
                     validator: (String? v) => v != _password.text
                         ? l10n.authErrPasswordMismatch
                         : null,
@@ -525,12 +519,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               vertical: 14,
                             ),
                             child: _submitting
-                                ? const SizedBox.square(
-                                    dimension: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
+                                ? const Beat()
                                 : Text(l10n.authSubmitRegister),
                           ),
                         ),

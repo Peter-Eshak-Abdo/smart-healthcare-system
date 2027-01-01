@@ -1,5 +1,6 @@
 'use client';
 
+import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 import type { MedicalHistoryResponseSchema } from '@smarthealth/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
@@ -54,6 +55,7 @@ export default function DoctorPatientHistoryPage() {
         <ProblemAlert error={historyQuery.error} />
       )}
 
+      {historyQuery.isLoading ? <HoloLoader shape="timeline" className="p-3" /> : null}
       {(historyQuery.data?.data ?? []).length === 0 && !historyQuery.isLoading ? (
         <EmptyState title={isEn ? 'No history entries.' : 'مفيش سجل زيارات سابق.'} />
       ) : (

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smarthealth_mobile/l10n/app_localizations.dart';
 import 'package:smarthealth_mobile/core/network/api_client.dart';
 import 'package:smarthealth_mobile/core/providers/app_providers.dart';
 import 'package:smarthealth_mobile/core/theme/app_theme.dart';
@@ -53,7 +54,10 @@ Widget _app(_StubAdapter adapter, {Future<XFile?> Function(ImageSource)? picker}
       theme: AppTheme.build(ShThemeMode.dark),
       locale: const Locale('ar'),
       supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       home: SmartVisionScreen(picker: picker),
     ),
   );
@@ -167,7 +171,10 @@ void main() {
       theme: AppTheme.build(ShThemeMode.dark),
       locale: const Locale('ar'),
       supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       home: const Scaffold(
         body: VisionResultView(
           mode: VisionMode.paperRx,

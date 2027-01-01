@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/tool_button.dart';
 import '../../l10n/app_localizations.dart';
 import 'notification_center.dart';
 
@@ -39,8 +40,9 @@ class NotificationBell extends ConsumerWidget {
       },
     );
 
-    return IconButton(
+    return ToolButton(
       key: const Key('notification-bell'),
+      label: l10n.inboxTitle,
       tooltip: unread > 0 ? '${l10n.inboxTitle} ($unread)' : l10n.inboxTitle,
       onPressed: () => context.push('/notifications'),
       icon: Badge(

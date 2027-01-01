@@ -1,6 +1,7 @@
 'use client';
 
-import { AlertTriangle, Camera, ImageUp, Loader2 } from 'lucide-react';
+import { Beat } from '@/components/skeletons/HoloSkeleton';
+import { AlertTriangle, Camera, ImageUp } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useRef, useState } from 'react';
 import { BTN_PRIMARY, BTN_SECONDARY } from '@/components/common/controls';
@@ -90,7 +91,7 @@ export default function PatientScannerPage() {
       >
         {busy ? (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3" role="status">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" aria-hidden="true" />
+            <Beat className="h-10 w-10 text-primary" />
             <span className="font-semibold">{ar ? 'بنحلّل الصورة…' : 'Analysing the photo…'}</span>
           </div>
         ) : null}

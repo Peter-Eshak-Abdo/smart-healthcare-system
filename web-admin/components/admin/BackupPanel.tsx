@@ -1,8 +1,9 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { BackupDto, BackupsResponseSchema, VerifyBackupResponseSchema } from '@smarthealth/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, Download, LoaderCircle, ShieldCheck } from 'lucide-react';
+import { Archive, Download, ShieldCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import type { z } from 'zod';
@@ -11,6 +12,7 @@ import { apiFetch, apiFetchBlob } from '@/lib/api/client';
 import { isApiErrorCode } from '@/lib/api/errors';
 import { reauthenticateWithPassword } from '@/lib/auth/reauthenticate';
 import { formatCairoDateTime } from '@/lib/format/date';
+import { PasswordField } from '@/components/common/PasswordField';
 
 type Backups = z.infer<typeof BackupsResponseSchema>;
 type Verdict = z.infer<typeof VerifyBackupResponseSchema>;
@@ -125,7 +127,7 @@ export function BackupPanel() {
               onClick={() => start.mutate()}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60"
             >
-              {running ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Archive className="h-4 w-4" aria-hidden="true" />}
+              {running ? <Beat className="h-4 w-4" /> : <Archive className="h-4 w-4" aria-hidden="true" />}
               {running ? t('running') : t('start')}
             </button>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -151,19 +153,18 @@ export function BackupPanel() {
 
       {askPasswordFor ? (
         <form onSubmit={(e) => void confirmPassword(e)} className="sh-glass flex flex-wrap items-end gap-3 rounded-2xl p-4">
-          <label className="min-w-0 flex-1 basis-56 text-xs font-semibold text-foreground">
-            {t('passwordAgain')}
-            <input
-              type="password"
+          <div className="min-w-0 flex-1 basis-56">
+            <label htmlFor="backup-password" className="mb-1 block text-xs font-semibold text-foreground">{t('passwordAgain')}</label>
+            <PasswordField
+              id="backup-password"
               required
               autoFocus
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="sh-field sh-field-focus mt-1 w-full rounded-xl px-3 py-2 text-sm"
+              error={wrongPassword ? t('wrongPassword') : null}
             />
-            {wrongPassword ? <span className="mt-1 block text-destructive">{t('wrongPassword')}</span> : null}
-          </label>
+          </div>
           <button type="submit" className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
             {t('confirmDownload')}
           </button>

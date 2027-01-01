@@ -85,7 +85,8 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await sees(page, /404/);
       for (const path of ['/p/home', '/rx/scan', '/er/scan', '/notifications']) {
         await go(page, path);
-        await page.waitForURL((u) => u.hash === '#/login');
+        await expect.poll(() => decodeURIComponent(page.url())).toContain(`next=${path}`);
+        expect(page.url()).toContain('#/login?');
       }
       // The Auth emulator answers 400 for an unknown address; the app hides that on purpose.
       expect(problems.filter((p) => !/sendOobCode/.test(p))).toEqual([]);
@@ -139,7 +140,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await button(page, 'تسجيل الخروج').click();
       await page.waitForURL((u) => u.hash === '#/login');
       await go(page, '/p/home');
-      await page.waitForURL((u) => u.hash === '#/login');
+      await page.waitForURL((u) => u.hash.startsWith('#/login'));
       expect(problems).toEqual([]);
     });
 
@@ -174,6 +175,42 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await shot(page, `app-er-profile-${device}`);
       await button(page, 'اقفل جلسة الطوارئ').click();
       await page.waitForURL((u) => u.hash.startsWith('#/er/scan'));
+      expect(problems).toEqual([]);
+    });
+
+    test('without internet the site opens: saved record, assistant, medicines', async ({ page, context }) => {
+      await signIn(page, 'mona.patient@smarthealth.eg', '/p/home');
+      await sees(page, /O\+/);
+      await go(page, '/p/medicines');
+      await sees(page, /Glucophage|Concor/);
+      await expect.poll(() => page.evaluate(async () => Boolean(await caches.match('/main.dart.js')) && Boolean(await caches.match('/'))), { timeout: 60_000 }).toBe(true);
+      await page.waitForTimeout(9000); // the page names its letters and pictures to the worker
+      await context.setOffline(true);
+      await page.goto('about:blank');
+      const problems = await open(page, '/offline');
+      await type(page, 0, 'عندي وجع في صدري وعرقان');
+      await page.keyboard.press('Enter');
+      await sees(page, /123/);
+      await sees(page, /الإسعاف/);
+      await shot(page, `app-offline-${device}`);
+      await page.getByRole('tab', { name: /الكارت/ }).click();
+      await sees(page, /O\+/);
+      await page.getByRole('tab', { name: /دوا/ }).click();
+      await sees(page, /Glucophage|Concor/);
+      expect(problems.filter((p) => !/Failed host|ERR_INTERNET|network|when fetching the script/i.test(p))).toEqual([]);
+      await context.setOffline(false);
+    });
+
+    test('addresses of the web portal lead to sign-in for that role, and settings are remembered', async ({ page }) => {
+      const problems = await open(page, '/login');
+      await page.goto('about:blank');
+      await page.goto(`${APP}/ar/doctor`);
+      await page.waitForURL((u) => u.hash.startsWith('#/login') && u.hash.includes('role=doctor'));
+      await page.goto('about:blank');
+      await open(page, '/settings');
+      await button(page, /راحة الكبار/).click();
+      await expect.poll(() => page.evaluate(() => JSON.stringify(localStorage))).toMatch(/senior/);
+      await shot(page, `app-settings-${device}`);
       expect(problems).toEqual([]);
     });
 

@@ -1,9 +1,11 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { MultiFactorResolver } from 'firebase/auth';
-import { Loader2, LockKeyhole } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { reauthWithPassword, reauthWithTotp } from '@/lib/auth/reauth';
+import { PasswordField } from '@/components/common/PasswordField';
 
 /**
  * Session-timeout lock. After inactivity the console is blurred and a re-auth dialog appears. The page
@@ -108,18 +110,17 @@ export function IdleLock({
             />
           </label>
         ) : (
-          <label className="block space-y-1 text-sm font-medium">
-            <span>{arabic ? 'كلمة السر' : 'Password'}</span>
-            <input
+          <div className="space-y-1 text-sm font-medium">
+            <label htmlFor="idle-lock-password">{arabic ? 'كلمة السر' : 'Password'}</label>
+            <PasswordField
+              id="idle-lock-password"
               ref={firstField}
               data-testid="idle-lock-password"
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={field}
             />
-          </label>
+          </div>
         )}
 
         {error ? (
@@ -134,7 +135,7 @@ export function IdleLock({
           data-testid="idle-lock-submit"
           className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-bold text-primary-foreground disabled:opacity-50"
         >
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {busy ? <Beat className="h-4 w-4" /> : null}
           {arabic ? 'افتح' : 'Unlock'}
         </button>
         <button

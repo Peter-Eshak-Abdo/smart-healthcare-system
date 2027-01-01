@@ -6,7 +6,7 @@ import {
   type MedicationScheduleDoc,
 } from '../firebase/firestore-types.js';
 import { writeNotification } from '../firebase/firestore-helpers.js';
-import { nextDose } from '../modules/medications/schedule.js';
+import { nextReminder } from '../modules/medications/schedule.js';
 
 const BATCH = 200;
 /** After the server was down, a reminder this old would only confuse: skip it and move on. */
@@ -69,9 +69,15 @@ export async function processReminders(db: Firestore, now: Date = new Date()): P
       const s = (await tx.get(ref)).data() as MedicationScheduleDoc | undefined;
       if (!s?.active || !s.next_due_at || s.next_due_at > nowIso) return 0;
       const onTime = now.getTime() - Date.parse(s.next_due_at) <= TOO_LATE_MS;
-      tx.update(ref, { next_due_at: nextDose(s, now) });
+      const again = s.snoozed && s.snoozed.until <= nowIso ? s.snoozed.due_at : null;
+      tx.update(ref, { next_due_at: nextReminder(s, now), ...(again ? { snoozed: null } : {}) });
       if (!onTime) return 0;
-      queue(tx, s.patient_id, 'medication_reminder', { schedule_id: s.id, due_at: s.next_due_at });
+      queue(tx, s.patient_id, 'medication_reminder', {
+        schedule_id: s.id,
+        due_at: again ?? s.next_due_at,
+        // A snooze may come from another device, so a phone with its own alarms does not know about it.
+        plan_changed_at: again ? nowIso : s.updated_at,
+      });
       return 1;
     });
   }

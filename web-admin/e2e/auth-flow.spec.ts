@@ -80,7 +80,7 @@ test('patient: sign-up -> patient portal -> logout -> guarded -> login again', a
   expect(cookies.find((c) => c.name === 'sh_id_token')).toBeUndefined();
 
   await page.goto('/patient');
-  await page.waitForURL(/\/login\?next=%2Fpatient/);
+  await page.waitForURL(/\/login\?role=patient&next=%2Fpatient/);
 
   await page.locator('#login-email').fill(email);
   await page.locator('#login-password').fill(password);

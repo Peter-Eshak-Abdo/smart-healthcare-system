@@ -25,7 +25,13 @@ export const CreateMedicationScheduleRequestSchema = z
   });
 
 export const PatchMedicationScheduleRequestSchema = z
-  .object({ times: DoseTimesSchema, active: z.boolean() })
+  .object({
+    times: DoseTimesSchema,
+    active: z.boolean(),
+    /** Off: the medicine stays in the list and nobody is reminded. */
+    remind: z.boolean(),
+    snooze_minutes: z.number().int().min(5).max(120),
+  })
   .partial()
   .strict()
   .refine((v) => Object.keys(v).length > 0, 'Nothing to change');
@@ -43,6 +49,8 @@ export const MedicationScheduleDtoSchema = z
     end_date: DateSchema.nullable(),
     active: z.boolean(),
     from_prescription: z.boolean(),
+    remind: z.boolean(),
+    snooze_minutes: z.number().int(),
   })
   .strict();
 export type MedicationScheduleDto = z.infer<typeof MedicationScheduleDtoSchema>;
@@ -62,6 +70,8 @@ export const DoseDtoSchema = z
     dose: z.string(),
     due_at: TimestampSchema,
     status: DoseStatusSchema,
+    /** When the patient asked to be reminded again. */
+    snoozed_until: TimestampSchema.nullable(),
   })
   .strict();
 export type DoseDto = z.infer<typeof DoseDtoSchema>;
@@ -76,3 +86,20 @@ export const RecordDoseRequestSchema = z
     status: z.enum(['taken', 'skipped']).nullable(),
   })
   .strict();
+
+export const SnoozeDoseRequestSchema = z
+  .object({ schedule_id: DocIdSchema, due_at: TimestampSchema, minutes: z.number().int().min(5).max(120).optional() })
+  .strict();
+export const SnoozeDoseResponseSchema = z.object({ snoozed_until: TimestampSchema }).strict();
+
+export const AdherenceResponseSchema = z
+  .object({
+    /** Oldest first, today last. `planned` counts only doses whose time has come. */
+    days: z.array(
+      z.object({ date: DateSchema, planned: z.number().int(), taken: z.number().int(), skipped: z.number().int() }).strict(),
+    ),
+    /** Full days in a row without a missed dose, today not counted against the patient. */
+    streak: z.number().int(),
+  })
+  .strict();
+export type AdherenceDto = z.infer<typeof AdherenceResponseSchema>;

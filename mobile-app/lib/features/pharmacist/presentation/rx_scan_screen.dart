@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/platform/platform_services.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/sh_colors.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../../core/widgets/sh_surfaces.dart';
@@ -151,7 +152,7 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.modePharmacist),
-        actions: const <Widget>[NotificationBell(), SignOutButton()],
+        actions: const <Widget>[PageTools(guide: 'rx-scan'), NotificationBell(), SignOutButton()],
       ),
       body: ShAdaptiveBody(
         child: SafeArea(
@@ -208,6 +209,7 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
               const SizedBox(height: 14),
               if (PlatformServices.supportsQrScanner)
                 Container(
+                  key: const Key('rx-scanner'),
                   height: 260,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(ShRadii.xl),
@@ -246,6 +248,7 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
                     ),
                     const SizedBox(height: 12),
                     TextField(
+                      key: const Key('rx-number'),
                       controller: _rxCtrl,
                       textDirection: TextDirection.ltr,
                       style: ShFonts.monoStyle(color: colors.foreground, size: 15),
@@ -256,6 +259,7 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
                     ),
                     const SizedBox(height: 10),
                     TextField(
+                      key: const Key('rx-code'),
                       controller: _codeCtrl,
                       textDirection: TextDirection.ltr,
                       style: ShFonts.monoStyle(color: colors.foreground, size: 15),
@@ -266,6 +270,7 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
                     ),
                     const SizedBox(height: 14),
                     FilledButton.icon(
+                      key: const Key('rx-verify'),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                         backgroundColor: colors.success,

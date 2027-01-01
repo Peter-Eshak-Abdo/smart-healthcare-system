@@ -288,7 +288,7 @@ export default function AdminUsersPage() {
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3" data-guide="list">
         {(usersQuery.data?.data ?? []).map((u) => (
           <div
             key={u.id}

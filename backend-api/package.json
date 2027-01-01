@@ -17,6 +17,7 @@
     "seed:dry-run": "tsx scripts/seed/seed-firestore.ts --dry-run --preset=full",
     "seed:lite": "tsx scripts/seed/seed-firestore.ts --preset=lite",
     "seed:full": "tsx scripts/seed/seed-firestore.ts --preset=full",
+    "offline:build": "tsx scripts/build-offline-kit.ts",
     "ai:index": "tsx src/ai/rag/build-index.ts",
     "dev:emulator": "tsx scripts/emulator.ts",
     "demo:journey": "node scripts/demo-journey.mjs",

@@ -30,7 +30,7 @@ export default function PatientHistoryPage() {
       <Section icon={ClipboardList} title={t('title')} testId="history-page">
         {history.error ? <ProblemAlert error={history.error} onRetry={() => void history.refetch()} /> : null}
         {error ? <ProblemAlert error={error} /> : null}
-        {history.isLoading ? <SkeletonRows rows={3} /> : null}
+        {history.isLoading ? <SkeletonRows shape="timeline" rows={3} /> : null}
         {history.data && history.data.data.length === 0 ? <Muted>{t('empty')}</Muted> : null}
         <ol className="relative space-y-4 border-s-2 border-border ps-5">
           {(history.data?.data ?? []).map((e) => (

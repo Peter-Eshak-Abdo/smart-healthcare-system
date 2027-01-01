@@ -1,15 +1,21 @@
 'use client';
 
-import { Bot, Loader2, PhoneCall, Send, ShieldCheck, Stethoscope, UserRound } from 'lucide-react';
+import { Beat } from '@/components/skeletons/HoloSkeleton';
+import { Bot, PhoneCall, Send, ShieldCheck, Stethoscope, UserRound } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CalmCrisis, SpecialtyPicker, type TrustedContact } from '@/components/assistant/AssistantFallbacks';
+import { OfflineReply } from '@/components/offline/OfflineChat';
 import { AiOrb3D } from '@/components/three/AiOrb3D';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
 import { ApiRequestError } from '@/lib/api/errors';
 import { detectSelfHarm, isAiUnavailable, type ManualSpecialty } from '@/lib/safety/crisis';
+import { isOffline } from '@/lib/net/status';
+import { loadAssistant, type OfflineAnswer } from '@/lib/offline/assistant';
+import { readAlert } from '@/lib/voice/speak';
 import { cn } from '@/lib/utils';
+import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 
 interface AssistantReply {
   triage: { level: string; red_flag: boolean };
@@ -24,6 +30,8 @@ interface Msg {
   redFlag?: boolean;
   specialty?: string;
   followUps?: string[];
+  /** From the built-in assistant: no internet, or no AI service answered. */
+  local?: OfflineAnswer;
   selfCare?: string[];
 }
 
@@ -46,10 +54,21 @@ export default function PatientAssistantPage() {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, busy]);
 
+  /** The third safety net behind Gemini and Groq: rules and answers that are part of the site. */
+  const answerHere = async (q: string) => {
+    const earlier = messages.filter((m) => m.from === 'me').map((m) => m.text);
+    const local = (await loadAssistant()).answer(q, earlier);
+    if (local.crisis) return void openCrisis();
+    if (local.kind === 'emergency') setEmergency('123');
+    setMessages((m) => [...m, { from: 'bot', text: local.text[locale], redFlag: local.kind === 'emergency', local }]);
+    readAlert(local.text[locale], locale);
+  };
+
   const deliver = async (q: string) => {
     setBusy(true);
     setError(null);
     try {
+      if (isOffline()) return await answerHere(q);
       let sid = sessionId;
       if (!sid) {
         const s = await apiFetch<{ session_id: string }>('/v1/assistant/sessions', { method: 'POST', body: { locale } });
@@ -61,6 +80,7 @@ export default function PatientAssistantPage() {
         body: { text: q, client_message_id: crypto.randomUUID() },
       });
       if (res.triage.red_flag) setEmergency(res.emergency_action?.phone ?? '123');
+      readAlert(res.reply.text, locale);
       setMessages((m) => [
         ...m,
         {
@@ -76,8 +96,8 @@ export default function PatientAssistantPage() {
       if (e instanceof ApiRequestError && e.problem.detail === 'consent_required') {
         setPending(q);
         setNeedsConsent(true);
-      } else if (isAiUnavailable(e)) {
-        setPickSpecialty(true);
+      } else if (isAiUnavailable(e) || !(e instanceof ApiRequestError) || e.status >= 500 || e.status === 429) {
+        await answerHere(q).catch(() => setPickSpecialty(true));
       } else {
         setPending(q);
         setError(e);
@@ -169,7 +189,7 @@ export default function PatientAssistantPage() {
 
       {emergency ? (
         <div role="alert" data-testid="assistant-emergency" className="sh-pop-in rounded-3xl border-2 border-destructive bg-danger-surface p-5 text-center">
-          <div className="mb-2 flex justify-center"><AiOrb3D size={84} state="emergency" /></div>
+          <div className="mb-2 flex justify-center"><WidgetBoundary fallback={null}><AiOrb3D size={84} state="emergency" /></WidgetBoundary></div>
           <p className="text-lg font-bold text-destructive">{t('emergencyTitle')}</p>
           <a
             href={`tel:${emergency}`}
@@ -182,6 +202,18 @@ export default function PatientAssistantPage() {
       ) : null}
 
       <div className="min-h-[320px] space-y-3 rounded-3xl border border-border bg-card p-4 shadow-sm" data-testid="assistant-chat">
+        {messages.length === 0 ? (
+          <div className="flex min-h-72 flex-col items-center justify-center gap-4 text-center" data-testid="assistant-ideas">
+            <p className="font-semibold text-foreground">{t('welcome')}</p>
+            <div className="flex max-w-lg flex-wrap justify-center gap-2">
+              {(['headache', 'fever', 'stomach', 'dose'] as const).map((id, i) => (
+                <button key={id} type="button" style={{ animationDelay: `${i * 70}ms` }} onClick={() => send(undefined, t(`ideas.${id}`))} className="sh-bento-enter min-h-11 rounded-full border border-primary/40 bg-background px-4 text-sm text-foreground hover:bg-muted">
+                  {t(`ideas.${id}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {messages.map((m, i) => (
           <div key={i} className={cn('flex gap-2', m.from === 'me' ? 'flex-row-reverse' : '')}>
             <span
@@ -199,7 +231,13 @@ export default function PatientAssistantPage() {
                 m.from === 'me' ? 'bg-primary text-primary-foreground' : m.redFlag ? 'border border-destructive/40 bg-danger-surface text-foreground' : 'bg-muted text-foreground',
               )}
             >
-              <p className="whitespace-pre-line">{m.text}</p>
+              {m.local ? <OfflineReply answer={m.local} /> : <p className="whitespace-pre-line">{m.text}</p>}
+              {m.local ? (
+                <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  {t('offlineNote')}
+                  <button type="button" className="font-semibold text-primary underline" onClick={() => setPickSpecialty(true)}>{t('specialty')}</button>
+                </p>
+              ) : null}
               {m.selfCare && m.selfCare.length > 0 ? (
                 <ul className="mt-2 list-disc space-y-1 ps-5">
                   {m.selfCare.map((s) => (
@@ -230,7 +268,7 @@ export default function PatientAssistantPage() {
         ))}
         {busy ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <Beat className="h-4 w-4" />
             {t('thinking')}
           </p>
         ) : null}
@@ -244,6 +282,17 @@ export default function PatientAssistantPage() {
             <h2 className="font-bold text-foreground">{t('consentTitle')}</h2>
           </div>
           <p className="mt-2 text-sm leading-7 text-muted-foreground">{t('consentBody')}</p>
+          <button
+            type="button"
+            data-testid="assistant-built-in"
+            className="me-2 mt-3 rounded-xl border border-border px-5 py-2.5 text-sm font-semibold text-foreground"
+            onClick={() => {
+              setNeedsConsent(false);
+              if (pending) void answerHere(pending);
+            }}
+          >
+            {t('useBuiltIn')}
+          </button>
           <button
             type="button"
             data-testid="assistant-consent-accept"

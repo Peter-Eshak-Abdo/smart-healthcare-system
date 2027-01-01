@@ -3,6 +3,7 @@
 import { PhoneCall, RefreshCw, WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import { StatusScreen, statusPrimaryBtn } from '@/components/common/StatusScreen';
 
 function subscribe(onChange: () => void): () => void {
@@ -50,7 +51,7 @@ export function OfflineScreen({ onBackOnline }: { onBackOnline?: () => void }) {
       tips={t.raw('offline.tips') as string[]}
       actions={
         <button type="button" onClick={retry} disabled={checking || online} className={statusPrimaryBtn}>
-          <RefreshCw className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} aria-hidden="true" />
+          {checking ? <Beat /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
           {checking ? t('offline.checking') : t('offline.retry')}
         </button>
       }

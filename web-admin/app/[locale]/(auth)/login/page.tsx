@@ -1,5 +1,6 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import {
   getMultiFactorResolver,
   GoogleAuthProvider,
@@ -8,26 +9,33 @@ import {
   type MultiFactorError,
   type User,
 } from 'firebase/auth';
-import { Loader2, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { LockKeyhole, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { LivingShield } from '@/components/brand/LivingShield';
+import type { AppRole } from '@smarthealth/contracts';
+import { DemoAccounts } from '@/components/auth/DemoAccounts';
+import { MedicalScene } from '@/components/auth/MedicalScene';
+import { RoleSelector } from '@/components/auth/RoleSelector';
 import { LogoMark } from '@/components/brand/Logo';
+import { PasswordField } from '@/components/common/PasswordField';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { InstallBanner } from '@/components/pwa/InstallApp';
 import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
+import { isAppRole, portalPath, roleOfPath } from '@/lib/auth/roles';
 import { completeSignIn } from '@/lib/auth/session-client';
+import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 import {
   getFirebaseBrowserAuth,
   isFirebaseConfigured,
   setPendingMfaResolver,
 } from '@/lib/firebase/client';
 
-function readNextParam(): string | null {
-  if (typeof window === 'undefined') return null;
-  return new URLSearchParams(window.location.search).get('next');
-}
+const readParam = (name: string): string | null =>
+  typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get(name);
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function LoginPage() {
   const locale = useLocale() as 'ar' | 'en';
@@ -45,10 +53,28 @@ export default function LoginPage() {
     isFirebaseConfigured() ? null : new AuthFlowError('FIREBASE_NOT_CONFIGURED'),
   );
   const resumedOnce = useRef(false);
+  const [role, setRole] = useState<AppRole>('patient');
+  const [touched, setTouched] = useState({ email: false, password: false });
+  const emailError = touched.email && email !== '' && !EMAIL.test(email.trim()) ? tAuth('emailInvalid') : null;
+  const passwordError = touched.password && password !== '' && password.length < 8 ? tAuth('passwordShort') : null;
+
+  // A portal card on the start page says which role; an address that needed sign-in says it through `next`.
+  useEffect(() => {
+    const wanted = readParam('role');
+    const found = isAppRole(wanted) ? wanted : roleOfPath(readParam('next'));
+    if (found) setRole(found);
+  }, []);
+
+  /** The page somebody came for, when it belongs to the chosen role. Otherwise the front page of that role. */
+  const readNext = () => {
+    const next = readParam('next');
+    return roleOfPath(next) === role || (next && !roleOfPath(next)) ? next : portalPath(role, locale);
+  };
 
   const finish = async (user: User) => {
-    const { destination } = await completeSignIn(user, locale, readNextParam());
+    const { destination } = await completeSignIn(user, locale, readNext());
     router.replace(destination as never);
+    router.refresh(); // pages kept from before sign-in would still send this person away
   };
 
   // Already signed in (e.g. the cookie expired but Firebase still holds a session): resume silently.
@@ -64,6 +90,8 @@ export default function LoginPage() {
       .authStateReady()
       .then(async () => {
         if (auth.currentUser) await finish(auth.currentUser);
+        // Nobody is signed in here any more: the start page must stop sending this browser to sign-in.
+        else await fetch('/api/auth/session', { method: 'DELETE' });
       })
       .catch((err: unknown) => setError(err))
       .finally(() => setResuming(false));
@@ -77,7 +105,7 @@ export default function LoginPage() {
     const auth = getFirebaseBrowserAuth();
     if (code === 'auth/multi-factor-auth-required' && auth) {
       setPendingMfaResolver(getMultiFactorResolver(auth, err as MultiFactorError));
-      const next = readNextParam();
+      const next = readNext();
       router.push(
         `${prefix}/mfa/verify${next ? `?next=${encodeURIComponent(next)}` : ''}` as never,
       );
@@ -130,7 +158,7 @@ export default function LoginPage() {
 
   // Presentation below follows Stitch screens 02a/02b (split layout: form + holographic showcase).
   return (
-    <main className="sh-lattice grid min-h-screen grid-cols-1 bg-background lg:grid-cols-2">
+    <main className="sh-lattice sh-portal-glow grid min-h-screen grid-cols-1 bg-background pb-20 lg:grid-cols-2 lg:pb-0">
       <div className="mx-auto flex w-full max-w-lg flex-col justify-center gap-6 px-6 py-12 md:px-8">
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -162,6 +190,9 @@ export default function LoginPage() {
           </div>
         )}
 
+        <div className="lg:hidden"><WidgetBoundary fallback={null}><MedicalScene role={role} compact /></WidgetBoundary></div>
+        <RoleSelector role={role} onPick={setRole} />
+
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
           <div className="space-y-1.5">
             <label htmlFor="login-email" className="text-sm font-semibold text-foreground">
@@ -175,25 +206,28 @@ export default function LoginPage() {
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => setTouched((v) => ({ ...v, email: true }))}
+              aria-invalid={emailError !== null}
+              aria-describedby={emailError ? 'login-email-note' : undefined}
               className={`${inputClass} font-mono`}
               dir="ltr"
             />
+            {emailError ? <p id="login-email-note" role="alert" className="text-xs font-semibold text-destructive">{emailError}</p> : null}
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="login-password" className="text-sm font-semibold text-foreground">
               {tAuth('password')}
             </label>
-            <input
+            <PasswordField
               id="login-password"
               name="password"
-              type="password"
               required
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={`${inputClass} font-mono`}
-              dir="ltr"
+              onBlur={() => setTouched((v) => ({ ...v, password: true }))}
+              error={passwordError}
             />
             <p className="text-end">
               <Link
@@ -211,7 +245,7 @@ export default function LoginPage() {
             className="flex min-h-13 w-full items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {busy ? (
-              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              <Beat className="h-5 w-5" />
             ) : (
               <LockKeyhole className="h-5 w-5" aria-hidden="true" />
             )}
@@ -227,6 +261,15 @@ export default function LoginPage() {
         >
           <span>{tAuth('signInWithGoogle')}</span>
         </button>
+
+        <DemoAccounts
+          onUse={(r, demoEmail, demoPassword) => {
+            setRole(r);
+            setEmail(demoEmail);
+            setPassword(demoPassword);
+          }}
+        />
+        <InstallBanner />
 
         <p className="text-center text-sm text-muted-foreground">
           {tAuth('noAccount')}{' '}
@@ -249,7 +292,7 @@ export default function LoginPage() {
       </div>
 
       <aside className="hidden flex-col items-center justify-center gap-6 border-s border-border bg-card/60 p-12 backdrop-blur lg:flex">
-        <LivingShield />
+        <WidgetBoundary fallback={null}><MedicalScene role={role} /></WidgetBoundary>
         <div className="sh-holo flex w-full max-w-md flex-col gap-5 rounded-3xl p-8 shadow-2xl">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-brand-cyan">{tAuth('loginShowcaseKicker')}</span>

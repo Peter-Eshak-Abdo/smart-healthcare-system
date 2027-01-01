@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/uuid.dart';
+import '../../../core/widgets/holo_skeleton.dart';
 import '../../../core/platform/app_visible.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/time/cairo_time.dart';
 import '../../../core/widgets/problem_card.dart';
@@ -146,7 +148,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
     final List<Json> past = (_mine ?? const <Json>[]).where((Json a) => !_open.contains(a['status'])).toList();
 
     return Scaffold(
-      appBar: AppBar(leading: const HomeOrBackButton(), title: Text(l.apptTitle)),
+      appBar: AppBar(leading: const HomeOrBackButton(), title: Text(l.apptTitle), actions: const <Widget>[PageTools(guide: 'appointments')]),
       body: ShAdaptiveBody(
         maxWidth: 720,
         child: RefreshIndicator(
@@ -162,7 +164,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
                 icon: Icons.event_available_outlined,
                 title: l.apptMine,
                 children: <Widget>[
-                  if (_mine == null && _error == null) const LinearProgressIndicator(),
+                  if (_mine == null && _error == null) const HoloLoader(shape: HoloShape.timeline, rows: 2),
                   if (_mine != null && upcoming.isEmpty) Text(l.apptNone),
                   for (final Json a in upcoming) _appointment(l, a),
                   if (past.isNotEmpty)
@@ -210,7 +212,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
                     onChanged: (String? v) => _governorate = v,
                   ),
                   const SizedBox(height: 12),
-                  if (_doctors == null && _error == null) const LinearProgressIndicator(),
+                  if (_doctors == null && _error == null) const HoloLoader(),
                   if (_doctors?.isEmpty ?? false) Text(l.apptNoDoctors),
                   for (final Json d in _doctors ?? const <Json>[]) _doctor(l, d),
                 ],
@@ -245,7 +247,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
       );
 
   Widget _doctor(AppLocalizations l, Json d) => Card(
-        key: Key('doctor-${d['id']}'),
+        key: Key('pick-doctor-${d['id']}'),
         margin: const EdgeInsets.only(bottom: 10),
         child: ListTile(
           onTap: () => _pickTime(d),
@@ -461,7 +463,7 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
                 ],
               ),
               if (_error != null) ShProblemCard(error: _error!, onRetry: _load),
-              if (_days == null && _error == null) const LinearProgressIndicator(),
+              if (_days == null && _error == null) const HoloLoader(rows: 2),
               if (_days != null && days.isEmpty) Text(l.apptNoSlots),
               for (final Json d in days) ...<Widget>[
                 Padding(

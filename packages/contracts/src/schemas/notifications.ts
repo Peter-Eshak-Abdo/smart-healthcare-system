@@ -40,6 +40,11 @@ export const RegisterPushTokenRequestSchema = z
   .object({
     token: z.string().min(20).max(4096),
     platform: z.enum(['web', 'android', 'ios']),
+    /**
+     * The app on this device has planned its own medicine alarms: with the plan as it was `at` this moment, and
+     * `until` this one. The server does not ring a second time for what that covers.
+     */
+    own_reminders: z.object({ at: TimestampSchema, until: TimestampSchema }).strict().optional(),
   })
   .strict();
 

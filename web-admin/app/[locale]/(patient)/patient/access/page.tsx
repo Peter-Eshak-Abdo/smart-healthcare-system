@@ -43,7 +43,7 @@ export default function PatientAccessPage() {
       <Section icon={Users} title={t('doctors')} testId="grants">
         {grants.error ? <ProblemAlert error={grants.error} onRetry={() => void grants.refetch()} /> : null}
         {error ? <ProblemAlert error={error} /> : null}
-        {grants.isLoading ? <SkeletonRows rows={2} /> : null}
+        {grants.isLoading ? <SkeletonRows shape="timeline" rows={2} /> : null}
         {grants.data && grants.data.data.length === 0 ? <Muted>{t('noDoctors')}</Muted> : null}
         <ul className="space-y-3">
           {(grants.data?.data ?? []).map((g) => (
@@ -93,7 +93,7 @@ export default function PatientAccessPage() {
 
       <Section icon={History} title={t('log')} testId="access-log">
         {log.error ? <ProblemAlert error={log.error} onRetry={() => void log.refetch()} /> : null}
-        {log.isLoading ? <SkeletonRows rows={4} /> : null}
+        {log.isLoading ? <SkeletonRows shape="timeline" rows={4} /> : null}
         {log.data && log.data.data.length === 0 ? <Muted>{t('noLog')}</Muted> : null}
         <ul className="space-y-2">
           {(log.data?.data ?? []).map((e) => {

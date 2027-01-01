@@ -12,6 +12,7 @@ import '../../../core/platform/temp_file_cleaner.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/haptic_service.dart';
 import '../../../core/theme/sh_colors.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../core/widgets/face_mesh_scanner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
@@ -239,7 +240,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.modeParamedic),
-        actions: const <Widget>[NotificationBell(), SignOutButton()],
+        actions: const <Widget>[PageTools(guide: 'er-scan'), NotificationBell(), SignOutButton()],
       ),
       body: ShAdaptiveBody(
         child: SafeArea(
@@ -247,6 +248,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
             padding: const EdgeInsetsDirectional.all(16),
             children: <Widget>[
               SegmentedButton<String>(
+                key: const Key('er-modes'),
                 segments: <ButtonSegment<String>>[
                   ButtonSegment<String>(
                     value: 'face',
@@ -267,6 +269,8 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                key: const Key('er-reason'),
+                isExpanded: true,
                 initialValue: _reason,
                 items:
                     const <String>[
@@ -301,6 +305,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
                 const SizedBox(height: 14),
                 // Glove-friendly: 64 px minimum touch target.
                 FilledButton(
+                  key: const Key('er-scan-face'),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(64),
                     textStyle: ShFonts.displayStyle(size: 20, weight: FontWeight.w800),
@@ -329,6 +334,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
                   )
               else ...<Widget>[
                 TextField(
+                  key: const Key('er-national-id'),
                   controller: _nidCtrl,
                   textDirection: TextDirection.ltr,
                   keyboardType: TextInputType.number,
@@ -336,6 +342,7 @@ class _ErScanScreenState extends ConsumerState<ErScanScreen> {
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
+                  key: const Key('er-find'),
                   onPressed: _busy ? null : _identifyNationalId,
                   child: Text(l10n.erScanButton),
                 ),

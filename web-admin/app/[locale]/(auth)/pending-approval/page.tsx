@@ -1,7 +1,8 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { MeResponse } from '@smarthealth/contracts';
-import { Clock, Loader2, LogOut, RefreshCw } from 'lucide-react';
+import { Clock, LogOut, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
@@ -85,7 +86,7 @@ export default function PendingApprovalPage() {
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
             {checking ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <Beat className="h-4 w-4" />
             ) : (
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
             )}

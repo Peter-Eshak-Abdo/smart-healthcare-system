@@ -5,10 +5,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/widgets/holo_skeleton.dart';
 import '../../../core/platform/temp_file_cleaner.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/security/security_guards.dart';
 import '../../../core/theme/sh_colors.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../core/widgets/problem_card.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../core/widgets/smart_vision_scanner.dart';
@@ -137,7 +139,7 @@ class _SmartVisionScreenState extends ConsumerState<SmartVisionScreen> {
       VisionMode.medicineBox => ar ? 'وجّه الكاميرا على اسم الدواء والتركيز على العلبة.' : 'Point at the medicine name and strength on the box.',
     };
     return Scaffold(
-      appBar: AppBar(title: Text(ar ? 'الماسح الذكي' : 'Smart scanner')),
+      appBar: AppBar(title: Text(ar ? 'الماسح الذكي' : 'Smart scanner'), actions: const <Widget>[PageTools(guide: 'vision')]),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -160,7 +162,7 @@ class _SmartVisionScreenState extends ConsumerState<SmartVisionScreen> {
                         ? Column(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
-                              const CircularProgressIndicator(),
+                              const SizedBox(width: 240, child: HoloLoader(shape: HoloShape.scan, rows: 1)),
                               const SizedBox(height: 12),
                               Text(ar ? 'بنحلّل الصورة…' : 'Analysing the photo…'),
                             ],

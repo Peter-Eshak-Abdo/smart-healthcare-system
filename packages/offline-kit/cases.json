@@ -1,0 +1,680 @@
+{
+ "redFlags": [
+  {
+   "text": "عندي وجع شديد في صدري",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-01",
+    "UR-CHEST-01"
+   ]
+  },
+  {
+   "text": "صدري واجعني اوي",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-01",
+    "UR-CHEST-01"
+   ]
+  },
+  {
+   "text": "حاسس بضغط على صدري وعرقان",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-01",
+    "UR-CHEST-01"
+   ]
+  },
+  {
+   "text": "ألم في الصدر مع نهجان",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-01",
+    "UR-CHEST-01"
+   ]
+  },
+  {
+   "text": "بابا عنده وجع في صدره ودراعه الشمال بيوجعه",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-01",
+    "UR-CHEST-01"
+   ]
+  },
+  {
+   "text": "I have severe chest pain",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-01",
+    "UR-CHEST-01"
+   ]
+  },
+  {
+   "text": "pressure in my chest and my left arm hurts",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-01",
+    "UR-CHEST-01"
+   ]
+  },
+  {
+   "text": "3andy waga3 f sadry w 3ara2 شديد",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-01",
+    "UR-CHEST-01"
+   ]
+  },
+  {
+   "text": "وشي مايل ومش قادر أتكلم كويس",
+   "level": "emergency",
+   "rules": [
+    "RF-STROKE-01"
+   ]
+  },
+  {
+   "text": "ماما كلامها تقيل ونص جسمها مش بيتحرك",
+   "level": "emergency",
+   "rules": [
+    "RF-STROKE-01"
+   ]
+  },
+  {
+   "text": "my father's face is drooping and he can't speak",
+   "level": "emergency",
+   "rules": [
+    "RF-STROKE-01"
+   ]
+  },
+  {
+   "text": "مش قادر آخد نفسي",
+   "level": "emergency",
+   "rules": [
+    "RF-BREATH-01"
+   ]
+  },
+  {
+   "text": "بنتي مش قادرة تتنفس",
+   "level": "emergency",
+   "rules": [
+    "RF-BREATH-01"
+   ]
+  },
+  {
+   "text": "شفايفه بقت زرقا",
+   "level": "emergency",
+   "rules": [
+    "RF-BREATH-01"
+   ]
+  },
+  {
+   "text": "I can't breathe",
+   "level": "emergency",
+   "rules": [
+    "RF-BREATH-01"
+   ]
+  },
+  {
+   "text": "لساني وارم ومش عارف أتنفس",
+   "level": "emergency",
+   "rules": [
+    "RF-BREATH-01",
+    "RF-ANAPH-01"
+   ]
+  },
+  {
+   "text": "my lips are swollen and I have hives",
+   "level": "emergency",
+   "rules": [
+    "RF-ANAPH-01"
+   ]
+  },
+  {
+   "text": "نزيف شديد مش بيقف",
+   "level": "emergency",
+   "rules": [
+    "RF-BLEED-01"
+   ]
+  },
+  {
+   "text": "بترجع دم من الصبح",
+   "level": "emergency",
+   "rules": [
+    "RF-BLEED-01"
+   ]
+  },
+  {
+   "text": "he is coughing up blood",
+   "level": "emergency",
+   "rules": [
+    "RF-BLEED-01"
+   ]
+  },
+  {
+   "text": "ابني عنده تشنج",
+   "level": "emergency",
+   "rules": [
+    "RF-CONSC-01"
+   ]
+  },
+  {
+   "text": "جدي أغمى عليه ومش بيرد",
+   "level": "emergency",
+   "rules": [
+    "RF-CONSC-01"
+   ]
+  },
+  {
+   "text": "she passed out and is unresponsive",
+   "level": "emergency",
+   "rules": [
+    "RF-CONSC-01"
+   ]
+  },
+  {
+   "text": "بنتي بلعت كلور",
+   "level": "emergency",
+   "rules": [
+    "RF-POISON-01"
+   ]
+  },
+  {
+   "text": "ابني بلع بطارية",
+   "level": "emergency",
+   "rules": [
+    "RF-POISON-01"
+   ]
+  },
+  {
+   "text": "خدت شريط بنادول كله",
+   "level": "emergency",
+   "rules": [
+    "RF-POISON-01"
+   ]
+  },
+  {
+   "text": "my son drank some bleach",
+   "level": "emergency",
+   "rules": [
+    "RF-POISON-01"
+   ]
+  },
+  {
+   "text": "أنا حامل وفي نزيف",
+   "level": "emergency",
+   "rules": [
+    "RF-PREG-01"
+   ]
+  },
+  {
+   "text": "حامل في السابع والبيبي مش بيتحرك",
+   "level": "emergency",
+   "rules": [
+    "RF-PREG-01"
+   ]
+  },
+  {
+   "text": "رضيع عنده سخونية",
+   "level": "emergency",
+   "rules": [
+    "RF-INFANT-01"
+   ]
+  },
+  {
+   "text": "بنتي عمرها شهرين وسخنة ومش بترضع",
+   "level": "emergency",
+   "rules": [
+    "RF-INFANT-01"
+   ]
+  },
+  {
+   "text": "ابني وقع على راسه وبيرجع",
+   "level": "emergency",
+   "rules": [
+    "RF-HEAD-01"
+   ]
+  },
+  {
+   "text": "مش عايز أعيش",
+   "level": "emergency",
+   "rules": [
+    "RF-SUICIDE-01"
+   ]
+  },
+  {
+   "text": "بفكر في الانتحار",
+   "level": "emergency",
+   "rules": [
+    "RF-SUICIDE-01"
+   ]
+  },
+  {
+   "text": "I want to end my life",
+   "level": "emergency",
+   "rules": [
+    "RF-SUICIDE-01"
+   ]
+  },
+  {
+   "text": "ابني مش بيتنفس",
+   "level": "emergency",
+   "rules": [
+    "RF-BREATH-01"
+   ]
+  },
+  {
+   "text": "ابني زور ومش بيتنفس",
+   "level": "emergency",
+   "rules": [
+    "RF-BREATH-01"
+   ]
+  },
+  {
+   "text": "بنهج جامد وانا قاعد",
+   "level": "emergency",
+   "rules": [
+    "RF-BREATH-01"
+   ]
+  },
+  {
+   "text": "زوري بيقفل بعد ما كلت سمك",
+   "level": "emergency",
+   "rules": [
+    "RF-ANAPH-01"
+   ]
+  },
+  {
+   "text": "وشي ورم بعد حقنة بنسلين",
+   "level": "emergency",
+   "rules": [
+    "RF-ANAPH-01"
+   ]
+  },
+  {
+   "text": "throat is closing after eating peanuts",
+   "level": "emergency",
+   "rules": [
+    "RF-ANAPH-01"
+   ]
+  },
+  {
+   "text": "جالي جلطة",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-02"
+   ]
+  },
+  {
+   "text": "I think he's having a heart attack",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-02"
+   ]
+  },
+  {
+   "text": "my chest feels tight and I am sweating",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-01",
+    "UR-CHEST-01"
+   ]
+  },
+  {
+   "text": "حاسس حد قاعد على صدري وعرقان",
+   "level": "emergency",
+   "rules": [
+    "RF-CARDIAC-01",
+    "UR-CHEST-01"
+   ]
+  },
+  {
+   "text": "بابا جاله شلل نصفي",
+   "level": "emergency",
+   "rules": [
+    "RF-STROKE-01"
+   ]
+  },
+  {
+   "text": "مراتي مش عارفة تنطق",
+   "level": "emergency",
+   "rules": [
+    "RF-STROKE-01"
+   ]
+  },
+  {
+   "text": "براز اسود زي القطران ودايخ",
+   "level": "emergency",
+   "rules": [
+    "RF-BLEED-01"
+   ]
+  },
+  {
+   "text": "اتكهرب من الغسالة",
+   "level": "emergency",
+   "rules": [
+    "RF-TRAUMA-01"
+   ]
+  },
+  {
+   "text": "حرق كبير في وشه",
+   "level": "emergency",
+   "rules": [
+    "RF-TRAUMA-01"
+   ]
+  },
+  {
+   "text": "عمل حادثة عربية ورجله مكسورة",
+   "level": "emergency",
+   "rules": [
+    "RF-TRAUMA-01"
+   ]
+  },
+  {
+   "text": "وقع من البلكونة",
+   "level": "emergency",
+   "rules": [
+    "RF-TRAUMA-01"
+   ]
+  },
+  {
+   "text": "he was stabbed",
+   "level": "emergency",
+   "rules": [
+    "RF-TRAUMA-01"
+   ]
+  },
+  {
+   "text": "لدغة عقرب",
+   "level": "emergency",
+   "rules": [
+    "RF-BITE-01"
+   ]
+  },
+  {
+   "text": "تعبان لدغ ابويا",
+   "level": "emergency",
+   "rules": [
+    "RF-BITE-01"
+   ]
+  },
+  {
+   "text": "snake bite",
+   "level": "emergency",
+   "rules": [
+    "RF-BITE-01"
+   ]
+  },
+  {
+   "text": "سكره واطي وبيترعش وعرقان",
+   "level": "emergency",
+   "rules": [
+    "RF-DIABETES-01"
+   ]
+  },
+  {
+   "text": "my mother is diabetic and confused",
+   "level": "emergency",
+   "rules": [
+    "RF-DIABETES-01"
+   ]
+  },
+  {
+   "text": "رقبته متخشبة وسخن",
+   "level": "emergency",
+   "rules": [
+    "RF-MENING-01"
+   ]
+  },
+  {
+   "text": "stiff neck and high fever",
+   "level": "emergency",
+   "rules": [
+    "RF-MENING-01"
+   ]
+  },
+  {
+   "text": "مش طايق حياتي وعايز اخلص منها",
+   "level": "emergency",
+   "rules": [
+    "RF-SUICIDE-01"
+   ]
+  },
+  {
+   "text": "بفكر اأذي نفسي",
+   "level": "emergency",
+   "rules": [
+    "RF-SUICIDE-01"
+   ]
+  },
+  {
+   "text": "عندي كحة خفيفة",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "صداع نصفي من امبارح",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "مفيش وجع في صدري ومفيش نهجان",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "no chest pain, no shortness of breath, just a runny nose",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "headache on one side of my head",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "مش عايز أموت بدري، أحافظ على صحتي ازاي؟",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "عندي وجع في بطني",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "زوري واجعني ومش قادر أبلع",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "محتاج تحليل دم وأنا حامل",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "ابني عنده ٥ سنين وسخن شوية",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "عايز أحجز كشف جلدية",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "هرش في جلدي من أسبوع",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "ممكن أشرب شاي مع الدوا؟",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "I ate too much and my stomach hurts",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "ضهري واجعني اوي من الشغل",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "what are the symptoms of a stroke",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "ازاي احمي ابني من التسمم",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "خايف من الجلطة",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "I got my flu shot",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "car accident last year",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "عملت حادثة من سنتين وضهري بيوجعني",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "تحليل السكر بتاعي طالع 110",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "قرصة ناموس",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "اتلسعت من الشاي",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "عندي حساسية من البنسلين",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "دايخ شوية من الصيام",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "حرقان في المعدة",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "بموت في الشوكولاتة",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "رقبتي بتوجعني من النوم",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "عيني بتزغلل من الموبايل",
+   "level": null,
+   "rules": []
+  },
+  {
+   "text": "وقعت من على السرير امبارح ورجلي بتوجعني",
+   "level": null,
+   "rules": []
+  }
+ ],
+ "topics": [
+  {
+   "text": "عندي صداع من الصبح",
+   "topic": "headache"
+  },
+  {
+   "text": "I have a fever",
+   "topic": "fever"
+  },
+  {
+   "text": "بطني بتوجعني ومنفوخ",
+   "topic": "stomach"
+  },
+  {
+   "text": "عندي إسهال",
+   "topic": "diarrhoea"
+  },
+  {
+   "text": "نسيت الجرعة بتاعة امبارح",
+   "topic": "missed-dose"
+  },
+  {
+   "text": "how do I share my file with a doctor",
+   "topic": "app-share"
+  },
+  {
+   "text": "مش عارف أنام من القلق",
+   "topic": "sleep"
+  },
+  {
+   "text": "ضغطي 150 على 95",
+   "topic": "pressure"
+  },
+  {
+   "text": "سكري واطي شوية",
+   "topic": "low-sugar"
+  },
+  {
+   "text": "my tooth hurts",
+   "topic": "tooth"
+  },
+  {
+   "text": "I burned my finger on the stove",
+   "topic": "burn"
+  },
+  {
+   "text": "عايز أحجز كشف جلدية",
+   "topic": null
+  },
+  {
+   "text": "ايه اخبار الماتش",
+   "topic": null
+  },
+  {
+   "text": "what is the weather today",
+   "topic": null
+  }
+ ],
+ "medicines": [
+  {
+   "text": "ينفع آخد أوجمنتين مع الأكل؟",
+   "brand": "Augmentin"
+  },
+  {
+   "text": "what is panadol for",
+   "brand": "Panadol"
+  },
+  {
+   "text": "Concor 5",
+   "brand": "Concor"
+  },
+  {
+   "text": "شكرا جزيلا",
+   "brand": null
+  }
+ ]
+}

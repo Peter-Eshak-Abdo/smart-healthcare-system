@@ -127,21 +127,45 @@ class NotificationCenter extends StateNotifier<InboxState> {
     if (!mounted) return;
     state = state.copyWith(push: permission);
     if (permission != PushPermission.on) return;
-    final String? token = await _push.token();
-    if (token == null) return;
-    try {
-      await _api.putJson(
-        '/v1/notifications/push-tokens',
-        body: <String, Object?>{
-          'token': token,
-          'platform': kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.android ? 'android' : 'ios'),
-        },
-      );
-    } catch (_) {
-      // Tried again the next time a screen with the bell opens.
-    }
+    await linkPushDevice(_api, _push);
   }
 }
+
+({DateTime at, DateTime until})? _planned;
+DateTime? _told;
+
+/// Sends this device's push address to the API, with the medicine alarms that the device rings by itself: the server
+/// then stays quiet for those, and rings for what was added or changed elsewhere since.
+Future<void> linkPushDevice(ApiClient api, PushService push, {({DateTime at, DateTime until})? planned}) async {
+  if (planned != null) {
+    // Every look at the medicines makes a new plan; the server only needs to hear of it now and then.
+    final bool recent = _told != null && planned.at.difference(_told!) < const Duration(minutes: 5);
+    _planned = planned;
+    if (recent || await push.permission() != PushPermission.on) return;
+  }
+  final String? token = await push.token();
+  if (token == null) return;
+  try {
+    await api.putJson(
+      '/v1/notifications/push-tokens',
+      body: <String, Object?>{
+        'token': token,
+        'platform': kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.android ? 'android' : 'ios'),
+        if (_planned case (:final DateTime at, :final DateTime until))
+          'own_reminders': <String, String>{
+            'at': at.toUtc().toIso8601String(),
+            'until': until.toUtc().toIso8601String(),
+          },
+      },
+    );
+    _told = _planned?.at;
+  } catch (_) {
+    // Tried again the next time a screen with the bell opens.
+  }
+}
+
+/// After sign-out the plan belonged to somebody else.
+void forgetPlannedAlarms() => _planned = _told = null;
 
 /// Goes up by one for every push message that arrives while the app is open.
 final pushArrivedProvider = StateProvider<int>((Ref ref) => 0);

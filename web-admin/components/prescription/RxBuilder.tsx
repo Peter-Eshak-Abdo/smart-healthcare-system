@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import type { z } from 'zod';
+import { PasswordField } from '@/components/common/PasswordField';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { OverrideDialog } from '@/components/prescription/OverrideDialog';
 import { SafetyAlertBanner } from '@/components/prescription/SafetyAlertBanner';
@@ -497,6 +498,7 @@ export function RxBuilder({
           </span>
           <button
             type="button"
+            data-guide="sign"
             disabled={!canIssue}
             onClick={() => issueMutation.mutate()}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40"
@@ -610,14 +612,14 @@ export function RxBuilder({
                 className="clinical-num mt-3 w-full rounded-xl border border-input bg-background px-3 py-2 text-center font-mono text-lg"
               />
             ) : (
-              <input
-                type="password"
+              <PasswordField
+                id="reauth-password"
                 autoComplete="current-password"
                 placeholder={tAuth('password')}
                 aria-label={tAuth('password')}
                 value={reauthPassword}
                 onChange={(e) => setReauthPassword(e.target.value)}
-                className="mt-3 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                className="mt-3"
               />
             )}
             {reauthError ? (

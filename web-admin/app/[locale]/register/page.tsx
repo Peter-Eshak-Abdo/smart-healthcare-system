@@ -1,18 +1,22 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { RegisterAccountRequest, RegisterAccountResponse } from '@smarthealth/contracts';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { Ambulance, Loader2, Pill, Stethoscope, UserRound, UserPlus } from 'lucide-react';
+import { Ambulance, Pill, Stethoscope, UserRound, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { MedicalScene } from '@/components/auth/MedicalScene';
+import { PasswordField } from '@/components/common/PasswordField';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
 import { ApiRequestError } from '@/lib/api/errors';
 import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
 import { completeSignIn } from '@/lib/auth/session-client';
 import { getFirebaseBrowserAuth, isFirebaseConfigured } from '@/lib/firebase/client';
+import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 
 const STEP1_FIELDS = new Set(['email', 'phone', 'password', 'confirm_password', 'full_name']);
 
@@ -67,8 +71,12 @@ export default function RegisterPage() {
   const [error, setError] = useState<unknown>(
     isFirebaseConfigured() ? null : new AuthFlowError('FIREBASE_NOT_CONFIGURED'),
   );
+  const [emailLeft, setEmailLeft] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
 
+  const passwordError = password !== '' && password.length < 8 ? tAuth('passwordShort') : null;
+  const confirmError = confirmPassword !== '' && !password.startsWith(confirmPassword) ? tAuth('passwordMismatch') : null;
+  const emailError = emailLeft && email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? tAuth('emailInvalid') : null;
   const isStaff = role !== 'patient';
   const roles: Array<{ value: SelfRole; label: string; icon: ReactNode }> = [
     { value: 'patient', label: tAuth('rolePatient'), icon: <UserRound className="h-5 w-5" /> },
@@ -150,7 +158,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4 sm:p-6">
+    <main className="sh-lattice flex min-h-screen flex-col items-center justify-center bg-background p-4 pb-24 sm:p-6 sm:pb-24">
+      <WidgetBoundary fallback={null}><MedicalScene role={role} compact /></WidgetBoundary>
       <div className="w-full max-w-lg sh-glass rounded-2xl p-6 shadow-md sm:p-8">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
@@ -202,8 +211,8 @@ export default function RegisterPage() {
         )}
 
         {step === 1 ? (
-          <form onSubmit={handleNext} className="mt-5 space-y-4">
-            <fieldset>
+          <form method="post" onSubmit={handleNext} className="mt-5 space-y-4">
+            <fieldset data-guide="role">
               <legend className="mb-2 text-sm font-medium text-foreground">{tAuth('accountType')}</legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {roles.map((r) => (
@@ -229,17 +238,18 @@ export default function RegisterPage() {
               <input id="reg-name" name="full_name" required minLength={2} value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputCls} autoComplete="name" />
             </Field>
             <Field id="reg-email" label={tAuth('email')}>
-              <input id="reg-email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} dir="ltr" autoComplete="email" />
+              <input id="reg-email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setEmailLeft(true)} aria-invalid={emailError !== null} className={inputCls} dir="ltr" autoComplete="email" />
+              {emailError ? <p role="alert" className="text-xs font-semibold text-destructive">{emailError}</p> : null}
             </Field>
             <Field id="reg-phone" label={tAuth('phone')}>
               <input id="reg-phone" name="phone" type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01001234567" className={inputCls} dir="ltr" autoComplete="tel" />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4">
               <Field id="reg-password" label={tAuth('password')}>
-                <input id="reg-password" name="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} dir="ltr" autoComplete="new-password" />
+                <PasswordField id="reg-password" name="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} error={passwordError} autoComplete="new-password" />
               </Field>
               <Field id="reg-confirm" label={tAuth('confirmPassword')}>
-                <input id="reg-confirm" name="confirm_password" type="password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputCls} dir="ltr" autoComplete="new-password" />
+                <PasswordField id="reg-confirm" name="confirm_password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} error={confirmError} autoComplete="new-password" />
               </Field>
             </div>
             <button type="submit" className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-95">
@@ -247,7 +257,7 @@ export default function RegisterPage() {
             </button>
           </form>
         ) : (
-          <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
+          <form method="post" onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
             <Field id="reg-nid" label={isStaff ? tAuth('nationalIdOptional') : tAuth('nationalId')}>
               <input id="reg-nid" name="national_id" inputMode="numeric" required={!isStaff} maxLength={14} value={nationalId} onChange={(e) => setNationalId(e.target.value.replace(/\D/g, ''))} className={`${inputCls} clinical-num`} dir="ltr" />
             </Field>
@@ -291,7 +301,7 @@ export default function RegisterPage() {
               </>
             )}
             <label className="flex items-start gap-2 text-sm text-foreground">
-              <input type="checkbox" name="accept_terms" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="mt-1" />
+              <input type="checkbox" id="terms-consent" name="accept_terms" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="mt-1" />
               <span data-testid="terms-consent">
                 {tLegal('acceptPrefix')}{' '}
                 <a href={`${prefix}/terms`} target="_blank" rel="noopener" className="font-semibold text-primary underline-offset-2 hover:underline">
@@ -308,7 +318,7 @@ export default function RegisterPage() {
                 {tAuth('back')}
               </button>
               <button type="submit" disabled={submitting} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-95 disabled:opacity-50">
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                {submitting ? <Beat className="h-4 w-4" /> : null}
                 <span>{submitting ? tAuth('registering') : tAuth('submitRegister')}</span>
               </button>
             </div>

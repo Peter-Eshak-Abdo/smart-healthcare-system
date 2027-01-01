@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/providers/app_providers.dart';
+import '../../../core/widgets/holo_skeleton.dart';
 import '../../../core/security/confirm_identity.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/problem_card.dart';
@@ -281,10 +283,12 @@ class _EmergencyContactsScreenState extends ConsumerState<EmergencyContactsScree
       key: const Key('contacts-screen'),
       padding: const EdgeInsets.all(16),
       children: <Widget>[
-        SwitchListTile(
-          title: Text(l10n.patientLargeFont),
-          value: ref.watch(largeFontProvider),
-          onChanged: (bool val) => ref.read(largeFontProvider.notifier).state = val,
+        ListTile(
+          key: const Key('profile-settings'),
+          leading: Icon(Icons.accessibility_new, color: colors.primary),
+          title: Text(l10n.setTitle),
+          trailing: const Icon(Icons.arrow_forward),
+          onTap: () => context.push('/settings'),
         ),
         const Divider(),
         Text(l10n.patientEmergencyContacts, style: Theme.of(context).textTheme.titleLarge),
@@ -297,10 +301,7 @@ class _EmergencyContactsScreenState extends ConsumerState<EmergencyContactsScree
         ),
         const SizedBox(height: 12),
         if (_error != null) ShProblemCard(error: _error!, onRetry: _load),
-        if (_loading) ...const <Widget>[
-          ShSkeletonCard(height: 108),
-          ShSkeletonCard(height: 108),
-        ],
+        if (_loading) const HoloLoader(rows: 2),
         if (!_loading && _contacts.isEmpty && _error == null)
           ShEmptyState(
             icon: Icons.contact_phone_outlined,

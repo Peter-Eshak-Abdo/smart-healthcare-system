@@ -1,6 +1,7 @@
 'use client';
 
-import { Camera, CameraOff, Loader2 } from 'lucide-react';
+import { Beat } from '@/components/skeletons/HoloSkeleton';
+import { Camera, CameraOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { FaceMeshOverlay, type ScanPhase } from '@/components/three/FaceMeshOverlay';
 import { useCamera } from '@/lib/vision/camera';
@@ -60,7 +61,7 @@ export function FaceMeshScanner({
           className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
         >
           {busy ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <Beat className="h-4 w-4" />
           ) : (
             <Camera className="h-4 w-4" aria-hidden="true" />
           )}

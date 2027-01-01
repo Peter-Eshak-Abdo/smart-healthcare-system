@@ -4,18 +4,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/prefs/preferences.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../../core/reminders/plan.dart';
+import '../../../core/reminders/reminder_service.dart';
+import '../../../core/services/push_service.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/time/cairo_time.dart';
+import '../../../core/widgets/holo_skeleton.dart';
+import '../../../core/widgets/home_or_back_button.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../core/widgets/problem_card.dart';
 import '../../../core/widgets/sh_motion.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
-import '../data/patient_repository.dart';
+import '../data/dose_book.dart';
+import 'dose_progress.dart';
+import 'dose_tile.dart';
 import 'patient_widgets.dart';
-import '../../../core/widgets/home_or_back_button.dart';
 
-/// Today's doses, the reminders behind them, and official medicine prices with alternatives.
+/// Today's doses and progress, the reminders behind them, and official medicine prices with alternatives.
 class MedicinesScreen extends ConsumerStatefulWidget {
   const MedicinesScreen({super.key});
 
@@ -24,31 +32,28 @@ class MedicinesScreen extends ConsumerStatefulWidget {
 }
 
 class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
-  List<Json>? _doses;
-  List<Json>? _schedules;
-  Object? _error;
   final Set<String> _busy = <String>{};
+  PushPermission? _alarms;
 
-  PatientRepository get _repo => ref.read(patientRepositoryProvider);
+  DoseBook get _book => ref.read(doseBookProvider.notifier);
 
   @override
   void initState() {
     super.initState();
-    _load();
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      unawaited(_book.load());
+      unawaited(_askAlarms());
+    });
   }
 
-  Future<void> _load() async {
-    try {
-      final List<Json> res = await Future.wait(<Future<Json>>[_repo.listDoses(), _repo.listMedicationSchedules()]);
-      if (!mounted) return;
-      setState(() {
-        _doses = jsonList(res[0]['data']);
-        _schedules = jsonList(res[1]['data']);
-        _error = null;
-      });
-    } catch (e) {
-      if (mounted) setState(() => _error = e);
-    }
+  Future<void> _askAlarms({bool ask = false}) async {
+    final ReminderService own = ref.read(reminderServiceProvider);
+    final PushPermission p =
+        own.supported ? await own.permission(ask: ask) : await ref.read(pushServiceProvider).permission(ask: ask);
+    if (!mounted) return;
+    setState(() => _alarms = p);
+    if (ask && p == PushPermission.on) await _book.replan();
   }
 
   Future<void> _run(String key, Future<Object?> Function() call) async {
@@ -58,34 +63,47 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
     } catch (e) {
       if (mounted) showProblem(context, e);
     }
-    await _load();
     if (mounted) setState(() => _busy.remove(key));
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l = AppLocalizations.of(context);
-    final bool loading = _doses == null && _error == null;
+    final AsyncValue<DoseDay> book = ref.watch(doseBookProvider);
+    final DoseDay? day = book.value;
     return Scaffold(
-      appBar: AppBar(leading: const HomeOrBackButton(), title: Text(l.medTitle)),
+      appBar: AppBar(
+        leading: const HomeOrBackButton(),
+        title: Text(l.medTitle),
+        actions: const <Widget>[PageTools(guide: 'medicines')],
+      ),
       body: ShAdaptiveBody(
         maxWidth: 720,
         child: RefreshIndicator(
           onRefresh: () {
             ref.read(apiClientProvider).forgetAnswers();
-            return _load();
+            return _book.load();
           },
           child: ListView(
             padding: const EdgeInsetsDirectional.all(16),
             children: <Widget>[
-              if (_error != null) ShProblemCard(error: _error!, onRetry: _load),
+              if (book.hasError && !book.isLoading) ShProblemCard(error: book.error!, onRetry: _book.load),
+              _alarmNote(l),
+              if (day != null)
+                PatientSection(
+                  icon: Icons.insights_outlined,
+                  title: l.medProgressTitle,
+                  children: <Widget>[DoseProgress(day: day)],
+                ),
               PatientSection(
+                key: const Key('today-doses'),
                 icon: Icons.alarm_on_outlined,
                 title: l.medToday,
                 children: <Widget>[
-                  if (loading) const LinearProgressIndicator(),
-                  if (_doses?.isEmpty ?? false) Text(l.medNoDoses),
-                  for (final Json d in _doses ?? const <Json>[]) _dose(l, d),
+                  if (day == null && !book.hasError) const HoloLoader(shape: HoloShape.rx),
+                  if (day != null && day.doses.isEmpty) Text(l.medNoDoses),
+                  for (final (int i, Json d) in (day?.doses ?? const <Json>[]).indexed)
+                    ShStaggerIn(index: i, child: DoseTile(key: ValueKey<String>('${d['schedule_id']}${d['due_at']}'), dose: d)),
                 ],
               ),
               PatientSection(
@@ -93,16 +111,17 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
                 title: l.medMine,
                 action: OutlinedButton.icon(
                   key: const Key('reminder-add'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
                   onPressed: () async {
                     final bool? saved = await showShSheet<bool>(context, builder: (_) => const ReminderSheet());
-                    if (saved == true) await _load();
+                    if (saved == true) await _book.load();
                   },
                   icon: const Icon(Icons.add),
                   label: Text(l.medAdd),
                 ),
                 children: <Widget>[
-                  if (_schedules?.isEmpty ?? false) Text(l.medNoSchedules),
-                  for (final Json s in _schedules ?? const <Json>[]) _schedule(l, s),
+                  if (day != null && day.schedules.isEmpty) Text(l.medNoSchedules),
+                  for (final Json s in day?.schedules ?? const <Json>[]) _schedule(l, s),
                 ],
               ),
               const MedicinePrices(),
@@ -113,52 +132,40 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
     );
   }
 
-  Widget _dose(AppLocalizations l, Json d) {
-    final String key = '${d['schedule_id']}|${d['due_at']}';
-    final String status = '${d['status']}';
-    final bool answered = status == 'taken' || status == 'skipped';
-    Future<void> record(String? value) => _run(
-          key,
-          () => _repo.recordDose(scheduleId: '${d['schedule_id']}', dueAt: '${d['due_at']}', status: value),
-        );
-    final (String label, IconData icon, ShPillTone tone) = switch (status) {
-      'taken' => (l.medStatusTaken, Icons.check_circle, ShPillTone.success),
-      'skipped' => (l.medStatusSkipped, Icons.remove_circle_outline, ShPillTone.warning),
-      'missed' => (l.medStatusMissed, Icons.error_outline, ShPillTone.warning),
-      _ => (l.medStatusDue, Icons.schedule, ShPillTone.info),
+  /// Whether this device will really ring, in one plain sentence, and what to do when it will not.
+  Widget _alarmNote(AppLocalizations l) {
+    final ShColors c = context.shColors;
+    final PushPermission? p = _alarms;
+    if (p == null || !ref.watch(preferencesProvider).medicines) return const SizedBox.shrink();
+    final (IconData icon, Color tone, Color back, String text) = switch (p) {
+      PushPermission.on => (Icons.alarm_on, c.success, c.successSurface, l.medAlertOn),
+      PushPermission.off => (Icons.notifications_none, c.info, c.infoSurface, l.medAlertAllow),
+      PushPermission.blocked => (Icons.notifications_off_outlined, c.warning, c.warningSurface, l.medAlertBlocked),
+      PushPermission.unsupported => (Icons.info_outline, c.info, c.infoSurface, l.medAlertUnsupported),
     };
-    return Padding(
-      key: Key('dose-$key'),
-      padding: const EdgeInsets.only(bottom: 12),
+    return Container(
+      key: Key('alarm-note-${p.name}'),
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: back, borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: <Widget>[
-              Text(cairoFormat(context, d['due_at'], 'h:mm a'), style: const TextStyle(fontWeight: FontWeight.w800)),
-              Text('${d['name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-              ShStatusPill(label: label, icon: icon, tone: tone),
+              Icon(icon, color: tone),
+              const SizedBox(width: 10),
+              Expanded(child: Text(text)),
             ],
           ),
-          Text('${d['dose']}'),
-          Wrap(
-            spacing: 8,
-            children: <Widget>[
-              if (answered)
-                TextButton(onPressed: _busy.contains(key) ? null : () => record(null), child: Text(l.medUndo))
-              else ...<Widget>[
-                FilledButton(
-                  key: Key('taken-$key'),
-                  onPressed: _busy.contains(key) ? null : () => record('taken'),
-                  child: Text(l.medTaken),
-                ),
-                TextButton(onPressed: _busy.contains(key) ? null : () => record('skipped'), child: Text(l.medSkip)),
-              ],
-            ],
-          ),
+          if (p == PushPermission.off) ...<Widget>[
+            const SizedBox(height: 10),
+            FilledButton(
+              key: const Key('alarm-allow'),
+              onPressed: () => _askAlarms(ask: true),
+              child: Text(l.medAlertAllowButton),
+            ),
+          ],
         ],
       ),
     );
@@ -168,13 +175,26 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
     final ShColors c = context.shColors;
     final String id = '${s['id']}';
     final bool active = s['active'] == true;
+    final bool busy = _busy.contains(id);
     return Padding(
       key: Key('reminder-$id'),
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('${s['name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Row(
+            children: <Widget>[
+              Expanded(child: Text('${s['name']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+              Semantics(
+                label: l.medRemindFor('${s['name']}'),
+                child: Switch(
+                  key: Key('remind-$id'),
+                  value: active && s['remind'] != false,
+                  onChanged: busy || !active ? null : (bool v) => _run(id, () => _book.change(id, <String, Object?>{'remind': v})),
+                ),
+              ),
+            ],
+          ),
           Text(
             <String>[
               '${s['dose']}',
@@ -188,23 +208,160 @@ class _MedicinesScreenState extends ConsumerState<MedicinesScreen> {
             spacing: 8,
             children: <Widget>[
               TextButton(
-                onPressed: _busy.contains(id)
+                key: Key('edit-$id'),
+                onPressed: busy
                     ? null
-                    : () => _run(id, () => _repo.setMedicationScheduleActive(id, active: !active)),
+                    : () async {
+                        final Json? patch = await showShSheet<Json>(context, builder: (_) => TimesSheet(schedule: s));
+                        if (patch != null) await _run(id, () => _book.change(id, patch));
+                      },
+                child: Text(l.medEdit),
+              ),
+              TextButton(
+                onPressed: busy ? null : () => _run(id, () => _book.change(id, <String, Object?>{'active': !active})),
                 child: Text(active ? l.medPause : l.medResume),
               ),
               TextButton(
-                onPressed: _busy.contains(id)
-                    ? null
-                    : () => _run(id, () async {
-                          await _repo.deleteMedicationSchedule(id);
-                          return null;
-                        }),
+                onPressed: busy ? null : () => _run(id, () => _book.remove(id)),
                 child: Text(l.medDelete, style: TextStyle(color: c.danger)),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Times of a medicine: a ready-made plan, or any times. Used when adding and when changing.
+class TimesEditor extends StatelessWidget {
+  const TimesEditor({super.key, required this.times, required this.onChanged});
+
+  /// `HH:MM`, sorted.
+  final List<String> times;
+  final ValueChanged<List<String>> onChanged;
+
+  Future<void> _pick(BuildContext context, String? old) async {
+    final List<int> at = (old ?? '21:00').split(':').map(int.parse).toList();
+    final TimeOfDay? t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: at[0], minute: at[1]));
+    if (t == null) return;
+    final String time = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+    onChanged(<String>{...times.where((String o) => o != old), time}.toList()..sort());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    final String? plan = planOf(times);
+    String label(String t) {
+      final List<int> p = t.split(':').map(int.parse).toList();
+      return formatDate(DateTime(2000, 1, 1, p[0], p[1]), 'h:mm a', l.localeName);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: <Widget>[
+            for (final MapEntry<String, String> o in <String, String>{
+              'daily': l.medDaily,
+              'every12': l.medEvery12,
+              'every8': l.medEvery8,
+            }.entries)
+              ChoiceChip(
+                key: Key('plan-${o.key}'),
+                label: Text(o.value),
+                selected: plan == o.key,
+                onSelected: (_) => onChanged(timesOfPlan(o.key, times.firstOrNull ?? '08:00')),
+              ),
+            if (plan == null) ChoiceChip(label: Text(l.medCustom), selected: true, onSelected: (_) {}),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(l.medTimes),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: <Widget>[
+            for (final String t in times)
+              InputChip(
+                key: Key('time-$t'),
+                label: Text(label(t)),
+                avatar: const Icon(Icons.schedule),
+                onPressed: () => _pick(context, t),
+                deleteButtonTooltipMessage: l.medRemoveTime(label(t)),
+                onDeleted: times.length == 1 ? null : () => onChanged(times.where((String o) => o != t).toList()),
+              ),
+            if (times.length < 8)
+              ActionChip(
+                key: const Key('time-add'),
+                avatar: const Icon(Icons.add),
+                label: Text(l.medAddTime),
+                onPressed: () => _pick(context, null),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Changes the times of one medicine and how long "later" is.
+class TimesSheet extends StatefulWidget {
+  const TimesSheet({super.key, required this.schedule});
+
+  final Json schedule;
+
+  @override
+  State<TimesSheet> createState() => _TimesSheetState();
+}
+
+class _TimesSheetState extends State<TimesSheet> {
+  late List<String> _times = (widget.schedule['times'] as List<Object?>? ?? const <Object?>[]).cast<String>().toList()..sort();
+  late int _later = (widget.schedule['snooze_minutes'] as num?)?.toInt() ?? 10;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text('${widget.schedule['name']}', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            TimesEditor(times: _times, onChanged: (List<String> t) => setState(() => _times = t)),
+            const SizedBox(height: 16),
+            Text(l.medSnoozeFor),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                for (final int m in <int>{5, 10, 15, 30, 60, _later}.toList()..sort())
+                  ChoiceChip(
+                    key: Key('later-$m'),
+                    label: Text(l.medMinutes(m)),
+                    selected: _later == m,
+                    onSelected: (_) => setState(() => _later = m),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            FilledButton(
+              key: const Key('times-save'),
+              onPressed: _times.isEmpty
+                  ? null
+                  : () => Navigator.pop(context, <String, Object?>{'times': _times, 'snooze_minutes': _later}),
+              child: Text(l.medSaveTimes),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -220,7 +377,7 @@ class ReminderSheet extends ConsumerStatefulWidget {
 class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _dose = TextEditingController();
-  final List<TimeOfDay> _times = <TimeOfDay>[const TimeOfDay(hour: 9, minute: 0)];
+  List<String> _times = const <String>['09:00'];
   DateTime? _until;
   bool _saving = false;
 
@@ -231,20 +388,13 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     super.dispose();
   }
 
-  String _clock(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-
-  Future<void> _addTime() async {
-    final TimeOfDay? t = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 21, minute: 0));
-    if (t != null && !_times.contains(t)) setState(() => _times.add(t));
-  }
-
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
       await ref.read(patientRepositoryProvider).addMedicationSchedule(
             name: _name.text.trim(),
             dose: _dose.text.trim(),
-            times: _times.map(_clock).toList()..sort(),
+            times: _times,
             endDate: _until == null ? null : isoDate(_until!),
           );
       if (mounted) Navigator.pop(context, true);
@@ -254,9 +404,6 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       setState(() => _saving = false);
     }
   }
-
-  String _label(TimeOfDay t) =>
-      formatDate(DateTime(2000, 1, 1, t.hour, t.minute), 'h:mm a', Localizations.localeOf(context).languageCode);
 
   @override
   Widget build(BuildContext context) {
@@ -286,22 +433,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(labelText: l.medDose, hintText: l.medDosePlaceholder),
               ),
-              Text(l.medTimes),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: <Widget>[
-                  for (final TimeOfDay t in _times)
-                    InputChip(
-                      label: Text(_label(t)),
-                      deleteButtonTooltipMessage: l.medRemoveTime(_label(t)),
-                      onDeleted: _times.length == 1 ? null : () => setState(() => _times.remove(t)),
-                    ),
-                  if (_times.length < 8)
-                    ActionChip(avatar: const Icon(Icons.add), label: Text(l.medAddTime), onPressed: _addTime),
-                ],
-              ),
+              TimesEditor(times: _times, onChanged: (List<String> t) => setState(() => _times = t)),
               const SizedBox(height: 8),
               TextButton.icon(
                 onPressed: () async {

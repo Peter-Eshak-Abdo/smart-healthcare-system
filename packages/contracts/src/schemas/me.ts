@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ClockTimeSchema } from './appointments.js';
 import {
   AccountStatusSchema,
   AppRoleSchema,
@@ -75,11 +76,36 @@ export const PatchMeRequestSchema = z
   .strict()
   .refine((v) => Object.keys(v).length > 0, 'At least one field must be provided');
 
+/** How the apps look, move, speak and remind. Nothing medical belongs here. */
+export const PreferencesSchema = z
+  .object({
+    preset: z.enum(['standard', 'senior', 'junior']),
+    theme: z.enum(['system', 'dark', 'light', 'emergency', 'sunlight']),
+    font: z.enum(['small', 'normal', 'large', 'xl', 'xxl']),
+    motion: z.enum(['full', 'subtle', 'reduced']),
+    vision: z.enum(['none', 'deuteranopia', 'protanopia', 'tritanopia']),
+    labels: z.boolean(),
+    simple: z.boolean(),
+    voice: z.object({ autoRead: z.boolean(), rate: z.number().min(0.5).max(1.5) }).strict(),
+    notify: z
+      .object({
+        medicines: z.boolean(),
+        visits: z.boolean(),
+        emergency: z.boolean(),
+        quiet: z.object({ on: z.boolean(), from: ClockTimeSchema, to: ClockTimeSchema }).strict(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const PreferencesResponseSchema = z.object({ preferences: PreferencesSchema.nullable() }).strict();
+
 export const PatchMePendingResponseSchema = z
   .object({
     pending: z.literal('phone_verification'),
   })
   .strict();
 
+export type PreferencesDto = z.infer<typeof PreferencesSchema>;
 export type MeResponse = z.infer<typeof MeResponseSchema>;
 export type PatchMeRequest = z.infer<typeof PatchMeRequestSchema>;

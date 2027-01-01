@@ -1,6 +1,6 @@
 'use client';
 
-import { Bug, Home, RefreshCw } from 'lucide-react';
+import { Bug, Home, RefreshCw, WifiOff } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useSyncExternalStore } from 'react';
@@ -56,6 +56,10 @@ export default function LocaleError({
             <Home className="h-4 w-4" aria-hidden="true" />
             {t('error.home')}
           </Link>
+          <a href={`${prefix}/offline`} className={statusSecondaryBtn} data-testid="use-offline">
+            <WifiOff className="h-4 w-4" aria-hidden="true" />
+            {t('error.offline')}
+          </a>
         </>
       }
       footer={

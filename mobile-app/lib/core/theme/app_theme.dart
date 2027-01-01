@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widgets/sh_motion.dart' show shPageTransitions;
 import 'sh_colors.dart';
+import 'vision.dart';
 
 enum ShThemeMode { light, dark, emergency, sunlight }
 
@@ -151,6 +152,11 @@ class ShRadii {
   static const double xl = 24;
 }
 
+WidgetStateProperty<IconThemeData> _tabIcons(ShColors p) => WidgetStateProperty.resolveWith(
+      (Set<WidgetState> s) =>
+          IconThemeData(color: s.contains(WidgetState.selected) ? p.onPrimarySubtle : p.mutedForeground),
+    );
+
 class AppTheme {
   const AppTheme._();
 
@@ -164,14 +170,15 @@ class AppTheme {
   static bool isHighContrast(ShThemeMode mode) =>
       mode == ShThemeMode.emergency || mode == ShThemeMode.sunlight;
 
-  static ThemeData build(ShThemeMode mode, {bool largeFont = false}) {
-    final ShColors p = paletteOf(mode);
-    final bool highContrast = isHighContrast(mode);
+  /// [vision] picks status colours for colour blindness, [simple] makes everything that is tapped bigger.
+  static ThemeData build(ShThemeMode mode, {String vision = 'none', bool simple = false}) {
     final Brightness brightness = switch (mode) {
       ShThemeMode.light || ShThemeMode.sunlight => Brightness.light,
       ShThemeMode.dark || ShThemeMode.emergency => Brightness.dark,
     };
-    final double scale = largeFont ? 1.15 : 1.0;
+    final ShColors p = forVision(paletteOf(mode), vision, light: brightness == Brightness.light);
+    final bool highContrast = isHighContrast(mode);
+    final double target = simple ? 58 : 48;
     final BorderSide hairline = BorderSide(
       color: p.border,
       width: highContrast ? 2 : 1,
@@ -204,7 +211,8 @@ class AppTheme {
         onPrimaryContainer: p.onPrimarySubtle,
         secondary: p.info,
         onSecondary: p.primaryForeground,
-        secondaryContainer: p.infoSurface,
+        secondaryContainer: p.primarySubtle,
+        onSecondaryContainer: p.onPrimarySubtle,
         error: p.danger,
         onError: p.primaryForeground,
         errorContainer: p.dangerSurface,
@@ -227,7 +235,7 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: ShFonts.displayStyle(
           color: p.foreground,
-          size: 20 * scale,
+          size: 20,
         ),
       ),
       cardTheme: CardThemeData(
@@ -242,80 +250,80 @@ class AppTheme {
       textTheme: TextTheme(
         displaySmall: ShFonts.displayStyle(
           color: p.foreground,
-          size: 36 * scale,
+          size: 36,
           height: 1.2,
         ),
         headlineLarge: ShFonts.displayStyle(
           color: p.foreground,
-          size: 28 * scale,
+          size: 28,
           height: 1.35,
         ),
         headlineMedium: ShFonts.displayStyle(
           color: p.foreground,
-          size: 22 * scale,
+          size: 22,
           height: 1.4,
         ),
         headlineSmall: ShFonts.displayStyle(
           color: p.foreground,
-          size: 20 * scale,
+          size: 20,
           height: 1.4,
         ),
         titleLarge: ShFonts.displayStyle(
           color: p.foreground,
-          size: 20 * scale,
+          size: 20,
           height: 1.4,
         ),
         titleMedium: ShFonts.displayStyle(
           color: p.foreground,
-          size: 18 * scale,
+          size: 18,
           weight: FontWeight.w600,
           height: 1.45,
         ),
         titleSmall: ShFonts.bodyStyle(
           color: p.foreground,
-          size: 15 * scale,
+          size: 15,
           weight: FontWeight.w600,
           height: 1.5,
         ),
         bodyLarge: ShFonts.bodyStyle(
           color: p.foreground,
-          size: 17 * scale,
+          size: 17,
           height: 1.65,
         ),
         bodyMedium: ShFonts.bodyStyle(
           color: p.foreground,
-          size: 15 * scale,
+          size: 15,
           height: 1.6,
         ),
         bodySmall: ShFonts.bodyStyle(
           color: p.mutedForeground,
-          size: 13 * scale,
+          size: 13,
           height: 1.5,
         ),
         labelLarge: ShFonts.bodyStyle(
           color: p.foreground,
-          size: 15 * scale,
+          size: 15,
           weight: FontWeight.w600,
           height: 1.4,
         ),
         labelMedium: ShFonts.bodyStyle(
           color: p.foreground,
-          size: 13 * scale,
+          size: 13,
           weight: FontWeight.w600,
         ),
         labelSmall: ShFonts.bodyStyle(
           color: p.mutedForeground,
-          size: 12 * scale,
+          size: 12,
           weight: FontWeight.w500,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: Size.fromHeight(target),
           backgroundColor: p.primary,
           foregroundColor: p.primaryForeground,
           textStyle: ShFonts.bodyStyle(
-            size: 15 * scale,
+            size: 15,
             weight: FontWeight.w600,
           ),
           shape: RoundedRectangleBorder(
@@ -325,7 +333,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: Size.fromHeight(target),
           backgroundColor: p.card,
           foregroundColor: p.foreground,
           elevation: 0,
@@ -337,11 +345,11 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: Size.fromHeight(target),
           foregroundColor: p.foreground,
           side: BorderSide(color: p.input, width: 1.5),
           textStyle: ShFonts.bodyStyle(
-            size: 15 * scale,
+            size: 15,
             weight: FontWeight.w600,
           ),
           shape: RoundedRectangleBorder(
@@ -349,11 +357,15 @@ class AppTheme {
           ),
         ),
       ),
+      iconButtonTheme: IconButtonThemeData(
+        style: simple ? IconButton.styleFrom(minimumSize: const Size.square(52), iconSize: 28) : null,
+      ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: p.primary,
+          minimumSize: simple ? const Size(58, 54) : null,
           textStyle: ShFonts.bodyStyle(
-            size: 14 * scale,
+            size: 14,
             weight: FontWeight.w600,
           ),
           shape: RoundedRectangleBorder(
@@ -382,6 +394,7 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: p.card.withValues(alpha: highContrast ? 1 : 0.78),
         indicatorColor: p.primarySubtle,
+        iconTheme: _tabIcons(p),
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStatePropertyAll<TextStyle>(
           ShFonts.bodyStyle(size: 12, weight: FontWeight.w600),
@@ -390,6 +403,8 @@ class AppTheme {
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: p.card.withValues(alpha: highContrast ? 1 : 0.7),
         indicatorColor: p.primarySubtle,
+        selectedIconTheme: IconThemeData(color: p.onPrimarySubtle),
+        unselectedIconTheme: IconThemeData(color: p.mutedForeground),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: p.card,
@@ -427,6 +442,7 @@ class AppTheme {
           color: p.foreground,
           size: 13,
           weight: FontWeight.w600,
+          height: 1.4, // a chip cuts off the taller natural lines of the Arabic letters
         ),
         secondaryLabelStyle: ShFonts.bodyStyle(
           color: p.onPrimarySubtle,

@@ -1,5 +1,6 @@
 'use client';
 
+import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 import type {
   AdminAuditEventsResponseSchema,
   AdminAuditIntegrityResponseSchema,
@@ -164,7 +165,8 @@ export default function AdminAuditPage() {
             <p className="clinical-num text-xs text-muted-foreground">{formatCairoDateTime(ev.occurred_at, locale)}</p>
           </li>
         ))}
-        {(eventsQuery.data?.data ?? []).length === 0 && !eventsQuery.isLoading ? (
+        {eventsQuery.isLoading ? <HoloLoader shape="timeline" className="p-3" /> : null}
+      {(eventsQuery.data?.data ?? []).length === 0 && !eventsQuery.isLoading ? (
           <li className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             {isEn ? 'No audit events match.' : 'مفيش أحداث مطابقة.'}
           </li>

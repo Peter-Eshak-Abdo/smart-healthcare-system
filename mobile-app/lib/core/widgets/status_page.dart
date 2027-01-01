@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/sh_colors.dart';
+import 'page_tools.dart';
 
 /// Full-screen state (404, offline, unexpected error): one consistent, friendly layout —
 /// what happened, what you can do now, and one-tap ways forward.
@@ -33,6 +34,10 @@ class StatusPage extends StatelessWidget {
     final ShColors colors = context.shColors;
     final TextTheme text = Theme.of(context).textTheme;
     return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        actions: const <Widget>[PageTools(guide: 'status')],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

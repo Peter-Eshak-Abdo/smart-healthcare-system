@@ -9,13 +9,14 @@ import 'package:smarthealth_mobile/core/widgets/medical_id_card_3d.dart';
 import 'package:smarthealth_mobile/core/widgets/sh_bdi.dart';
 
 void main() {
-  test('AppTheme supports Light, Dark, Emergency, and Sunlight modes + Large Font', () {
+  test('AppTheme supports Light, Dark, Emergency, and Sunlight modes + bigger buttons', () {
     for (final ShThemeMode mode in ShThemeMode.values) {
       final ThemeData normal = AppTheme.build(mode);
-      final ThemeData large = AppTheme.build(mode, largeFont: true);
+      final ThemeData simple = AppTheme.build(mode, simple: true);
       expect(normal.extension<ShColors>(), isNotNull);
-      expect(large.textTheme.bodyMedium!.fontSize!,
-          greaterThan(normal.textTheme.bodyMedium!.fontSize!));
+      double height(ThemeData t) => t.filledButtonTheme.style!.minimumSize!.resolve(<WidgetState>{})!.height;
+      expect(height(simple), greaterThanOrEqualTo(52));
+      expect(height(simple), greaterThan(height(normal)));
     }
   });
 

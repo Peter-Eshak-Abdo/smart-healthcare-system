@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, type FormEvent } from 'react';
 import { z } from 'zod';
+import { QuickActions, SafeSteps } from '@/components/home/QuickActions';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { RxSeal } from '@/components/three/RxSeal';
 import { apiFetch } from '@/lib/api/client';
@@ -183,6 +184,8 @@ export default function PharmacyVerifyPage() {
         />
       </div>
 
+      <SafeSteps of="pharmacy" />
+
       {!online && (
         <div className="rounded-xl border border-warning/40 bg-warning/15 p-3 text-sm font-semibold text-warning dark:text-warning">
           {tPh('offlineBanner')}
@@ -276,6 +279,7 @@ export default function PharmacyVerifyPage() {
           </button>
           <button
             type="button"
+            data-guide="by-number"
             onClick={() => setTab('manual')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold ${
               tab === 'manual'
@@ -367,6 +371,7 @@ export default function PharmacyVerifyPage() {
           </button>
         </form>
       </div>
+      <QuickActions actions={['history', 'call']} />
     </div>
   );
 }

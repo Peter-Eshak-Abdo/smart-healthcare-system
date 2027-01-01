@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_providers.dart';
+import '../../../core/widgets/holo_skeleton.dart';
 import '../../../core/security/confirm_identity.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/problem_card.dart';
@@ -285,6 +286,7 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
                   (MapEntry<String, String> f) => Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
                     child: ChoiceChip(
+                      key: Key('filter-${f.key}'),
                       label: Text(f.value),
                       selected: _filter == f.key,
                       onSelected: (_) {
@@ -301,11 +303,7 @@ class _PatientHistoryScreenState extends ConsumerState<PatientHistoryScreen> {
           child: _loading
               ? ListView(
                   padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 100),
-                  children: const <Widget>[
-                    ShSkeletonCard(height: 126),
-                    ShSkeletonCard(height: 126),
-                    ShSkeletonCard(height: 112),
-                  ],
+                  children: const <Widget>[HoloLoader(shape: HoloShape.timeline, rows: 4)],
                 )
               : RefreshIndicator(
                   onRefresh: () {

@@ -1,10 +1,11 @@
-import type { DoseDto, MedicationScheduleDto } from '@smarthealth/contracts';
+import type { AdherenceDto, DoseDto, MedicationScheduleDto } from '@smarthealth/contracts';
 import {
   CreateMedicationScheduleRequestSchema,
   DosesQuerySchema,
   MedicationScheduleIdParamSchema,
   PatchMedicationScheduleRequestSchema,
   RecordDoseRequestSchema,
+  SnoozeDoseRequestSchema,
 } from '@smarthealth/contracts';
 import { Router } from 'express';
 import type { Firestore } from 'firebase-admin/firestore';
@@ -23,11 +24,12 @@ import { writeAuditLog } from '../../security/audit.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { addDays, cairoDate } from '../../shared/cairo-time.js';
 import { AppError } from '../../shared/errors.js';
-import { dosesOn, nextDose, timesFor } from './schedule.js';
+import { adherence, DEFAULT_SNOOZE_MINUTES, dosesOn, nextDose, nextReminder, timesFor } from './schedule.js';
 
 const MAX_SCHEDULES = 40;
 const MISSED_AFTER_MS = 4 * 3_600_000;
 const EARLY_MS = 4 * 3_600_000;
+const ADHERENCE_DAYS = 7;
 
 type Cipher = AppDeps['fieldCipher'];
 
@@ -113,6 +115,8 @@ export function medicationRoutes(deps: AppDeps): Router {
     end_date: s.end_date,
     active: s.active,
     from_prescription: s.prescription_item_id !== null,
+    remind: s.remind !== false,
+    snooze_minutes: s.snooze_minutes ?? DEFAULT_SNOOZE_MINUTES,
   });
   const listMine = async (db: Firestore, patientId: string) =>
     (
@@ -189,14 +193,22 @@ export function medicationRoutes(deps: AppDeps): Router {
       try {
         const auth = res.locals.auth!;
         const { scheduleId } = res.locals.validated!.params as { scheduleId: string };
-        const body = res.locals.validated!.body as { times?: string[]; active?: boolean };
+        const body = res.locals.validated!.body as {
+          times?: string[];
+          active?: boolean;
+          remind?: boolean;
+          snooze_minutes?: number;
+        };
         const db = requireDb(deps);
         const { ref, doc } = await requireMine(db, scheduleId, auth.userId);
         const merged = { ...doc, ...body, ...(body.times ? { times: [...body.times].sort() } : {}) };
         const patch = {
           times: merged.times,
           active: merged.active,
-          next_due_at: merged.active ? nextDose(merged, new Date()) : null,
+          remind: merged.remind !== false,
+          snooze_minutes: merged.snooze_minutes ?? DEFAULT_SNOOZE_MINUTES,
+          snoozed: null,
+          next_due_at: nextReminder({ ...merged, snoozed: null }, new Date()),
           updated_at: new Date().toISOString(),
         };
         await ref.update(patch);
@@ -262,6 +274,7 @@ export function medicationRoutes(deps: AppDeps): Router {
             schedule_id: s.id,
             ...text,
             due_at,
+            snoozed_until: s.snoozed?.due_at === due_at && Date.parse(s.snoozed.until) > now ? s.snoozed.until : null,
             status:
               answers.get(`${s.id} ${due_at}`) ??
               (Date.parse(due_at) + MISSED_AFTER_MS < now ? ('missed' as const) : ('due' as const)),
@@ -283,7 +296,7 @@ export function medicationRoutes(deps: AppDeps): Router {
         status: 'taken' | 'skipped' | null;
       };
       const db = requireDb(deps);
-      const { doc } = await requireMine(db, body.schedule_id, auth.userId);
+      const { ref: mine, doc } = await requireMine(db, body.schedule_id, auth.userId);
       const due = new Date(body.due_at);
       const date = cairoDate(due);
       if (!dosesOn(doc, date).includes(due.toISOString())) {
@@ -307,7 +320,60 @@ export function medicationRoutes(deps: AppDeps): Router {
           recorded_at: new Date().toISOString(),
         } satisfies DoseLogDoc);
       }
+      // An answered dose must not ring again.
+      if (doc.snoozed?.due_at === due.toISOString()) {
+        await mine.update({ snoozed: null, next_due_at: nextReminder({ ...doc, snoozed: null }, new Date()) });
+      }
       res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post(
+    '/patients/me/doses/snooze',
+    self,
+    validate({ body: SnoozeDoseRequestSchema }),
+    async (_req, res, next) => {
+      try {
+        const body = res.locals.validated!.body as { schedule_id: string; due_at: string; minutes?: number };
+        const { ref, doc } = await requireMine(requireDb(deps), body.schedule_id, res.locals.auth!.userId);
+        const due = new Date(body.due_at);
+        if (!doc.active || !dosesOn(doc, cairoDate(due)).includes(due.toISOString())) {
+          throw new AppError('VALIDATION_FAILED', { detail: 'no_such_dose' });
+        }
+        const now = new Date();
+        if (due.getTime() > now.getTime() + EARLY_MS) {
+          throw new AppError('VALIDATION_FAILED', { detail: 'dose_not_due_yet' });
+        }
+        const minutes = body.minutes ?? doc.snooze_minutes ?? DEFAULT_SNOOZE_MINUTES;
+        const snoozed = { due_at: due.toISOString(), until: new Date(now.getTime() + minutes * 60_000).toISOString() };
+        // Asking to be reminded again means a reminder, also when they are switched off for this medicine.
+        await ref.update({ snoozed, next_due_at: nextReminder({ ...doc, snoozed }, now) });
+        res.status(200).json({ snoozed_until: snoozed.until });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  router.get('/patients/me/adherence', self, async (_req, res, next) => {
+    try {
+      const db = requireDb(deps);
+      const patientId = res.locals.auth!.userId;
+      const today = cairoDate();
+      const dates = Array.from({ length: ADHERENCE_DAYS }, (_, i) => addDays(today, i - ADHERENCE_DAYS + 1));
+      const [schedules, logs] = await Promise.all([
+        listMine(db, patientId),
+        db.collection(COLLECTIONS.doseLogs).where('patient_id', '==', patientId).where('date', 'in', dates).get(),
+      ]);
+      const answer: AdherenceDto = adherence(
+        schedules.filter((s) => s.active),
+        logs.docs.map((d) => d.data() as DoseLogDoc),
+        dates,
+        new Date(),
+      );
+      res.status(200).json(answer);
     } catch (err) {
       next(err);
     }

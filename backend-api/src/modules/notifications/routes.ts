@@ -113,7 +113,7 @@ export function notificationRoutes(deps: AppDeps): Router {
     validate({ body: RegisterPushTokenRequestSchema }),
     async (_req, res, next) => {
       try {
-        const body = res.locals.validated!.body as Pick<PushTokenDoc, 'token' | 'platform'>;
+        const body = res.locals.validated!.body as Pick<PushTokenDoc, 'token' | 'platform' | 'own_reminders'>;
         const id = createHash('sha256').update(body.token).digest('hex');
         await requireDb(deps)
           .collection(COLLECTIONS.pushTokens)
@@ -123,6 +123,7 @@ export function notificationRoutes(deps: AppDeps): Router {
             user_id: res.locals.auth!.userId,
             token: body.token,
             platform: body.platform,
+            own_reminders: body.own_reminders ?? null,
             updated_at: new Date().toISOString(),
           } satisfies PushTokenDoc);
         res.status(200).json({ id });

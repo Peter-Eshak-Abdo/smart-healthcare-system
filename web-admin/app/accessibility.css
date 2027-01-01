@@ -1,0 +1,90 @@
+/* What the choices in "Settings" change. They are written on <html> by lib/prefs. */
+
+/* Colours that stay apart for each kind of colour blindness (after Okabe and Ito). Every pair here has at least
+   4.5:1 on its surface; tests/components/preferences.test.tsx measures that. Meaning never hangs on colour alone: the
+   same badges carry an icon and a word. */
+[data-vision='deuteranopia'],
+[data-vision='protanopia'] {
+  --success: #7CC7F2;
+  --success-surface: #0B2A40;
+  --destructive: #F7A35C;
+  --destructive-foreground: #0B1220;
+  --danger-surface: #3B2106;
+  --warning: #F5E663;
+  --warning-surface: #38340A;
+}
+[data-vision='deuteranopia'][data-theme='light'],
+[data-vision='protanopia'][data-theme='light'],
+[data-vision='deuteranopia'][data-theme='sunlight'],
+[data-vision='protanopia'][data-theme='sunlight'] {
+  --success: #005A8F;
+  --success-surface: #EAF5FC;
+  --destructive: #9C4100;
+  --destructive-foreground: #FFFFFF;
+  --danger-surface: #FFF2E6;
+  --warning: #5F5600;
+  --warning-surface: #FFFCE0;
+}
+[data-vision='tritanopia'] {
+  --success: #5EEAD4;
+  --success-surface: #06302C;
+  --destructive: #FF8FA3;
+  --destructive-foreground: #0B1220;
+  --danger-surface: #43101B;
+  --warning: #F0ABFC;
+  --warning-surface: #3B0B45;
+}
+[data-vision='tritanopia'][data-theme='light'],
+[data-vision='tritanopia'][data-theme='sunlight'] {
+  --success: #0F665C;
+  --success-surface: #E9FBF8;
+  --destructive: #B3002D;
+  --destructive-foreground: #FFFFFF;
+  --danger-surface: #FFF0F3;
+  --warning: #86198F;
+  --warning-surface: #FDF2FF;
+}
+
+/* Reduced: nothing moves. Subtle: short fades stay, loops stop. */
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+[data-motion='subtle'] *,
+[data-motion='subtle'] *::before,
+[data-motion='subtle'] *::after {
+  animation-iteration-count: 1 !important;
+}
+
+/* A word next to every icon: a button marked data-icon-only shows its own aria-label. */
+[data-labels] [data-icon-only][aria-label]::after {
+  content: attr(aria-label);
+  margin-inline-start: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Senior and Junior layouts: targets of at least 52 px and details folded away. */
+[data-simple] :is(button, [role='button'], select, summary, input:not([type='checkbox'], [type='radio'], [type='range'])) {
+  min-height: 3.25rem;
+}
+[data-simple] :is(nav a, main a[class*='rounded'], header a[class*='rounded']) {
+  min-height: 3.25rem;
+  display: inline-flex;
+  align-items: center;
+}
+[data-simple] :is(button, [role='button'])[data-icon-only] {
+  min-width: 3.25rem;
+}
+[data-simple] .sh-detail {
+  display: none !important;
+}
+[data-simple] .sh-hint {
+  font-size: 0.95rem;
+}

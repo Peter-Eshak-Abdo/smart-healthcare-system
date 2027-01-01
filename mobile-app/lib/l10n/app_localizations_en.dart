@@ -1484,4 +1484,698 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authOpenPortal => 'Open the web portal';
+
+  @override
+  String get setOpen => 'Settings';
+
+  @override
+  String get setTitle => 'Settings and accessibility';
+
+  @override
+  String get setClose => 'Close';
+
+  @override
+  String get setSaved => 'Saved by itself on this device and in your account.';
+
+  @override
+  String get setPresetsTitle => 'Choose what suits you';
+
+  @override
+  String get setPresetsStandardName => 'Standard Medical';
+
+  @override
+  String get setPresetsStandardAbout => 'All details and motion';
+
+  @override
+  String get setPresetsSeniorName => 'Senior Comfort';
+
+  @override
+  String get setPresetsSeniorAbout =>
+      'Large text, big buttons, no motion, reads aloud';
+
+  @override
+  String get setPresetsJuniorName => 'Junior / Simple';
+
+  @override
+  String get setPresetsJuniorAbout =>
+      'Less text and a word next to every picture';
+
+  @override
+  String get setFontTitle => 'Text size';
+
+  @override
+  String get setFontSmall => 'Small';
+
+  @override
+  String get setFontNormal => 'Normal';
+
+  @override
+  String get setFontLarge => 'Large';
+
+  @override
+  String get setFontXl => 'Extra Large';
+
+  @override
+  String get setFontXxl => 'Largest (XXL)';
+
+  @override
+  String get setFontSample => 'Your medicine is at 8:30 am';
+
+  @override
+  String get setThemeTitle => 'Theme';
+
+  @override
+  String get setThemeDark => 'Dark';
+
+  @override
+  String get setThemeLight => 'Light';
+
+  @override
+  String get setThemeSystem => 'Same as device';
+
+  @override
+  String get setThemeSunlight => 'High Contrast';
+
+  @override
+  String get setThemeEmergency => 'Emergency';
+
+  @override
+  String get setVisionTitle => 'Colours for colour blindness';
+
+  @override
+  String get setVisionNone => 'Usual colours';
+
+  @override
+  String get setVisionDeuteranopia => 'Green-weak (Deuteranopia)';
+
+  @override
+  String get setVisionProtanopia => 'Red-weak (Protanopia)';
+
+  @override
+  String get setVisionTritanopia => 'Blue-weak (Tritanopia)';
+
+  @override
+  String get setVisionOk => 'Good';
+
+  @override
+  String get setVisionCare => 'Take care';
+
+  @override
+  String get setVisionDanger => 'Danger';
+
+  @override
+  String get setMotionTitle => 'Motion';
+
+  @override
+  String get setMotionFull => 'Full 3D';
+
+  @override
+  String get setMotionSubtle => 'Subtle';
+
+  @override
+  String get setMotionReduced => 'Reduced';
+
+  @override
+  String get setLabels => 'A word next to every icon';
+
+  @override
+  String get setSimple => 'Simpler screens and bigger buttons';
+
+  @override
+  String get setLanguageTitle => 'Language';
+
+  @override
+  String get setLanguageAr => 'العربية (right to left)';
+
+  @override
+  String get setLanguageEn => 'English (left to right)';
+
+  @override
+  String get setVoiceTitle => 'Voice help';
+
+  @override
+  String get setVoiceAuto => 'Read alerts aloud by itself';
+
+  @override
+  String get setVoiceRate => 'Speaking speed';
+
+  @override
+  String get setVoiceSlow => 'Slow';
+
+  @override
+  String get setVoiceFast => 'Fast';
+
+  @override
+  String get setVoiceTest => 'Try the voice';
+
+  @override
+  String get setVoiceSample =>
+      'Hello, I will read important alerts to you calmly.';
+
+  @override
+  String get setVoiceNone => 'This browser cannot read aloud.';
+
+  @override
+  String get setNotifyTitle => 'Notifications';
+
+  @override
+  String get setNotifyMedicines => 'Medicine reminders';
+
+  @override
+  String get setNotifyAppointments => 'Appointments';
+
+  @override
+  String get setNotifyEmergency => 'When someone opens my file in an emergency';
+
+  @override
+  String get setNotifyQuiet => 'Quiet hours';
+
+  @override
+  String get setNotifyQuietNote =>
+      'The phone stays silent and everything waits in your inbox. Emergency warnings always arrive.';
+
+  @override
+  String get setNotifyFrom => 'From';
+
+  @override
+  String get setNotifyTo => 'To';
+
+  @override
+  String get setInstall => 'Install the app on this device';
+
+  @override
+  String get setReset => 'Reset everything';
+
+  @override
+  String get guideOpen => 'Guide';
+
+  @override
+  String guideTitle(Object page) {
+    return 'Guide: $page';
+  }
+
+  @override
+  String get guideClose => 'Close guide';
+
+  @override
+  String get guideSteps => 'Step by step';
+
+  @override
+  String get guideListen => 'Listen to Guide';
+
+  @override
+  String get guideStop => 'Stop';
+
+  @override
+  String get guideTour => 'Show me step-by-step on this page';
+
+  @override
+  String get guidePicture => 'The page with numbers';
+
+  @override
+  String guidePictureAlt(Object page) {
+    return 'Picture of $page with the steps numbered';
+  }
+
+  @override
+  String get guideZoom => 'Enlarge the picture';
+
+  @override
+  String get guideVideo => 'Short silent video';
+
+  @override
+  String get guidePlaying => 'Moving storyboard of the steps';
+
+  @override
+  String get guideNext => 'Next';
+
+  @override
+  String get guideBack => 'Back';
+
+  @override
+  String get guideDone => 'Got it';
+
+  @override
+  String guideOf(Object all, Object now) {
+    return '$now of $all';
+  }
+
+  @override
+  String get guideHelp => 'In danger, call 123 right away.';
+
+  @override
+  String get guardTitle => 'Internet needed';
+
+  @override
+  String get guardBody =>
+      'This action requires an internet connection to sync with the medical network. Your offline chatbot and saved medical card remain available.';
+
+  @override
+  String get guardRetry => 'Retry when back online';
+
+  @override
+  String get guardWaiting =>
+      'Waiting for the connection… we continue by ourselves';
+
+  @override
+  String get guardCancel => 'Not now';
+
+  @override
+  String get guardOpen => 'Open assistant and card';
+
+  @override
+  String get netOnline => 'Online';
+
+  @override
+  String get netDegraded => 'Saved copy';
+
+  @override
+  String get netOffline => 'Offline';
+
+  @override
+  String get netSnapshot =>
+      'Showing saved medical snapshot — live sync paused until service resumes';
+
+  @override
+  String netSnapshotAt(Object time) {
+    return 'Saved $time';
+  }
+
+  @override
+  String get netHub => 'Assistant and saved card';
+
+  @override
+  String get hubTitle => 'Without internet';
+
+  @override
+  String get hubSubtitle =>
+      'Everything here is saved on this device and needs no internet.';
+
+  @override
+  String get hubBack => 'You are back online';
+
+  @override
+  String get hubContinue => 'Continue to the site';
+
+  @override
+  String get hubTabsAssistant => 'Assistant';
+
+  @override
+  String get hubTabsCard => 'Medical card';
+
+  @override
+  String get hubTabsMedicines => 'Today’s medicines';
+
+  @override
+  String get hubAssistantHello =>
+      'Hello! I work without internet. Tell me how you feel, or ask about a medicine.';
+
+  @override
+  String get hubAssistantPlaceholder => 'For example: I have a headache';
+
+  @override
+  String get hubAssistantSend => 'Send';
+
+  @override
+  String get hubAssistantSteps => 'What to do';
+
+  @override
+  String get hubAssistantWarn => 'When to worry';
+
+  @override
+  String get hubAssistantCall => 'Call an ambulance: 123';
+
+  @override
+  String get hubAssistantHelpline => 'Talk to someone now: 08008880700';
+
+  @override
+  String get hubAssistantNote =>
+      'General information, not a diagnosis. In danger, call 123.';
+
+  @override
+  String get hubAssistantFailed =>
+      'The saved knowledge is not on this device yet. Open this page once while online.';
+
+  @override
+  String get hubCardEmpty =>
+      'No card is saved on this device. Sign in as a patient once while online and it is saved by itself.';
+
+  @override
+  String get hubCardBlood => 'Blood type';
+
+  @override
+  String get hubCardUnknown => 'Unknown';
+
+  @override
+  String get hubCardAllergies => 'Allergies';
+
+  @override
+  String get hubCardConditions => 'Long-term conditions';
+
+  @override
+  String get hubCardMedicines => 'Current medicines';
+
+  @override
+  String get hubCardPrescriptions => 'Prescriptions to collect';
+
+  @override
+  String get hubCardContacts => 'Family to call';
+
+  @override
+  String get hubCardNone => 'None';
+
+  @override
+  String hubCardSaved(Object time) {
+    return 'Saved $time';
+  }
+
+  @override
+  String get hubMedsEmpty => 'No medicine times are saved for today.';
+
+  @override
+  String get hubMedsTaken => 'Taken';
+
+  @override
+  String get hubMedsQueued => 'Noted here and sent when you are back online';
+
+  @override
+  String get stopTitle => 'This part stopped';
+
+  @override
+  String get stopBody => 'The rest of the page works.';
+
+  @override
+  String get stopRetry => 'Retry';
+
+  @override
+  String get stopOffline => 'Use Offline Mode';
+
+  @override
+  String get stopHome => 'Return Home';
+
+  @override
+  String notAuthSignedInAs(Object role) {
+    return 'You are signed in as: $role';
+  }
+
+  @override
+  String get notAuthBody =>
+      'This page belongs to another kind of account. Go to your own page, or sign in with another account.';
+
+  @override
+  String get notAuthHome => 'Go to my page';
+
+  @override
+  String get notAuthSwitch => 'Use another account';
+
+  @override
+  String get pwaTitle => 'Install SmartHealth';
+
+  @override
+  String get pwaBody =>
+      'Opens faster, and your assistant and medical card work without internet.';
+
+  @override
+  String get pwaInstall => 'Install App';
+
+  @override
+  String get pwaIos => 'On iPhone: tap Share, then “Add to Home Screen”.';
+
+  @override
+  String get pwaLater => 'Later';
+
+  @override
+  String get homeNextTitle => 'Coming up';
+
+  @override
+  String get homeNextVisit => 'Next visit';
+
+  @override
+  String get homeNextNoVisit => 'No visit booked. Would you like to book one?';
+
+  @override
+  String get homeNextDose => 'Next dose';
+
+  @override
+  String get homeNextNoDose => 'No doses left today';
+
+  @override
+  String get homeNextDoses => 'Today\'s doses';
+
+  @override
+  String homeNextOf(Object all, Object taken) {
+    return '$taken of $all';
+  }
+
+  @override
+  String get homeActTitle => 'Quick actions';
+
+  @override
+  String get homeActBook => 'Book a visit';
+
+  @override
+  String get homeActMedicines => 'My medicines';
+
+  @override
+  String get homeActAsk => 'Ask the assistant';
+
+  @override
+  String get homeActPickup => 'Pharmacy code';
+
+  @override
+  String get homeActScan => 'Scan a medicine';
+
+  @override
+  String get homeActOffline => 'Card without internet';
+
+  @override
+  String get homeActCall => 'Call 123';
+
+  @override
+  String get homeActRedeem => 'Share code';
+
+  @override
+  String get homeActClinic => 'Today\'s clinic';
+
+  @override
+  String get homeActPatients => 'Patient files';
+
+  @override
+  String get homeActPrescriptions => 'Prescriptions';
+
+  @override
+  String get homeActUsers => 'Users';
+
+  @override
+  String get homeActAudit => 'Audit log';
+
+  @override
+  String get homeActReview => 'Emergency review';
+
+  @override
+  String get homeActSystem => 'System health';
+
+  @override
+  String get homeActHistory => 'Dispensing log';
+
+  @override
+  String get safeRxTitle => 'Dispense safely';
+
+  @override
+  String get safeRxS1 => 'Scan the code or write the prescription number';
+
+  @override
+  String get safeRxS2 => 'Wait for the green seal';
+
+  @override
+  String get safeRxS3 => 'Check name, allergies and amount';
+
+  @override
+  String get safeRxS4 => 'Confirm the dispensing';
+
+  @override
+  String get safeErTitle => 'In this order';
+
+  @override
+  String get safeErS1 => 'Make the scene safe and ask for help if needed';
+
+  @override
+  String get safeErS2 => 'Breathing and pulse first';
+
+  @override
+  String get safeErS3 => 'Identify: face, card or National ID';
+
+  @override
+  String get safeErS4 => 'Look at allergies before any medicine';
+
+  @override
+  String get medProgressTitle => 'Your progress';
+
+  @override
+  String medProgressToday(Object all, Object taken) {
+    return '$taken of $all today';
+  }
+
+  @override
+  String get medProgressNone => 'No doses today';
+
+  @override
+  String medProgressStreak(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '# full days in a row',
+      one: '1 full day in a row',
+      zero: 'Start today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medProgressDay(Object all, Object date, Object taken) {
+    return '$date: $taken of $all';
+  }
+
+  @override
+  String get medSnooze => 'Remind me later';
+
+  @override
+  String medSnoozed(Object time) {
+    return 'We remind you again at $time';
+  }
+
+  @override
+  String get medQueued =>
+      'Saved on this device; it is sent when you are back online';
+
+  @override
+  String get medRemind => 'Reminder';
+
+  @override
+  String medRemindFor(Object name) {
+    return 'Reminder for $name';
+  }
+
+  @override
+  String get medEdit => 'Change times';
+
+  @override
+  String get medSaveTimes => 'Save the times';
+
+  @override
+  String get medEvery8 => 'Every 8 hours';
+
+  @override
+  String get medEvery12 => 'Morning and evening';
+
+  @override
+  String get medDaily => 'Once a day';
+
+  @override
+  String get medCustom => 'Other times';
+
+  @override
+  String get medSnoozeFor => '“Later” means after';
+
+  @override
+  String medMinutes(Object n) {
+    return '$n minutes';
+  }
+
+  @override
+  String get medAlertTitle => 'Time for your medicine';
+
+  @override
+  String get authChooseRole => 'I am signing in as';
+
+  @override
+  String get authRoleHint =>
+      'This only prepares the screen. Your account decides what you can open.';
+
+  @override
+  String get authDemo => 'Demo accounts';
+
+  @override
+  String get authDemoNote =>
+      'Made-up data for trying out. Tap an account to fill the form.';
+
+  @override
+  String authDemoUse(Object role) {
+    return 'Use the $role account';
+  }
+
+  @override
+  String get authRolesPatient => 'Patient';
+
+  @override
+  String get authRolesDoctor => 'Doctor';
+
+  @override
+  String get authRolesPharmacist => 'Pharmacist';
+
+  @override
+  String get authRolesParamedic => 'Emergency';
+
+  @override
+  String get authRolesAdmin => 'Admin';
+
+  @override
+  String get authEmailInvalid =>
+      'Write the full email, such as name@example.com';
+
+  @override
+  String get authStaffWeb =>
+      'Doctor and admin accounts open in the web portal. If you sign in here we take you there.';
+
+  @override
+  String get medAlertAllow =>
+      'Allow notifications so we can remind you even when the app is closed';
+
+  @override
+  String get medAlertAllowButton => 'Allow notifications';
+
+  @override
+  String get medAlertBlocked =>
+      'Notifications are off in the phone\'s settings. Open Settings, then Apps, then SmartHealth, and allow notifications.';
+
+  @override
+  String get medAlertOn =>
+      'Reminders are on, even when the app is closed or offline';
+
+  @override
+  String get medAlertUnsupported =>
+      'This browser cannot remind you while the page is closed. Get the Android app to be reminded always.';
+
+  @override
+  String medAlertBody(Object dose, Object name) {
+    return '$name, $dose';
+  }
+
+  @override
+  String get medChannel => 'Medicine reminders';
+
+  @override
+  String get setVoiceNoneApp => 'This device has no reading voice.';
+
+  @override
+  String get hubOpenCard => 'Open the full emergency card';
+
+  @override
+  String get assistantOfflineNote =>
+      'Answering now from what is saved on this device, without internet or AI.';
+
+  @override
+  String get assistantIdeasTitle => 'Ask one of these';
+
+  @override
+  String get assistantIdea1 => 'I have had a headache since this morning';
+
+  @override
+  String get assistantIdea2 => 'My child has a fever, what should I do?';
+
+  @override
+  String get assistantIdea3 => 'I missed a dose of my medicine';
+
+  @override
+  String get loadingLabel => 'Loading';
 }

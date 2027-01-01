@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/providers/app_providers.dart';
+import '../../../core/widgets/holo_skeleton.dart';
 import '../../../core/theme/sh_colors.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../core/widgets/medical_id_card_3d.dart';
 import '../../../core/widgets/sh_bdi.dart';
 import '../../../l10n/app_localizations.dart';
@@ -152,15 +154,15 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
         : const <String>[];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.modeParamedic)),
+      appBar: AppBar(title: Text(l10n.modeParamedic), actions: const <Widget>[PageTools(guide: 'er-profile')]),
       body: ShAdaptiveBody(
         child: SafeArea(
           child: _loading
-              ? const Center(child: CircularProgressIndicator())
+              ? const Padding(padding: EdgeInsets.all(16), child: HoloLoader(shape: HoloShape.card))
               : ListView(
                   padding: const EdgeInsetsDirectional.all(16),
                   children: <Widget>[
-                    ErBanner(bloodType: bt, bloodTypeVerified: btVerified, allergies: allergies),
+                    ErBanner(key: const Key('er-banner'), bloodType: bt, bloodTypeVerified: btVerified, allergies: allergies),
                     const SizedBox(height: 14),
                     if (_actionError != null) ...<Widget>[
                       Container(
@@ -178,6 +180,7 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
                       const SizedBox(height: 12),
                     ],
                     MedicalIdCard3D(
+                      key: const Key('er-id-card'),
                       fullName: name,
                       mrn: 'SH-••••$mrnLast4',
                       bloodType: bt,
@@ -206,6 +209,7 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
                         Padding(
                           padding: const EdgeInsetsDirectional.only(bottom: 10),
                           child: FilledButton.icon(
+                            key: Key('er-call-${c['phone']}'),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size.fromHeight(64),
                               backgroundColor: colors.success,
@@ -224,6 +228,7 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
                       children: <Widget>[
                         Expanded(
                           child: OutlinedButton(
+                            key: const Key('er-extend'),
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size.fromHeight(64),
                             ),
@@ -234,6 +239,7 @@ class _ErProfileScreenState extends ConsumerState<ErProfileScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: FilledButton(
+                            key: const Key('er-close'),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size.fromHeight(64),
                               backgroundColor: colors.danger,

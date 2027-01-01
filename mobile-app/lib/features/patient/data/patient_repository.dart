@@ -1,8 +1,26 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/security/encrypted_storage.dart';
 import '../../../core/network/uuid.dart';
+import '../../../core/providers/app_providers.dart';
+
+typedef Json = Map<String, Object?>;
+
+final patientRepositoryProvider = Provider<PatientRepository>(
+  (Ref ref) => PatientRepository(
+    api: ref.watch(apiClientProvider),
+    encryptedStorage: ref.watch(encryptedStorageProvider),
+  ),
+);
+
+Json jsonMap(Object? raw) => raw is Map<Object?, Object?>
+    ? raw.map((Object? k, Object? v) => MapEntry<String, Object?>('$k', v))
+    : const <String, Object?>{};
+
+List<Json> jsonList(Object? raw) =>
+    raw is List<Object?> ? raw.map(jsonMap).toList() : const <Json>[];
 
 class PatientRepository {
   PatientRepository({
@@ -189,8 +207,15 @@ class PatientRepository {
         body: <String, Object?>{'name': name, 'dose': dose, 'times': times, 'end_date': ?endDate},
       );
 
-  Future<Map<String, Object?>> setMedicationScheduleActive(String id, {required bool active}) =>
-      _api.patchJson('/v1/patients/me/medication-schedules/$id', body: <String, Object?>{'active': active});
+  /// Any of `active`, `remind`, `snooze_minutes` and `times`.
+  Future<Map<String, Object?>> updateMedicationSchedule(String id, Map<String, Object?> patch) =>
+      _api.patchJson('/v1/patients/me/medication-schedules/$id', body: patch);
+
+  Future<Map<String, Object?>> snoozeDose({required String scheduleId, required String dueAt}) =>
+      _api.postJson('/v1/patients/me/doses/snooze', body: <String, Object?>{'schedule_id': scheduleId, 'due_at': dueAt});
+
+  /// The last seven days: planned and taken doses, and full days in a row.
+  Future<Map<String, Object?>> adherence() => _api.getJson('/v1/patients/me/adherence');
 
   Future<void> deleteMedicationSchedule(String id) => _api.delete('/v1/patients/me/medication-schedules/$id');
 

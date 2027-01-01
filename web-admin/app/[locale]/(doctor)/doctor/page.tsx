@@ -1,5 +1,6 @@
 'use client';
 
+import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 import type { DoctorPatientListItemSchema, DoctorPrescriptionsResponseSchema } from '@smarthealth/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Clock, FileText, KeyRound, Search, ShieldAlert, Users } from 'lucide-react';
@@ -7,6 +8,8 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
+import { ClinicToday } from '@/components/home/ClinicToday';
+import { QuickActions } from '@/components/home/QuickActions';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
@@ -72,7 +75,7 @@ export default function DoctorDashboardPage() {
         </Link>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section data-guide="stats" className="grid gap-4 sm:grid-cols-3">
         <div
           className="sh-glass sh-bento-enter rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-primary/40"
           style={{ animationDelay: '60ms' }}
@@ -119,6 +122,9 @@ export default function DoctorDashboardPage() {
         </div>
       </section>
 
+      <QuickActions actions={['clinic', 'redeem', 'patients', 'prescriptions']} />
+      <ClinicToday />
+
       <section
         className="sh-glass sh-bento-enter rounded-2xl p-5"
         style={{ animationDelay: '240ms' }}
@@ -152,6 +158,7 @@ export default function DoctorDashboardPage() {
         )}
 
         <div className="mt-4 space-y-2">
+          {patientsQuery.isLoading ? <HoloLoader shape="list" className="p-3" /> : null}
           {(patientsQuery.data?.data ?? []).length === 0 && !patientsQuery.isLoading ? (
             <EmptyState
               title={tDoc('emptyPatients')}
@@ -173,7 +180,8 @@ export default function DoctorDashboardPage() {
                 style={{ animationDelay: `${Math.min(idx * 40, 280)}ms` }}
                 className="sh-bento-enter flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/80 p-4 transition hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent/30"
               >
-                <div className="min-w-0">
+                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-subtle font-display text-lg font-bold text-on-primary-subtle">{p.full_name.trim().charAt(0)}</span>
+                <div className="min-w-0 flex-1">
                   <p className="font-bold text-foreground">{p.full_name}</p>
                   <p className="clinical-num mt-0.5 font-mono text-xs text-muted-foreground">
                     <bdi>{p.mrn}</bdi> · {p.age} · {p.sex}

@@ -1,7 +1,8 @@
 'use client';
 
+import { Beat } from '@/components/skeletons/HoloSkeleton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Ambulance, ChevronDown, ChevronUp, EyeOff, GripVertical, Loader2, Phone, Trash2, UserPlus } from 'lucide-react';
+import { Ambulance, ChevronDown, ChevronUp, EyeOff, GripVertical, Phone, Trash2, UserPlus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
@@ -157,7 +158,7 @@ export default function PatientContactsPage() {
             data-testid="contact-add"
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
           >
-            {add.isPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}
+            {add.isPending ? <Beat className="h-4 w-4" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}
             {t('add')}
           </button>
         </form>

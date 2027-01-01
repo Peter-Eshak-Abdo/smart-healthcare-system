@@ -12,6 +12,8 @@ export async function serverApiFetch<T>(
   const res = await fetch(`${API_BASE}${path}`, {
     method: 'GET',
     cache: 'no-store',
+    // The free API server needs up to a minute to wake up. The page must not wait for it; see requireRole().
+    signal: AbortSignal.timeout(8_000),
     headers: {
       Authorization: `Bearer ${accessToken}`,
       'X-Client': `web/${APP_VERSION}`,

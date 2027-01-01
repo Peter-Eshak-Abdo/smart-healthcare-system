@@ -4,7 +4,8 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/app_providers.dart';
-import '../../../core/widgets/sh_display_settings.dart';
+import '../../../core/theme/motion_tokens.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
@@ -44,8 +45,9 @@ class _PatientShellState extends ConsumerState<PatientShell> {
         title: Text(l10n.appName),
         actions: <Widget>[
           const NotificationBell(),
-          const ShDisplaySettingsButton(),
-          TextButton(
+          PageTools(key: ValueKey<int>(_index), guide: const <String>['home', 'history', 'assistant', 'profile'][_index]),
+          if (MediaQuery.sizeOf(context).width >= 600)
+            TextButton(
             onPressed: () {
               ref
                   .read(localeProvider.notifier)
@@ -63,12 +65,24 @@ class _PatientShellState extends ConsumerState<PatientShell> {
           final bool wide = box.maxWidth >= 840;
           final Widget content = ShAdaptiveBody(
             maxWidth: wide ? 820 : 640,
-            child: pages[_index],
+            // The new page comes in softly; the old one leaves at once, so nothing is there twice.
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey<int>(_index),
+              tween: Tween<double>(begin: MotionTokens.shouldReduceMotion(context) ? 1 : 0, end: 1),
+              duration: MotionTokens.normal,
+              curve: MotionTokens.springCurve,
+              builder: (BuildContext context, double v, Widget? page) => Opacity(
+                opacity: v,
+                child: Transform.translate(offset: Offset(0, 14 * (1 - v)), child: page),
+              ),
+              child: pages[_index],
+            ),
           );
           if (!wide) return content;
           return Row(
             children: <Widget>[
               NavigationRail(
+                key: const Key('main-tabs'),
                 selectedIndex: _index,
                 labelType: NavigationRailLabelType.all,
                 onDestinationSelected: (int next) =>
@@ -99,6 +113,7 @@ class _PatientShellState extends ConsumerState<PatientShell> {
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                   child: NavigationBar(
+                    key: const Key('main-tabs'),
                     selectedIndex: _index,
                     onDestinationSelected: (int next) {
                       setState(() => _index = next);
