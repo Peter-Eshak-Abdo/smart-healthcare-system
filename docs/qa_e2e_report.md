@@ -6,8 +6,8 @@ Updated 1 January 2027. How to repeat it: `AI_HANDOFF.md`, section 7.
 skipped behind them. Six of the eight needed demo records that the new database did not have yet, one ran out of time on the busy computer, and one had found a real
 fault: the pharmacy settings could be scrolled sideways on a phone. After filling in the records and mending the page, all 19 passed.
 New: paying a visit, ordering medicine to the door, the test payment company, the clinic desk, shifts and the key of a till, and an audit of every page of the new roles.
-These tests found and led to fixes for: a refused transfer that hid the form for the next one, a late proof for a visit whose time was given away, and long labels
-running out of their frame on phones.
+These tests found and led to fixes for: a refused transfer that hid the form for the next one, a pin on the map that left the governorate empty, and long labels running out
+of their frame on phones. Reading the code again found one more: changing the encryption key would have failed for saved refund addresses; it is mended and tested.
 
 **Version 1.3.0:** all 109 browser tests passed on local servers with the built portal and the built patient site, run in groups. New: portal cards,
 both sites without internet, settings that are remembered, page guides, installation, and nothing of the patient left after signing out.
