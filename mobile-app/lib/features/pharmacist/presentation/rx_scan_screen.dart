@@ -7,6 +7,7 @@ import '../../../core/platform/platform_services.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/page_tools.dart';
+import '../../../core/widgets/role_emblem.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/sign_out_button.dart';
 import '../../../core/widgets/sh_surfaces.dart';
@@ -151,6 +152,7 @@ class _RxScanScreenState extends ConsumerState<RxScanScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const RoleEmblem(),
         title: Text(l10n.modePharmacist),
         actions: const <Widget>[PageTools(guide: 'rx-scan'), NotificationBell(), SignOutButton()],
       ),

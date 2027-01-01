@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/uuid.dart';
@@ -14,6 +15,7 @@ import '../../../core/widgets/problem_card.dart';
 import '../../../core/widgets/sh_motion.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../care/care_data.dart' show Live, LiveState, langOf, money;
 import '../data/patient_repository.dart';
 import 'patient_widgets.dart';
 import '../../../core/widgets/home_or_back_button.dart';
@@ -315,6 +317,14 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
                 style: TextStyle(color: c.primary, fontWeight: FontWeight.w800),
               ),
             ),
+          if (status == 'checked_in' || (status == 'booked' && today)) LiveTurn(id: id),
+          if (((a['fee_egp'] as num?) ?? 0) > 0 && (a['payment'] != null || _open.contains(status)))
+            TextButton.icon(
+              key: Key('pay-$id'),
+              onPressed: () => context.push(a['payment'] == null ? '/p/pay?type=appointment&id=$id' : '/p/payments/${jsonMap(a['payment'])['id']}'),
+              icon: const Icon(Icons.payments_outlined),
+              label: Text(a['payment'] == null ? l.apptPay : l.apptPaySee),
+            ),
           if (status == 'booked')
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -332,6 +342,12 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
                     onPressed: busy ? null : () => _pickTime(doctor, moveId: id),
                     child: Text(l.apptMove),
                   ),
+                  if (a['visit_type'] != null)
+                    OutlinedButton(
+                      key: Key('visit-type-$id'),
+                      onPressed: busy ? null : () => _act(id, () => _repo.setVisitType(id, a['visit_type'] == 'new' ? 'follow_up' : 'new')),
+                      child: Text(a['visit_type'] == 'new' ? l.visitToFollow : l.visitToNew),
+                    ),
                   TextButton(
                     key: Key('cancel-$id'),
                     onPressed: busy ? null : () => _cancel(a),
@@ -362,6 +378,8 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
   int _week = 0;
   List<Json>? _days;
   Object? _error;
+  List<Json> _kinds = const <Json>[];
+  String _kind = 'new';
   String? _slot;
   bool _share = false;
   bool _saving = false;
@@ -391,7 +409,12 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
             '${widget.doctor['id']}',
             from: isoDate(toCairo(DateTime.now()).add(Duration(days: 7 * _week))),
           );
-      if (mounted) setState(() => _days = jsonList(res['days']));
+      if (mounted) {
+        setState(() {
+          _days = jsonList(res['days']);
+          _kinds = jsonList(res['visit_types']).where((Json k) => k['available'] == true).toList();
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
@@ -409,6 +432,7 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
           startsAt: _slot!,
           reason: _reason.text.trim(),
           shareRecord: _share,
+          visitType: _kind,
           idempotencyKey: _key,
         );
       }
@@ -493,6 +517,27 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
               if (_slot != null) ...<Widget>[
                 const SizedBox(height: 14),
                 if (widget.moveId == null) ...<Widget>[
+                  if (_kinds.length > 1) ...<Widget>[
+                    Text(l.apptKind, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        for (final Json k in _kinds)
+                          ChoiceChip(
+                            key: Key('kind-${k['type']}'),
+                            label: Text('${k['type'] == 'follow_up' ? l.visitFollowUp : l.visitNew} · ${money(k['fee_egp'], langOf(context))}'),
+                            selected: _kind == k['type'],
+                            onSelected: (_) => setState(() {
+                              _kind = '${k['type']}';
+                              _key = uuidV4();
+                            }),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   TextField(
                     controller: _reason,
                     maxLength: 500,
@@ -521,4 +566,45 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
       ),
     );
   }
+}
+
+/// The place in today's line and the likely time, asked again while the page is open.
+class LiveTurn extends StatelessWidget {
+  const LiveTurn({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => Live(
+        path: '/v1/appointments/$id/queue',
+        every: const Duration(seconds: 30),
+        quiet: true,
+        builder: (BuildContext context, Json d, LiveState _) {
+          final AppLocalizations l = AppLocalizations.of(context);
+          final bool now = d['status'] == 'in_consultation';
+          if (d['eta'] == null && !now) return const SizedBox.shrink();
+          final int wait = (d['wait_minutes'] as num?)?.toInt() ?? 0;
+          return Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              key: const Key('live-turn'),
+              children: <Widget>[
+                Icon(Icons.hourglass_top, size: 18, color: context.shColors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    now
+                        ? l.queueNow
+                        : <String>[
+                            '${l.queueWait} ${cairoFormat(context, d['eta'], 'h:mm a')}${wait > 0 ? ' ($wait ${l.queueMin})' : ''}',
+                            if (((d['ahead_of_you'] as num?) ?? 0) > 0) '${d['ahead_of_you']} ${l.queueAhead}',
+                            if (d['now_serving_number'] != null) '${l.queueServing} ${d['now_serving_number']}',
+                          ].join(' · '),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
 }

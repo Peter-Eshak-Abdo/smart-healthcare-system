@@ -834,6 +834,13 @@ class _RxCard extends StatelessWidget {
                   icon: const Icon(Icons.qr_code_rounded, size: 18),
                   label: Text(l10n.patientShowQr),
                 ),
+              if (collectable)
+                TextButton.icon(
+                  key: Key('order-${rx['rx_number']}'),
+                  onPressed: () => context.push('/p/pharmacies'),
+                  icon: const Icon(Icons.delivery_dining_outlined, size: 18),
+                  label: Text(l10n.mineOrder),
+                ),
               if (status != 'cancelled')
                 TextButton.icon(onPressed: onExplain, icon: const Icon(Icons.auto_awesome_outlined, size: 18), label: Text(l10n.rxExplain)),
             ],

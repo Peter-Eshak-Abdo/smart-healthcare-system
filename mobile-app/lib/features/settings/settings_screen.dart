@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand/role_icon.dart';
 import '../../core/prefs/preferences.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/pwa/install.dart';
@@ -276,6 +277,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
             if (kIsWeb) const InstallCard(),
+            if (canChangeLauncher)
+              _Group(
+                key: const Key('set-icon'),
+                icon: Icons.app_shortcut,
+                title: l.appIcon,
+                children: <Widget>[
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.appIconHint),
+                    value: launcherFollowsRole(ref.read(sharedPreferencesProvider)),
+                    onChanged: (bool on) async {
+                      await setLauncherFollowsRole(on, ref.read(sharedPreferencesProvider));
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                ],
+              ),
             TextButton.icon(
               key: const Key('set-reset'),
               onPressed: () => ref.read(preferencesProvider.notifier).change(const Preferences().toJson()),

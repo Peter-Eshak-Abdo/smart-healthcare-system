@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/config/firebase_config.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/page_tools.dart';
+import '../../../core/widgets/role_emblem.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 import 'sign_out_button.dart';
@@ -57,7 +58,7 @@ class _AccountStatusScreenState extends ConsumerState<AccountStatusScreen> {
     final bool pending = widget.kind == AccountStatusKind.pendingLicence;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appName), actions: const <Widget>[PageTools(guide: 'status'), NotificationBell(), SignOutButton()]),
+      appBar: AppBar(leading: const RoleEmblem(), title: Text(l10n.appName), actions: const <Widget>[PageTools(guide: 'status'), NotificationBell(), SignOutButton()]),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -102,6 +103,13 @@ class _AccountStatusScreenState extends ConsumerState<AccountStatusScreen> {
                       onPressed: () => launchUrl(Uri.parse(FirebaseConfig.webPortalUrl)),
                       icon: const Icon(Icons.open_in_new_rounded),
                       label: Text(l10n.authOpenPortal),
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      key: const Key('open-details'),
+                      onPressed: () => context.push('/me'),
+                      icon: const Icon(Icons.badge_outlined),
+                      label: Text(l10n.homeActProfile),
                     ),
                   ],
                 ],

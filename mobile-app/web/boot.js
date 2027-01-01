@@ -103,6 +103,36 @@
     };
   }
 
+  // The tab and the start picture carry the sign of the role that is signed in. null is the general icon.
+  function paintRole(role) {
+    const src = role ? `icons/roles/${role}.png` : null;
+    for (const link of document.querySelectorAll('link[rel="icon"], link[rel="alternate icon"]')) {
+      link.dataset.plain ??= link.getAttribute('href');
+      link.dataset.type ??= link.type;
+      link.href = src ?? link.dataset.plain;
+      link.type = src ? 'image/png' : link.dataset.type;
+    }
+  }
+  window.shRole = (role) => {
+    try {
+      if (role) localStorage.setItem('sh-role', role);
+      else localStorage.removeItem('sh-role');
+    } catch {
+      // Private windows may refuse; the tab still changes.
+    }
+    paintRole(role);
+  };
+  function lastRole() {
+    const role = localStorage.getItem('sh-role');
+    if (!/^[a-z_]{3,20}$/.test(role ?? '')) return;
+    paintRole(role);
+    const drawn = document.querySelector('#sh-splash svg');
+    const picture = new Image(72, 72);
+    picture.alt = '';
+    picture.onload = () => drawn?.replaceWith(picture);
+    picture.src = `icons/roles/${role}.png`;
+  }
+
   // Two soft notes for a medicine reminder on an open page.
   window.shChime = () => {
     try {
@@ -130,7 +160,7 @@
     document.body.append(script);
   }
 
-  for (const step of [removeOldWorkers, normaliseAddress, followNotifications, keepForOffline, offerInstall]) {
+  for (const step of [lastRole, removeOldWorkers, normaliseAddress, followNotifications, keepForOffline, offerInstall]) {
     try {
       step();
     } catch {

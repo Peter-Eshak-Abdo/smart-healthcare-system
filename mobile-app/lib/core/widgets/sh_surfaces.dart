@@ -98,12 +98,15 @@ class ShStatusPill extends StatelessWidget {
         children: <Widget>[
           Icon(icon, size: 16, color: tint),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: tint,
+          // Long words wrap inside the pill instead of running off a narrow phone.
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: tint,
+              ),
             ),
           ),
         ],

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../brand/role_icon.dart';
 import '../theme/sh_colors.dart';
 
 enum ShLogoVariant { dark, light, emergency }
@@ -20,9 +21,13 @@ class ShLogoMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: 'SmartHealth',
-      child: CustomPaint(
-        size: Size.square(size),
-        painter: _ShLogoPainter(variant),
+      // Somebody who is signed in sees the emblem of the role; an emergency always looks the same.
+      child: ValueListenableBuilder<String?>(
+        valueListenable: activeRole,
+        builder: (BuildContext context, String? role, Widget? plain) => role == null || variant == ShLogoVariant.emergency
+            ? plain!
+            : Image.asset('assets/roles/$role.png', key: Key('emblem-$role'), width: size, height: size, excludeFromSemantics: true, errorBuilder: (_, _, _) => plain!),
+        child: CustomPaint(size: Size.square(size), painter: _ShLogoPainter(variant)),
       ),
     );
   }

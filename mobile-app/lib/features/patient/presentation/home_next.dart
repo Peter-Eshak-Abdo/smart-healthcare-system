@@ -123,6 +123,10 @@ class _HomeNextState extends ConsumerState<HomeNext> {
             for (final (String id, IconData icon, String label, String route) in <(String, IconData, String, String)>[
               ('book', Icons.event_outlined, l.homeActBook, '/p/appointments'),
               ('medicines', Icons.alarm, l.homeActMedicines, '/p/medicines'),
+              ('order', Icons.local_pharmacy_outlined, l.homeActOrder, '/p/pharmacies'),
+              ('orders', Icons.delivery_dining_outlined, l.homeActOrders, '/p/orders'),
+              ('payments', Icons.payments_outlined, l.homeActPayments, '/p/payments'),
+              ('details', Icons.badge_outlined, l.homeActProfile, '/me'),
               ('scan', Icons.document_scanner_outlined, l.homeActScan, '/p/vision'),
               ('offline', Icons.cloud_off_outlined, l.homeActOffline, '/offline'),
             ])

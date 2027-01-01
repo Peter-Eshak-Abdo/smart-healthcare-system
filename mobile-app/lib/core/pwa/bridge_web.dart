@@ -18,3 +18,9 @@ external JSFunction? get _chime;
 
 /// The system sounds of Flutter are silent in browsers.
 void chime() => _chime?.callAsFunction();
+
+@JS('shRole')
+external JSFunction? get _role;
+
+/// The icon of the browser tab, and the picture that shows while the app starts next time.
+void showRoleIcon(String? role) => _role?.callAsFunction(null, role?.toJS);

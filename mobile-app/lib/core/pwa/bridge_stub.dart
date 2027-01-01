@@ -2,3 +2,5 @@
 String installState() => 'none';
 Future<bool> askInstall() async => false;
 void chime() {}
+
+void showRoleIcon(String? role) {}
