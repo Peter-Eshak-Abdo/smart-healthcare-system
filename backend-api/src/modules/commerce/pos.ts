@@ -43,9 +43,13 @@ import { availableOf, drugOf, priceOfStock, stockId } from './stock.js';
 /** Another till may use its own batches; packs that come from it without a date count as good for a year. */
 const NO_DATE_DAYS = 365;
 const RETRY_MINUTES = [1, 5, 30, 120, 720];
-/** A key has 240 random bits, so nobody can guess it from the hash; the small cost keeps a busy till fast. */
+/** A key has 240 random bits; use a strong KDF cost so leaked hashes remain expensive to crack offline. */
 const hashKey = (key: string, id: string): Promise<string> =>
-  new Promise((done, fail) => scrypt(key, id, 32, { N: 1024, r: 8, p: 1 }, (err, out) => (err ? fail(err) : done(out.toString('hex')))));
+  new Promise((done, fail) =>
+    scrypt(key, id, 32, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (err, out) =>
+      err ? fail(err) : done(out.toString('hex')),
+    ),
+  );
 const KEY_RE = /^shpos_([0-9a-f]{12})_([A-Za-z0-9_-]{32,64})$/;
 
 export type PosEvent = 'order.created' | 'order.status_changed' | 'payment.updated' | 'rx.dispensed' | 'ping';
