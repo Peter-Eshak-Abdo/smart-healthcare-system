@@ -588,7 +588,7 @@
   "netSnapshot": "Showing saved medical snapshot — live sync paused until service resumes",
   "netSnapshotAt": "Saved {time}",
   "netHub": "Assistant and saved card",
-  "hubTitle": "SmartHealth without internet",
+  "hubTitle": "Without internet",
   "hubSubtitle": "Everything here is saved on this device and needs no internet.",
   "hubBack": "You are back online",
   "hubContinue": "Continue to the site",

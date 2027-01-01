@@ -1743,7 +1743,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get netHub => 'المساعد والكارت المحفوظ';
 
   @override
-  String get hubTitle => 'سمارت هيلث من غير إنترنت';
+  String get hubTitle => 'من غير إنترنت';
 
   @override
   String get hubSubtitle => 'كل اللي هنا محفوظ على جهازك ومش محتاج إنترنت.';

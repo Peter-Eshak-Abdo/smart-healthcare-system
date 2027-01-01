@@ -89,7 +89,7 @@ class DoseProgress extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              all == 0 ? l.medProgressNone : l.medProgressToday(day.taken, all),
+              all == 0 ? l.medProgressNone : l.medProgressToday(all, day.taken),
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             if (day.adherence != null) Text(l.medProgressStreak(streak), style: TextStyle(color: c.success)),
@@ -107,7 +107,7 @@ class DoseProgress extends StatelessWidget {
                     final int taken = (d['taken'] as num?)?.toInt() ?? 0;
                     final String name = formatDate(DateTime.parse('${d['date']}'), 'E', l.localeName);
                     return Semantics(
-                      label: l.medProgressDay(name, taken, planned),
+                      label: l.medProgressDay(planned, name, taken),
                       excludeSemantics: true,
                       child: Padding(
                         padding: const EdgeInsetsDirectional.only(end: 7),

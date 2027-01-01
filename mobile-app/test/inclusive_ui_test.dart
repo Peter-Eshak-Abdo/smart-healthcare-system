@@ -164,6 +164,15 @@ void main() {
       }
     });
 
+    test('every guide has its numbered picture and its film in both languages', () {
+      for (final String id in guides.keys) {
+        for (final String lang in <String>['ar', 'en']) {
+          expect(File('assets/guides/images/$id.$lang.webp').lengthSync(), greaterThan(2000), reason: '$id $lang');
+          expect(File('web/guides/videos/$id.$lang.webm').lengthSync(), greaterThan(2000), reason: '$id $lang');
+        }
+      }
+    });
+
     testWidgets('the guide opens, and the tour walks over the page', (WidgetTester t) async {
       await _app(t, '/login');
       await t.tap(find.byKey(const Key('open-guide')).first);

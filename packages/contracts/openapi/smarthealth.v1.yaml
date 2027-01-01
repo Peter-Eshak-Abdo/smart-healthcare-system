@@ -3579,6 +3579,438 @@ paths:
                   - instance
                   - request_id
                 additionalProperties: false
+  /v1/me/preferences:
+    get:
+      summary: >-
+        How the apps look, speak and remind for this account; null before the
+        first choice
+      tags:
+        - Account
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Saved choices
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  preferences:
+                    type:
+                      - object
+                      - 'null'
+                    properties:
+                      preset:
+                        type: string
+                        enum:
+                          - standard
+                          - senior
+                          - junior
+                      theme:
+                        type: string
+                        enum:
+                          - system
+                          - dark
+                          - light
+                          - emergency
+                          - sunlight
+                      font:
+                        type: string
+                        enum:
+                          - small
+                          - normal
+                          - large
+                          - xl
+                          - xxl
+                      motion:
+                        type: string
+                        enum:
+                          - full
+                          - subtle
+                          - reduced
+                      vision:
+                        type: string
+                        enum:
+                          - none
+                          - deuteranopia
+                          - protanopia
+                          - tritanopia
+                      labels:
+                        type: boolean
+                      simple:
+                        type: boolean
+                      voice:
+                        type: object
+                        properties:
+                          autoRead:
+                            type: boolean
+                          rate:
+                            type: number
+                            minimum: 0.5
+                            maximum: 1.5
+                        required:
+                          - autoRead
+                          - rate
+                        additionalProperties: false
+                      notify:
+                        type: object
+                        properties:
+                          medicines:
+                            type: boolean
+                          appointments:
+                            type: boolean
+                          emergency:
+                            type: boolean
+                          quiet:
+                            type: object
+                            properties:
+                              'on':
+                                type: boolean
+                              from:
+                                type: string
+                                pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                              to:
+                                type: string
+                                pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            required:
+                              - 'on'
+                              - from
+                              - to
+                            additionalProperties: false
+                        required:
+                          - medicines
+                          - appointments
+                          - emergency
+                          - quiet
+                        additionalProperties: false
+                    required:
+                      - preset
+                      - theme
+                      - font
+                      - motion
+                      - vision
+                      - labels
+                      - simple
+                      - voice
+                      - notify
+                    additionalProperties: false
+                required:
+                  - preferences
+                additionalProperties: false
+    put:
+      summary: Save the display, voice and notification choices
+      tags:
+        - Account
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                preset:
+                  type: string
+                  enum:
+                    - standard
+                    - senior
+                    - junior
+                theme:
+                  type: string
+                  enum:
+                    - system
+                    - dark
+                    - light
+                    - emergency
+                    - sunlight
+                font:
+                  type: string
+                  enum:
+                    - small
+                    - normal
+                    - large
+                    - xl
+                    - xxl
+                motion:
+                  type: string
+                  enum:
+                    - full
+                    - subtle
+                    - reduced
+                vision:
+                  type: string
+                  enum:
+                    - none
+                    - deuteranopia
+                    - protanopia
+                    - tritanopia
+                labels:
+                  type: boolean
+                simple:
+                  type: boolean
+                voice:
+                  type: object
+                  properties:
+                    autoRead:
+                      type: boolean
+                    rate:
+                      type: number
+                      minimum: 0.5
+                      maximum: 1.5
+                  required:
+                    - autoRead
+                    - rate
+                  additionalProperties: false
+                notify:
+                  type: object
+                  properties:
+                    medicines:
+                      type: boolean
+                    appointments:
+                      type: boolean
+                    emergency:
+                      type: boolean
+                    quiet:
+                      type: object
+                      properties:
+                        'on':
+                          type: boolean
+                        from:
+                          type: string
+                          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                        to:
+                          type: string
+                          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                      required:
+                        - 'on'
+                        - from
+                        - to
+                      additionalProperties: false
+                  required:
+                    - medicines
+                    - appointments
+                    - emergency
+                    - quiet
+                  additionalProperties: false
+              required:
+                - preset
+                - theme
+                - font
+                - motion
+                - vision
+                - labels
+                - simple
+                - voice
+                - notify
+              additionalProperties: false
+      responses:
+        '200':
+          description: Saved choices
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  preferences:
+                    type:
+                      - object
+                      - 'null'
+                    properties:
+                      preset:
+                        type: string
+                        enum:
+                          - standard
+                          - senior
+                          - junior
+                      theme:
+                        type: string
+                        enum:
+                          - system
+                          - dark
+                          - light
+                          - emergency
+                          - sunlight
+                      font:
+                        type: string
+                        enum:
+                          - small
+                          - normal
+                          - large
+                          - xl
+                          - xxl
+                      motion:
+                        type: string
+                        enum:
+                          - full
+                          - subtle
+                          - reduced
+                      vision:
+                        type: string
+                        enum:
+                          - none
+                          - deuteranopia
+                          - protanopia
+                          - tritanopia
+                      labels:
+                        type: boolean
+                      simple:
+                        type: boolean
+                      voice:
+                        type: object
+                        properties:
+                          autoRead:
+                            type: boolean
+                          rate:
+                            type: number
+                            minimum: 0.5
+                            maximum: 1.5
+                        required:
+                          - autoRead
+                          - rate
+                        additionalProperties: false
+                      notify:
+                        type: object
+                        properties:
+                          medicines:
+                            type: boolean
+                          appointments:
+                            type: boolean
+                          emergency:
+                            type: boolean
+                          quiet:
+                            type: object
+                            properties:
+                              'on':
+                                type: boolean
+                              from:
+                                type: string
+                                pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                              to:
+                                type: string
+                                pattern: ^([01]\d|2[0-3]):[0-5]\d$
+                            required:
+                              - 'on'
+                              - from
+                              - to
+                            additionalProperties: false
+                        required:
+                          - medicines
+                          - appointments
+                          - emergency
+                          - quiet
+                        additionalProperties: false
+                    required:
+                      - preset
+                      - theme
+                      - font
+                      - motion
+                      - vision
+                      - labels
+                      - simple
+                      - voice
+                      - notify
+                    additionalProperties: false
+                required:
+                  - preferences
+                additionalProperties: false
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    format: uri
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                    minimum: 100
+                    maximum: 599
+                  code:
+                    type: string
+                    enum:
+                      - AUTH_TOKEN_MISSING
+                      - AUTH_TOKEN_INVALID
+                      - AUTH_TOKEN_EXPIRED
+                      - AUTH_SESSION_REVOKED
+                      - AUTH_MFA_REQUIRED
+                      - AUTH_STEP_UP_REQUIRED
+                      - AUTH_STEP_UP_INVALID
+                      - ACCOUNT_SUSPENDED
+                      - LICENSE_NOT_VALID
+                      - RBAC_FORBIDDEN
+                      - ACCESS_GRANT_REQUIRED
+                      - RESOURCE_NOT_FOUND
+                      - VALIDATION_FAILED
+                      - IDEMPOTENCY_KEY_REQUIRED
+                      - IDEMPOTENCY_KEY_CONFLICT
+                      - CONFLICT_VERSION
+                      - RATE_LIMITED
+                      - RX_NOT_FOUND
+                      - RX_SIGNATURE_INVALID
+                      - RX_EXPIRED
+                      - RX_CANCELLED
+                      - RX_ALREADY_DISPENSED
+                      - RX_QUANTITY_EXCEEDED
+                      - RX_LEASE_HELD
+                      - RX_ALERT_OVERRIDE_REQUIRED
+                      - RX_PRESCRIBER_INVALID
+                      - PICKUP_TOKEN_INVALID
+                      - EMERG_NO_MATCH
+                      - EMERG_SESSION_EXPIRED
+                      - EMERG_CONTACTS_NOT_SHARED
+                      - BIO_NO_FACE
+                      - BIO_MULTIPLE_FACES
+                      - BIO_LOW_QUALITY
+                      - BIO_LIVENESS_FAILED
+                      - BIO_CONSENT_REQUIRED
+                      - BIO_ALREADY_ENROLLED
+                      - APPT_SLOT_TAKEN
+                      - APPT_PATIENT_CONFLICT
+                      - APPT_NOT_AVAILABLE
+                      - APPT_LIMIT_REACHED
+                      - APPT_STATE_INVALID
+                      - AI_SERVICE_UNAVAILABLE
+                      - AI_TIMEOUT
+                      - FEATURE_NOT_IMPLEMENTED
+                      - INTERNAL_ERROR
+                  detail:
+                    type: string
+                  instance:
+                    type: string
+                  request_id:
+                    type: string
+                    format: uuid
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path:
+                          type: string
+                        code:
+                          type: string
+                        message:
+                          type: string
+                        alert_key:
+                          type: string
+                      required:
+                        - path
+                        - code
+                        - message
+                      additionalProperties: false
+                required:
+                  - type
+                  - title
+                  - status
+                  - code
+                  - instance
+                  - request_id
+                additionalProperties: false
   /v1/patients/me/onboarding:
     post:
       summary: Complete patient identity onboarding
@@ -11569,6 +12001,19 @@ paths:
                     - web
                     - android
                     - ios
+                own_reminders:
+                  type: object
+                  properties:
+                    at:
+                      type: string
+                      format: date-time
+                    until:
+                      type: string
+                      format: date-time
+                  required:
+                    - at
+                    - until
+                  additionalProperties: false
               required:
                 - token
                 - platform
@@ -21151,6 +21596,10 @@ paths:
                           type: boolean
                         from_prescription:
                           type: boolean
+                        remind:
+                          type: boolean
+                        snooze_minutes:
+                          type: integer
                       required:
                         - id
                         - name
@@ -21161,6 +21610,8 @@ paths:
                         - end_date
                         - active
                         - from_prescription
+                        - remind
+                        - snooze_minutes
                       additionalProperties: false
                 required:
                   - data
@@ -21249,6 +21700,10 @@ paths:
                     type: boolean
                   from_prescription:
                     type: boolean
+                  remind:
+                    type: boolean
+                  snooze_minutes:
+                    type: integer
                 required:
                   - id
                   - name
@@ -21259,6 +21714,8 @@ paths:
                   - end_date
                   - active
                   - from_prescription
+                  - remind
+                  - snooze_minutes
                 additionalProperties: false
   /v1/patients/me/medication-schedules/{scheduleId}:
     patch:
@@ -21289,6 +21746,12 @@ paths:
                   maxItems: 8
                 active:
                   type: boolean
+                remind:
+                  type: boolean
+                snooze_minutes:
+                  type: integer
+                  minimum: 5
+                  maximum: 120
               additionalProperties: false
       responses:
         '200':
@@ -21324,6 +21787,10 @@ paths:
                     type: boolean
                   from_prescription:
                     type: boolean
+                  remind:
+                    type: boolean
+                  snooze_minutes:
+                    type: integer
                 required:
                   - id
                   - name
@@ -21334,6 +21801,8 @@ paths:
                   - end_date
                   - active
                   - from_prescription
+                  - remind
+                  - snooze_minutes
                 additionalProperties: false
     delete:
       summary: Delete a reminder and its dose log
@@ -21398,12 +21867,18 @@ paths:
                             - taken
                             - skipped
                             - missed
+                        snoozed_until:
+                          type:
+                            - string
+                            - 'null'
+                          format: date-time
                       required:
                         - schedule_id
                         - name
                         - dose
                         - due_at
                         - status
+                        - snoozed_until
                       additionalProperties: false
                 required:
                   - date
@@ -21443,6 +21918,88 @@ paths:
       responses:
         '204':
           description: Recorded
+  /v1/patients/me/doses/snooze:
+    post:
+      summary: Ask to be reminded of a dose again
+      tags:
+        - Medications
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                schedule_id:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{1,128}$
+                due_at:
+                  type: string
+                  format: date-time
+                minutes:
+                  type: integer
+                  minimum: 5
+                  maximum: 120
+              required:
+                - schedule_id
+                - due_at
+              additionalProperties: false
+      responses:
+        '200':
+          description: When the reminder comes again
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  snoozed_until:
+                    type: string
+                    format: date-time
+                required:
+                  - snoozed_until
+                additionalProperties: false
+  /v1/patients/me/adherence:
+    get:
+      summary: Doses planned and taken over the last seven days
+      tags:
+        - Medications
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: One entry per day
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  days:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date:
+                          type: string
+                          pattern: ^\d{4}-\d{2}-\d{2}$
+                        planned:
+                          type: integer
+                        taken:
+                          type: integer
+                        skipped:
+                          type: integer
+                      required:
+                        - date
+                        - planned
+                        - taken
+                        - skipped
+                      additionalProperties: false
+                  streak:
+                    type: integer
+                required:
+                  - days
+                  - streak
+                additionalProperties: false
   /v1/ai/smart-search:
     get:
       summary: Turn a plain-language question into a medicine search

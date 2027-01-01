@@ -58,6 +58,9 @@ signature and dispenses once. An emergency crew sees blood type, allergies and m
 | 🤖 **AI with a safety net** | Answers grounded in our own sources (RAG). Several Gemini keys in turn, then Groq, then a local answer |
 | 🚑 **Emergency identification** | National ID, signed QR card or face. Each opening is logged and the patient is told |
 | 🔔 **Notifications in three states** | App open, in the background or closed; a tap opens the right page. No medical detail on the lock screen |
+| 📶 **Works without internet** | Both sites install like an app. The assistant, the saved medical card and today's medicines open with no connection; changes wait and go on by themselves |
+| ⏰ **Medicine reminders** | Own times, "later", and progress of the week. The Android app rings even when it is closed and offline |
+| 👵 **For every age** | One press for Senior Comfort or a simple layout; text size, colour-blind colours, voice. Every page has a guide with steps, numbered pictures, a film, a voice and a walk over the real page |
 | 💾 **Backup and restore** | Daily, encrypted and read back. A weekly drill restores everything on GitHub |
 | 🔐 **Hardening** | AES-256-GCM fields, tamper-evident audit chain, rate limits, strict content policy, no stack traces |
 

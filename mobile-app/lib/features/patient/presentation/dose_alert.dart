@@ -14,7 +14,7 @@ import '../data/dose_book.dart';
 /// The reminder on an open page. In quiet hours it makes no sound.
 Future<void> showDoseAlert(BuildContext context, WidgetRef ref, PlannedDose dose, {bool quiet = false}) {
   final AppLocalizations l = AppLocalizations.of(context);
-  final String what = l.medAlertBody(dose.name, dose.dose);
+  final String what = l.medAlertBody(dose.dose, dose.name);
   if (!quiet) {
     unawaited(SystemSound.play(SystemSoundType.alert));
     chime();

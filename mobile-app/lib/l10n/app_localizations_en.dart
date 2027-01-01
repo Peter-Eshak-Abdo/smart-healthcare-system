@@ -1765,7 +1765,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get netHub => 'Assistant and saved card';
 
   @override
-  String get hubTitle => 'SmartHealth without internet';
+  String get hubTitle => 'Without internet';
 
   @override
   String get hubSubtitle =>

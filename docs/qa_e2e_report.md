@@ -1,6 +1,6 @@
 # Test evidence: both sites
 
-Updated 1 January 2027. How to repeat it: `AI_HANDOFF.md`, section 6.
+Updated 1 January 2027. How to repeat it: `AI_HANDOFF.md`, section 7.
 
 **Version 1.2.0:** all 95 browser tests passed on local servers with the built portal and the built patient site. The live sites were not tested again,
 to protect the daily database limit; issue #78 covers that run.
@@ -117,7 +117,7 @@ separated by commas). Until then every answer comes from Groq.
 
 ## 6. Not tested
 
-- Push on a real Android phone (the app is registered in Firebase; see `AI_HANDOFF.md`, section 8). SMS: no provider is connected.
+- Push on a real Android phone (the app is registered in Firebase; see `AI_HANDOFF.md`, section 9). SMS: no provider is connected.
 - An answer from Gemini with a valid key; Groq was tested.
 - Restoring on the real project, heavy load, a screen reader, an iPhone.
 - People outside the team did not take part.

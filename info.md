@@ -96,7 +96,7 @@ The patient code or National ID is what an emergency crew or a doctor asks for.
 
 ## 3. Tests by role
 
-Best order: 3.1 to 3.10 in one go takes about 40 minutes. Tests 3.4 to 3.6 belong together, because one prescription goes through all of them.
+Best order: 3.1 to 3.11 in one go takes about an hour. Tests 3.4 to 3.6 belong together, because one prescription goes through all of them.
 
 ### 3.1 Sign-up, step 1 and step 2 (both sites and the app)
 
@@ -109,13 +109,18 @@ Best order: 3.1 to 3.10 in one go takes about 40 minutes. Tests 3.4 to 3.6 belon
 5. [ ] **Same email again:** sign out, repeat with that email → a clear message that the email is already registered, with a way to sign in.
 6. [ ] **Staff:** repeat as **طبيب** with licence `EG-MED-12345` → page **حسابك قيد المراجعة**. Nobody from the staff gets in before an administrator approves (3.9).
 
-### 3.2 Sign-in
+### 3.2 Start page and sign-in
+
+0. [ ] Signed out, press each of the five cards on the start page of Vercel → sign-in opens with that role already chosen, never "not allowed". After
+   signing in you are in that portal. Signed in, the start page opens your own portal at once.
 
 1. [ ] Each main account from section 2 opens its own page: patient, doctor, pharmacist, emergency, administrator.
 2. [ ] Wrong password → a clear message, no technical text.
 3. [ ] **نسيت كلمة السر** → type an email of your own account → a message that the link was sent.
 4. [ ] Doctor or administrator on the patient site → a page with the button **افتح بوابة الويب**.
-5. [ ] Signed out, open `/admin` on the web portal → back to sign-in.
+5. [ ] Signed out, open `/admin` on the web portal → sign-in, prepared for the administrator.
+6. [ ] Signed in as Mona, type `/doctor` into the address → a page that says whose account is open, with a button home and one to change accounts.
+7. [ ] The eye in the password field shows and hides the password. Choosing another role changes the light of the 3D picture.
 
 ### 3.3 Patient (Mona)
 
@@ -135,7 +140,11 @@ Best order: 3.1 to 3.10 in one go takes about 40 minutes. Tests 3.4 to 3.6 belon
 
 **Other pages**
 
-8. [ ] **أدويتي** → search `كونكور` → price in pounds → **اعرض البدايل**. Then **ضيف ميعاد دواء** → tick a dose with **أخدتها**.
+8. [ ] **أدويتي** → search `كونكور` → price in pounds → **اعرض البدايل**. Then **ضيف ميعاد دواء** → tick a dose with **أخدتها**; the ring counts it.
+   **غيّر المواعيد**: every 8 or 12 hours or your own times, and how long "later" waits. The switch turns one reminder off.
+   - **Android app:** press **شغّل** in the blue note and allow notifications. Set a time two minutes ahead, close the app, switch on flight mode → it still rings,
+     with **أخدتها** and **فكّرني بعدين** on the notification.
+   - **Website:** an open page rings by itself; a closed one only with notifications allowed and internet.
 9. [ ] **الدكاترة والصلاحيات** → who has access, and who opened the record.
 
 ### 3.4 Doctor (Karim, Vercel)
@@ -205,7 +214,7 @@ Use a volunteer who agrees, and delete the face afterwards with **امسح بي�
 
 ### 3.10 Notifications on Android
 
-**Not yet tried on a real phone, so test this one early.** Automated tests cover the code, not the delivery.
+**Not yet tried on a real phone, so test this one early**, and the medicine alarms of 3.3 with it. Automated tests cover the code, not the delivery.
 
 **Prepare**
 
@@ -225,6 +234,16 @@ Use a volunteer who agrees, and delete the face afterwards with **امسح بي�
 
 Do not use "Force stop" in the Android settings: Android then blocks all messages until the app is opened again. On Xiaomi, Oppo and similar phones allow
 automatic start for SmartHealth.
+
+### 3.11 Without internet, settings and page guides (both sites and the app)
+
+1. [ ] **Install:** Chrome or Edge offers **ثبّت التطبيق**; on iPhone: Share → Add to Home Screen. The icon is the blue shield with the pulse.
+2. [ ] Sign in as Mona, open **أدويتي** once, then switch the internet off and reload → the page **من غير إنترنت** opens with the assistant, her medical card and today's medicines.
+3. [ ] Ask `عندي وجع في صدري وعرقان` → red answer with 123. Ask `عندي صداع` → advice in steps. Nothing is sent anywhere.
+4. [ ] Without internet, try to book or to change a reminder → "needs internet", with a button that goes on by itself when the connection is back. A dose marked as taken is kept and sent later.
+5. [ ] When the daily database limit is used up, a signed-in patient still sees the last saved record, with a strip that says when it was saved.
+6. [ ] ⚙️ on every page → **راحة الكبار**: large text, large buttons, no motion, and it reads messages aloud. Also text size, colours (also for colour blindness), language, voice speed and quiet hours. The choices follow the account to the other devices.
+7. [ ] **شرح الصفحة (؟)** on every page → steps, a numbered picture, a short film, **اسمع الشرح**, and **وريني على الصفحة**, which walks over the real page.
 
 ### After the tests: tidy up
 
@@ -293,7 +312,7 @@ Never put a key into a file of this repository: it is public.
 
 ### After the defence: change the public passwords
 
-The demo password is public, administrators included. With the live values in `backend-api/.env` (details: [AI_HANDOFF.md](AI_HANDOFF.md), section 8), in Git Bash:
+The demo password is public, administrators included. With the live values in `backend-api/.env` (details: [AI_HANDOFF.md](AI_HANDOFF.md), section 9), in Git Bash:
 
 ```bash
 npm run demo:accounts -w backend-api        # only counts the accounts
@@ -322,6 +341,8 @@ Everybody is signed out, and the accounts left by the browser tests are closed. 
 | No free times for a doctor | Clinic hours: Sunday to Thursday 17:00–21:00, Saturday 10:00–14:00 | Choose another day, or set hours as in 3.4 |
 | Mirrored phone or screenshot is black | Protection of medical data in the app | Show the patient site in a browser |
 | "App not installed" on Android | An older copy with another signature | Remove the old app, install again |
-| No notification | Not allowed, battery saver, or force-stopped | See 3.10 |
+| No notification or medicine alarm | Not allowed, battery saver, or force-stopped | See 3.10 |
+| A strip says "saved copy" | The server or database does not answer | The copy is real but may be old. It goes away by itself |
+| An old version after an update | The browser still shows the kept copy | Reload once more |
 
 Test evidence: [docs/qa_e2e_report.md](docs/qa_e2e_report.md) · Current state and limits: [docs/HANDOFF.md](docs/HANDOFF.md)

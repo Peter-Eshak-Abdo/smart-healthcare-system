@@ -175,7 +175,7 @@ void main() {
     final _Api api = _Api();
     await _open(t, api, const AppointmentsScreen());
 
-    await _tap(t, 'doctor-doc1');
+    await _tap(t, 'pick-doctor-doc1');
     await _tap(t, 'slot-2027-01-05T15:00:00.000Z');
     await _tap(t, 'share-record');
     await _tap(t, 'confirm-booking');
@@ -198,7 +198,7 @@ void main() {
     final _Api api = _Api()..slotTaken = true;
     await _open(t, api, const AppointmentsScreen(), lang: 'en');
 
-    await _tap(t, 'doctor-doc1');
+    await _tap(t, 'pick-doctor-doc1');
     await _tap(t, 'slot-2027-01-05T15:00:00.000Z');
     await _tap(t, 'confirm-booking');
 

@@ -20,9 +20,9 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         expect(await sidewaysScroll(page), path).toBeLessThanOrEqual(2);
         await shot(page, `web-${name}-${device}`);
       }
-      for (const path of ['/patient', '/doctor', '/pharmacy', '/er', '/admin']) {
+      for (const [path, role] of Object.entries({ '/patient': 'patient', '/doctor': 'doctor', '/pharmacy': 'pharmacist', '/er': 'paramedic', '/admin': 'admin' })) {
         await page.goto(path);
-        await page.waitForURL(/\/login\?next=/);
+        await page.waitForURL((u) => u.pathname === '/login' && u.searchParams.get('role') === role && u.searchParams.get('next') === path);
       }
       expect(await sidewaysScroll(page)).toBeLessThanOrEqual(2);
       expect(problems).toEqual([]);

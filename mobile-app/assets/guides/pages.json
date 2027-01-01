@@ -242,7 +242,7 @@
     "en": "Write the name of a doctor or look at the list."
    },
    {
-    "target": "doctor-*|doctor-query",
+    "target": "pick-doctor-*|doctor-query",
     "ar": "شوف التخصص والسعر ودوس احجز.",
     "en": "Look at the specialty and price, then press Book."
    },

@@ -3335,7 +3335,7 @@ abstract class AppLocalizations {
   /// No description provided for @hubTitle.
   ///
   /// In ar, this message translates to:
-  /// **'سمارت هيلث من غير إنترنت'**
+  /// **'من غير إنترنت'**
   String get hubTitle;
 
   /// No description provided for @hubSubtitle.

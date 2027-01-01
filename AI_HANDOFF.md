@@ -15,8 +15,8 @@ are as they are, and how to release, test and rebuild the book.
 | Graduation book | `docs/Smart-Healthcare-System-Documentation.docx` and `.pdf` |
 | Demo accounts | `docs/DEMO-ACCOUNTS.md` |
 
-State on 1 January 2027: Vercel and Render follow `main`. The patient site and the Android app 1.2.0 are built from the commit of the tag
-`v1.2.0`. The live demo records were cleaned on 1 January.
+State on 1 January 2027: Vercel and Render follow `main`. The patient site and the Android app 1.3.0 are built from the commit of the tag
+`v1.3.0`. The live demo records were cleaned on 1 January.
 Still open: one full live repeat (issue #78).
 
 For people who test by hand, `info.md` has links, accounts and steps. `README.md` is the public face; its pictures and animations lie in
@@ -41,6 +41,10 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
 | Permissions, consent, safety checks, dispensing and emergency use `fresh(db)` | They must never decide on an old answer. Use it for each new decision of this kind |
 | The backup AI is asked after 3 s of silence, the first good answer wins | A slow provider is hardly noticed; a dead one costs 3 s |
 | Lists in the web portal and the app stay valid for 15 to 30 s | Changing pages costs nothing; `DATA_CHANGED` and `AnswerCache.forget()` empty the memory after each change |
+| Two offline assistants, one knowledge (`packages/offline-kit`) | `npm run offline:build` writes the rules of the server, the topics and the medicines into both apps; `cases.json` proves that all three answer alike |
+| Saved records: own page only, encrypted, erased at sign-out | `web-admin/lib/offline/vault.ts` (IndexedDB) and `mobile-app/lib/core/offline/snapshots.dart`. Never emergency files or other people's records |
+| A phone that rings by itself tells the server so (`own_reminders`) | Otherwise the alarm of the app and the push would both ring. The server stays silent only for doses that this plan covers |
+| `sw.js` keeps files, never answers with personal data | A shared computer must not show the last patient |
 | QR decoder is part of the site (`mobile-app/web/vendor/zxing`) | The content policy refuses foreign scripts |
 
 ## 3. Settings (names only, never values)
@@ -66,7 +70,7 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
    ```
    `API_BASE_URL` must be the Vercel address, not Render. A `v*` tag does the same through `deploy-prod.yml`.
 5. Android app: raise `version` in `mobile-app/pubspec.yaml` and `appVersion` in `api_client.dart`, then build with the **Android** values of
-   section 8 and publish. The name of the file must stay `smarthealth.apk`, because the public link uses it:
+   section 9 and publish. The name of the file must stay `smarthealth.apk`, because the public link uses it:
    ```
    cd mobile-app && flutter build apk --release --dart-define-from-file=<path>/defines-android.json
    cp build/app/outputs/flutter-apk/app-release.apk smarthealth.apk && sha256sum smarthealth.apk
@@ -76,7 +80,7 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
    ```
    It is signed with the Android debug key of the owner's computer (`~/.android/debug.keystore`), like 1.0.x, so a phone takes it as an update.
    Built on another computer, the old app must be removed first. The Play Store needs a key of its own.
-6. Run the browser tests on the live sites (section 5). A failure means: fix, deploy, run all again.
+6. Run the browser tests on the live sites (section 7). A failure means: fix, deploy, run all again.
 
 Undo: `docs/runbooks/rollback.md`. Lost data: `docs/runbooks/backup-restore.md`.
 
@@ -102,7 +106,31 @@ Open work:
 | [#91](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/91) [#92](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/92) | Later: answer memory for several servers, only the texts a page shows |
 | [#24](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/24) [#27](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/27) | Older: legacy penicillin rows, Firebase Storage |
 
-## 6. Tests
+## 6. Version 1.3.0: offline, comfort, reminders, guides
+
+| Part | Web portal | App and patient site |
+|---|---|---|
+| Role of a guest, way back after sign-in | `lib/auth/portal.ts`, `proxy.ts` | `lib/app.dart` (`portalAddress`, `signInRoute`), `landingRoute` |
+| Saved copies, retries | `lib/offline/vault.ts`, `lib/api` | `core/offline/snapshots.dart`, `core/network/api_client.dart` |
+| Assistant without internet | `lib/offline/assistant.ts` | `core/offline/offline_assistant.dart` |
+| "Needs internet" with automatic retry | `components/net/OnlineGuard.tsx` | `features/common/online_guard.dart` |
+| A part of a page that stops | `components/common/WidgetBoundary.tsx`, `app/**/error.tsx`, `global-error.tsx` | `features/common/recovery.dart` |
+| Settings (saved with `PUT /v1/me/preferences`) | `lib/prefs`, `components/settings` | `core/prefs`, `features/settings` |
+| Medicine reminders | `public/sw.js`, push, `dose-alert` on an open page | `core/reminders` (alarms of the phone for 14 days, 60 at most), `features/patient/data/dose_book.dart` |
+| Page guides | `lib/guides/pages.json`, `public/guides` | `assets/guides`, films in `web/guides/videos` |
+
+- **A new page needs a guide.** Add it to `pages.json`; tests in both apps fail when a page has none. Then take its pictures and films with the local servers
+  and the demo journey running (Chrome and ffmpeg needed):
+  ```
+  cd web-admin
+  npx tsx scripts/record-guides.ts ar <id>          # portal
+  npx tsx scripts/record-app-guides.ts ar <id>      # patient site and app, from http://localhost:5050
+  ```
+- A red-flag rule, topic or medicine changed? `npm run offline:build`, then the tests. CI fails while a copy is old.
+- Icons of all platforms come from one drawing: `node scripts/build-icons.mjs`. Do not replace single files.
+- Android: exact alarms need Android's permission "Alarms & reminders"; without it the alarm may come some minutes late. `compileSdk` is 37.
+
+## 7. Tests
 
 The whole gate is in `CLAUDE.md`. Browser tests need the emulators, the API and the portal; `patient-site.spec.ts` also needs the built Flutter site:
 ```
@@ -142,7 +170,7 @@ The emulator does not check the direction of an index, and it accepts any key: t
 
 `E2E_SHOTS=<folder>` also saves pictures. After a restore drill the demo accounts have no passwords: seed again.
 
-## 7. The book
+## 8. The book
 
 ```
 npx tsx scripts/docs/collect.mts              # facts from the code   -> scripts/docs/facts.json
@@ -158,7 +186,7 @@ powershell -File scripts/docs/to-pdf.ps1      # contents and page numbers in Wor
 - Pictures: `docs/assets/screenshots`, taken on the live sites with `E2E_SHOTS`.
 - State on 31 December 2026: 170 pages (the limit is 170), 136 figures, 64 numbered tables. If text is added, remove some elsewhere.
 
-## 8. Before real people use it
+## 9. Before real people use it
 
 **1. Demo accounts.** Their password is public, administrators included. They stay open until the defence is over. Then, with the live values in
 `backend-api/.env`:

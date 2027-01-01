@@ -220,15 +220,35 @@ class _GuideTourState extends ConsumerState<GuideTour> {
   }
 }
 
-class _Numbers extends StatelessWidget {
+class _Numbers extends StatefulWidget {
   const _Numbers({required this.guide});
 
   final Guide guide;
 
   @override
+  State<_Numbers> createState() => _NumbersState();
+}
+
+class _NumbersState extends State<_Numbers> {
+  /// Things move while the page is still loading.
+  late final Timer _follow = Timer.periodic(const Duration(milliseconds: 400), (_) => setState(() {}));
+
+  @override
+  void initState() {
+    super.initState();
+    _follow;
+  }
+
+  @override
+  void dispose() {
+    _follow.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final Size screen = MediaQuery.sizeOf(context);
-    final List<Rect?> places = guide.steps.map((GuideStep s) => _placeOf(s.target)).toList();
+    final List<Rect?> places = widget.guide.steps.map((GuideStep s) => _placeOf(s.target)).toList();
     return IgnorePointer(
       child: Material(
         type: MaterialType.transparency,

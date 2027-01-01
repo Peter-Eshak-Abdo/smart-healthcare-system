@@ -85,7 +85,7 @@ class _HomeNextState extends ConsumerState<HomeNext> {
                   Expanded(child: Text(l.homeNextTitle, style: Theme.of(context).textTheme.titleMedium)),
                   if (day.doses.isNotEmpty)
                     Semantics(
-                      label: '${l.homeNextDoses}: ${l.homeNextOf(day.taken, day.doses.length)}',
+                      label: '${l.homeNextDoses}: ${l.homeNextOf(day.doses.length, day.taken)}',
                       excludeSemantics: true,
                       child: DoseRing(taken: day.taken, all: day.doses.length, size: 58),
                     ),

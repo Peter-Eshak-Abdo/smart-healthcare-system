@@ -247,7 +247,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
       );
 
   Widget _doctor(AppLocalizations l, Json d) => Card(
-        key: Key('doctor-${d['id']}'),
+        key: Key('pick-doctor-${d['id']}'),
         margin: const EdgeInsets.only(bottom: 10),
         child: ListTile(
           onTap: () => _pickTime(d),

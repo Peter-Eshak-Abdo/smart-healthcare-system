@@ -152,6 +152,11 @@ class ShRadii {
   static const double xl = 24;
 }
 
+WidgetStateProperty<IconThemeData> _tabIcons(ShColors p) => WidgetStateProperty.resolveWith(
+      (Set<WidgetState> s) =>
+          IconThemeData(color: s.contains(WidgetState.selected) ? p.onPrimarySubtle : p.mutedForeground),
+    );
+
 class AppTheme {
   const AppTheme._();
 
@@ -206,7 +211,8 @@ class AppTheme {
         onPrimaryContainer: p.onPrimarySubtle,
         secondary: p.info,
         onSecondary: p.primaryForeground,
-        secondaryContainer: p.infoSurface,
+        secondaryContainer: p.primarySubtle,
+        onSecondaryContainer: p.onPrimarySubtle,
         error: p.danger,
         onError: p.primaryForeground,
         errorContainer: p.dangerSurface,
@@ -388,6 +394,7 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: p.card.withValues(alpha: highContrast ? 1 : 0.78),
         indicatorColor: p.primarySubtle,
+        iconTheme: _tabIcons(p),
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStatePropertyAll<TextStyle>(
           ShFonts.bodyStyle(size: 12, weight: FontWeight.w600),
@@ -396,6 +403,8 @@ class AppTheme {
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: p.card.withValues(alpha: highContrast ? 1 : 0.7),
         indicatorColor: p.primarySubtle,
+        selectedIconTheme: IconThemeData(color: p.onPrimarySubtle),
+        unselectedIconTheme: IconThemeData(color: p.mutedForeground),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: p.card,
@@ -433,6 +442,7 @@ class AppTheme {
           color: p.foreground,
           size: 13,
           weight: FontWeight.w600,
+          height: 1.4, // a chip cuts off the taller natural lines of the Arabic letters
         ),
         secondaryLabelStyle: ShFonts.bodyStyle(
           color: p.onPrimarySubtle,

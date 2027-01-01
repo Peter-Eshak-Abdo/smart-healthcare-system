@@ -162,7 +162,7 @@ final doseBookProvider = StateNotifierProvider<DoseBook, AsyncValue<DoseDay>>((R
     () => ref.read(preferencesProvider),
     () {
       final AppLocalizations l = lookupAppLocalizations(ref.read(localeProvider));
-      return (title: l.medAlertTitle, body: l.medAlertBody, taken: l.medTaken, later: l.medSnooze, channel: l.medChannel);
+      return (title: l.medAlertTitle, body: (String name, String dose) => l.medAlertBody(dose, name), taken: l.medTaken, later: l.medSnooze, channel: l.medChannel);
     },
     onPlanned: (DateTime at, DateTime until) => unawaited(
       linkPushDevice(ref.read(apiClientProvider), ref.read(pushServiceProvider), planned: (at: at, until: until)),

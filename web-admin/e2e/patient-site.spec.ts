@@ -85,7 +85,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await sees(page, /404/);
       for (const path of ['/p/home', '/rx/scan', '/er/scan', '/notifications']) {
         await go(page, path);
-        await page.waitForURL((u) => u.hash === '#/login');
+        await page.waitForURL((u) => u.hash.startsWith('#/login?') && u.hash.includes(`next=${encodeURIComponent(path)}`));
       }
       // The Auth emulator answers 400 for an unknown address; the app hides that on purpose.
       expect(problems.filter((p) => !/sendOobCode/.test(p))).toEqual([]);
@@ -139,7 +139,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await button(page, 'تسجيل الخروج').click();
       await page.waitForURL((u) => u.hash === '#/login');
       await go(page, '/p/home');
-      await page.waitForURL((u) => u.hash === '#/login');
+      await page.waitForURL((u) => u.hash.startsWith('#/login'));
       expect(problems).toEqual([]);
     });
 
