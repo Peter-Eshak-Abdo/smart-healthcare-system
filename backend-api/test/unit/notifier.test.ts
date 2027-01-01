@@ -6,8 +6,7 @@ import {
   renderCopy,
   renderOtpSms,
   type NotificationDispatchItem,
-  type PushMessage,
-} from '../../src/integrations/notifier.js';
+  type PushMessage, wantsPush } from '../../src/integrations/notifier.js';
 import { InMemoryRedis } from '../../src/integrations/redis.js';
 import { createFieldCipher } from '../../src/security/crypto/field-cipher.js';
 import { createKeyring } from '../../src/security/crypto/keyring.js';
@@ -170,5 +169,24 @@ describe('#22 SMS providers', () => {
   it('returns null when SMS_PROVIDER is none or credentials are incomplete', () => {
     expect(createSmsSender(baseEnv)).toBeNull();
     expect(createSmsSender({ ...baseEnv, SMS_PROVIDER: 'twilio', TWILIO_ACCOUNT_SID: 'ACtest0000000000' })).toBeNull();
+  });
+});
+
+describe('the switches of the user', () => {
+  const notify = { medicines: true, appointments: true, emergency: true, quiet: { on: true, from: '22:00', to: '07:00' } };
+  const night = new Date('2026-01-10T22:30:00.000Z'); // 00:30 in Cairo
+  const noon = new Date('2026-01-10T10:00:00.000Z');
+
+  it('hold reminders back during quiet hours, over midnight too, but never a security warning', () => {
+    expect(wantsPush(notify, 'medication_reminder', night)).toBe(false);
+    expect(wantsPush(notify, 'medication_reminder', noon)).toBe(true);
+    expect(wantsPush(notify, 'emergency_break_glass', night)).toBe(true);
+  });
+
+  it('silence one kind of notification and leave the others', () => {
+    const off = { ...notify, medicines: false };
+    expect(wantsPush(off, 'medication_reminder', noon)).toBe(false);
+    expect(wantsPush(off, 'appointment_reminder', noon)).toBe(true);
+    expect(wantsPush({ ...notify, emergency: false }, 'emergency_break_glass', noon)).toBe(false);
   });
 });

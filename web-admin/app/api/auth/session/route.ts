@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { ROLE_COOKIE, roleInToken, SESSION_COOKIE } from '@/lib/auth/roles';
 import { checkIdToken } from '@/lib/firebase/verify-id-token';
 
 const SessionBodySchema = z.object({
@@ -38,13 +39,15 @@ export async function POST(request: Request) {
   }
 
   const store = await cookies();
-  store.set('sh_id_token', body.data.idToken, {
+  const options = {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
-    maxAge: 3600,
-  });
+  } as const;
+  store.set(SESSION_COOKIE, body.data.idToken, { ...options, maxAge: 3600 });
+  const role = roleInToken(body.data.idToken);
+  if (role) store.set(ROLE_COOKIE, role, { ...options, maxAge: 30 * 24 * 3600 });
 
   return NextResponse.json({ ok: true });
 }
@@ -52,6 +55,7 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   if (isCrossSite(request)) return crossSiteResponse();
   const store = await cookies();
-  store.delete('sh_id_token');
+  store.delete(SESSION_COOKIE);
+  store.delete(ROLE_COOKIE);
   return NextResponse.json({ ok: true });
 }

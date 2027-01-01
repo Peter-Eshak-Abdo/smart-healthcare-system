@@ -1,4 +1,5 @@
-import type { MedicationScheduleDoc, PrescriptionItemDoc } from '../../firebase/firestore-types.js';
+import type { AdherenceDto } from '@smarthealth/contracts';
+import type { DoseLogDoc, MedicationScheduleDoc, PrescriptionItemDoc } from '../../firebase/firestore-types.js';
 import { addDays, cairoDate, cairoToUtc } from '../../shared/cairo-time.js';
 
 type Plan = Pick<MedicationScheduleDoc, 'times' | 'every_days' | 'start_date' | 'end_date' | 'starts_at' | 'ends_at'>;
@@ -25,6 +26,44 @@ export function nextDose(plan: Plan, after: Date): string | null {
     if (hit) return hit;
   }
   return null;
+}
+
+export const DEFAULT_SNOOZE_MINUTES = 10;
+
+type Reminding = Plan & Pick<MedicationScheduleDoc, 'active' | 'remind' | 'snoozed'>;
+
+/** When the phone should ring next: the coming dose or a snoozed one, whichever is first. */
+export function nextReminder(s: Reminding, after: Date): string | null {
+  if (!s.active) return null;
+  const dose = s.remind === false ? null : nextDose(s, after);
+  const again = s.snoozed && s.snoozed.until > after.toISOString() ? s.snoozed.until : null;
+  return [dose, again].filter((at) => at !== null).sort()[0] ?? null;
+}
+
+/** Doses planned, taken and refused per day. A dose counts once its time has come. */
+export function adherence(
+  plans: Array<Plan & { id: string }>,
+  logs: Array<Pick<DoseLogDoc, 'schedule_id' | 'due_at' | 'status'>>,
+  dates: string[],
+  now: Date,
+): AdherenceDto {
+  const answers = new Map(logs.map((l) => [`${l.schedule_id} ${l.due_at}`, l.status]));
+  const nowIso = now.toISOString();
+  const days = dates.map((date) => {
+    const doses = plans.flatMap((p) => dosesOn(p, date).map((at) => ({ at, status: answers.get(`${p.id} ${at}`) })));
+    return {
+      date,
+      planned: doses.filter((d) => d.at <= nowIso || d.status).length,
+      taken: doses.filter((d) => d.status === 'taken').length,
+      skipped: doses.filter((d) => d.status === 'skipped').length,
+    };
+  });
+  let streak = 0;
+  for (const [i, day] of [...days].reverse().entries()) {
+    if (day.planned > 0 && day.taken === day.planned) streak += 1;
+    else if (i > 0 && day.planned > 0) break; // today may still be made good
+  }
+  return { days, streak };
 }
 
 const TIMES: Partial<Record<PrescriptionItemDoc['frequency'], string[]>> = {

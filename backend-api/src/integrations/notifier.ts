@@ -2,9 +2,11 @@ import { aad, type FieldCipher } from '../security/crypto/field-cipher.js';
 import type { Firestore } from 'firebase-admin/firestore';
 import { getApps } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
+import type { PreferencesDto } from '@smarthealth/contracts';
 import type { Logger } from 'pino';
 import type { AppEnv } from '../config/env.js';
 import { COLLECTIONS, type PushTokenDoc, type UserDoc } from '../firebase/firestore-types.js';
+import { cairoTime } from '../shared/cairo-time.js';
 import { renderCopy, routeOf, type Locale } from './notification-catalog.js';
 import type { RedisClientLike } from './redis.js';
 
@@ -139,6 +141,20 @@ export function createSmsSender(
   return null;
 }
 
+/**
+ * The user's own switches. They silence the phone only: every notification stays in the inbox. Someone opening the
+ * file in an emergency is a security warning, so quiet hours do not hold it back.
+ */
+export function wantsPush(notify: PreferencesDto['notify'], template: string, now = new Date()): boolean {
+  if (template.startsWith('emergency_')) return notify.emergency;
+  if (template.startsWith('medication_') && !notify.medicines) return false;
+  if (template.startsWith('appointment_') && !notify.appointments) return false;
+  const { on, from, to } = notify.quiet;
+  if (!on || from === to) return true;
+  const time = cairoTime(now);
+  return from < to ? time < from || time >= to : time < from && time >= to;
+}
+
 export interface NotifierDeps {
   logger: Logger;
   env: Pick<AppEnv, 'FCM_ENABLED'> &
@@ -172,6 +188,10 @@ export function createNotifier(deps: NotifierDeps): NotifierPort {
       return;
     }
     const user = await loadUser(item.user_id);
+    if (user?.preferences && !wantsPush(user.preferences.notify, item.template)) {
+      logger.info({ notification_id: item.id, template: item.template }, 'Push skipped (the user switched it off or it is quiet time)');
+      return;
+    }
     const locale: Locale = user?.preferred_locale ?? 'ar';
     const [devices, pushTokens] = await Promise.all([
       db.collection(COLLECTIONS.devices).where('user_id', '==', item.user_id).get(),

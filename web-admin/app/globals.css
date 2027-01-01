@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./accessibility.css";
 
 /* next/font self-hosted families override the generated names (same order of fallbacks). */
 :root {

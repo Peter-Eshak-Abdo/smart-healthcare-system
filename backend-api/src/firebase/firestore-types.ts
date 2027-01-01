@@ -10,6 +10,7 @@ import type {
   BloodType,
   ConditionStatus,
   ConsentType,
+  PreferencesDto,
   ContactRelationship,
   DataSource,
   EncounterStatus,
@@ -89,6 +90,7 @@ export interface UserDoc {
   phone: string | null;
   phone_enc?: string | null;
   preferred_locale: 'ar' | 'en';
+  preferences?: PreferencesDto;
   created_at: string;
   updated_at: string;
 }
@@ -474,6 +476,10 @@ export interface MedicationScheduleDoc {
   active: boolean;
   /** Next reminder, null when none is left. */
   next_due_at: string | null;
+  /** Missing on schedules from before 1.3.0, which all reminded. */
+  remind?: boolean;
+  snooze_minutes?: number;
+  snoozed?: { due_at: string; until: string } | null;
   prescription_item_id: string | null;
   created_at: string;
   updated_at: string;

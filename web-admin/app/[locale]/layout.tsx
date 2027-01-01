@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { AppProviders } from '@/components/providers/AppProviders';
+import { PREFS_BOOT } from '@/lib/prefs/boot';
 import { routing } from '@/i18n/routing';
 import { Cairo, IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono } from 'next/font/google';
 import '../globals.css';
@@ -34,8 +35,12 @@ export default async function LocaleLayout({
       lang={locale}
       dir={dir}
       data-theme="dark"
+      suppressHydrationWarning
       className={`${cairo.variable} ${plex.variable} ${inter.variable} ${mono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFS_BOOT }} />
+      </head>
       <body>
         <NextIntlClientProvider messages={messages}>
           <AppProviders>{children}</AppProviders>

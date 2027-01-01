@@ -1,6 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { routing } from './i18n/routing';
+import { isAppRole, portalPath, ROLE_COOKIE, roleInToken, roleOfPath, SESSION_COOKIE } from './lib/auth/roles';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -15,16 +16,32 @@ function portalSegment(pathname: string): { locale: 'ar' | 'en'; segment: string
   return { locale: 'ar', segment: parts[0] };
 }
 
+const loginPath = (locale: 'ar' | 'en') => (locale === 'en' ? '/en/login' : '/login');
+
+function redirectTo(request: NextRequest, path: string, query: Record<string, string> = {}): NextResponse {
+  const url = new URL(path, request.url);
+  for (const [name, value] of Object.entries(query)) url.searchParams.set(name, value);
+  return NextResponse.redirect(url);
+}
+
 export default function proxy(request: NextRequest) {
   // Optimistic cookie check only — authoritative checks run in requireRole() and in backend-api.
   const { pathname, search } = request.nextUrl;
   const { locale, segment } = portalSegment(pathname);
+  // A signed-in person has no use for the start page: send them to their own portal. When only the role is
+  // remembered (the hourly token has run out), the sign-in page picks the session up again by itself.
+  if (!segment) {
+    const role = roleInToken(request.cookies.get(SESSION_COOKIE)?.value);
+    if (role) return redirectTo(request, portalPath(role, locale));
+    const remembered = request.cookies.get(ROLE_COOKIE)?.value;
+    if (isAppRole(remembered)) return redirectTo(request, loginPath(locale), { role: remembered, next: portalPath(remembered, locale) });
+  }
+
   if (segment && PROTECTED_SEGMENTS.has(segment)) {
-    const hasSessionCookie = Boolean(request.cookies.get('sh_id_token')?.value);
+    const hasSessionCookie = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
     if (!hasSessionCookie && process.env.NEXT_PUBLIC_ALLOW_DEMO_SHELL !== 'true') {
-      const loginUrl = new URL(locale === 'en' ? '/en/login' : '/login', request.url);
-      loginUrl.searchParams.set('next', `${pathname}${search}`);
-      return NextResponse.redirect(loginUrl);
+      const role = roleOfPath(pathname);
+      return redirectTo(request, loginPath(locale), { ...(role ? { role } : {}), next: `${pathname}${search}` });
     }
   }
 
