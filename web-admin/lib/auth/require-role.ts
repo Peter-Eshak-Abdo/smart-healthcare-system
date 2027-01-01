@@ -8,7 +8,7 @@ import { localePrefix } from '@/lib/auth/portal';
 import { roleInToken } from '@/lib/auth/roles';
 import { checkIdToken } from '@/lib/firebase/verify-id-token';
 
-const STAFF_ROLES: ReadonlySet<AppRole> = new Set(['doctor', 'pharmacist', 'paramedic']);
+const STAFF_ROLES: ReadonlySet<AppRole> = new Set(['doctor', 'pharmacist', 'pharmacy_manager', 'paramedic']);
 
 /** Just enough to draw the portal's frame during an outage. It grants nothing. */
 function accountFromToken(role: AppRole, token: string, locale: 'ar' | 'en'): MeResponse {

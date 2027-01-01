@@ -1,9 +1,10 @@
 'use client';
 
-import type { DoctorListing, DoctorSearchResponseSchema } from '@smarthealth/contracts';
+import type { AppointmentDto, DoctorListing, DoctorSearchResponseSchema, DoctorSlotsResponseSchema, VisitType } from '@smarthealth/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MapPin, Search } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import type { z } from 'zod';
 import { SlotPicker } from '@/components/appointments/SlotPicker';
@@ -12,8 +13,10 @@ import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { useFormat } from '@/components/patient/patient-api';
 import { Muted, Section, SkeletonRows } from '@/components/patient/ui';
 import { apiFetch } from '@/lib/api/client';
+import { cairoDate } from '@/lib/cairo';
 
 type SearchResult = z.infer<typeof DoctorSearchResponseSchema>;
+type Slots = z.infer<typeof DoctorSlotsResponseSchema>;
 
 export function BookDoctor({ onBooked }: { onBooked: () => void }) {
   const t = useTranslations('patientPortal.appointments');
@@ -27,6 +30,15 @@ export function BookDoctor({ onBooked }: { onBooked: () => void }) {
   const [slot, setSlot] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [share, setShare] = useState(false);
+  const [kind, setKind] = useState<VisitType>('new');
+  const [booked, setBooked] = useState<AppointmentDto | null>(null);
+  const prefix = useLocale() === 'en' ? '/en' : '';
+  // The slot picker below has asked for this already.
+  const slots = useQuery({
+    queryKey: ['slots', doctor?.id, cairoDate()],
+    queryFn: () => apiFetch<Slots>(`/v1/doctors/${doctor!.id}/slots?from=${cairoDate()}&days=7`),
+    enabled: doctor !== null,
+  });
 
   useEffect(() => {
     const id = window.setTimeout(() => setQuery(text.trim()), 300);
@@ -46,12 +58,14 @@ export function BookDoctor({ onBooked }: { onBooked: () => void }) {
 
   const book = useMutation({
     mutationFn: () =>
-      apiFetch('/v1/appointments', {
+      apiFetch<AppointmentDto>('/v1/appointments', {
         method: 'POST',
-        body: { doctor_id: doctor!.id, starts_at: slot, share_record: share, ...(reason.trim() ? { reason: reason.trim() } : {}) },
+        body: { doctor_id: doctor!.id, starts_at: slot, share_record: share, visit_type: kind, ...(reason.trim() ? { reason: reason.trim() } : {}) },
         idempotencyKey: crypto.randomUUID(),
       }),
-    onSuccess: () => {
+    onSuccess: (a) => {
+      setBooked(a?.id ? a : null);
+      setKind('new');
       setDoctor(null);
       setSlot(null);
       setReason('');
@@ -71,6 +85,15 @@ export function BookDoctor({ onBooked }: { onBooked: () => void }) {
         <p className="mb-4 text-sm text-muted-foreground">
           {[name(doctor.specialty?.name), doctor.facility.name, t('fee', { fee: doctor.fee_egp })].filter(Boolean).join(' · ')}
         </p>
+        {(slots.data?.visit_types ?? []).filter((v) => v.available).length > 1 ? (
+          <div role="group" aria-label={t('kind')} className="mb-5 flex flex-wrap gap-2">
+            {slots.data!.visit_types.filter((v) => v.available).map((v) => (
+              <button key={v.type} type="button" data-testid={`kind-${v.type}`} aria-pressed={kind === v.type} className={kind === v.type ? BTN_PRIMARY : BTN_SECONDARY} onClick={() => setKind(v.type)}>
+                {t(v.type === 'new' ? 'kindNew' : 'kindFollowUp')} · <span className="clinical-num">{t('fee', { fee: v.fee_egp })}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
         <SlotPicker doctorId={doctor.id} value={slot} onPick={setSlot} />
         <form
           className="mt-5 space-y-4 border-t border-border pt-5"
@@ -111,6 +134,12 @@ export function BookDoctor({ onBooked }: { onBooked: () => void }) {
 
   return (
     <Section icon={Search} title={t('book')} testId="doctor-search">
+      {booked && booked.fee_egp > 0 ? (
+        <div data-testid="pay-after-booking" className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-success/40 bg-success/10 p-4">
+          <p className="min-w-0 flex-1 text-sm font-semibold text-foreground">{t('payAfter', { fee: booked.fee_egp })}</p>
+          <Link className={BTN_PRIMARY} href={`${prefix}/patient/payments/new?type=appointment&id=${booked.id}` as never}>{t('pay')}</Link>
+        </div>
+      ) : null}
       <div className="mb-4 grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
         <input type="search" data-testid="doctor-query" aria-label={t('search')} placeholder={t('search')} value={text} onChange={(e) => setText(e.target.value)} className={FIELD} />
         <select aria-label={t('specialty')} value={specialty} onChange={(e) => setSpecialty(e.target.value)} className={FIELD}>

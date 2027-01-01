@@ -26,7 +26,8 @@ function hydrateEnvFiles(target: NodeJS.ProcessEnv): void {
       ) {
         val = val.slice(1, -1);
       }
-      target[key] = val;
+      // An empty line in the file means "not set", so that the default counts.
+      if (val) target[key] = val;
     }
   }
 }

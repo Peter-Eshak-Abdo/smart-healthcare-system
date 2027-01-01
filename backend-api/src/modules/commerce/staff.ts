@@ -17,7 +17,7 @@ import { COLLECTIONS, type OrderDoc, type PractitionerDoc, type ShiftDoc, type S
 import { requirePermission } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
-import { addDays, cairoDate } from '../../shared/cairo-time.js';
+import { addDays, cairoDate, cairoToUtc } from '../../shared/cairo-time.js';
 import { AppError } from '../../shared/errors.js';
 import { toEgp, toPt, type PaymentDoc } from '../payments/engine.js';
 import { payeeKey, paymentService, type LedgerDoc } from '../payments/service.js';
@@ -190,7 +190,7 @@ export function pharmacyStaffRoutes(deps: AppDeps): Router {
       const bridge = posBridge(deps);
       const [active, done, stock, desk, shift, team, connection, sent] = await Promise.all([
         db.collection(COLLECTIONS.pharmacyOrders).where('pharmacy_id', '==', id).where('open', '==', true).limit(400).get(),
-        db.collection(COLLECTIONS.pharmacyOrders).where('pharmacy_id', '==', id).where('status', '==', 'delivered').limit(400).get(),
+        db.collection(COLLECTIONS.pharmacyOrders).where('pharmacy_id', '==', id).where('status', '==', 'delivered').where('updated_at', '>=', cairoToUtc(today, '00:00')?.toISOString() ?? `${today}T00:00:00Z`).limit(400).get(),
         db.collection(COLLECTIONS.pharmacyStock).where('pharmacy_id', '==', id).get(),
         waiting(id),
         openShiftOf(db, id, auth.userId),
@@ -209,7 +209,7 @@ export function pharmacyStaffRoutes(deps: AppDeps): Router {
       res.status(200).json({
         orders: {
           placed: count('placed'), preparing: count('pharmacist_verified', 'preparing', 'ready_for_pickup'), delivering: count('out_for_delivery', 'delivery_failed'),
-          delivered_today: done.docs.filter((d) => cairoDate(new Date((d.data() as OrderDoc).updated_at)) === today).length,
+          delivered_today: done.size,
         },
         revenue: boss ? await payments.cashUp('pharmacy', id, addDays(today, -6), today) : null, to_verify: desk.filter((p) => p.transfers.some((t) => t.status === 'pending')).length,
         refunds_to_send: desk.filter((p) => p.refunds.some((r) => r.status === 'pending')).length, open_disputes: desk.filter((p) => p.status === 'DISPUTED').length,

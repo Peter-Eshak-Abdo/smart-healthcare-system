@@ -1,5 +1,6 @@
 'use client';
 
+import { roleIcon } from '@/lib/auth/current-role';
 import type { DoseDto, MedicationScheduleDto } from '@smarthealth/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlarmClock, Check, Pill } from 'lucide-react';
@@ -75,7 +76,7 @@ export function ReminderAlerts() {
         await worker?.showNotification(t('alert.title'), {
           body: `${next.name} · ${next.dose}`,
           tag: doseKey(next),
-          icon: '/icon-192.png',
+          icon: roleIcon(),
           dir: 'auto',
           data: { dose: next, url: `${locale === 'en' ? '/en' : ''}/patient/medicines` },
           actions: [{ action: 'taken', title: t('taken') }, { action: 'snooze', title: t('snooze') }],

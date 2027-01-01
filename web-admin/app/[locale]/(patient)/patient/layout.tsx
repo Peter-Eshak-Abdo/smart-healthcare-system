@@ -5,6 +5,9 @@ import { ReminderAlerts } from '@/components/medicines/ReminderAlerts';
 import { StepUpProvider } from '@/components/patient/StepUpProvider';
 import { AppShell } from '@/components/shell/AppShell';
 import { requireRole } from '@/lib/auth/require-role';
+import { roleMetadata } from '@/lib/auth/role-metadata';
+
+export const generateMetadata = roleMetadata;
 
 export default async function PatientLayout({
   children,
@@ -19,7 +22,7 @@ export default async function PatientLayout({
   const t = await getTranslations('patient');
 
   return (
-    <AppShell portal="patient" userLabel={me.full_name} subtitle={t('title')}>
+    <AppShell portal="patient" role={me.role} userLabel={me.full_name} subtitle={t('title')}>
       <StepUpProvider>{children}</StepUpProvider>
       <WidgetBoundary fallback={null}>
         <ReminderAlerts />

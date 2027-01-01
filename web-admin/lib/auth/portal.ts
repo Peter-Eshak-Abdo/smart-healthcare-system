@@ -7,7 +7,8 @@ export function localePrefix(locale: WebLocale): string {
   return locale === 'ar' ? '' : `/${locale}`;
 }
 
-const STAFF_ROLES = new Set<MeResponse['role']>(['doctor', 'pharmacist', 'paramedic']);
+/** People with a licence of their own. A secretary or a pharmacy employee works under the licence of the employer. */
+const STAFF_ROLES = new Set<MeResponse['role']>(['doctor', 'pharmacist', 'pharmacy_manager', 'paramedic']);
 
 /**
  * Single source of truth for "where does this account land after sign-in".
@@ -30,7 +31,11 @@ export function resolvePortalHome(
       return `${prefix}/patient`;
     case 'doctor':
       return `${prefix}/doctor`;
+    case 'secretary':
+      return `${prefix}/desk`;
     case 'pharmacist':
+    case 'pharmacy_manager':
+    case 'pharmacy_staff':
       return `${prefix}/pharmacy`;
     case 'paramedic':
       return `${prefix}/er`;

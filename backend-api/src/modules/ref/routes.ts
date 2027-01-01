@@ -66,12 +66,15 @@ export function refRoutes(deps: AppDeps): Router {
         const query = res.locals.validated!.query as {
           query?: string;
           equivalent_to?: string;
+          id?: string;
           limit: number;
         };
         const kb = getKnowledgeBase();
         let matches: DrugDatasetEntry[] = [];
 
-        if (query.equivalent_to) {
+        if (query.id) {
+          matches = kb.drugs.filter((d) => d.id === query.id);
+        } else if (query.equivalent_to) {
           const catalog = getEgyptDrugCatalog();
           const target = catalog.get(query.equivalent_to);
           if (!target) throw new AppError('RESOURCE_NOT_FOUND');

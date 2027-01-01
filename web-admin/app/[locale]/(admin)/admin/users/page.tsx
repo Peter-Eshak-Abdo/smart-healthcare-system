@@ -27,12 +27,13 @@ export default function AdminUsersPage() {
   const isEn = locale === 'en';
   const queryClient = useQueryClient();
   const tAdm = useTranslations('admin');
+  const tRole = useTranslations('auth.roles');
 
   const [roleFilter, setRoleFilter] = useState('');
   const [inviteOpen, setInviteOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
-  const [inviteRole, setInviteRole] = useState<'doctor' | 'pharmacist' | 'paramedic' | 'admin'>('doctor');
+  const [inviteRole, setInviteRole] = useState<'doctor' | 'pharmacist' | 'pharmacy_manager' | 'paramedic' | 'admin'>('doctor');
   const [licenseNumber, setLicenseNumber] = useState('');
   const [licenseExpiresAt, setLicenseExpiresAt] = useState('2028-12-31');
   const [facilityId, setFacilityId] = useState('');
@@ -169,10 +170,13 @@ export default function AdminUsersPage() {
           className="rounded-xl border border-border bg-card px-3 py-2 text-sm"
         >
           <option value="">{isEn ? 'All roles' : 'كل الأدوار'}</option>
-          <option value="doctor">doctor</option>
-          <option value="pharmacist">pharmacist</option>
-          <option value="paramedic">paramedic</option>
-          <option value="admin">admin</option>
+          <option value="doctor">{tRole('doctor')}</option>
+          <option value="secretary">{tRole('secretary')}</option>
+          <option value="pharmacist">{tRole('pharmacist')}</option>
+          <option value="pharmacy_manager">{tRole('pharmacy_manager')}</option>
+          <option value="pharmacy_staff">{tRole('pharmacy_staff')}</option>
+          <option value="paramedic">{tRole('paramedic')}</option>
+          <option value="admin">{tRole('admin')}</option>
         </select>
 
         <button
@@ -221,10 +225,11 @@ export default function AdminUsersPage() {
             onChange={(e) => setInviteRole(e.target.value as typeof inviteRole)}
             className="rounded-xl sh-field sh-field-focus px-3 py-2 text-sm"
           >
-            <option value="doctor">doctor</option>
-            <option value="pharmacist">pharmacist</option>
-            <option value="paramedic">paramedic</option>
-            <option value="admin">admin</option>
+            <option value="doctor">{tRole('doctor')}</option>
+            <option value="pharmacist">{tRole('pharmacist')}</option>
+            <option value="pharmacy_manager">{tRole('pharmacy_manager')}</option>
+            <option value="paramedic">{tRole('paramedic')}</option>
+            <option value="admin">{tRole('admin')}</option>
           </select>
 
           {inviteRole !== 'admin' && (
@@ -296,7 +301,7 @@ export default function AdminUsersPage() {
           >
             <div>
               <p className="font-bold text-foreground">
-                {u.full_name} · <span className="text-xs text-primary">{tAdm(`role.${u.role}` as never)}</span> ·{' '}
+                {u.full_name} · <span className="text-xs text-primary">{tRole(u.role)}</span> ·{' '}
                 <span className="text-xs text-muted-foreground">{tAdm(`accountStatus.${u.status}` as never)}</span>
               </p>
               {u.email && (

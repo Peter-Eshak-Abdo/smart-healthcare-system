@@ -1,24 +1,28 @@
 import type { AppRole } from '@smarthealth/contracts';
 import { localePrefix, type WebLocale } from '@/lib/auth/portal';
 
-export type PortalSegment = 'patient' | 'doctor' | 'pharmacy' | 'er' | 'admin';
+export type PortalSegment = 'patient' | 'doctor' | 'desk' | 'pharmacy' | 'er' | 'admin';
 
-/** The five portals, in the order people see them. */
+/** The portals, in the order people see them. The whole team of a pharmacy works in one portal. */
 export const PORTALS: ReadonlyArray<{ role: AppRole; segment: PortalSegment }> = [
   { role: 'patient', segment: 'patient' },
   { role: 'doctor', segment: 'doctor' },
+  { role: 'secretary', segment: 'desk' },
   { role: 'pharmacist', segment: 'pharmacy' },
   { role: 'paramedic', segment: 'er' },
   { role: 'admin', segment: 'admin' },
 ];
 
+const SEGMENT: Record<AppRole, PortalSegment> = {
+  patient: 'patient', doctor: 'doctor', secretary: 'desk', pharmacist: 'pharmacy', pharmacy_manager: 'pharmacy', pharmacy_staff: 'pharmacy', paramedic: 'er', admin: 'admin',
+};
+
 export function isAppRole(value: unknown): value is AppRole {
-  return PORTALS.some((p) => p.role === value);
+  return typeof value === 'string' && Object.hasOwn(SEGMENT, value);
 }
 
 export function portalPath(role: AppRole, locale: WebLocale): string {
-  const segment = PORTALS.find((p) => p.role === role)!.segment;
-  return `${localePrefix(locale)}/${segment}`;
+  return `${localePrefix(locale)}/${SEGMENT[role]}`;
 }
 
 /** Where a portal card leads: always the sign-in page, with the portal chosen. Never the portal itself. */

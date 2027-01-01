@@ -9,6 +9,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
 import { ClinicToday } from '@/components/home/ClinicToday';
+import { ClinicBoard } from '@/components/home/RoleHome';
 import { QuickActions } from '@/components/home/QuickActions';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
@@ -122,6 +123,7 @@ export default function DoctorDashboardPage() {
         </div>
       </section>
 
+      <ClinicBoard />
       <QuickActions actions={['clinic', 'redeem', 'patients', 'prescriptions']} />
       <ClinicToday />
 

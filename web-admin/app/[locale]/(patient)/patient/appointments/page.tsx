@@ -2,7 +2,8 @@
 
 import type { AppointmentDto } from '@smarthealth/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, CreditCard } from 'lucide-react';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BookDoctor } from '@/components/appointments/BookDoctor';
@@ -10,7 +11,10 @@ import { SlotPicker } from '@/components/appointments/SlotPicker';
 import { StatusChip } from '@/components/appointments/StatusChip';
 import { BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY } from '@/components/common/controls';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { LiveQueue } from '@/components/appointments/LiveQueue';
+import { VisitType } from '@/components/appointments/VisitType';
 import { Muted, Section, SkeletonRows } from '@/components/patient/ui';
+import { PayChip } from '@/components/pay/labels';
 import { apiFetch } from '@/lib/api/client';
 import { cairoDate, cairoFormat } from '@/lib/cairo';
 
@@ -18,7 +22,8 @@ const ACTIVE = new Set(['booked', 'checked_in', 'in_consultation']);
 
 function AppointmentCard({ a, onChanged }: { a: AppointmentDto; onChanged: (message: string | null) => void }) {
   const t = useTranslations('patientPortal.appointments');
-  const fmt = cairoFormat(useLocale());
+  const locale = useLocale();
+  const fmt = cairoFormat(locale);
   const [asking, setAsking] = useState<'cancel' | 'move' | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
   const act = useMutation({
@@ -49,6 +54,18 @@ function AppointmentCard({ a, onChanged }: { a: AppointmentDto; onChanged: (mess
           {a.ahead_of_you !== null ? ` · ${t('ahead', { n: a.ahead_of_you })}` : ''}
         </p>
       ) : null}
+      {ACTIVE.has(a.status) && isToday ? <LiveQueue id={a.id} /> : null}
+      {a.must_move && a.status === 'booked' ? <p role="alert" data-testid="must-move" className="mt-3 rounded-xl bg-warning-surface p-3 text-sm font-semibold text-foreground">{t('mustMove')}</p> : null}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {a.payment ? <PayChip status={a.payment.status} /> : null}
+        {a.fee_egp > 0 && (a.payment || ACTIVE.has(a.status)) ? (
+          <Link data-testid="pay-visit" className={BTN_SECONDARY} href={`${locale === 'en' ? '/en' : ''}/patient/payments/${a.payment ? a.payment.id : `new?type=appointment&id=${a.id}`}` as never}>
+            <CreditCard className="h-4 w-4" aria-hidden="true" />
+            {t(a.payment ? 'payment' : 'pay')}
+          </Link>
+        ) : null}
+        {a.status === 'booked' ? <VisitType a={a} onChanged={() => onChanged(null)} /> : null}
+      </div>
       {act.error ? <ProblemAlert error={act.error} className="mt-3" /> : null}
       {asking === 'move' ? (
         <div className="mt-4 space-y-4 border-t border-border pt-4">

@@ -2,6 +2,9 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/shell/AppShell';
 import { requireRole } from '@/lib/auth/require-role';
+import { roleMetadata } from '@/lib/auth/role-metadata';
+
+export const generateMetadata = roleMetadata;
 
 export default async function AdminLayout({
   children,
@@ -16,7 +19,7 @@ export default async function AdminLayout({
   const tAdm = await getTranslations('admin');
 
   return (
-    <AppShell portal="admin" userLabel={me.full_name} subtitle={tAdm('title')}>
+    <AppShell portal="admin" role={me.role} userLabel={me.full_name} subtitle={tAdm('title')}>
       {children}
     </AppShell>
   );

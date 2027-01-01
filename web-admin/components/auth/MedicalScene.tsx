@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Building2, Pill, ShieldCheck, Siren, Stethoscope, UserRound } from 'lucide-react';
+import { Activity, Building2, CalendarClock, Pill, ShieldCheck, Siren, Stethoscope, UserRound } from 'lucide-react';
 import type { AppRole } from '@smarthealth/contracts';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { LogoMark } from '@/components/brand/Logo';
@@ -10,11 +10,14 @@ import { useMotionTier } from '@/lib/motion/tier';
 export const ROLE_LIGHT: Record<AppRole, string> = {
   patient: 'var(--primary)',
   doctor: 'var(--ai)',
+  secretary: 'var(--info)',
   pharmacist: 'var(--success)',
+  pharmacy_manager: 'var(--success)',
+  pharmacy_staff: 'var(--success)',
   paramedic: 'var(--destructive)',
   admin: 'var(--warning)',
 };
-export const ROLE_ICON = { patient: UserRound, doctor: Stethoscope, pharmacist: Pill, paramedic: Siren, admin: Building2 } as const;
+export const ROLE_ICON = { patient: UserRound, doctor: Stethoscope, secretary: CalendarClock, pharmacist: Pill, pharmacy_manager: Pill, pharmacy_staff: Pill, paramedic: Siren, admin: Building2 } as const;
 
 const RUNGS = 14;
 

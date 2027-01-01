@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { Activity, Building2, ClipboardList, Stethoscope, Pill, UserRound } from 'lucide-react';
+import { Activity, CalendarClock, Building2, ClipboardList, Stethoscope, Pill, UserRound } from 'lucide-react';
 import { LogoMark } from '@/components/brand/Logo';
 import { InstallBanner } from '@/components/pwa/InstallApp';
 import { portalLoginHref } from '@/lib/auth/roles';
@@ -42,12 +42,21 @@ export default async function HomePage({
       icon: Stethoscope,
     },
     {
+      role: 'secretary' as const,
+      title: isEn ? 'Clinic desk' : 'مكتب العيادة والسكرتارية',
+      badge: isEn ? 'Queue and payments' : 'الدور والحسابات',
+      description: isEn
+        ? 'Run the queue, take walk-in patients, check transfers, collect cash and close days off. No medical records.'
+        : 'نظّم الدور، ضيف مريض من غير حجز، راجع التحويلات، استلم الكاش، واقفل أيام الإجازات. من غير ملفات طبية.',
+      icon: CalendarClock,
+    },
+    {
       role: 'pharmacist' as const,
-      title: isEn ? 'Pharmacist portal' : 'بوابة الصيدلي وصرف الدواء',
+      title: isEn ? 'Pharmacy portal' : 'بوابة الصيدلية وصرف الدواء',
       badge: tNavPh('verify'),
       description: isEn
-        ? 'Check that a prescription is genuine, then record what was dispensed, all or part of it.'
-        : 'تحقق من توقيع الروشتة الإلكتروني، احجز الصرف، وسجّل الصرف الكلي أو الجزئي بأمان.',
+        ? 'Check that a prescription is genuine and record what was dispensed. Orders, stock, shifts and the team are here too.'
+        : 'اتأكد من توقيع الروشتة وسجّل الصرف. وهنا كمان الطلبات والمخزون والشيفتات والفريق.',
       icon: Pill,
     },
     {

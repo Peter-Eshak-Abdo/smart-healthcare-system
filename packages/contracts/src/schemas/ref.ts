@@ -9,12 +9,14 @@ export const RefDrugsQuerySchema = z
   .object({
     query: z.string().trim().min(1).max(100).optional(),
     equivalent_to: DocIdSchema.optional(),
+    /** One medicine by its id, for lists that saved only the id. */
+    id: DocIdSchema.optional(),
     limit: z.coerce.number().int().min(1).max(50).default(20),
   })
   .strict()
   .refine(
-    (v) => Boolean(v.query) || Boolean(v.equivalent_to),
-    'Either query or equivalent_to is required',
+    (v) => Boolean(v.query) || Boolean(v.equivalent_to) || Boolean(v.id),
+    'One of query, equivalent_to or id is required',
   );
 
 export const RefDrugIngredientSchema = z

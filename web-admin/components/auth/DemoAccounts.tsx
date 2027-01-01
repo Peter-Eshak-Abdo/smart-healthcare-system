@@ -9,7 +9,10 @@ import { ROLE_ICON } from './MedicalScene';
 export const DEMO: ReadonlyArray<{ role: AppRole; email: string }> = [
   { role: 'patient', email: 'mona.patient@smarthealth.eg' },
   { role: 'doctor', email: 'karim.doctor@smarthealth.eg' },
+  { role: 'secretary', email: 'noha.secretary@smarthealth.eg' },
   { role: 'pharmacist', email: 'khaled.pharmacist@smarthealth.eg' },
+  { role: 'pharmacy_manager', email: 'hany.manager@smarthealth.eg' },
+  { role: 'pharmacy_staff', email: 'mai.staff@smarthealth.eg' },
   { role: 'paramedic', email: 'tarek.paramedic@smarthealth.eg' },
   { role: 'admin', email: 'admin@smarthealth.eg' },
 ];

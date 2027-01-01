@@ -1,4 +1,8 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { LogoMark } from '@/components/brand/Logo';
+import { useCurrentRole } from '@/lib/auth/current-role';
 import { cn } from '@/lib/utils';
 
 /**
@@ -89,8 +93,10 @@ export function HoloLoader({ shape = 'list', rows = 3, className }: { shape?: Ho
 
 /** A whole portal page before its first answer: title strip, figures, and two columns. */
 export function HoloPage() {
+  const role = useCurrentRole();
   return (
     <div className="mx-auto max-w-6xl space-y-5" data-testid="holo-page">
+      <div className="flex justify-center"><LogoMark size={56} role={role ?? undefined} className="sh-float" /></div>
       <HoloLoader shape="stats" />
       <div className="grid gap-5 lg:grid-cols-2"><HoloLoader shape="rx" rows={2} /><HoloLoader shape="timeline" /></div>
     </div>

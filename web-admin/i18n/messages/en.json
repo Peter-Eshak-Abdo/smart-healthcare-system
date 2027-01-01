@@ -14,18 +14,30 @@
       "retry": "Try again",
       "themeLight": "Light",
       "themeDark": "Dark",
-      "themeEmergency": "Emergency"
+      "themeEmergency": "Emergency",
+      "profile": "My profile",
+      "ask": "Ask the assistant"
     },
     "doctor": {
       "dashboard": "Dashboard",
       "patients": "Patients",
       "redeem": "Share Code",
       "prescriptions": "Prescriptions",
-      "clinic": "Clinic"
+      "clinic": "Clinic",
+      "formulary": "My medicines list",
+      "payments": "Payments"
     },
     "pharmacy": {
       "verify": "Verify & Dispense",
-      "history": "Dispense History"
+      "history": "Dispense History",
+      "home": "Home",
+      "orders": "Orders",
+      "payments": "Payments",
+      "stock": "Stock",
+      "shifts": "Shifts",
+      "team": "Team",
+      "settings": "Pharmacy settings",
+      "pos": "Till connection"
     },
     "er": {
       "console": "ER Console"
@@ -37,7 +49,28 @@
       "audit": "Audit Log",
       "emergencyReview": "ER Review",
       "securityFlags": "Security Flags",
-      "system": "System & backups"
+      "system": "System & backups",
+      "finance": "Payments"
+    },
+    "desk": {
+      "queue": "Queue",
+      "payments": "Payments",
+      "leaves": "Days off"
+    },
+    "patient": {
+      "overview": "Overview",
+      "prescriptions": "Prescriptions",
+      "history": "Visits",
+      "access": "Doctors & access",
+      "contacts": "Emergency contacts",
+      "assistant": "AI assistant",
+      "scanner": "Smart scanner",
+      "security": "Security & Face ID",
+      "appointments": "Appointments",
+      "medicines": "My medicines",
+      "pharmacies": "Order medicine",
+      "orders": "My orders",
+      "payments": "My payments"
     }
   },
   "auth": {
@@ -129,7 +162,10 @@
     "roles": {
       "patient": "Patient",
       "doctor": "Doctor",
+      "secretary": "Secretary",
       "pharmacist": "Pharmacist",
+      "pharmacy_manager": "Pharmacy manager",
+      "pharmacy_staff": "Pharmacy staff",
       "paramedic": "Emergency",
       "admin": "Admin"
     }
@@ -624,18 +660,6 @@
     }
   },
   "patientPortal": {
-    "nav": {
-      "overview": "Overview",
-      "prescriptions": "Prescriptions",
-      "history": "Visits",
-      "access": "Doctors & access",
-      "contacts": "Emergency contacts",
-      "assistant": "AI assistant",
-      "scanner": "Smart scanner",
-      "security": "Security & Face ID",
-      "appointments": "Appointments",
-      "medicines": "My medicines"
-    },
     "overview": {
       "critical": "My key medical information",
       "bloodType": "Blood type",
@@ -889,7 +913,14 @@
         "completed": "Completed",
         "cancelled": "Cancelled",
         "no_show": "Missed"
-      }
+      },
+      "pay": "Pay now",
+      "payment": "Payment and receipt",
+      "mustMove": "The clinic is closed on this day. Choose another time, or cancel and get all your money back.",
+      "kind": "Kind of visit",
+      "kindNew": "New visit",
+      "kindFollowUp": "Follow-up",
+      "payAfter": "Your appointment is booked. Pay EGP {fee} now or at the clinic."
     },
     "medicines": {
       "today": "Today's doses",

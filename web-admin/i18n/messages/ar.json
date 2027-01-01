@@ -14,18 +14,30 @@
       "retry": "جرّب تاني",
       "themeLight": "نهاري",
       "themeDark": "ليلي",
-      "themeEmergency": "طوارئ"
+      "themeEmergency": "طوارئ",
+      "profile": "ملفي الشخصي",
+      "ask": "اسأل المساعد"
     },
     "doctor": {
       "dashboard": "الرئيسية",
       "patients": "المرضى",
       "redeem": "كود المريض",
       "prescriptions": "الروشتات",
-      "clinic": "العيادة"
+      "clinic": "العيادة",
+      "formulary": "أدويتي المفضلة",
+      "payments": "الحسابات"
     },
     "pharmacy": {
       "verify": "تحقق وصرف",
-      "history": "سجل الصرف"
+      "history": "سجل الصرف",
+      "home": "الرئيسية",
+      "orders": "الطلبات",
+      "payments": "الحسابات",
+      "stock": "المخزون",
+      "shifts": "الشيفتات",
+      "team": "فريق الصيدلية",
+      "settings": "إعدادات الصيدلية",
+      "pos": "ربط الكاشير"
     },
     "er": {
       "console": "مكتب الطوارئ"
@@ -37,7 +49,28 @@
       "audit": "سجل العمليات",
       "emergencyReview": "مراجعة الطوارئ",
       "securityFlags": "تنبيهات الأمان",
-      "system": "النظام والنسخ"
+      "system": "النظام والنسخ",
+      "finance": "المدفوعات"
+    },
+    "desk": {
+      "queue": "الدور",
+      "payments": "الحسابات",
+      "leaves": "الإجازات"
+    },
+    "patient": {
+      "overview": "الرئيسية",
+      "prescriptions": "روشتاتي",
+      "history": "زياراتي",
+      "access": "الدكاترة والصلاحيات",
+      "contacts": "جهات الطوارئ",
+      "assistant": "المساعد الذكي",
+      "scanner": "الماسح الذكي",
+      "security": "الأمان وبصمة الوش",
+      "appointments": "الحجوزات",
+      "medicines": "أدويتي",
+      "pharmacies": "اطلب دواك",
+      "orders": "طلباتي",
+      "payments": "مدفوعاتي"
     }
   },
   "auth": {
@@ -129,7 +162,10 @@
     "roles": {
       "patient": "مريض",
       "doctor": "دكتور",
+      "secretary": "سكرتارية",
       "pharmacist": "صيدلي",
+      "pharmacy_manager": "مدير صيدلية",
+      "pharmacy_staff": "موظف صيدلية",
       "paramedic": "مسعف",
       "admin": "إدارة"
     }
@@ -624,18 +660,6 @@
     }
   },
   "patientPortal": {
-    "nav": {
-      "overview": "الرئيسية",
-      "prescriptions": "روشتاتي",
-      "history": "زياراتي",
-      "access": "الدكاترة والصلاحيات",
-      "contacts": "جهات الطوارئ",
-      "assistant": "المساعد الذكي",
-      "scanner": "الماسح الذكي",
-      "security": "الأمان وبصمة الوش",
-      "appointments": "الحجوزات",
-      "medicines": "أدويتي"
-    },
     "overview": {
       "critical": "معلوماتي الطبية المهمة",
       "bloodType": "فصيلة الدم",
@@ -889,7 +913,14 @@
         "completed": "تم الكشف",
         "cancelled": "ملغي",
         "no_show": "محضرتش"
-      }
+      },
+      "pay": "ادفع دلوقتي",
+      "payment": "الدفع والإيصال",
+      "mustMove": "العيادة قافلة اليوم ده. اختار ميعاد تاني، أو الغي والفلوس هترجعلك كاملة.",
+      "kind": "نوع الزيارة",
+      "kindNew": "كشف جديد",
+      "kindFollowUp": "استشارة",
+      "payAfter": "الميعاد اتحجز. تقدر تدفع {fee} ج.م دلوقتي أو في العيادة."
     },
     "medicines": {
       "today": "جرعات النهارده",
