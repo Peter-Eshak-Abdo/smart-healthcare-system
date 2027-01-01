@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../widgets/holo_skeleton.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/app_providers.dart';
@@ -88,7 +89,7 @@ class _ConfirmPasswordDialogState extends State<_ConfirmPasswordDialog> {
           key: const Key('confirm-identity-submit'),
           onPressed: _busy ? null : _submit,
           child: _busy
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const Beat()
               : Text(l10n.stepUpConfirm),
         ),
       ],

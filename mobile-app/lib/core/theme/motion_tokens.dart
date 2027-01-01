@@ -17,4 +17,19 @@ class MotionTokens {
     final MediaQueryData? mq = MediaQuery.maybeOf(context);
     return mq?.disableAnimations ?? false;
   }
+
+  /// Floating and tilting in three dimensions, only for people who chose full motion.
+  static bool is3D(BuildContext context) =>
+      !shouldReduceMotion(context) &&
+      (context.dependOnInheritedWidgetOfExactType<MotionLevel>()?.full ?? true);
+}
+
+/// The choice "Full 3D / Subtle / Reduced" for everything below it.
+class MotionLevel extends InheritedWidget {
+  const MotionLevel({super.key, required this.full, required super.child});
+
+  final bool full;
+
+  @override
+  bool updateShouldNotify(MotionLevel old) => old.full != full;
 }

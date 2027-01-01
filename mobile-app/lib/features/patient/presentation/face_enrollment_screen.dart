@@ -9,6 +9,7 @@ import '../../../core/platform/platform_services.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/haptic_service.dart';
 import '../../../core/theme/sh_colors.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../core/widgets/face_mesh_scanner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/patient_repository.dart';
@@ -147,7 +148,7 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
     final ShColors colors = context.shColors;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.patientFaceEnrolCta)),
+      appBar: AppBar(title: Text(l10n.patientFaceEnrolCta), actions: const <Widget>[PageTools(guide: 'face')]),
       body: ShAdaptiveBody(
         child: SafeArea(
           child: Padding(
@@ -168,6 +169,7 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
                             ),
                           ),
                         FaceMeshScanner3D(
+                          key: const Key('face-frame'),
                           hint: _instruction ?? _status ?? l10n.patientFaceHint,
                           phase: _capturing
                               ? ScanPhase.capturing
@@ -203,6 +205,7 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
                     ),
                   ),
                 Text(
+                  key: const Key('face-consent'),
                   l10n.patientFaceConsent,
                   style: TextStyle(color: colors.mutedForeground, fontSize: 13),
                 ),
@@ -210,6 +213,7 @@ class _FaceEnrollmentScreenState extends ConsumerState<FaceEnrollmentScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
+                    key: const Key('face-start'),
                     onPressed: _capturing || _camera == null
                         ? null
                         : _captureAndEnroll,

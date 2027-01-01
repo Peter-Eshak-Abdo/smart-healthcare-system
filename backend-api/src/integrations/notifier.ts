@@ -155,6 +155,14 @@ export function wantsPush(notify: PreferencesDto['notify'], template: string, no
   return from < to ? time < from || time >= to : time < from && time >= to;
 }
 
+/** True when the alarms planned on the device already cover this reminder. */
+function ringsByItself(device: PushTokenDoc, item: NotificationDispatchItem): boolean {
+  const own = device.own_reminders;
+  const { plan_changed_at, due_at } = item.payload;
+  if (item.template !== 'medication_reminder' || !own) return false;
+  return typeof plan_changed_at === 'string' && plan_changed_at <= own.at && typeof due_at === 'string' && due_at <= own.until;
+}
+
 export interface NotifierDeps {
   logger: Logger;
   env: Pick<AppEnv, 'FCM_ENABLED'> &
@@ -202,7 +210,10 @@ export function createNotifier(deps: NotifierDeps): NotifierPort {
       const row = d.data() as { fcm_token?: string | null; revoked_at?: string | null };
       if (row.fcm_token && !row.revoked_at) tokens.add(row.fcm_token);
     }
-    for (const d of pushTokens.docs) tokens.add((d.data() as PushTokenDoc).token);
+    for (const d of pushTokens.docs) {
+      const row = d.data() as PushTokenDoc;
+      if (!ringsByItself(row, item)) tokens.add(row.token);
+    }
     if (tokens.size === 0) {
       logger.info({ notification_id: item.id, template: item.template }, 'No push-capable device for user');
       return;

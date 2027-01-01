@@ -131,6 +131,21 @@ class FirebaseConfig {
     }
   }
 
+  /// The role in the signed token, for choosing pages. The API checks it again for every answer.
+  static Future<String?> currentRole() async {
+    if (!isSignedIn) return null;
+    try {
+      return (await FirebaseAuth.instance.currentUser!.getIdTokenResult()).claims?['role'] as String?;
+    } catch (_) {
+      return null; // offline with an expired token
+    }
+  }
+
+  /// True now and after every sign-in, false after every sign-out. Silent without Firebase.
+  static Stream<bool> get signedInChanges => _initialized
+      ? FirebaseAuth.instance.authStateChanges().map((User? u) => u != null).distinct()
+      : const Stream<bool>.empty();
+
   static Future<UserCredential> signInWithEmailAndPassword({
     required String email,
     required String password,

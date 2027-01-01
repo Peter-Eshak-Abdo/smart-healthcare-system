@@ -83,6 +83,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('معندكش حساب؟'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('go-register')));
     await tester.tap(find.byKey(const Key('go-register')));
     await tester.pumpAndSettle();
 
@@ -94,6 +95,7 @@ void main() {
   testWidgets('sign-up validates before calling the backend', (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: SmartHealthApp()));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('go-register')));
     await tester.tap(find.byKey(const Key('go-register')));
     await tester.pumpAndSettle();
 

@@ -70,6 +70,24 @@ describe('#22 push notifications (FCM)', () => {
     expect(JSON.stringify(sent[0]!.msg)).not.toMatch(/mona|penicillin|rx-/i);
   });
 
+  it('leaves an app out of the medicine reminders it has planned itself, and only those', async () => {
+    const { db, redis } = world();
+    db.seed(COLLECTIONS.pushTokens, 'app', { user_id: 'u1', token: 'tok-app', platform: 'android', own_reminders: { at: '2026-05-02T08:00:00.000Z', until: '2026-05-09T08:00:00.000Z' } });
+    db.seed(COLLECTIONS.pushTokens, 'web', { user_id: 'u1', token: 'tok-web', platform: 'web', own_reminders: null });
+    const sendToTokens = vi.fn(async (_tokens: string[]) => ({ invalidTokens: [] }));
+    const notifier = createNotifier({ fieldCipher, logger, env: baseEnv, db: db.asFirestore(), redis, pushSender: { sendToTokens } });
+    const remind = (plan_changed_at: string, due_at: string) =>
+      notifier.send(item({ template: 'medication_reminder', payload: { schedule_id: 's1', due_at, plan_changed_at } }));
+    await remind('2026-05-01T00:00:00.000Z', '2026-05-03T08:00:00.000Z');
+    await remind('2026-05-02T09:00:00.000Z', '2026-05-03T08:00:00.000Z'); // the times were changed elsewhere afterwards
+    await remind('2026-05-01T00:00:00.000Z', '2026-05-20T08:00:00.000Z'); // the app was not opened for weeks
+    await notifier.send(item({ template: 'rx_dispensed' }));
+    expect(sendToTokens.mock.calls.map(([tokens]) => tokens)).toEqual([
+      ['tok-live-aaaaaaaaaaaa', 'tok-web'],
+      ...Array.from({ length: 3 }, () => ['tok-live-aaaaaaaaaaaa', 'tok-app', 'tok-web']),
+    ]);
+  });
+
   it('does nothing (and does not throw) when the user has no push-capable device', async () => {
     const { db, redis } = world();
     const pushSender = { sendToTokens: vi.fn(async () => ({ invalidTokens: [] })) };

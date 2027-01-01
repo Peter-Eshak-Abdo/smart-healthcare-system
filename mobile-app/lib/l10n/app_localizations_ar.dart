@@ -1465,4 +1465,692 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authOpenPortal => 'افتح بوابة الويب';
+
+  @override
+  String get setOpen => 'الإعدادات';
+
+  @override
+  String get setTitle => 'الإعدادات وسهولة الاستخدام';
+
+  @override
+  String get setClose => 'قفل';
+
+  @override
+  String get setSaved => 'بيتحفظ لوحده على جهازك وفي حسابك.';
+
+  @override
+  String get setPresetsTitle => 'اختار اللي يناسبك';
+
+  @override
+  String get setPresetsStandardName => 'العادي';
+
+  @override
+  String get setPresetsStandardAbout => 'كل التفاصيل والحركة';
+
+  @override
+  String get setPresetsSeniorName => 'راحة الكبار';
+
+  @override
+  String get setPresetsSeniorAbout =>
+      'خط كبير، زراير كبيرة، من غير حركة، وقراءة بالصوت';
+
+  @override
+  String get setPresetsJuniorName => 'مبسّط للصغيرين';
+
+  @override
+  String get setPresetsJuniorAbout => 'كلام أقل وكلمة جنب كل صورة';
+
+  @override
+  String get setFontTitle => 'حجم الخط';
+
+  @override
+  String get setFontSmall => 'صغير';
+
+  @override
+  String get setFontNormal => 'عادي';
+
+  @override
+  String get setFontLarge => 'كبير';
+
+  @override
+  String get setFontXl => 'كبير جداً';
+
+  @override
+  String get setFontXxl => 'الأكبر';
+
+  @override
+  String get setFontSample => 'معاد الدوا 8:30 الصبح';
+
+  @override
+  String get setThemeTitle => 'الألوان';
+
+  @override
+  String get setThemeDark => 'غامق';
+
+  @override
+  String get setThemeLight => 'فاتح';
+
+  @override
+  String get setThemeSystem => 'زي الجهاز';
+
+  @override
+  String get setThemeSunlight => 'تباين عالي';
+
+  @override
+  String get setThemeEmergency => 'طوارئ';
+
+  @override
+  String get setVisionTitle => 'ألوان لعمى الألوان';
+
+  @override
+  String get setVisionNone => 'ألوان عادية';
+
+  @override
+  String get setVisionDeuteranopia => 'ضعف الأخضر (ديوتيرانوبيا)';
+
+  @override
+  String get setVisionProtanopia => 'ضعف الأحمر (بروتانوبيا)';
+
+  @override
+  String get setVisionTritanopia => 'ضعف الأزرق (تريتانوبيا)';
+
+  @override
+  String get setVisionOk => 'تمام';
+
+  @override
+  String get setVisionCare => 'خلي بالك';
+
+  @override
+  String get setVisionDanger => 'خطر';
+
+  @override
+  String get setMotionTitle => 'الحركة';
+
+  @override
+  String get setMotionFull => '3D كاملة';
+
+  @override
+  String get setMotionSubtle => 'هادية';
+
+  @override
+  String get setMotionReduced => 'من غير حركة';
+
+  @override
+  String get setLabels => 'كلمة جنب كل أيقونة';
+
+  @override
+  String get setSimple => 'شاشات أبسط وزراير أكبر';
+
+  @override
+  String get setLanguageTitle => 'اللغة';
+
+  @override
+  String get setLanguageAr => 'العربية (من اليمين)';
+
+  @override
+  String get setLanguageEn => 'English (left to right)';
+
+  @override
+  String get setVoiceTitle => 'المساعدة بالصوت';
+
+  @override
+  String get setVoiceAuto => 'اقرا التنبيهات بصوت عالي لوحدك';
+
+  @override
+  String get setVoiceRate => 'سرعة الكلام';
+
+  @override
+  String get setVoiceSlow => 'بطيء';
+
+  @override
+  String get setVoiceFast => 'سريع';
+
+  @override
+  String get setVoiceTest => 'جرّب الصوت';
+
+  @override
+  String get setVoiceSample => 'أهلاً، أنا هقرالك التنبيهات المهمة بهدوء.';
+
+  @override
+  String get setVoiceNone => 'المتصفح ده مش بيقرا بصوت.';
+
+  @override
+  String get setNotifyTitle => 'الإشعارات';
+
+  @override
+  String get setNotifyMedicines => 'مواعيد الدوا';
+
+  @override
+  String get setNotifyAppointments => 'مواعيد الكشف';
+
+  @override
+  String get setNotifyEmergency => 'لما حد يفتح ملفي في طوارئ';
+
+  @override
+  String get setNotifyQuiet => 'ساعات هدوء';
+
+  @override
+  String get setNotifyQuietNote =>
+      'في الساعات دي الموبايل مش هيرن، وكل حاجة هتلاقيها في صندوق الإشعارات. تنبيهات الطوارئ بتوصل دايماً.';
+
+  @override
+  String get setNotifyFrom => 'من';
+
+  @override
+  String get setNotifyTo => 'لحد';
+
+  @override
+  String get setInstall => 'تثبيت التطبيق على الجهاز';
+
+  @override
+  String get setReset => 'رجّع كل حاجة زي الأول';
+
+  @override
+  String get guideOpen => 'شرح الصفحة';
+
+  @override
+  String guideTitle(Object page) {
+    return 'شرح صفحة: $page';
+  }
+
+  @override
+  String get guideClose => 'قفل الشرح';
+
+  @override
+  String get guideSteps => 'خطوة بخطوة';
+
+  @override
+  String get guideListen => 'اسمع الشرح';
+
+  @override
+  String get guideStop => 'وقّف الصوت';
+
+  @override
+  String get guideTour => 'وريني خطوة بخطوة على الصفحة';
+
+  @override
+  String get guidePicture => 'الصفحة بالأرقام';
+
+  @override
+  String guidePictureAlt(Object page) {
+    return 'صورة صفحة $page وعليها أرقام الخطوات';
+  }
+
+  @override
+  String get guideZoom => 'كبّر الصورة';
+
+  @override
+  String get guideVideo => 'فيديو قصير من غير صوت';
+
+  @override
+  String get guidePlaying => 'عرض متحرك للخطوات';
+
+  @override
+  String get guideNext => 'اللي بعده';
+
+  @override
+  String get guideBack => 'اللي قبله';
+
+  @override
+  String get guideDone => 'خلاص، فهمت';
+
+  @override
+  String guideOf(Object all, Object now) {
+    return '$now من $all';
+  }
+
+  @override
+  String get guideHelp => 'في الخطر اتصل بـ 123 على طول.';
+
+  @override
+  String get guardTitle => 'محتاج إنترنت';
+
+  @override
+  String get guardBody =>
+      'الخطوة دي محتاجة إنترنت عشان تتسجل على الشبكة الطبية. المساعد والكارت الطبي المحفوظ شغالين من غير إنترنت.';
+
+  @override
+  String get guardRetry => 'كمّل أول ما النت يرجع';
+
+  @override
+  String get guardWaiting => 'مستنيين النت… هنكمّل لوحدنا أول ما يرجع';
+
+  @override
+  String get guardCancel => 'مش دلوقتي';
+
+  @override
+  String get guardOpen => 'افتح المساعد والكارت';
+
+  @override
+  String get netOnline => 'متصل';
+
+  @override
+  String get netDegraded => 'نسخة محفوظة';
+
+  @override
+  String get netOffline => 'من غير إنترنت';
+
+  @override
+  String get netSnapshot =>
+      'بنعرض نسخة محفوظة من ملفك — التحديث واقف لحد ما الخدمة ترجع';
+
+  @override
+  String netSnapshotAt(Object time) {
+    return 'محفوظة $time';
+  }
+
+  @override
+  String get netHub => 'المساعد والكارت المحفوظ';
+
+  @override
+  String get hubTitle => 'سمارت هيلث من غير إنترنت';
+
+  @override
+  String get hubSubtitle => 'كل اللي هنا محفوظ على جهازك ومش محتاج إنترنت.';
+
+  @override
+  String get hubBack => 'النت رجع';
+
+  @override
+  String get hubContinue => 'كمّل في الموقع';
+
+  @override
+  String get hubTabsAssistant => 'المساعد';
+
+  @override
+  String get hubTabsCard => 'الكارت الطبي';
+
+  @override
+  String get hubTabsMedicines => 'دوا النهارده';
+
+  @override
+  String get hubAssistantHello =>
+      'أهلاً! أنا بشتغل من غير إنترنت. احكيلي حاسس بإيه، أو اسأل عن دوا.';
+
+  @override
+  String get hubAssistantPlaceholder => 'مثلاً: عندي صداع';
+
+  @override
+  String get hubAssistantSend => 'ابعت';
+
+  @override
+  String get hubAssistantSteps => 'اعمل كده';
+
+  @override
+  String get hubAssistantWarn => 'امتى تقلق';
+
+  @override
+  String get hubAssistantCall => 'اتصل بالإسعاف 123';
+
+  @override
+  String get hubAssistantHelpline => 'كلّم حد دلوقتي: 08008880700';
+
+  @override
+  String get hubAssistantNote =>
+      'معلومات عامة، مش تشخيص. في الخطر اتصل بـ 123.';
+
+  @override
+  String get hubAssistantFailed =>
+      'المعلومات المحفوظة مش موجودة على الجهاز ده. افتح الصفحة مرة وانت متصل.';
+
+  @override
+  String get hubCardEmpty =>
+      'مفيش كارت محفوظ على الجهاز ده. سجّل دخول كمريض مرة وانت متصل، وهيتحفظ لوحده.';
+
+  @override
+  String get hubCardBlood => 'فصيلة الدم';
+
+  @override
+  String get hubCardUnknown => 'مش معروفة';
+
+  @override
+  String get hubCardAllergies => 'الحساسية';
+
+  @override
+  String get hubCardConditions => 'أمراض مزمنة';
+
+  @override
+  String get hubCardMedicines => 'الأدوية الحالية';
+
+  @override
+  String get hubCardPrescriptions => 'روشتات لسه متصرفتش';
+
+  @override
+  String get hubCardContacts => 'اتصل بحد من أهلك';
+
+  @override
+  String get hubCardNone => 'مفيش';
+
+  @override
+  String hubCardSaved(Object time) {
+    return 'اتحفظ $time';
+  }
+
+  @override
+  String get hubMedsEmpty => 'مفيش مواعيد دوا محفوظة لليوم ده.';
+
+  @override
+  String get hubMedsTaken => 'خدته';
+
+  @override
+  String get hubMedsQueued => 'اتسجل على الجهاز وهيتبعت لما النت يرجع';
+
+  @override
+  String get stopTitle => 'الجزء ده وقف';
+
+  @override
+  String get stopBody => 'باقي الصفحة شغال عادي.';
+
+  @override
+  String get stopRetry => 'جرّب تاني';
+
+  @override
+  String get stopOffline => 'استخدم وضع عدم الاتصال';
+
+  @override
+  String get stopHome => 'الصفحة الرئيسية';
+
+  @override
+  String notAuthSignedInAs(Object role) {
+    return 'انت داخل بحساب: $role';
+  }
+
+  @override
+  String get notAuthBody =>
+      'الصفحة دي لحسابات تانية. صفحتك مستنياك، أو ادخل بحساب تاني.';
+
+  @override
+  String get notAuthHome => 'روح لصفحتي';
+
+  @override
+  String get notAuthSwitch => 'ادخل بحساب تاني';
+
+  @override
+  String get pwaTitle => 'ثبّت سمارت هيلث';
+
+  @override
+  String get pwaBody =>
+      'يفتح أسرع، ومساعدك وكارتك الطبي يشتغلوا من غير إنترنت.';
+
+  @override
+  String get pwaInstall => 'تثبيت التطبيق';
+
+  @override
+  String get pwaIos =>
+      'على الآيفون: دوس زر المشاركة، وبعدين «إضافة للشاشة الرئيسية».';
+
+  @override
+  String get pwaLater => 'بعدين';
+
+  @override
+  String get homeNextTitle => 'اللي جاي';
+
+  @override
+  String get homeNextVisit => 'الكشف الجاي';
+
+  @override
+  String get homeNextNoVisit => 'مفيش كشف محجوز. تحب تحجز؟';
+
+  @override
+  String get homeNextDose => 'الجرعة الجاية';
+
+  @override
+  String get homeNextNoDose => 'مفيش جرعات فاضلة النهارده';
+
+  @override
+  String get homeNextDoses => 'دوا النهارده';
+
+  @override
+  String homeNextOf(Object all, Object taken) {
+    return '$taken من $all';
+  }
+
+  @override
+  String get homeActTitle => 'اعمل بسرعة';
+
+  @override
+  String get homeActBook => 'احجز كشف';
+
+  @override
+  String get homeActMedicines => 'أدويتي';
+
+  @override
+  String get homeActAsk => 'اسأل المساعد';
+
+  @override
+  String get homeActPickup => 'كود الصيدلية';
+
+  @override
+  String get homeActScan => 'صوّر علبة دوا';
+
+  @override
+  String get homeActOffline => 'الكارت من غير نت';
+
+  @override
+  String get homeActCall => 'اتصل بالإسعاف 123';
+
+  @override
+  String get homeActRedeem => 'كود المشاركة';
+
+  @override
+  String get homeActClinic => 'عيادة النهارده';
+
+  @override
+  String get homeActPatients => 'ملفات المرضى';
+
+  @override
+  String get homeActPrescriptions => 'الروشتات';
+
+  @override
+  String get homeActUsers => 'المستخدمين';
+
+  @override
+  String get homeActAudit => 'سجل الرقابة';
+
+  @override
+  String get homeActReview => 'مراجعة الطوارئ';
+
+  @override
+  String get homeActSystem => 'صحة النظام';
+
+  @override
+  String get homeActHistory => 'سجل الصرف';
+
+  @override
+  String get safeRxTitle => 'إزاي تصرف بأمان';
+
+  @override
+  String get safeRxS1 => 'صوّر الكود أو اكتب رقم الروشتة';
+
+  @override
+  String get safeRxS2 => 'استنى الختم الأخضر';
+
+  @override
+  String get safeRxS3 => 'راجع الاسم والحساسية والكمية';
+
+  @override
+  String get safeRxS4 => 'أكّد الصرف';
+
+  @override
+  String get safeErTitle => 'بالترتيب';
+
+  @override
+  String get safeErS1 => 'أمّن المكان واطلب دعم لو محتاج';
+
+  @override
+  String get safeErS2 => 'النفس والنبض الأول';
+
+  @override
+  String get safeErS3 => 'اعرف المريض: وش، كارت، أو رقم قومي';
+
+  @override
+  String get safeErS4 => 'بص على الحساسية قبل أي دوا';
+
+  @override
+  String get medProgressTitle => 'التزامك بالدوا';
+
+  @override
+  String medProgressToday(Object all, Object taken) {
+    return '$taken من $all النهارده';
+  }
+
+  @override
+  String get medProgressNone => 'مفيش جرعات النهارده';
+
+  @override
+  String medProgressStreak(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '# أيام كاملة ورا بعض',
+      one: 'يوم كامل ورا بعض',
+      zero: 'ابدأ النهارده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medProgressDay(Object all, Object date, Object taken) {
+    return '$date: $taken من $all';
+  }
+
+  @override
+  String get medSnooze => 'فكّرني بعدين';
+
+  @override
+  String medSnoozed(Object time) {
+    return 'هنفكّرك الساعة $time';
+  }
+
+  @override
+  String get medQueued => 'اتسجل على جهازك، وهيتبعت لما النت يرجع';
+
+  @override
+  String get medRemind => 'التنبيه';
+
+  @override
+  String medRemindFor(Object name) {
+    return 'تنبيه $name';
+  }
+
+  @override
+  String get medEdit => 'غيّر المواعيد';
+
+  @override
+  String get medSaveTimes => 'احفظ المواعيد';
+
+  @override
+  String get medEvery8 => 'كل 8 ساعات';
+
+  @override
+  String get medEvery12 => 'الصبح وبالليل';
+
+  @override
+  String get medDaily => 'مرة في اليوم';
+
+  @override
+  String get medCustom => 'مواعيد تانية';
+
+  @override
+  String get medSnoozeFor => '«بعدين» يعني بعد';
+
+  @override
+  String medMinutes(Object n) {
+    return '$n دقيقة';
+  }
+
+  @override
+  String get medAlertTitle => 'ميعاد الدوا';
+
+  @override
+  String get authChooseRole => 'هتدخل بصفتك';
+
+  @override
+  String get authRoleHint =>
+      'ده بيجهّز الشاشة بس. حسابك هو اللي بيحدد صلاحياتك.';
+
+  @override
+  String get authDemo => 'حسابات تجربة';
+
+  @override
+  String get authDemoNote =>
+      'بيانات وهمية للتجربة. دوس على حساب وهيملّي الخانات.';
+
+  @override
+  String authDemoUse(Object role) {
+    return 'استخدم حساب $role';
+  }
+
+  @override
+  String get authRolesPatient => 'مريض';
+
+  @override
+  String get authRolesDoctor => 'دكتور';
+
+  @override
+  String get authRolesPharmacist => 'صيدلي';
+
+  @override
+  String get authRolesParamedic => 'مسعف';
+
+  @override
+  String get authRolesAdmin => 'إدارة';
+
+  @override
+  String get authEmailInvalid => 'اكتب الإيميل كامل، زي name@example.com';
+
+  @override
+  String get authStaffWeb =>
+      'حسابات الدكاترة والإدارة بتفتح من بوابة الويب. لو سجّلت هنا هنوصّلك لها.';
+
+  @override
+  String get medAlertAllow =>
+      'اسمح بالإشعارات عشان نفكّرك بالدوا حتى والتطبيق مقفول';
+
+  @override
+  String get medAlertAllowButton => 'اسمح بالإشعارات';
+
+  @override
+  String get medAlertBlocked =>
+      'إشعارات التطبيق مقفولة من إعدادات الموبايل. افتح الإعدادات، بعدين التطبيقات، بعدين سمارت هيلث، واسمح بالإشعارات.';
+
+  @override
+  String get medAlertOn => 'التذكير شغال، حتى والتطبيق مقفول أو من غير إنترنت';
+
+  @override
+  String get medAlertUnsupported =>
+      'المتصفح ده مش بيفكّرك والصفحة مقفولة. نزّل تطبيق أندرويد عشان التذكير يوصلك دايماً.';
+
+  @override
+  String medAlertBody(Object dose, Object name) {
+    return '$name، $dose';
+  }
+
+  @override
+  String get medChannel => 'تذكير الدوا';
+
+  @override
+  String get setVoiceNoneApp => 'الجهاز ده مفيهوش صوت للقراءة.';
+
+  @override
+  String get hubOpenCard => 'افتح كارت الطوارئ كامل';
+
+  @override
+  String get assistantOfflineNote =>
+      'بترد دلوقتي من المعلومات المحفوظة على جهازك، من غير إنترنت ولا ذكاء اصطناعي.';
+
+  @override
+  String get assistantIdeasTitle => 'اسأل عن حاجة من دي';
+
+  @override
+  String get assistantIdea1 => 'عندي صداع من الصبح';
+
+  @override
+  String get assistantIdea2 => 'سخونية ابني أعمل إيه؟';
+
+  @override
+  String get assistantIdea3 => 'نسيت جرعة الدوا';
+
+  @override
+  String get loadingLabel => 'بنحمّل البيانات';
 }

@@ -72,7 +72,12 @@ export async function processReminders(db: Firestore, now: Date = new Date()): P
       const again = s.snoozed && s.snoozed.until <= nowIso ? s.snoozed.due_at : null;
       tx.update(ref, { next_due_at: nextReminder(s, now), ...(again ? { snoozed: null } : {}) });
       if (!onTime) return 0;
-      queue(tx, s.patient_id, 'medication_reminder', { schedule_id: s.id, due_at: again ?? s.next_due_at });
+      queue(tx, s.patient_id, 'medication_reminder', {
+        schedule_id: s.id,
+        due_at: again ?? s.next_due_at,
+        // A snooze may come from another device, so a phone with its own alarms does not know about it.
+        plan_changed_at: again ? nowIso : s.updated_at,
+      });
       return 1;
     });
   }

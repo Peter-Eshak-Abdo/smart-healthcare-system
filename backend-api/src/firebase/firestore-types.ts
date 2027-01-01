@@ -395,6 +395,8 @@ export interface PushTokenDoc {
   user_id: string;
   token: string;
   platform: 'web' | 'android' | 'ios';
+  /** Medicine alarms the app planned on the device: see `RegisterPushTokenRequestSchema`. */
+  own_reminders?: { at: string; until: string } | null;
   updated_at: string;
 }
 

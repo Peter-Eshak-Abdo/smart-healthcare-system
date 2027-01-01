@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smarthealth_mobile/core/network/api_client.dart';
+import 'package:smarthealth_mobile/core/offline/snapshots.dart';
 import 'package:smarthealth_mobile/core/providers/app_providers.dart';
 import 'package:smarthealth_mobile/core/theme/app_theme.dart';
 import 'package:smarthealth_mobile/core/time/cairo_time.dart';
@@ -131,6 +132,7 @@ Future<void> _open(WidgetTester t, _Api api, Widget screen, {String lang = 'ar',
   addTearDown(() => t.binding.setSurfaceSize(null));
   await t.pumpWidget(ProviderScope(
     overrides: <Override>[
+      snapshotStoreProvider.overrideWithValue(SnapshotStore(() async => throw StateError('no storage'))),
       apiClientProvider.overrideWithValue(ApiClient(
         baseUrl: 'http://stub',
         tokenProvider: () async => 't',

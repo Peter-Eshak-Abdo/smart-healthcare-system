@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/providers/app_providers.dart';
+import '../../core/widgets/holo_skeleton.dart';
 import '../../core/services/push_service.dart';
 import '../../core/theme/sh_colors.dart';
+import '../../core/widgets/page_tools.dart';
 import '../../core/widgets/home_or_back_button.dart';
 import '../../core/widgets/problem_card.dart';
 import '../../core/widgets/sh_surfaces.dart';
@@ -67,6 +69,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       appBar: AppBar(
         leading: const HomeOrBackButton(home: '/login'),
         title: Text(l.inboxTitle),
+        actions: const <Widget>[PageTools(guide: 'inbox')],
       ),
       body: ShAdaptiveBody(
         maxWidth: 720,
@@ -76,6 +79,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             return _load();
           },
           child: ListView(
+            key: const Key('inbox-list'),
             padding: const EdgeInsetsDirectional.all(16),
             children: <Widget>[
               if (state.push == PushPermission.off || state.push == PushPermission.blocked)
@@ -91,7 +95,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   ),
                 ),
               if (_error != null) ShProblemCard(error: _error!, onRetry: _load),
-              if (_items == null && _error == null) const LinearProgressIndicator(),
+              if (_items == null && _error == null) const HoloLoader(),
               if (_items?.isEmpty ?? false)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 48),

@@ -1,9 +1,13 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/firebase_config.dart';
 import '../network/api_client.dart';
+import '../offline/snapshots.dart';
 import '../platform/platform_services.dart';
+import '../prefs/preferences.dart';
 import '../security/device_key_service.dart';
 import '../security/encrypted_storage.dart';
 import '../security/step_up_service.dart';
@@ -11,16 +15,25 @@ import '../theme/app_theme.dart';
 
 enum AppPortalMode { patient, paramedic, pharmacist }
 
-final localeProvider = StateProvider<Locale>((Ref ref) => const Locale('ar'));
-final themeModeProvider = StateProvider<ShThemeMode>(
-  (Ref ref) => ShThemeMode.dark,
+final localeProvider = StateProvider<Locale>(
+  (Ref ref) => Locale(ref.watch(sharedPreferencesProvider)?.getString(localeSlot) == 'en' ? 'en' : 'ar'),
 );
-/// User font scale: 1.0x / 1.15x / 1.3x (account settings).
-final fontScaleProvider = StateProvider<double>((Ref ref) => 1.0);
+const String localeSlot = 'sh-locale';
 
-/// Reduced-motion switch (also forced on by the OS setting and by the Emergency theme).
-final reducedMotionProvider = StateProvider<bool>((Ref ref) => false);
-final largeFontProvider = StateProvider<bool>((Ref ref) => false);
+/// Light or dark of the device, for people who chose "same as device". The app keeps it up to date.
+final deviceBrightnessProvider = StateProvider<Brightness>(
+  (Ref ref) => PlatformDispatcher.instance.platformBrightness,
+);
+
+final themeModeProvider = Provider<ShThemeMode>((Ref ref) {
+  return switch (ref.watch(preferencesProvider.select((Preferences p) => p.theme))) {
+    'light' => ShThemeMode.light,
+    'emergency' => ShThemeMode.emergency,
+    'sunlight' => ShThemeMode.sunlight,
+    'system' => ref.watch(deviceBrightnessProvider) == Brightness.light ? ShThemeMode.light : ShThemeMode.dark,
+    _ => ShThemeMode.dark,
+  };
+});
 final activeRoleModeProvider = StateProvider<AppPortalMode>(
   (Ref ref) => AppPortalMode.patient,
 );
@@ -32,6 +45,17 @@ final String _envApiBase = FirebaseConfig.clean(
 final encryptedStorageProvider = Provider<EncryptedStorage>(
   (Ref ref) => EncryptedStorage(),
 );
+
+final snapshotStoreProvider = Provider<SnapshotStore>(
+  (Ref ref) => SnapshotStore(ref.watch(encryptedStorageProvider).openEncryptedEmergencyBox),
+);
+
+/// Shows "internet needed" and answers true once the connection is back. The running app says how.
+class OnlineGuard {
+  Future<bool> Function()? ask;
+}
+
+final onlineGuardProvider = Provider<OnlineGuard>((Ref ref) => OnlineGuard());
 
 final deviceKeyServiceProvider = Provider<DeviceKeyService>(
   (Ref ref) => DeviceKeyService(),
@@ -45,6 +69,8 @@ final apiClientProvider = Provider<ApiClient>((Ref ref) {
     baseUrl: baseUrl,
     tokenProvider: FirebaseConfig.currentIdToken,
     localeProvider: () => ref.read(localeProvider).languageCode,
+    snapshots: ref.read(snapshotStoreProvider),
+    waitForConnection: () => ref.read(onlineGuardProvider).ask?.call() ?? Future<bool>.value(false),
   );
 });
 

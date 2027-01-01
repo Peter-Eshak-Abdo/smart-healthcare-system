@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/haptic_service.dart';
 import '../../../core/theme/sh_colors.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../core/widgets/sh_bdi.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/widgets/sh_surfaces.dart';
@@ -128,7 +129,7 @@ class _RxDispenseScreenState extends ConsumerState<RxDispenseScreen> {
         : RxSealState.authentic;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.rxDispenseBtn)),
+      appBar: AppBar(title: Text(l10n.rxDispenseBtn), actions: const <Widget>[PageTools(guide: 'rx-dispense')]),
       body: ShAdaptiveBody(
         child: SafeArea(
           child: ListView(
@@ -140,7 +141,7 @@ class _RxDispenseScreenState extends ConsumerState<RxDispenseScreen> {
                 holographic: true,
                 child: Row(
                   children: <Widget>[
-                    RxAuthenticitySeal(state: seal, size: 112),
+                    RxAuthenticitySeal(key: const Key('rx-seal'), state: seal, size: 112),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
@@ -163,6 +164,7 @@ class _RxDispenseScreenState extends ConsumerState<RxDispenseScreen> {
                       ),
                     ),
                     CountdownRing(
+                      key: const Key('rx-time-left'),
                       total: const Duration(minutes: 15),
                       size: 84,
                       label: ar ? 'متبقي' : 'left',
@@ -192,6 +194,7 @@ class _RxDispenseScreenState extends ConsumerState<RxDispenseScreen> {
                   ShStaggerIn(
                     index: i,
                     child: _MedicationCard(
+                      key: Key('rx-item-$i'),
                       name:
                           (item['drug'] as Map<Object?, Object?>?)?['brand_name']
                               ?.toString() ??
@@ -211,12 +214,14 @@ class _RxDispenseScreenState extends ConsumerState<RxDispenseScreen> {
                   borderRadius: BorderRadius.circular(ShRadii.md),
                 ),
                 child: SwitchListTile(
+                  key: const Key('rx-counselling'),
                   title: Text(AppLocalizations.of(context).rxCounsellingGiven),
                   value: _counselling,
                   onChanged: (bool v) => setState(() => _counselling = v),
                 ),
               ),
               FilledButton.icon(
+                key: const Key('rx-confirm'),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(56),
                 ),
@@ -236,6 +241,7 @@ class _RxDispenseScreenState extends ConsumerState<RxDispenseScreen> {
 /// partial-dispensing chips (`اتصرف` = all remaining, `مش متوفر عندي` = none).
 class _MedicationCard extends StatelessWidget {
   const _MedicationCard({
+    super.key,
     required this.name,
     required this.remaining,
     required this.value,

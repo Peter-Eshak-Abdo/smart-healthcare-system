@@ -92,7 +92,10 @@ class ApiClient {
         final bool again = !e.isOffline && e.statusCode != 429 && e.message != 'database_quota_exceeded';
         if (!again || attempt >= retryAfter.length) {
           final Map<String, Object?>? saved = await store?.read(key);
-          if (saved != null) return saved;
+          if (saved != null) {
+            _answers.forget(); // "Try again" must ask the server, not repeat this copy
+            return saved;
+          }
           rethrow;
         }
         await Future<void>.delayed(retryAfter[attempt]);
@@ -101,7 +104,7 @@ class ApiClient {
   }
 
   /// Changes that handle a missing connection themselves, or that nobody asked for.
-  static final RegExp _quiet = RegExp(r'^/v1/(auth/|me/|notifications|assistant|patients/me/doses$|emergency/sessions/.*(close|end))');
+  static final RegExp _quiet = RegExp(r'^/v1/(auth/|me/|notifications|assistant|patients/me/doses(/snooze)?$|emergency/sessions/.*(close|end))');
 
   Future<Map<String, Object?>> _change(
     String method,
@@ -165,6 +168,15 @@ class ApiClient {
       data: formData,
       headers: <String, String>{'Idempotency-Key': idempotencyKey},
     );
+  }
+
+  /// A question that costs the server nothing: does it answer?
+  Future<bool> isReachable() async {
+    try {
+      return (await _dio.get<Object?>('/v1/health', options: Options(receiveTimeout: const Duration(seconds: 6)))).statusCode == 200;
+    } on DioException {
+      return false;
+    }
   }
 
   Future<Map<String, Object?>> _request(

@@ -3,12 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/providers/app_providers.dart';
+import '../../../core/widgets/holo_skeleton.dart';
 import '../../../core/theme/sh_colors.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../core/widgets/problem_card.dart';
 import '../../../core/widgets/sh_motion.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../auth/presentation/auth_layout.dart' show LatticePainter, LivingShield;
+import '../../auth/presentation/auth_layout.dart' show LatticePainter;
+import '../../auth/presentation/medical_scene.dart';
 import '../data/patient_repository.dart';
 
 /// `YYYY-MM-DD`, a real calendar date, not in the future, not before 1900.
@@ -91,7 +94,7 @@ class _PatientOnboardingScreenState extends ConsumerState<PatientOnboardingScree
 
     return Scaffold(
       key: const Key('onboarding-screen'),
-      appBar: AppBar(title: Text(l10n.onboardingTitle)),
+      appBar: AppBar(title: Text(l10n.onboardingTitle), actions: const <Widget>[PageTools(guide: 'onboarding')]),
       body: Stack(
         children: <Widget>[
           Positioned.fill(
@@ -102,7 +105,7 @@ class _PatientOnboardingScreenState extends ConsumerState<PatientOnboardingScree
               child: ListView(
                 padding: const EdgeInsetsDirectional.all(20),
                 children: <Widget>[
-                  const ShStaggerIn(index: 0, child: LivingShield()),
+                  const ShStaggerIn(index: 0, child: MedicalScene(role: 'patient', height: 150)),
                   const SizedBox(height: 14),
                   ShStaggerIn(
                     index: 1,
@@ -243,7 +246,7 @@ class _PatientOnboardingScreenState extends ConsumerState<PatientOnboardingScree
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
                     onPressed: _submitting ? null : _submit,
                     child: _submitting
-                        ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
+                        ? const Beat()
                         : Text(l10n.onboardingSubmit),
                   ),
                 ],

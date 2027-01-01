@@ -6,13 +6,15 @@
   const PUSH_SCOPE = '/firebase-cloud-messaging-push-scope';
 
   // Returning visitors may still run an older Flutter service worker that serves a cached app shell.
-  // Unregister it and drop its caches once, then reload so the fresh build is used. The push worker stays.
+  // Unregister it and drop its caches once, then reload so the fresh build is used. The push worker and our own
+  // worker (sw.js) stay.
   function removeOldWorkers() {
     if (!('serviceWorker' in navigator) || sessionStorage.getItem('sh-sw-cleaned')) return;
     navigator.serviceWorker
       .getRegistrations()
       .then(async (all) => {
-        const old = all.filter((r) => !r.scope.endsWith(PUSH_SCOPE));
+        const ours = (r) => [r.active, r.waiting, r.installing].some((w) => w && new URL(w.scriptURL).pathname.endsWith('/sw.js'));
+        const old = all.filter((r) => !r.scope.endsWith(PUSH_SCOPE) && !ours(r));
         if (!old.length) return;
         sessionStorage.setItem('sh-sw-cleaned', '1');
         await Promise.all(old.map((r) => r.unregister()));
@@ -23,10 +25,16 @@
       .catch(() => {});
   }
 
-  // Normalise stray path prefixes (e.g. https://host/asdc#/login) to the app root so the URL is
-  // always <origin>/#/route, which is the only form the hash router and Firebase Hosting serve.
+  // The page is always <origin>/#/route, which is the only form the hash router and Firebase Hosting serve.
+  // An address without a hash, such as /ar/login?role=doctor, becomes that route; the router knows the
+  // addresses of the web portal too. A stray path before a hash (https://host/asdc#/login) is dropped.
   function normaliseAddress() {
     const base = new URL(document.baseURI).pathname;
+    const path = location.pathname.slice(base.length - 1);
+    if (!location.hash && path.length > 1 && path !== '/index.html') {
+      history.replaceState(null, '', `${base}#${path}${location.search}`);
+      return;
+    }
     if (location.pathname !== base && location.pathname !== `${base}index.html`) {
       history.replaceState(null, '', base + location.search + (location.hash || '#/login'));
     }
@@ -52,13 +60,77 @@
     Object.assign(window, { firebase_auth: auth, firebase_messaging: messaging, firebase_core: core });
   }
 
+  // Keeps the app for opening without internet (sw.js).
+  function keepForOffline() {
+    if (!('serviceWorker' in navigator)) return;
+    window.addEventListener('flutter-first-frame', async () => {
+      try {
+        await navigator.serviceWorker.register('sw.js');
+        const ready = await navigator.serviceWorker.ready;
+        const tell = () => {
+          const urls = performance.getEntriesByType('resource').map((e) => e.name);
+          ready.active.postMessage({ type: 'sh-keep', urls });
+        };
+        tell();
+        setTimeout(tell, 8000); // letters and pictures that came later
+      } catch {
+        // The site works without it, only not offline.
+      }
+    });
+  }
+
+  // "Install App": the browser says when it can; the app asks with its own button.
+  function offerInstall() {
+    let offer = null;
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      offer = event;
+    });
+    window.addEventListener('appinstalled', () => (offer = null));
+    window.shInstall = {
+      state() {
+        if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return 'none';
+        if (offer) return 'ready';
+        return /iPhone|iPad/.test(navigator.userAgent) ? 'ios' : 'none';
+      },
+      async ask() {
+        if (!offer) return false;
+        const asked = offer;
+        offer = null;
+        await asked.prompt();
+        return (await asked.userChoice).outcome === 'accepted';
+      },
+    };
+  }
+
+  // Two soft notes for a medicine reminder on an open page.
+  window.shChime = () => {
+    try {
+      const sound = new AudioContext();
+      [660, 880].forEach((pitch, i) => {
+        const note = sound.createOscillator();
+        const volume = sound.createGain();
+        const at = sound.currentTime + i * 0.28;
+        note.frequency.value = pitch;
+        volume.gain.setValueAtTime(0.0001, at);
+        volume.gain.exponentialRampToValueAtTime(0.25, at + 0.04);
+        volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.5);
+        note.connect(volume).connect(sound.destination);
+        note.start(at);
+        note.stop(at + 0.55);
+      });
+    } catch {
+      // No sound on this device; the message is on the screen.
+    }
+  };
+
   function startFlutter() {
     const script = document.createElement('script');
     script.src = 'flutter_bootstrap.js';
     document.body.append(script);
   }
 
-  for (const step of [removeOldWorkers, normaliseAddress, followNotifications]) {
+  for (const step of [removeOldWorkers, normaliseAddress, followNotifications, keepForOffline, offerInstall]) {
     try {
       step();
     } catch {

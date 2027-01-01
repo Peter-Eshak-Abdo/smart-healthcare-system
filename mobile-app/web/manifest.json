@@ -1,35 +1,77 @@
 {
-    "name": "SmartHealth — سمارت هيلث",
-    "short_name": "SmartHealth",
-    "start_url": ".",
-    "display": "standalone",
-    "background_color": "#0E7C7B",
-    "theme_color": "#0E7C7B",
-    "description": "SmartHealth Digital Healthcare Platform (Patient, Paramedic, Pharmacist).",
-    "orientation": "portrait-primary",
-    "prefer_related_applications": false,
-    "icons": [
+  "id": "/",
+  "name": "سمارت هيلث — SmartHealth",
+  "short_name": "SmartHealth",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/#/login",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B1220",
+  "theme_color": "#0B1220",
+  "description": "ملفك الطبي معاك دايماً، حتى من غير نت. Your medical file with you, even without internet.",
+  "categories": [
+    "medical",
+    "health"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "من غير نت · Offline",
+      "url": "/#/offline",
+      "icons": [
         {
-            "src": "icons/Icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "icons/Icon-512.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        },
-        {
-            "src": "icons/Icon-maskable-192.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "maskable"
-        },
-        {
-            "src": "icons/Icon-maskable-512.png",
-            "sizes": "512x512",
-            "type": "image/png",
-            "purpose": "maskable"
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192"
         }
-    ]
+      ]
+    },
+    {
+      "name": "كارت الطوارئ · Emergency card",
+      "url": "/#/card",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "أدويتي · My medicines",
+      "url": "/#/p/medicines",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
 }

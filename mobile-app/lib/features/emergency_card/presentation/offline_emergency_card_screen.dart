@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/platform/platform_services.dart';
+import '../../../core/widgets/holo_skeleton.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/sh_colors.dart';
+import '../../../core/widgets/page_tools.dart';
 import '../../../core/widgets/sh_bdi.dart';
 
 /// "Updated 3 hours ago" for the offline ribbon. Pure so it can be tested.
@@ -94,6 +96,7 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
         foregroundColor: c.foreground,
         title: Text(ar ? 'كارت الطوارئ الطبي' : 'Medical emergency card'),
         actions: <Widget>[
+          const PageTools(guide: 'card', settings: false),
           Semantics(
             label: ar ? 'وضع الشمس' : 'Sunlight mode',
             toggled: _sunlight,
@@ -112,7 +115,7 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Padding(padding: EdgeInsets.all(16), child: HoloLoader(shape: HoloShape.card))
             : Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),

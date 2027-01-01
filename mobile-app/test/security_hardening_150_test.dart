@@ -90,7 +90,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(ShThemeMode.sunlight, largeFont: true),
+        theme: AppTheme.build(ShThemeMode.sunlight, simple: true),
         home: const MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(1.3)),
           child: Directionality(

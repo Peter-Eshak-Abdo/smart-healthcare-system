@@ -1,0 +1,696 @@
+[
+ {
+  "id": "login",
+  "title": {
+   "ar": "تسجيل الدخول",
+   "en": "Sign in"
+  },
+  "intro": {
+   "ar": "هنا تدخل لحسابك بالإيميل وكلمة السر.",
+   "en": "Here you enter your account with your email and password."
+  },
+  "steps": [
+   {
+    "target": "role-selector",
+    "ar": "اختار انت مين. لون الشاشة هيتغير معاك.",
+    "en": "Choose who you are. The colour of the screen follows you."
+   },
+   {
+    "target": "login-email",
+    "ar": "اكتب الإيميل بتاعك.",
+    "en": "Write your email address."
+   },
+   {
+    "target": "login-password",
+    "ar": "اكتب كلمة السر. دوس على صورة العين عشان تشوفها.",
+    "en": "Write your password. Press the eye to see it."
+   },
+   {
+    "target": "login-submit",
+    "ar": "دوس هنا عشان تدخل.",
+    "en": "Press here to go in."
+   },
+   {
+    "target": "go-register",
+    "ar": "أول مرة؟ اعمل حساب جديد من هنا.",
+    "en": "First time? Make a new account here."
+   }
+  ]
+ },
+ {
+  "id": "register",
+  "title": {
+   "ar": "حساب جديد",
+   "en": "New account"
+  },
+  "intro": {
+   "ar": "هنعمل حسابك في خطوتين.",
+   "en": "We make your account in two steps."
+  },
+  "steps": [
+   {
+    "target": "role-patient",
+    "ar": "اختار نوع الحساب. لو انت مريض سيبها زي ما هي.",
+    "en": "Choose the kind of account. If you are a patient, leave it as it is."
+   },
+   {
+    "target": "reg-name",
+    "ar": "اكتب اسمك بالكامل.",
+    "en": "Write your full name."
+   },
+   {
+    "target": "reg-email",
+    "ar": "اكتب الإيميل ورقم الموبايل.",
+    "en": "Write your email and phone number."
+   },
+   {
+    "target": "reg-password",
+    "ar": "اختار كلمة سر من 8 حروف أو أكتر، واكتبها مرتين.",
+    "en": "Choose a password of 8 letters or more, and write it twice."
+   },
+   {
+    "target": "reg-next|reg-submit",
+    "ar": "دوس عشان تكمّل.",
+    "en": "Press to go on."
+   }
+  ]
+ },
+ {
+  "id": "reset",
+  "title": {
+   "ar": "نسيت كلمة السر",
+   "en": "Forgot password"
+  },
+  "intro": {
+   "ar": "هنبعتلك لينك تختار منه كلمة سر جديدة.",
+   "en": "We send you a link to choose a new password."
+  },
+  "steps": [
+   {
+    "target": "reset-email",
+    "ar": "اكتب الإيميل اللي سجلت بيه.",
+    "en": "Write the email you signed up with."
+   },
+   {
+    "target": "reset-send",
+    "ar": "دوس هنا، وبعدها افتح الإيميل بتاعك.",
+    "en": "Press here, then open your email."
+   }
+  ]
+ },
+ {
+  "id": "home",
+  "title": {
+   "ar": "الرئيسية",
+   "en": "Home"
+  },
+  "intro": {
+   "ar": "ده ملفك الطبي في صفحة واحدة.",
+   "en": "This is your medical file on one page."
+  },
+  "steps": [
+   {
+    "target": "home-next",
+    "ar": "دي أقرب جرعة وأقرب معاد. دوس على أي واحد عشان تفتحه.",
+    "en": "Your next dose and next visit. Press one to open it."
+   },
+   {
+    "target": "home-actions",
+    "ar": "أزرار سريعة للحاجات اللي بتستخدمها كتير.",
+    "en": "Quick buttons for what you use most."
+   },
+   {
+    "target": "critical-info",
+    "ar": "حساسيتك وأمراضك وأدويتك. راجعها دايماً.",
+    "en": "Your allergies, illnesses and medicines. Check them often."
+   },
+   {
+    "target": "share-card",
+    "ar": "اعمل كود وادّيه لدكتورك عشان يشوف ملفك.",
+    "en": "Make a code and give it to your doctor to see your file."
+   },
+   {
+    "target": "rx-section",
+    "ar": "روشتاتك. من هنا تطلّع كود الصيدلية.",
+    "en": "Your prescriptions. Get the pharmacy code here."
+   },
+   {
+    "target": "main-tabs",
+    "ar": "من الشريط ده تتنقل بين الصفحات.",
+    "en": "Move between the pages with this bar."
+   }
+  ]
+ },
+ {
+  "id": "history",
+  "title": {
+   "ar": "التاريخ المرضي",
+   "en": "History"
+  },
+  "intro": {
+   "ar": "كل زياراتك وتحاليلك وروشتاتك بالترتيب.",
+   "en": "All your visits, tests and prescriptions in order."
+  },
+  "steps": [
+   {
+    "target": "filter-all|filter-*",
+    "ar": "اختار تشوف إيه: زيارات، تحاليل، أو روشتات.",
+    "en": "Choose what to see: visits, tests or prescriptions."
+   },
+   {
+    "target": "history-list",
+    "ar": "الأحدث فوق. اسحب لتحت عشان تشوف القديم.",
+    "en": "The newest is on top. Scroll down for older ones."
+   },
+   {
+    "target": "main-tabs",
+    "ar": "من هنا ترجع للرئيسية.",
+    "en": "Go back to Home from here."
+   }
+  ]
+ },
+ {
+  "id": "assistant",
+  "title": {
+   "ar": "المساعد الطبي",
+   "en": "Medical assistant"
+  },
+  "intro": {
+   "ar": "احكي حاسس بإيه والمساعد يقولك تعمل إيه. ده مش تشخيص.",
+   "en": "Say how you feel and the assistant tells you what to do. It is not a diagnosis."
+  },
+  "steps": [
+   {
+    "target": "assistant-ideas|assistant-question",
+    "ar": "ممكن تدوس على سؤال جاهز.",
+    "en": "You can press a ready question."
+   },
+   {
+    "target": "assistant-question",
+    "ar": "أو اكتب حاسس بإيه بكلامك العادي.",
+    "en": "Or write how you feel in your own words."
+   },
+   {
+    "target": "assistant-send",
+    "ar": "دوس السهم عشان تبعت. من غير نت هيرد عليك المساعد المحفوظ.",
+    "en": "Press the arrow to send. Without internet the saved assistant answers."
+   }
+  ]
+ },
+ {
+  "id": "profile",
+  "title": {
+   "ar": "بياناتي",
+   "en": "Profile"
+  },
+  "intro": {
+   "ar": "أرقام الطوارئ وإعدادات حسابك.",
+   "en": "Emergency numbers and your account settings."
+  },
+  "steps": [
+   {
+    "target": "profile-settings",
+    "ar": "كبّر الخط وغيّر الألوان والصوت من هنا.",
+    "en": "Change the text size, colours and voice here."
+   },
+   {
+    "target": "contacts-list|contacts-screen",
+    "ar": "دي الأرقام اللي الإسعاف بيكلمها. اللي فوق بيتكلم الأول.",
+    "en": "Paramedics call these numbers. The top one is first."
+   },
+   {
+    "target": "contact-add",
+    "ar": "ضيف رقم حد قريب منك.",
+    "en": "Add the number of someone close to you."
+   }
+  ]
+ },
+ {
+  "id": "appointments",
+  "title": {
+   "ar": "المواعيد",
+   "en": "Appointments"
+  },
+  "intro": {
+   "ar": "احجز دكتور وتابع دورك.",
+   "en": "Book a doctor and follow your turn."
+  },
+  "steps": [
+   {
+    "target": "doctor-query",
+    "ar": "اكتب اسم الدكتور أو دوّر في اللستة.",
+    "en": "Write the name of a doctor or look at the list."
+   },
+   {
+    "target": "doctor-*|doctor-query",
+    "ar": "شوف التخصص والسعر ودوس احجز.",
+    "en": "Look at the specialty and price, then press Book."
+   },
+   {
+    "target": "open-guide",
+    "ar": "بعد الحجز المعاد بيظهر فوق، ومنه تسجّل وصولك أو تلغي.",
+    "en": "After booking, the visit shows on top; check in or cancel there."
+   }
+  ]
+ },
+ {
+  "id": "medicines",
+  "title": {
+   "ar": "أدويتي",
+   "en": "My medicines"
+  },
+  "intro": {
+   "ar": "هنا جرعات النهارده ومواعيد التذكير.",
+   "en": "Today’s doses and your reminder times."
+  },
+  "steps": [
+   {
+    "target": "dose-progress",
+    "ar": "الدايرة بتوريك أخدت كام جرعة النهارده.",
+    "en": "The ring shows how many doses you took today."
+   },
+   {
+    "target": "taken-*|today-doses",
+    "ar": "أخدت الدوا؟ دوس هنا.",
+    "en": "Took the medicine? Press here."
+   },
+   {
+    "target": "later-*|today-doses",
+    "ar": "مش دلوقتي؟ دوس هنا ونفكرك تاني.",
+    "en": "Not now? Press here and we remind you again."
+   },
+   {
+    "target": "remind-*|reminder-add",
+    "ar": "افتح أو اقفل التذكير لكل دوا.",
+    "en": "Turn the reminder on or off for each medicine."
+   },
+   {
+    "target": "edit-*|reminder-add",
+    "ar": "غيّر المواعيد، زي كل 8 ساعات.",
+    "en": "Change the times, such as every 8 hours."
+   },
+   {
+    "target": "reminder-add",
+    "ar": "ضيف دوا جديد من هنا.",
+    "en": "Add a new medicine here."
+   }
+  ]
+ },
+ {
+  "id": "vision",
+  "title": {
+   "ar": "الماسح الذكي",
+   "en": "Smart scanner"
+  },
+  "intro": {
+   "ar": "صوّر تحليل أو روشتة أو علبة دوا ونشرحهالك.",
+   "en": "Take a photo of a test, prescription or medicine box and we explain it."
+  },
+  "steps": [
+   {
+    "target": "vision-capture",
+    "ar": "دوس وصوّر الورقة كلها في نور كويس.",
+    "en": "Press and photograph the whole paper in good light."
+   },
+   {
+    "target": "vision-gallery",
+    "ar": "أو اختار صورة عندك.",
+    "en": "Or choose a photo you have."
+   }
+  ]
+ },
+ {
+  "id": "face",
+  "title": {
+   "ar": "بصمة الوش",
+   "en": "Face ID"
+  },
+  "intro": {
+   "ar": "بصمة وشك بتساعد الإسعاف يعرفك لو مش قادر تتكلم.",
+   "en": "Your face helps paramedics know you when you cannot speak."
+  },
+  "steps": [
+   {
+    "target": "face-frame",
+    "ar": "حط وشك جوه الإطار وبص قدامك.",
+    "en": "Put your face in the frame and look straight."
+   },
+   {
+    "target": "face-consent",
+    "ar": "اقرا إحنا بنحفظ إيه. الموضوع باختيارك.",
+    "en": "Read what we keep. It is your choice."
+   },
+   {
+    "target": "face-start",
+    "ar": "دوس ولفّ وشك زي ما نقولك.",
+    "en": "Press, then turn your face as we say."
+   }
+  ]
+ },
+ {
+  "id": "onboarding",
+  "title": {
+   "ar": "تجهيز الملف",
+   "en": "Set up your file"
+  },
+  "intro": {
+   "ar": "دقيقة واحدة ونخلّص بياناتك.",
+   "en": "One minute and your details are done."
+  },
+  "steps": [
+   {
+    "target": "onboarding-national-id",
+    "ar": "اكتب الرقم القومي: 14 رقم.",
+    "en": "Write your National ID: 14 digits."
+   },
+   {
+    "target": "onboarding-dob",
+    "ar": "اختار تاريخ ميلادك.",
+    "en": "Choose your date of birth."
+   },
+   {
+    "target": "onboarding-submit",
+    "ar": "دوس عشان تحفظ وتبدأ.",
+    "en": "Press to save and start."
+   }
+  ]
+ },
+ {
+  "id": "inbox",
+  "title": {
+   "ar": "الإشعارات",
+   "en": "Notifications"
+  },
+  "intro": {
+   "ar": "كل الرسايل اللي وصلتك.",
+   "en": "All the messages you received."
+  },
+  "steps": [
+   {
+    "target": "inbox-list",
+    "ar": "الرسالة الجديدة لونها مختلف. دوس عليها تفتح صفحتها.",
+    "en": "A new message looks different. Press it to open its page."
+   },
+   {
+    "target": "inbox-read-all|inbox-list",
+    "ar": "دوس هنا عشان تعلّم على الكل إنه اتقرا.",
+    "en": "Press here to mark all as read."
+   }
+  ]
+ },
+ {
+  "id": "settings",
+  "title": {
+   "ar": "الإعدادات",
+   "en": "Settings"
+  },
+  "intro": {
+   "ar": "خلّي التطبيق مريح ليك.",
+   "en": "Make the app comfortable for you."
+  },
+  "steps": [
+   {
+    "target": "preset-senior",
+    "ar": "ضغطة واحدة: خط كبير وزراير كبيرة وصوت بيقرا.",
+    "en": "One press: large text, big buttons and a voice that reads."
+   },
+   {
+    "target": "set-font",
+    "ar": "اختار حجم الخط اللي يريّح عينك.",
+    "en": "Choose the text size that suits your eyes."
+   },
+   {
+    "target": "set-theme",
+    "ar": "غامق، فاتح، أو تباين عالي.",
+    "en": "Dark, light or high contrast."
+   },
+   {
+    "target": "set-voice",
+    "ar": "خلّي التطبيق يقرا بصوت هادي، وجرّبه من هنا.",
+    "en": "Let the app read in a calm voice, and try it here."
+   },
+   {
+    "target": "set-notify",
+    "ar": "اختار الإشعارات وساعات الهدوء.",
+    "en": "Choose notifications and quiet hours."
+   }
+  ]
+ },
+ {
+  "id": "offline",
+  "title": {
+   "ar": "من غير نت",
+   "en": "Without internet"
+  },
+  "intro": {
+   "ar": "كل اللي هنا محفوظ على جهازك وشغّال من غير نت.",
+   "en": "Everything here is saved on your device and works without internet."
+  },
+  "steps": [
+   {
+    "target": "hub-assistant",
+    "ar": "المساعد: اسأله حاسس بإيه.",
+    "en": "The assistant: tell it how you feel."
+   },
+   {
+    "target": "offline-question|hub-assistant",
+    "ar": "اكتب سؤالك هنا ودوس السهم.",
+    "en": "Write your question here and press the arrow."
+   },
+   {
+    "target": "hub-card",
+    "ar": "كارتك الطبي: فصيلة الدم والحساسية.",
+    "en": "Your medical card: blood type and allergies."
+   },
+   {
+    "target": "hub-medicines",
+    "ar": "أدوية النهارده. علّم على اللي أخدته وهنبعته لما النت يرجع.",
+    "en": "Today’s medicines. Mark what you took and we send it when internet is back."
+   }
+  ]
+ },
+ {
+  "id": "card",
+  "title": {
+   "ar": "كارت الطوارئ",
+   "en": "Emergency card"
+  },
+  "intro": {
+   "ar": "وريه للإسعاف أو الدكتور. شغّال من غير نت.",
+   "en": "Show it to a paramedic or doctor. It works without internet."
+  },
+  "steps": [
+   {
+    "target": "blood-type-giant|sunlight-toggle",
+    "ar": "فصيلة دمك بخط كبير.",
+    "en": "Your blood type in big letters."
+   },
+   {
+    "target": "offline-qr|sunlight-toggle",
+    "ar": "الإسعاف يمسح الكود ده.",
+    "en": "Paramedics scan this code."
+   },
+   {
+    "target": "sunlight-toggle",
+    "ar": "في الشمس؟ دوس هنا عشان الشاشة تبان.",
+    "en": "In the sun? Press here to see the screen better."
+   }
+  ]
+ },
+ {
+  "id": "er-scan",
+  "title": {
+   "ar": "التعرف على المريض",
+   "en": "Identify the patient"
+  },
+  "intro": {
+   "ar": "تعرف على المريض وتشوف حساسيته بسرعة.",
+   "en": "Know the patient and their allergies fast."
+  },
+  "steps": [
+   {
+    "target": "er-modes",
+    "ar": "اختار الطريقة: وش، كارت، أو رقم قومي.",
+    "en": "Choose how: face, card or National ID."
+   },
+   {
+    "target": "er-reason",
+    "ar": "اختار السبب. بيتسجل للمراجعة.",
+    "en": "Choose the reason. It is recorded for review."
+   },
+   {
+    "target": "er-scan-face|er-national-id|er-find",
+    "ar": "صوّر الوش أو اكتب الرقم. لو الكاميرا مش شغّالة استخدم الرقم.",
+    "en": "Scan the face or write the number. If the camera fails, use the number."
+   }
+  ]
+ },
+ {
+  "id": "er-profile",
+  "title": {
+   "ar": "ملف الطوارئ",
+   "en": "Emergency file"
+  },
+  "intro": {
+   "ar": "أهم حاجة قبل أي دوا: الحساسية وفصيلة الدم.",
+   "en": "Before any medicine: allergies and blood type."
+  },
+  "steps": [
+   {
+    "target": "er-banner",
+    "ar": "اقرا الأحمر الأول. دي الحساسية.",
+    "en": "Read the red first. Those are the allergies."
+   },
+   {
+    "target": "er-id-card",
+    "ar": "اتأكد إن ده نفس الشخص.",
+    "en": "Make sure this is the same person."
+   },
+   {
+    "target": "er-call-*|er-banner",
+    "ar": "كلم أهله بضغطة.",
+    "en": "Call the family with one press."
+   },
+   {
+    "target": "er-close",
+    "ar": "خلّصت؟ اقفل الملف.",
+    "en": "Finished? Close the file."
+   }
+  ]
+ },
+ {
+  "id": "rx-scan",
+  "title": {
+   "ar": "مسح الروشتة",
+   "en": "Scan a prescription"
+  },
+  "intro": {
+   "ar": "اتأكد إن الروشتة أصلية قبل الصرف.",
+   "en": "Make sure the prescription is genuine before dispensing."
+  },
+  "steps": [
+   {
+    "target": "rx-scanner|rx-number",
+    "ar": "وجّه الكاميرا على كود المريض.",
+    "en": "Point the camera at the patient’s code."
+   },
+   {
+    "target": "rx-number",
+    "ar": "الكاميرا مش شغّالة؟ اكتب رقم الروشتة.",
+    "en": "No camera? Write the prescription number."
+   },
+   {
+    "target": "rx-code",
+    "ar": "واكتب الكود اللي مع المريض.",
+    "en": "And the code the patient has."
+   },
+   {
+    "target": "rx-verify",
+    "ar": "دوس عشان نتأكد.",
+    "en": "Press to check it."
+   }
+  ]
+ },
+ {
+  "id": "rx-dispense",
+  "title": {
+   "ar": "صرف الروشتة",
+   "en": "Dispense"
+  },
+  "intro": {
+   "ar": "اصرف الكمية الصح وسجّلها.",
+   "en": "Give the right amount and record it."
+  },
+  "steps": [
+   {
+    "target": "rx-seal",
+    "ar": "الختم الأخضر معناه الروشتة أصلية.",
+    "en": "The green seal means the prescription is genuine."
+   },
+   {
+    "target": "rx-item-*",
+    "ar": "زوّد أو قلّل الكمية اللي هتصرفها.",
+    "en": "Change the amount you give."
+   },
+   {
+    "target": "rx-counselling",
+    "ar": "علّم هنا لما تشرح للمريض الاستخدام.",
+    "en": "Mark this after you explain how to use it."
+   },
+   {
+    "target": "rx-confirm",
+    "ar": "راجع الاسم والحساسية، وبعدها أكّد.",
+    "en": "Check the name and allergies, then confirm."
+   }
+  ]
+ },
+ {
+  "id": "status",
+  "title": {
+   "ar": "صفحة معلومات",
+   "en": "Information page"
+  },
+  "intro": {
+   "ar": "الصفحة دي بتقولك حصل إيه وتعمل إيه.",
+   "en": "This page says what happened and what you can do."
+  },
+  "steps": [
+   {
+    "target": "status-title|open-settings",
+    "ar": "اقرا العنوان: ده اللي حصل.",
+    "en": "Read the title: that is what happened."
+   },
+   {
+    "target": "open-settings",
+    "ar": "من هنا تكبّر الخط أو تغيّر الألوان أو تختار راحة الكبار.",
+    "en": "Make the letters bigger, change colours, or choose Senior Comfort here."
+   }
+  ]
+ },
+ {
+  "id": "terms",
+  "title": {
+   "ar": "شروط الاستخدام",
+   "en": "Terms of use"
+  },
+  "intro": {
+   "ar": "القواعد بكلام بسيط.",
+   "en": "The rules in simple words."
+  },
+  "steps": [
+   {
+    "target": "terms-screen",
+    "ar": "انزل لتحت عشان تقرا كل الشروط.",
+    "en": "Scroll down to read all the terms."
+   },
+   {
+    "target": "legal-switch|terms-screen",
+    "ar": "من هنا تروح لسياسة الخصوصية.",
+    "en": "Go to the privacy policy from here."
+   }
+  ]
+ },
+ {
+  "id": "privacy",
+  "title": {
+   "ar": "الخصوصية",
+   "en": "Privacy"
+  },
+  "intro": {
+   "ar": "بنحفظ إيه ومين يقدر يشوفه.",
+   "en": "What we keep and who may see it."
+  },
+  "steps": [
+   {
+    "target": "privacy-screen",
+    "ar": "انزل لتحت عشان تقرا الصفحة كلها.",
+    "en": "Scroll down to read the whole page."
+   },
+   {
+    "target": "legal-switch|privacy-screen",
+    "ar": "من هنا تروح لشروط الاستخدام.",
+    "en": "Go to the terms of use from here."
+   }
+  ]
+ }
+]
