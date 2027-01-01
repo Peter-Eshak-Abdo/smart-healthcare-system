@@ -121,6 +121,7 @@ Best order: 3.1 to 3.11 in one go takes about an hour. Tests 3.4 to 3.6 belong t
 5. [ ] Signed out, open `/admin` on the web portal → sign-in, prepared for the administrator.
 6. [ ] Signed in as Mona, type `/doctor` into the address → a page that says whose account is open, with a button home and one to change accounts.
 7. [ ] The eye in the password field shows and hides the password. Choosing another role changes the light of the 3D picture.
+8. [ ] **الإعدادات** → choose Light: the whole portal turns light, and stays so after loading the page again.
 
 ### 3.3 Patient (Mona)
 

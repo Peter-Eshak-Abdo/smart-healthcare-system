@@ -77,9 +77,9 @@ Updated 31 December 2026. Releasing, testing and rebuilding the book: `../AI_HAN
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | 441 passed |
-| Web components | `npm test -w web-admin` | 108 passed |
-| Mobile | `flutter test` in `mobile-app` | 126 passed, analyzer clean |
+| API | `npm test -w backend-api` | 453 passed |
+| Web components | `npm test -w web-admin` | 316 passed |
+| Mobile | `flutter test` in `mobile-app` | 152 passed, analyzer clean |
 | Browser, on a running system | `npx playwright test` in `web-admin` | 95 passed: every role on both sites, on desktop, tablet and phone sizes. Live sites: see `qa_e2e_report.md` |
 | Lint, types, builds, contracts, tokens, contrast | see `CLAUDE.md` | All pass; no pending design changes |
 

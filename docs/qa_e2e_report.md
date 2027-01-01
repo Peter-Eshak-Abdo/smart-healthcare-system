@@ -2,8 +2,10 @@
 
 Updated 1 January 2027. How to repeat it: `AI_HANDOFF.md`, section 7.
 
-**Version 1.2.0:** all 95 browser tests passed on local servers with the built portal and the built patient site. The live sites were not tested again,
-to protect the daily database limit; issue #78 covers that run.
+**Version 1.3.0:** all 109 browser tests passed on local servers with the built portal and the built patient site, run in groups. New: portal cards,
+both sites without internet, settings that are remembered, page guides, installation, and nothing of the patient left after signing out.
+These tests found and led to fixes for: the offline worker not installing for English visitors, a shifted screen-reader layer on the patient site, the Light
+theme never showing on the portal, and a return address with a hidden tab that could have led to another site.
 
 **Live demo data, 1 January 2027:** cleaned with `demo:clean` after the limit started anew. Seven uncollected test prescriptions of Mona and seven test
 allergies of Fatma are gone, and the 14 remaining accounts of the browser tests of 31 December are deactivated. The National IDs of all five demo patients in `info.md`
@@ -20,10 +22,10 @@ were confirmed by emergency lookups. One old duplicate `PENICILLIN` row of Mona 
 
 | Suite | Result |
 |---|---|
-| API, `npm test -w backend-api` | 441 of 441 |
-| Web components, `npm test -w web-admin` | 108 of 108 |
-| Flutter, `flutter test` | 126 of 126, analyzer clean |
-| Browser, `npx playwright test` | 95 of 95 |
+| API, `npm test -w backend-api` | 453 of 453 |
+| Web components, `npm test -w web-admin` | 316 of 316 |
+| Flutter, `flutter test` | 152 of 152, analyzer clean |
+| Browser, `npx playwright test` | 109 of 109 |
 | Restore drill, weekly on GitHub | Passed |
 | Lint, types, builds, contracts, contrast, design sync, CodeQL, `npm audit` | Passed |
 
