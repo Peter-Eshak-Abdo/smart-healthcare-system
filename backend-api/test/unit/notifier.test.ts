@@ -191,7 +191,7 @@ describe('#22 SMS providers', () => {
 });
 
 describe('the switches of the user', () => {
-  const notify = { medicines: true, appointments: true, emergency: true, quiet: { on: true, from: '22:00', to: '07:00' } };
+  const notify = { medicines: true, visits: true, emergency: true, quiet: { on: true, from: '22:00', to: '07:00' } };
   const night = new Date('2026-01-10T22:30:00.000Z'); // 00:30 in Cairo
   const noon = new Date('2026-01-10T10:00:00.000Z');
 

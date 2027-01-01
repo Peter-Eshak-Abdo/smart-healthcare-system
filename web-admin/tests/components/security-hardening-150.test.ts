@@ -8,6 +8,7 @@ describe('150-point security hardening (web-admin)', () => {
     expect(safeNextPath('https://evil.example')).toBeNull();
     expect(safeNextPath('//evil.example/path')).toBeNull();
     expect(safeNextPath('/\\evil.example')).toBeNull();
+    for (const gap of ['\t', '\n', '\r', '\0']) expect(safeNextPath(`/${gap}/evil.example`)).toBeNull();
     expect(safeNextPath('/login')).toBeNull();
     expect(safeNextPath('/en/register?foo=1')).toBeNull();
     expect(safeNextPath('/doctor/patients/123')).toBe('/doctor/patients/123');

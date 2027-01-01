@@ -24,7 +24,7 @@ class Preferences {
     this.autoRead = false,
     this.rate = 0.9,
     this.medicines = true,
-    this.appointments = true,
+    this.visits = true,
     this.emergency = true,
     this.quiet = false,
     this.quietFrom = '22:00',
@@ -54,7 +54,7 @@ class Preferences {
       autoRead: flag(voice['autoRead']),
       rate: rate is num && rate >= 0.5 && rate <= 1.5 ? rate.toDouble() : d.rate,
       medicines: flag(notify['medicines'], other: true),
-      appointments: flag(notify['appointments'], other: true),
+      visits: flag(notify['visits'], other: true),
       emergency: flag(notify['emergency'], other: true),
       quiet: flag(quiet['on']),
       quietFrom: clock(quiet['from'], d.quietFrom),
@@ -63,7 +63,7 @@ class Preferences {
   }
 
   final String preset, theme, font, motion, vision, quietFrom, quietTo;
-  final bool labels, simple, autoRead, medicines, appointments, emergency, quiet;
+  final bool labels, simple, autoRead, medicines, visits, emergency, quiet;
   final double rate;
 
   static const List<String> themes = <String>['dark', 'light', 'system', 'emergency', 'sunlight'];
@@ -114,7 +114,7 @@ class Preferences {
         'voice': <String, Object?>{'autoRead': autoRead, 'rate': rate},
         'notify': <String, Object?>{
           'medicines': medicines,
-          'appointments': appointments,
+          'visits': visits,
           'emergency': emergency,
           'quiet': <String, Object?>{'on': quiet, 'from': quietFrom, 'to': quietTo},
         },

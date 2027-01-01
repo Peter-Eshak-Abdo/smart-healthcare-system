@@ -90,7 +90,7 @@ export const PreferencesSchema = z
     notify: z
       .object({
         medicines: z.boolean(),
-        appointments: z.boolean(),
+        visits: z.boolean(),
         emergency: z.boolean(),
         quiet: z.object({ on: z.boolean(), from: ClockTimeSchema, to: ClockTimeSchema }).strict(),
       })

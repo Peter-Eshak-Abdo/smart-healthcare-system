@@ -148,7 +148,7 @@ export function createSmsSender(
 export function wantsPush(notify: PreferencesDto['notify'], template: string, now = new Date()): boolean {
   if (template.startsWith('emergency_')) return notify.emergency;
   if (template.startsWith('medication_') && !notify.medicines) return false;
-  if (template.startsWith('appointment_') && !notify.appointments) return false;
+  if (template.startsWith('appointment_') && !notify.visits) return false;
   const { on, from, to } = notify.quiet;
   if (!on || from === to) return true;
   const time = cairoTime(now);

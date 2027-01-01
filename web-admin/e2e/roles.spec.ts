@@ -21,8 +21,8 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         await shot(page, `web-${name}-${device}`);
       }
       for (const [path, role] of Object.entries({ '/patient': 'patient', '/doctor': 'doctor', '/pharmacy': 'pharmacist', '/er': 'paramedic', '/admin': 'admin' })) {
-        await page.goto(path);
-        await page.waitForURL((u) => u.pathname === '/login' && u.searchParams.get('role') === role && u.searchParams.get('next') === path);
+        await page.goto(path); // the visitor has just read the English page, and the site remembers that
+        await page.waitForURL((u) => u.pathname === '/en/login' && u.searchParams.get('role') === role && u.searchParams.get('next') === path);
       }
       expect(await sidewaysScroll(page)).toBeLessThanOrEqual(2);
       expect(problems).toEqual([]);
@@ -37,7 +37,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       test(`${role}: sign-up step 2 has its button and creates the account`, async ({ page }) => {
         const email = `e2e.${role}.${device}.${Date.now()}@example.test`;
         await page.goto('/register');
-        await page.locator(`[data-role="${role}"]`).click();
+        await page.locator(`button[data-role="${role}"]`).click();
         await page.locator('#reg-name').fill('حساب اختبار آلي');
         await page.locator('#reg-email').fill(email);
         await page.locator('#reg-phone').fill(`010${digits(8)}`);
@@ -68,7 +68,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         // The same address again: a clear message, not a dead end.
         await page.context().clearCookies();
         await page.goto('/register');
-        await page.locator('[data-role="patient"]').click();
+        await page.locator('button[data-role="patient"]').click();
         await page.locator('#reg-name').fill('حساب مكرر');
         await page.locator('#reg-email').fill(email);
         await page.locator('#reg-phone').fill(`011${digits(8)}`);

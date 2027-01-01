@@ -22,7 +22,7 @@ export interface Preferences {
   voice: { autoRead: boolean; rate: number };
   notify: {
     medicines: boolean;
-    appointments: boolean;
+    visits: boolean;
     emergency: boolean;
     quiet: { on: boolean; from: string; to: string };
   };
@@ -39,7 +39,7 @@ export const DEFAULTS: Preferences = {
   voice: { autoRead: false, rate: 0.9 },
   notify: {
     medicines: true,
-    appointments: true,
+    visits: true,
     emergency: true,
     quiet: { on: false, from: '22:00', to: '07:00' },
   },
@@ -84,7 +84,7 @@ export function readPreferences(raw: unknown): Preferences {
     },
     notify: {
       medicines: flag(notify.medicines, true),
-      appointments: flag(notify.appointments, true),
+      visits: flag(notify.visits, true),
       emergency: flag(notify.emergency, true),
       quiet: {
         on: flag(quiet.on, false),

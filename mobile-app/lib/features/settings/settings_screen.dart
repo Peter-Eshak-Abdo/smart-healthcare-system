@@ -237,10 +237,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onChanged: (bool v) => _notify('medicines', v),
                 ),
                 _Toggle(
-                  slot: 'appointments',
+                  slot: 'visits',
                   label: l.setNotifyAppointments,
-                  value: p.appointments,
-                  onChanged: (bool v) => _notify('appointments', v),
+                  value: p.visits,
+                  onChanged: (bool v) => _notify('visits', v),
                 ),
                 _Toggle(
                   slot: 'emergency',

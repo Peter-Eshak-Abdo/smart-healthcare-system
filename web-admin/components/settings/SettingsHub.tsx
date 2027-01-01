@@ -146,7 +146,7 @@ export function SettingsHub({ onClose }: { onClose: () => void }) {
 
         <Group title={t('notify.title')}>
           <Switch testId="notify-medicines" label={t('notify.medicines')} on={p.notify.medicines} onChange={(medicines) => setPreferences({ notify: { medicines } })} />
-          <Switch testId="notify-appointments" label={t('notify.appointments')} on={p.notify.appointments} onChange={(appointments) => setPreferences({ notify: { appointments } })} />
+          <Switch testId="notify-visits" label={t('notify.appointments')} on={p.notify.visits} onChange={(visits) => setPreferences({ notify: { visits } })} />
           <Switch testId="notify-emergency" label={t('notify.emergency')} on={p.notify.emergency} onChange={(emergency) => setPreferences({ notify: { emergency } })} />
           <Switch testId="quiet" label={t('notify.quiet')} on={p.notify.quiet.on} onChange={(on) => setPreferences({ notify: { quiet: { on } } })} />
           {p.notify.quiet.on ? (

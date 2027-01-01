@@ -10,7 +10,7 @@ const choices = {
   labels: true,
   simple: true,
   voice: { autoRead: true, rate: 0.75 },
-  notify: { medicines: true, appointments: true, emergency: true, quiet: { on: false, from: '22:00', to: '07:00' } },
+  notify: { medicines: true, visits: true, emergency: true, quiet: { on: false, from: '22:00', to: '07:00' } },
 };
 
 describe('Display and notification choices', () => {
