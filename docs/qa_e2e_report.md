@@ -30,7 +30,7 @@ were confirmed by emergency lookups. One old duplicate `PENICILLIN` row of Mona 
 | Suite | Result |
 |---|---|
 | API, `npm test -w backend-api` | 551 of 551 |
-| Web components, `npm test -w web-admin` | 356 of 356 |
+| Web components, `npm test -w web-admin` | 357 of 357 |
 | Flutter, `flutter test` | 181 of 181, analyzer clean |
 | Browser, `npx playwright test` | 128 of 128 |
 | Restore drill, weekly on GitHub | Passed |

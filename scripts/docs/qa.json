@@ -80,7 +80,7 @@
   {
    "name": "Web components",
    "tool": "Vitest",
-   "result": "356 of 356",
+   "result": "357 of 357",
    "command": "`npm test -w web-admin`"
   },
   {
