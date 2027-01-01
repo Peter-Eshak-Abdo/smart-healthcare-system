@@ -1,10 +1,10 @@
 import type {
   AppointmentDto,
-  AppointmentStatus,
   DoctorAppointmentDto,
   DoctorListing,
   DoctorScheduleInput,
   LocalizedText,
+  VisitType,
 } from '@smarthealth/contracts';
 import {
   AppointmentIdParamSchema,
@@ -16,6 +16,7 @@ import {
   DoctorSlotsQuerySchema,
   RescheduleAppointmentRequestSchema,
   SetAppointmentStatusRequestSchema,
+  SetVisitTypeRequestSchema,
 } from '@smarthealth/contracts';
 import { Router } from 'express';
 import type { Firestore, Transaction } from 'firebase-admin/firestore';
@@ -29,11 +30,12 @@ import {
 } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
-  type AccessGrantDoc,
   type AppointmentDoc,
   type DoctorScheduleDoc,
   type FacilityDoc,
+  type ClinicLeaveDoc,
   type PractitionerDoc,
+  type QueueEntryDoc,
   type UserDoc,
 } from '../../firebase/firestore-types.js';
 import { requirePermission } from '../../middleware/authorize.js';
@@ -45,6 +47,12 @@ import { requireFacilityMembership } from '../../security/facility-membership.js
 import { aad } from '../../security/crypto/field-cipher.js';
 import { addDays, cairoDate } from '../../shared/cairo-time.js';
 import { AppError } from '../../shared/errors.js';
+import { activeLeaves, clinicOf, clinicSettings, leaveAt, mayFollowUp } from '../clinic/settings.js';
+import { waitingLine } from '../clinic/queue.js';
+import { createVisits, HOLDS_SLOT, type NextStatus } from '../clinic/visits.js';
+import * as engine from '../payments/engine.js';
+import type { PaymentDoc } from '../payments/engine.js';
+import { actorOf } from '../payments/service.js';
 import { overlaps, slotsOn } from './slots.js';
 
 const BOOKING_HORIZON_DAYS = 60;
@@ -54,18 +62,6 @@ const DIRECTORY_SECONDS = 6 * 3600;
 const MIN_NOTICE_MS = 30 * 60_000;
 const MAX_ACTIVE_BOOKINGS = 5;
 const REMINDER_BEFORE_MS = 2 * 3_600_000;
-const RECORD_ACCESS_MS = 24 * 3_600_000;
-
-const HOLDS_SLOT: ReadonlySet<AppointmentStatus> = new Set(['booked', 'checked_in', 'in_consultation']);
-
-/** Which statuses each side may move an appointment to, and from where. */
-const TRANSITIONS: Record<'checked_in' | 'in_consultation' | 'completed' | 'no_show' | 'cancelled', AppointmentStatus[]> = {
-  checked_in: ['booked'],
-  in_consultation: ['checked_in'],
-  completed: ['in_consultation'],
-  no_show: ['booked', 'checked_in'],
-  cancelled: ['booked', 'checked_in'],
-};
 
 /** Ignores letter variants people type interchangeably (أ/ا, ة/ه, ى/ي), diacritics and "د.". */
 function foldName(text: string): string {
@@ -82,6 +78,7 @@ function foldName(text: string): string {
 
 export function appointmentRoutes(deps: AppDeps): Router {
   const router = Router();
+  const visits = createVisits(deps);
   let directory: { until: number; rows: DoctorListing[] } | null = null;
   let directoryVersion = 0;
 
@@ -162,7 +159,7 @@ export function appointmentRoutes(deps: AppDeps): Router {
   }
 
   /** The requested instant must be exactly one of the doctor's slots, soon enough and not too soon. */
-  function resolveSlot(schedule: DoctorScheduleDoc, startsAt: string) {
+  function resolveSlot(schedule: DoctorScheduleDoc, startsAt: string, leaves: readonly ClinicLeaveDoc[]) {
     const at = new Date(startsAt);
     const date = cairoDate(at);
     const now = Date.now();
@@ -173,6 +170,7 @@ export function appointmentRoutes(deps: AppDeps): Router {
     if (!slotsOn(schedule, date).some((s) => s.getTime() === at.getTime())) {
       throw new AppError('APPT_NOT_AVAILABLE', { detail: 'outside_working_hours' });
     }
+    if (leaveAt(leaves, at)) throw new AppError('APPT_NOT_AVAILABLE', { detail: 'clinic_closed' });
     return {
       date,
       starts_at: at.toISOString(),
@@ -197,8 +195,9 @@ export function appointmentRoutes(deps: AppDeps): Router {
     );
     for (const ref of lockRefs) await tx.get(ref);
     const appointments = db.collection(COLLECTIONS.appointments);
-    const [doctorDay, mine] = await Promise.all([
+    const [doctorDay, walkIns, mine] = await Promise.all([
       tx.get(appointments.where('doctor_id', '==', who.doctorId).where('date', '==', slot.date)),
+      tx.get(db.collection(COLLECTIONS.queueEntries).where('doctor_id', '==', who.doctorId).where('date', '==', slot.date)),
       tx.get(appointments.where('patient_id', '==', who.patientId).where('status', 'in', [...HOLDS_SLOT])),
     ]);
     const active = (rows: typeof doctorDay) =>
@@ -206,7 +205,10 @@ export function appointmentRoutes(deps: AppDeps): Router {
         .map((d) => d.data() as AppointmentDoc)
         .filter((a) => HOLDS_SLOT.has(a.status) && a.id !== who.ignoreId);
 
-    if (active(doctorDay).some((a) => overlaps(a, slot))) throw new AppError('APPT_SLOT_TAKEN');
+    const seated = walkIns.docs
+      .map((d) => d.data() as QueueEntryDoc)
+      .flatMap((e) => (HOLDS_SLOT.has(e.status) && e.starts_at && e.ends_at ? [{ starts_at: e.starts_at, ends_at: e.ends_at }] : []));
+    if ([...active(doctorDay), ...seated].some((a) => overlaps(a, slot))) throw new AppError('APPT_SLOT_TAKEN');
     const upcoming = active(mine).filter((a) => a.ends_at > new Date().toISOString());
     if (upcoming.some((a) => overlaps(a, slot))) throw new AppError('APPT_PATIENT_CONFLICT');
     if (upcoming.length >= MAX_ACTIVE_BOOKINGS) throw new AppError('APPT_LIMIT_REACHED');
@@ -217,18 +219,9 @@ export function appointmentRoutes(deps: AppDeps): Router {
   async function toDto(db: Firestore, a: AppointmentDoc): Promise<AppointmentDto> {
     let ahead: number | null = null;
     if (a.status === 'checked_in' && a.date === cairoDate()) {
-      const day = await db
-        .collection(COLLECTIONS.appointments)
-        .where('doctor_id', '==', a.doctor_id)
-        .where('date', '==', a.date)
-        .get();
-      ahead = day.docs
-        .map((d) => d.data() as AppointmentDoc)
-        .filter(
-          (o) =>
-            o.status === 'in_consultation' ||
-            (o.status === 'checked_in' && (o.queue_number ?? 0) < (a.queue_number ?? 0)),
-        ).length;
+      const [day, settings] = await Promise.all([visits.readDay(db, a.doctor_id, a.date), clinicSettings(db, a.doctor_id)]);
+      const rows = visits.toRows(day);
+      ahead = rows.filter((r) => r.status === 'in_consultation').length + Math.max(0, waitingLine(rows, settings).findIndex((r) => r.id === a.id));
     }
     return {
       id: a.id,
@@ -243,85 +236,20 @@ export function appointmentRoutes(deps: AppDeps): Router {
       queue_number: a.queue_number,
       ahead_of_you: ahead,
       cancelled_by: a.cancelled_by,
+      visit_type: a.visit_type ?? 'new',
+      payment: a.payment_id && a.payment_status ? { id: a.payment_id, status: a.payment_status } : null,
+      must_move: a.must_move ?? false,
     };
   }
 
-  /** Moves one appointment to `next` for the patient or doctor it belongs to. */
-  async function changeStatus(db: Firestore, auth: AuthLocals, id: string, next: keyof typeof TRANSITIONS) {
-    const side = auth.role === 'doctor' ? 'doctor' : 'patient';
-    const ref = db.collection(COLLECTIONS.appointments).doc(id);
-    const updated = await db.runTransaction(async (tx) => {
-      const snap = await tx.get(ref);
-      const a = snap.data() as AppointmentDoc | undefined;
-      // The same answer for "does not exist" and "not yours", so ids cannot be probed.
-      if (!a || a[`${side}_id`] !== auth.userId) throw new AppError('RESOURCE_NOT_FOUND');
-      if (!TRANSITIONS[next].includes(a.status)) {
-        throw new AppError('APPT_STATE_INVALID', { detail: `${a.status}_to_${next}` });
-      }
-      const today = cairoDate();
-      if (next !== 'cancelled' && next !== 'completed' && a.date !== today) {
-        throw new AppError('APPT_STATE_INVALID', { detail: 'not_today' });
-      }
-      if (next === 'no_show' && a.starts_at > new Date().toISOString()) {
-        throw new AppError('APPT_STATE_INVALID', { detail: 'not_started_yet' });
-      }
-
-      const patch: Partial<AppointmentDoc> = { status: next, updated_at: new Date().toISOString() };
-      if (next === 'checked_in') {
-        const lock = db.collection(COLLECTIONS.bookingLocks).doc(`d_${a.doctor_id}_${a.date}`);
-        await tx.get(lock);
-        const day = await tx.get(
-          db.collection(COLLECTIONS.appointments).where('doctor_id', '==', a.doctor_id).where('date', '==', a.date),
-        );
-        patch.queue_number =
-          Math.max(0, ...day.docs.map((d) => (d.data() as AppointmentDoc).queue_number ?? 0)) + 1;
-        tx.set(lock, { updated_at: patch.updated_at });
-      }
-      if (next === 'cancelled') patch.cancelled_by = side;
-      tx.update(ref, patch);
-      return { ...a, ...patch };
-    });
-    await writeAuditLog(db, auth, {
-      action: next === 'cancelled' ? 'APPOINTMENT_CANCELLED' : 'APPOINTMENT_STATUS_CHANGED',
-      resourceType: 'appointment',
-      resourceId: id,
-      patientId: updated.patient_id,
-      metadata: { status: next },
-    });
-    return updated;
-  }
-
-  /** The patient agreed to this at booking time; access starts only now and ends by itself. */
-  async function openRecord(db: Firestore, auth: AuthLocals, a: AppointmentDoc): Promise<void> {
-    const existing = await getActiveDoctorGrant(fresh(db), a.patient_id, auth.userId);
-    if (existing?.scope === 'read_write') return;
-    const now = Date.now();
-    const grant: AccessGrantDoc = {
-      id: randomUUID(),
-      patient_id: a.patient_id,
-      doctor_id: auth.userId,
-      doctor_name: auth.fullName,
-      facility_name: a.facility_name,
-      grant_type: 'encounter',
-      scope: 'read_write',
-      status: 'active',
-      granted_at: new Date(now).toISOString(),
-      expires_at: new Date(now + RECORD_ACCESS_MS).toISOString(),
-    };
-    await db.collection(COLLECTIONS.accessGrants).doc(grant.id).set(grant);
-    await writeAuditLog(db, auth, {
-      action: 'ACCESS_GRANT_CREATED',
-      resourceType: 'access_grant',
-      resourceId: grant.id,
-      patientId: a.patient_id,
-      metadata: { grant_type: 'encounter', appointment_id: a.id, scope: 'read_write' },
-    });
-    await enqueueOutboxNotification(db, {
-      user_id: a.patient_id,
-      channel: 'push',
-      template: 'access_grant_created',
-      payload: { grant_id: grant.id },
-    });
+  /** The price of a visit, and whether this patient may book it. */
+  async function visitPrice(db: Firestore, schedule: DoctorScheduleDoc, patientId: string, type: VisitType, date: string): Promise<number> {
+    if (type === 'new') return schedule.fee_egp;
+    const settings = await clinicSettings(db, schedule.id);
+    if (!(await mayFollowUp(db, schedule.id, patientId, date, settings.follow_up_days))) {
+      throw new AppError('APPT_NOT_AVAILABLE', { detail: 'no_recent_visit' });
+    }
+    return settings.follow_up_fee_egp;
   }
 
   router.get(
@@ -384,6 +312,16 @@ export function appointmentRoutes(deps: AppDeps): Router {
         const last = addDays(today, BOOKING_HORIZON_DAYS);
         const dates = Array.from({ length: q.days }, (_, i) => addDays(from, i)).filter((d) => d <= last);
 
+        const auth = res.locals.auth!;
+        const [leaves, settings, entries] = await Promise.all([
+          activeLeaves(db, doctorId),
+          clinicSettings(db, doctorId),
+          dates.length ? db.collection(COLLECTIONS.queueEntries).where('doctor_id', '==', doctorId).where('date', 'in', dates).get() : null,
+        ]);
+        const seated = (entries?.docs ?? [])
+          .map((d) => d.data() as QueueEntryDoc)
+          .flatMap((e) => (HOLDS_SLOT.has(e.status) && e.starts_at && e.ends_at ? [{ starts_at: e.starts_at, ends_at: e.ends_at }] : []));
+        const followUp = settings.follow_up_days > 0 && (await mayFollowUp(db, doctorId, auth.userId, today, settings.follow_up_days));
         const taken = dates.length
           ? (
               await db
@@ -402,14 +340,18 @@ export function appointmentRoutes(deps: AppDeps): Router {
           days: dates.map((date) => ({
             date,
             slots: slotsOn(schedule, date)
-              .filter((s) => s.getTime() >= earliest)
+              .filter((s) => s.getTime() >= earliest && !leaveAt(leaves, s))
               .map((s) => ({
                 starts_at: s.toISOString(),
                 ends_at: new Date(s.getTime() + length).toISOString(),
               }))
-              .filter((s) => !taken.some((a) => overlaps(a, s)))
+              .filter((s) => ![...taken, ...seated].some((a) => overlaps(a, s)))
               .map((s) => s.starts_at),
           })),
+          visit_types: [
+            { type: 'new', fee_egp: schedule.fee_egp, minutes: settings.minutes.new, available: true },
+            { type: 'follow_up', fee_egp: settings.follow_up_fee_egp, minutes: settings.minutes.follow_up, available: followUp },
+          ],
         });
       } catch (err) {
         next(err);
@@ -447,10 +389,12 @@ export function appointmentRoutes(deps: AppDeps): Router {
           starts_at: string;
           reason?: string;
           share_record: boolean;
+          visit_type: VisitType;
         };
         const db = requireDb(deps);
         const schedule = await loadBookable(fresh(db), body.doctor_id);
-        const slot = resolveSlot(schedule, body.starts_at);
+        const slot = resolveSlot(schedule, body.starts_at, await activeLeaves(fresh(db), schedule.id));
+        const fee = await visitPrice(db, schedule, auth.userId, body.visit_type, slot.date);
         const id = randomUUID();
         const now = new Date().toISOString();
         const doc: AppointmentDoc = {
@@ -463,7 +407,8 @@ export function appointmentRoutes(deps: AppDeps): Router {
           facility_id: schedule.facility_id,
           facility_name: schedule.facility_name,
           facility_address: schedule.facility_address,
-          fee_egp: schedule.fee_egp,
+          fee_egp: fee,
+          visit_type: body.visit_type,
           ...slot,
           status: 'booked',
           reason_enc: body.reason ? deps.fieldCipher.encrypt(body.reason, reasonAad(id)) : null,
@@ -511,7 +456,7 @@ export function appointmentRoutes(deps: AppDeps): Router {
         const current = (await ref.get()).data() as AppointmentDoc | undefined;
         if (!current || current.patient_id !== auth.userId) throw new AppError('RESOURCE_NOT_FOUND');
         const schedule = await loadBookable(fresh(db), current.doctor_id);
-        const slot = resolveSlot(schedule, starts_at);
+        const slot = resolveSlot(schedule, starts_at, await activeLeaves(fresh(db), schedule.id));
 
         const updated = await db.runTransaction(async (tx) => {
           const fresh = (await tx.get(ref)).data() as AppointmentDoc;
@@ -529,7 +474,9 @@ export function appointmentRoutes(deps: AppDeps): Router {
             facility_id: schedule.facility_id,
             facility_name: schedule.facility_name,
             facility_address: schedule.facility_address,
-            fee_egp: schedule.fee_egp,
+            // The price that was agreed stays when a payment has started, and for a follow-up visit.
+            fee_egp: fresh.payment_id || fresh.visit_type === 'follow_up' ? fresh.fee_egp : schedule.fee_egp,
+            must_move: false,
             updated_at: new Date().toISOString(),
           };
           writeLocks();
@@ -568,7 +515,8 @@ export function appointmentRoutes(deps: AppDeps): Router {
         try {
           const { appointmentId } = res.locals.validated!.params as { appointmentId: string };
           const db = requireDb(deps);
-          const a = await changeStatus(db, res.locals.auth!, appointmentId, status);
+          const auth = res.locals.auth!;
+          const a = (await visits.setStatus(auth, { source: 'appointment', id: appointmentId }, status, { kind: 'patient', id: auth.userId })) as AppointmentDoc;
           if (status === 'cancelled') {
             await enqueueOutboxNotification(db, {
               user_id: a.doctor_id,
@@ -584,6 +532,58 @@ export function appointmentRoutes(deps: AppDeps): Router {
       },
     );
   }
+
+  /** Changes between an examination and a follow-up visit. A payment that exists follows the new price. */
+  router.post(
+    '/appointments/:appointmentId/visit-type',
+    validate({ params: AppointmentIdParamSchema, body: SetVisitTypeRequestSchema }),
+    async (_req, res, next) => {
+      try {
+        const auth = res.locals.auth!;
+        const atDesk = auth.permissions.has('clinic:queue');
+        if (!atDesk && !auth.permissions.has('appointment:manage:self')) throw new AppError('RBAC_FORBIDDEN');
+        const { appointmentId } = res.locals.validated!.params as { appointmentId: string };
+        const { visit_type } = res.locals.validated!.body as { visit_type: VisitType };
+        const db = requireDb(deps);
+        const ref = db.collection(COLLECTIONS.appointments).doc(appointmentId);
+        const current = (await ref.get()).data() as AppointmentDoc | undefined;
+        if (!current || (atDesk ? current.doctor_id !== clinicOf(auth) : current.patient_id !== auth.userId)) throw new AppError('RESOURCE_NOT_FOUND');
+        const schedule = (await db.collection(COLLECTIONS.doctorSchedules).doc(current.doctor_id).get()).data() as DoctorScheduleDoc | undefined;
+        if (!schedule) throw new AppError('RESOURCE_NOT_FOUND', { detail: 'doctor_not_bookable' });
+        // The clinic may decide for itself; a patient needs a recent examination.
+        const fee =
+          atDesk && visit_type === 'follow_up'
+            ? (await clinicSettings(db, current.doctor_id)).follow_up_fee_egp
+            : await visitPrice(db, schedule, current.patient_id, visit_type, current.date);
+        let money: { before: PaymentDoc; after: PaymentDoc } | null = null;
+        const updated = await db.runTransaction(async (tx) => {
+          const a = (await tx.get(ref)).data() as AppointmentDoc;
+          if (a.status !== 'booked' && !(atDesk && a.status === 'checked_in')) throw new AppError('APPT_STATE_INVALID', { detail: `${a.status}_type_fixed` });
+          const p = a.payment_id ? ((await tx.get(visits.payments.ref(a.payment_id))).data() as PaymentDoc | undefined) : undefined;
+          const ipa = p ? await visits.payments.savedRefundIpa(p) : null;
+          const patch = { visit_type, fee_egp: fee, updated_at: new Date().toISOString() };
+          const after = { ...a, ...patch };
+          tx.update(ref, patch);
+          if (p) {
+            const subject = visits.payments.toSubject('appointment', a.id, after);
+            const change = engine.reprice(p, { due_pt: subject.due_pt, breakdown: subject.breakdown, reason: 'visit_type_changed', refund_ipa_enc: ipa }, new Date());
+            const saved = visits.payments.saveTx(tx, p, change, actorOf(auth), null);
+            money = { before: p, after: saved };
+            after.payment_status = saved.status;
+          }
+          return after;
+        });
+        const m = money as { before: PaymentDoc; after: PaymentDoc } | null;
+        if (m) await visits.payments.afterChange(m.before, m.after);
+        await writeAuditLog(db, auth, {
+          action: 'APPOINTMENT_TYPE_CHANGED', resourceType: 'appointment', resourceId: appointmentId, patientId: updated.patient_id, metadata: { visit_type },
+        });
+        res.status(200).json(await toDto(db, updated));
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
 
   router.get(
     '/doctor/appointments',
@@ -636,18 +636,9 @@ export function appointmentRoutes(deps: AppDeps): Router {
       try {
         const auth = res.locals.auth!;
         const { appointmentId } = res.locals.validated!.params as { appointmentId: string };
-        const { status } = res.locals.validated!.body as { status: keyof typeof TRANSITIONS };
-        const db = requireDb(deps);
-        const a = await changeStatus(db, auth, appointmentId, status);
-        if (status === 'in_consultation' && a.share_record) await openRecord(db, auth, a);
-        if (status === 'cancelled') {
-          await enqueueOutboxNotification(db, {
-            user_id: a.patient_id,
-            channel: 'push',
-            template: 'appointment_cancelled_by_clinic',
-            payload: { appointment_id: a.id },
-          });
-        }
+        const { status } = res.locals.validated!.body as { status: NextStatus };
+        const a = (await visits.setStatus(auth, { source: 'appointment', id: appointmentId }, status, { kind: 'doctor', id: auth.userId })) as AppointmentDoc;
+        await visits.afterClinicChange(auth, 'appointment', a);
         res.status(200).json({ id: a.id, status: a.status, queue_number: a.queue_number });
       } catch (err) {
         next(err);

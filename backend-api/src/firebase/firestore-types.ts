@@ -1,5 +1,10 @@
 import type { z } from 'zod';
 import type {
+  ClinicSettings,
+  PaymentStatus,
+  QueueKind,
+  StaffPermission,
+  VisitType,
   AccountStatus,
   AppointmentStatus,
   DoctorScheduleInput,
@@ -77,6 +82,28 @@ export const COLLECTIONS = {
   doseLogs: 'dose_logs',
   systemLogs: 'system_logs',
   auditMeta: 'audit_meta',
+  userProfiles: 'user_profiles',
+  userPhotos: 'user_photos',
+  staffMembers: 'staff_members',
+  clinicSettings: 'clinic_settings',
+  clinicLeaves: 'clinic_leaves',
+  queueEntries: 'queue_entries',
+  formularies: 'formularies',
+  payments: 'payments',
+  paymentLedger: 'payment_ledger',
+  paymentRefs: 'payment_refs',
+  paymentProofs: 'payment_proofs',
+  paymentKeys: 'payment_keys',
+  paymentCredits: 'payment_credits',
+  paymentConfig: 'payment_config',
+  pharmacySettings: 'pharmacy_settings',
+  pharmacyStock: 'pharmacy_stock',
+  pharmacyOrders: 'pharmacy_orders',
+  pharmacyShifts: 'pharmacy_shifts',
+  patientStanding: 'patient_standing',
+  posConnections: 'pos_connections',
+  posKeys: 'pos_keys',
+  posDeliveries: 'pos_deliveries',
 } as const;
 
 export interface UserDoc {
@@ -283,6 +310,11 @@ export interface DispensationDoc {
     batch_number?: string | null;
     expiry_date?: string | null;
   }>;
+  /** Set when this dispensing belongs to an order that is delivered or collected. */
+  order_id?: string | null;
+  /** The medicines came back (refused or cancelled order), so the patient can have them dispensed again. */
+  reversed_at?: string | null;
+  reversal_reason?: string | null;
 }
 
 export interface BiometricTemplateDoc {
@@ -458,6 +490,81 @@ export interface AppointmentDoc {
   /** Order of arrival, given at check-in. */
   queue_number: number | null;
   cancelled_by: 'patient' | 'doctor' | null;
+  // Since 1.4.0; missing on older bookings.
+  visit_type?: VisitType;
+  payment_id?: string | null;
+  payment_status?: PaymentStatus | null;
+  /** The clinic closed this day, and the patient has to choose another time. */
+  must_move?: boolean;
+  priority_reason?: string | null;
+  /** Place among the people who wait; smaller is earlier. The queue number when nobody moved them. */
+  queue_order?: number | null;
+  started_at?: string | null;
+  completed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Somebody at the clinic without a booking in the app: a walk-in patient or a medical representative. */
+export interface QueueEntryDoc {
+  id: string;
+  doctor_id: string;
+  date: string;
+  kind: QueueKind;
+  name_enc: string;
+  phone_enc: string | null;
+  company: string | null;
+  product: string | null;
+  fee_egp: number;
+  starts_at: string | null;
+  ends_at: string | null;
+  status: AppointmentStatus;
+  queue_number: number;
+  queue_order: number;
+  priority_reason: string | null;
+  payment_id: string | null;
+  payment_status: PaymentStatus | null;
+  started_at: string | null;
+  completed_at: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Document id = the doctor's user id. Clinics without one use the defaults of `clinic/settings.ts`. */
+export interface ClinicSettingsDoc extends ClinicSettings {
+  id: string;
+  updated_at: string;
+}
+
+export interface ClinicLeaveDoc {
+  id: string;
+  doctor_id: string;
+  date_from: string;
+  date_to: string;
+  part: 'full' | 'morning' | 'evening' | 'emergency';
+  /** Cairo time from which an emergency closure counts. */
+  from_time: string | null;
+  reason: string | null;
+  active: boolean;
+  created_by: string;
+  created_by_role: string;
+  created_at: string;
+}
+
+/** Document id = the user id of the employee. The licence of the employer covers this person. */
+export interface StaffMemberDoc {
+  id: string;
+  role: 'secretary' | 'pharmacy_staff';
+  /** The doctor's user id, or the id of the pharmacy. */
+  employer_id: string;
+  facility_id: string | null;
+  full_name: string;
+  email: string | null;
+  active: boolean;
+  permissions: StaffPermission[];
+  license_number: string | null;
+  created_by: string;
   created_at: string;
   updated_at: string;
 }
@@ -509,6 +616,8 @@ export interface ConsentDoc {
 export interface FacilityDoc {
   id: string;
   name: string;
+  governorate?: string | null;
+  geo?: { lat: number; lng: number } | null;
   type: FacilityType;
   address: string | null;
   phone: string | null;

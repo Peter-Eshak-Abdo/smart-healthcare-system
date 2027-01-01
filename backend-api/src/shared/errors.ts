@@ -234,6 +234,50 @@ const TITLES: Record<ErrorCode, { en: string; ar: string }> = {
     en: 'This is not possible at the current stage of the appointment',
     ar: 'مش ممكن تعمل كده في المرحلة الحالية من الحجز',
   },
+  PAY_STATE_INVALID: {
+    en: 'This is not possible at the current stage of the payment',
+    ar: 'مش ممكن تعمل كده في المرحلة الحالية من الدفع',
+  },
+  PAY_REFERENCE_USED: {
+    en: 'This transfer reference was already used',
+    ar: 'رقم التحويل ده اتستخدم قبل كده',
+  },
+  PAY_METHOD_UNAVAILABLE: {
+    en: 'This payment method is not available now',
+    ar: 'طريقة الدفع دي مش متاحة دلوقتي',
+  },
+  PAY_GATEWAY_UNRESOLVED: {
+    en: 'The last card or wallet payment is still being checked',
+    ar: 'لسه بنتأكد من آخر عملية دفع، استنى قبل ما تدفع تاني',
+  },
+  PAY_SIGNATURE_INVALID: {
+    en: 'The payment message could not be verified',
+    ar: 'رسالة الدفع مش موثوقة',
+  },
+  ORDER_NOT_AVAILABLE: {
+    en: 'This order cannot be placed as it is',
+    ar: 'مش ممكن ننفذ الطلب بالشكل ده',
+  },
+  ORDER_OUT_OF_STOCK: {
+    en: 'The pharmacy does not have enough of a medicine',
+    ar: 'الصيدلية معندهاش كمية كفاية من دواء في الطلب',
+  },
+  ORDER_STATE_INVALID: {
+    en: 'This is not possible at the current stage of the order',
+    ar: 'مش ممكن تعمل كده في المرحلة الحالية من الطلب',
+  },
+  ORDER_COD_BLOCKED: {
+    en: 'Cash on delivery is switched off for this account',
+    ar: 'الدفع عند الاستلام موقوف للحساب ده',
+  },
+  POS_KEY_INVALID: {
+    en: 'The API key is not valid',
+    ar: 'مفتاح الربط غير صالح',
+  },
+  POS_SCOPE_FORBIDDEN: {
+    en: 'The API key does not have this right',
+    ar: 'مفتاح الربط ليس له هذه الصلاحية',
+  },
   AI_SERVICE_UNAVAILABLE: {
     en: 'AI clinical assistant service is temporarily unavailable',
     ar: 'خدمة المساعد الطبي غير متاحة مؤقتاً',

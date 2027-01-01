@@ -21,6 +21,11 @@
       "import": "./dist/egyptian-id.js",
       "default": "./dist/egyptian-id.js"
     },
+    "./geo": {
+      "types": "./dist/geo/egypt.d.ts",
+      "import": "./dist/geo/egypt.js",
+      "default": "./dist/geo/egypt.js"
+    },
     "./justification": {
       "types": "./dist/justification.d.ts",
       "import": "./dist/justification.js",

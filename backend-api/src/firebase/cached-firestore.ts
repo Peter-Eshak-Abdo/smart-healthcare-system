@@ -39,6 +39,25 @@ const KEEP_SECONDS: Readonly<Record<string, number>> = {
   [COLLECTIONS.biometricTemplates]: 600,
   [COLLECTIONS.backups]: 600,
   [COLLECTIONS.aiUsageMetrics]: 60,
+  // Clinics and pharmacies
+  [COLLECTIONS.userProfiles]: 900,
+  [COLLECTIONS.userPhotos]: 3600,
+  [COLLECTIONS.staffMembers]: 900,
+  [COLLECTIONS.clinicSettings]: 3600,
+  [COLLECTIONS.clinicLeaves]: 900,
+  [COLLECTIONS.queueEntries]: 600,
+  [COLLECTIONS.formularies]: 900,
+  [COLLECTIONS.payments]: 300,
+  [COLLECTIONS.paymentLedger]: 300,
+  [COLLECTIONS.paymentCredits]: 300,
+  [COLLECTIONS.paymentConfig]: 300,
+  [COLLECTIONS.pharmacySettings]: 3600,
+  [COLLECTIONS.pharmacyStock]: 300,
+  [COLLECTIONS.pharmacyOrders]: 300,
+  [COLLECTIONS.pharmacyShifts]: 300,
+  [COLLECTIONS.patientStanding]: 900,
+  [COLLECTIONS.posConnections]: 900,
+  [COLLECTIONS.posDeliveries]: 300,
 };
 
 /**
