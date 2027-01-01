@@ -23,7 +23,7 @@ were confirmed by emergency lookups. One old duplicate `PENICILLIN` row of Mona 
 | Where | Portal (Vercel) | Patient site (Firebase) |
 |---|---|---|
 | Local, complete system with emulators and invented data | **All journeys pass** | **All journeys pass** |
-| Live, on the public addresses | **All journeys run passed** with 1.3.0 (section 4) | **All journeys run passed** with 1.3.0 (section 4) |
+| Live, on the public addresses | **All journeys run passed** with 1.4.0 (section 4) | **All journeys run passed** with 1.4.0 (section 4) |
 
 ## 2. Automated suites
 
@@ -56,6 +56,22 @@ Across roles: allergy → blocked medicine → signature → dispensing; booking
 the assistant; notifications in an open and a closed page; making, testing and downloading a backup.
 
 ## 4. Live results
+
+### Version 1.4.0, 1 January 2027
+
+48 checks on desktop and phone against the public addresses. All passed in the end; two needed a correction first.
+
+| Run | Result |
+|---|---|
+| `portals-audit` on Vercel: every page of all eight roles, the home page also in English | 16 of 16 |
+| `payments-and-orders` on Vercel: paying a visit, the order from cart to door, the test payment company, clinic desk, shifts, till key | 10 of 10 |
+| `patient-site` on Firebase, also without internet | 22 of 22 |
+
+- The order journey found that Vercel still blocked the browser's location, so "use my current location" could not work on the portal. Mended, with a test (#98).
+- On the next run one order met a broken connection (502). The automatic repeat came while the first request was still running, and the patient read "unexpected
+  problem" although the order had been made. Both apps now say to wait and press the same button again (#99). After that the order journeys were repeated and passed.
+- The test patients of these runs are deactivated and the one open test order is cancelled.
+- Not tested: a real phone, and a real payment company.
 
 ### Version 1.3.0, 1 January 2027
 
