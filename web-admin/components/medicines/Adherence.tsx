@@ -22,7 +22,7 @@ export function Adherence({ doses }: { doses: DoseDto[] | undefined }) {
         <div className="flex flex-wrap items-center gap-5">
           <div className="relative h-28 w-28 shrink-0">
             <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
-              <circle cx="50" cy="50" r="42" fill="none" strokeWidth="11" className="stroke-muted" />
+              <circle cx="50" cy="50" r="42" fill="none" strokeWidth="11" className="stroke-border" />
               <circle cx="50" cy="50" r="42" fill="none" strokeWidth="11" strokeLinecap="round" pathLength={100} strokeDasharray={`${part * 100} 100`} className={`transition-[stroke-dasharray] duration-700 ${part === 1 ? 'stroke-success' : 'stroke-primary'} ${part === 0 ? 'opacity-0' : ''}`} />
             </svg>
             <span className="clinical-num absolute inset-0 flex items-center justify-center text-xl font-extrabold text-foreground">{Math.round(part * 100)}%</span>
@@ -36,7 +36,7 @@ export function Adherence({ doses }: { doses: DoseDto[] | undefined }) {
                   {week.data.days.slice(-7).map((d) => {
                     const label = t('day', { date: day(d.date), taken: d.taken, all: d.planned });
                     return (
-                      <li key={d.date} title={label} className="flex h-full flex-1 items-end rounded-md bg-muted">
+                      <li key={d.date} title={label} className="flex h-full flex-1 items-end rounded-md border border-border bg-muted">
                         <span className={`block w-full rounded-md ${d.taken === d.planned ? 'bg-success' : 'bg-primary'}`} style={{ height: d.planned ? `${(d.taken / d.planned) * 100}%` : 0 }} />
                         <span className="sr-only">{label}</span>
                       </li>

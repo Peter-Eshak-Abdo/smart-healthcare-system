@@ -117,9 +117,12 @@ const tokensHash = sha256(JSON.stringify({ c: ds.colors, t: ds.typography, s: ds
 
 // ---- generated outputs --------------------------------------------------------------------------
 function buildCss() {
+  const standard = cfg.defaultMode ?? 'dark';
   const sel = (mode) =>
-    mode === (cfg.defaultMode ?? 'dark') ? `:root, [data-theme="${mode}"]` : `[data-theme="${mode}"]`;
-  const blocks = Object.entries(modes).map(
+    mode === standard ? `:root, [data-theme="${mode}"]` : `[data-theme="${mode}"]`;
+  // `:root` weighs as much as `[data-theme]`, so the standard colours come first or they win over the others.
+  const ordered = Object.entries(modes).sort(([a], [b]) => Number(b === standard) - Number(a === standard));
+  const blocks = ordered.map(
     ([mode, vars]) =>
       `${sel(mode)} {\n${Object.entries(vars).map(([k, v]) => `  --${k}: ${v};`).join('\n')}\n}`,
   );

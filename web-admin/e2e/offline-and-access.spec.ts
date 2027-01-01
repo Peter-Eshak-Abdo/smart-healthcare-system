@@ -100,6 +100,12 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
       const before = await size();
       await page.getByTestId('open-settings').first().click();
+      const paper = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--background').trim().toLowerCase());
+      const dark = await paper();
+      await page.getByTestId('themes').locator('button').nth(1).click();
+      await expect.poll(paper).toBe('#f3f4f6'); // really light, not only marked as light
+      await page.getByTestId('themes').locator('button').nth(0).click();
+      await expect.poll(paper).toBe(dark);
       await page.getByTestId('preset-senior').click();
       await expect.poll(size).toBeGreaterThanOrEqual(before * 1.25);
       await shot(page, `web-settings-${device}`);

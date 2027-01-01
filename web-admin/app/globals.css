@@ -374,12 +374,13 @@ h3 {
 @keyframes sh-scene-pulse { 50% { transform: translateZ(100px) translateY(10px); } }
 @keyframes sh-scene-check { 50% { transform: translateZ(95px) translateY(12px) rotateZ(-6deg); } }
 .sh-role-on {
-  color: var(--light);
+  color: var(--foreground);
   border-color: var(--light);
   background: color-mix(in srgb, var(--light) 14%, var(--card));
   box-shadow: 0 0 0 1px var(--light), 0 10px 24px -14px var(--light);
   transform: translateY(-2px);
 }
+.sh-role-on svg { color: var(--light); }
 
 /* Cards lean a little towards the finger or the mouse. */
 .sh-tilt { transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms, border-color 260ms; }

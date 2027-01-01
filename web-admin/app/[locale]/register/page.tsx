@@ -211,7 +211,7 @@ export default function RegisterPage() {
         )}
 
         {step === 1 ? (
-          <form onSubmit={handleNext} className="mt-5 space-y-4">
+          <form method="post" onSubmit={handleNext} className="mt-5 space-y-4">
             <fieldset data-guide="role">
               <legend className="mb-2 text-sm font-medium text-foreground">{tAuth('accountType')}</legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -257,7 +257,7 @@ export default function RegisterPage() {
             </button>
           </form>
         ) : (
-          <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
+          <form method="post" onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
             <Field id="reg-nid" label={isStaff ? tAuth('nationalIdOptional') : tAuth('nationalId')}>
               <input id="reg-nid" name="national_id" inputMode="numeric" required={!isStaff} maxLength={14} value={nationalId} onChange={(e) => setNationalId(e.target.value.replace(/\D/g, ''))} className={`${inputCls} clinical-num`} dir="ltr" />
             </Field>
