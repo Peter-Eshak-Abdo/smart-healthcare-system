@@ -9,7 +9,7 @@ import { type Contact, type CriticalInfo, type RxSummary, useFormat } from '@/co
 import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 import { queueDose, queuedDoses, type QueuedDose } from '@/lib/offline/dose-queue';
 import { load, type Saved } from '@/lib/offline/vault';
-import { dosesOnDay } from '@/lib/reminders-plan';
+import { dosesOnDay } from '@/lib/reminders/plan';
 
 /** Reads one saved page; undefined while reading, null when there is none. */
 function useSaved<T>(path: string): Saved<T> | null | undefined {

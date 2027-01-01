@@ -91,7 +91,7 @@ function Picture({ guide, locale }: { guide: Guide; locale: Locale }) {
           {t('zoom')}
         </a>
       </figcaption>
-      {/* eslint-disable-next-line @next/next/no-img-element -- already the right size; the service worker keeps it */}
+      {/* A plain picture: it already has the right size, and the service worker keeps it. */}
       <img src={src} alt={t('pictureAlt', { page: guide.title[locale] })} loading="lazy" onError={() => setGone(true)} className="w-full rounded-2xl border border-border" data-testid="guide-picture" />
     </figure>
   );

@@ -47,6 +47,9 @@ export default function GlobalError({
             <a href="/" className="rounded-xl border border-border px-5 py-2.5 text-sm font-medium hover:bg-muted">
               الرئيسية · Home
             </a>
+            <a href="/offline" className="rounded-xl border border-border px-5 py-2.5 text-sm font-medium hover:bg-muted">
+              وضع عدم الاتصال · Use Offline Mode
+            </a>
           </div>
           {error.digest ? (
             <p className="mt-5 text-xs text-muted-foreground">

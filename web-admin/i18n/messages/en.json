@@ -523,7 +523,8 @@
       ],
       "retry": "Try again",
       "home": "Home page",
-      "reference": "Reference"
+      "reference": "Reference",
+      "offline": "Use Offline Mode"
     }
   },
   "legal": {
@@ -789,7 +790,9 @@
       "emergencyCall": "Call an ambulance on 123 now",
       "specialty": "Suggested specialty",
       "followUps": "Questions that may help",
-      "disclaimer": "This information is for awareness only and is not a substitute for seeing a doctor."
+      "disclaimer": "This information is for awareness only and is not a substitute for seeing a doctor.",
+      "offlineNote": "This answer comes from the assistant built into the site. It works without internet and without outside AI.",
+      "useBuiltIn": "Continue with the built-in assistant"
     },
     "security": {
       "passkeys": "Fingerprint or face unlock",
@@ -908,7 +911,35 @@
       "alternatives": "Show alternatives",
       "noAlternatives": "No product with the same ingredient, strength and form.",
       "priceNote": "Official prices as of {date}. The price printed on the pack is the one that counts.",
-      "swapNote": "Alternatives have the same active ingredient, strength and form. Ask your pharmacist before changing."
+      "swapNote": "Alternatives have the same active ingredient, strength and form. Ask your pharmacist before changing.",
+      "snooze": "Remind me later",
+      "snoozed": "We remind you again at {time}",
+      "queued": "Saved on this device; it is sent when you are back online",
+      "remind": "Reminder",
+      "remindFor": "Reminder for {name}",
+      "edit": "Change times",
+      "saveTimes": "Save the times",
+      "every8": "Every 8 hours",
+      "every12": "Morning and evening",
+      "daily": "Once a day",
+      "custom": "Other times",
+      "snoozeFor": "“Later” means after",
+      "minutes": "{n} minutes",
+      "adherence": {
+        "title": "Your progress",
+        "today": "{taken} of {all} today",
+        "none": "No doses today",
+        "streak": "{days, plural, =0 {Start today} one {1 full day in a row} other {# full days in a row}}",
+        "day": "{date}: {taken} of {all}"
+      },
+      "alert": {
+        "title": "Time for your medicine",
+        "allow": "Allow notifications so we can remind you while you are on another page",
+        "allowButton": "Allow notifications",
+        "blocked": "Notifications are blocked in this browser. Press the lock next to the address, then “Notifications”, and choose “Allow”. Until then we remind you here while the site is open.",
+        "unsupported": "This browser cannot send notifications. We remind you here while the site is open; the Android app always reminds you.",
+        "on": "Notifications are on"
+      }
     },
     "allergy": {
       "add": "Add an allergy",

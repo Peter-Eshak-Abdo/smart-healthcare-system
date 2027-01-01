@@ -1,5 +1,6 @@
 'use client';
 
+import { PasswordField } from '@/components/common/PasswordField';
 import { Beat } from '@/components/skeletons/HoloSkeleton';
 import type { StepUpPurpose } from '@smarthealth/contracts';
 import { Fingerprint, ShieldCheck } from 'lucide-react';
@@ -148,15 +149,13 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
             <label className="mt-4 block text-sm font-medium text-foreground" htmlFor="stepup-password">
               {t('password')}
             </label>
-            <input
+            <PasswordField
               id="stepup-password"
-              type="password"
               autoFocus
               autoComplete="current-password"
-              dir="ltr"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
+              className="mt-1"
             />
             <div className="mt-5 flex gap-2">
               <button

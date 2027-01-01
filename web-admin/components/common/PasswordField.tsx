@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState, type InputHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
-/** A password box with an eye. The text itself is always left-to-right; the eye sits at the end of the page's direction. */
+/** A password box with an eye. The text always reads like an English word; the eye sits at the end of the page's direction. */
 export function PasswordField({ className, error, ...input }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { id: string; error?: string | null }) {
   const t = useTranslations('auth');
   const [shown, setShown] = useState(false);

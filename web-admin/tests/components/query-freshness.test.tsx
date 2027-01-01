@@ -2,9 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '@/i18n/messages/en.json';
 import { AppProviders } from '@/components/providers/AppProviders';
 import { apiFetch } from '@/lib/api/client';
 
+vi.mock('next/navigation', () => ({ usePathname: () => '/en/patient', useRouter: () => ({}) }));
 vi.mock('@/lib/firebase/client', () => ({ getFirebaseIdToken: async () => 'token', startSessionCookieSync: () => () => undefined }));
 
 function Page() {
@@ -31,7 +34,11 @@ describe('going back to a page', () => {
       return Response.json({ n: asked });
     });
     vi.stubGlobal('fetch', fetchMock);
-    render(<AppProviders><Site /></AppProviders>);
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <AppProviders><Site /></AppProviders>
+      </NextIntlClientProvider>,
+    );
     await screen.findByText('answer 1');
     const leaveAndReturn = () => {
       act(() => screen.getByRole('button').click());
