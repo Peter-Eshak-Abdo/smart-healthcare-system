@@ -91,15 +91,15 @@ function QueueRow({ i, line, today, canPay, act }: { i: QueueItem; line: QueueIt
   const owes = canPay && i.fee_egp > 0 && !ENDED.has(i.status) && !['CONFIRMED', 'PARTIALLY_REFUNDED', 'AWAITING_VERIFICATION', 'PENDING_RECONCILIATION'].includes(i.payment?.status ?? '');
   return (
     <li data-testid="queue-row" data-status={i.status} data-kind={i.kind} className={cn('rounded-2xl border bg-background p-4', i.priority ? 'border-destructive/50' : i.status === 'in_consultation' ? 'border-success/60' : 'border-border')}>
-      <div className="flex flex-wrap items-start gap-3">
+      <div className="grid grid-cols-[auto_1fr] items-start gap-3 sm:grid-cols-[auto_1fr_auto]">
         <span className="clinical-num flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-base font-extrabold text-primary">{i.queue_number ?? '–'}</span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0">
           <p className="font-bold text-foreground">{i.name}</p>
           <p className="text-xs text-muted-foreground">{t.kind[i.kind]}{i.company ? ` · ${i.company}` : ''}{i.product ? ` · ${i.product}` : ''}{i.starts_at ? <span className="clinical-num"> · {fmt.time(i.starts_at)}</span> : null}{i.fee_egp > 0 ? <span className="clinical-num"> · {money(i.fee_egp, locale)}</span> : null}</p>
-          {i.eta && i.position ? <p className="mt-1 text-sm font-semibold text-primary">{t.eta} <span className="clinical-num">{fmt.time(i.eta)}</span>{i.wait_minutes ? <span className="clinical-num text-muted-foreground"> ({i.wait_minutes} {t.min})</span> : null}</p> : null}
+          {i.eta && i.position ? <p className="mt-1 text-sm font-semibold text-primary">{t.eta} <span className="clinical-num">{fmt.time(i.eta)}</span>{i.wait_minutes ? <span className="text-muted-foreground">{` (${i.wait_minutes} ${t.min})`}</span> : null}</p> : null}
           {i.priority_reason ? <p className="mt-1 text-xs font-semibold text-destructive">{i.priority_reason}</p> : null}
         </div>
-        <div className="flex flex-wrap gap-1.5">{i.priority ? <Chip tone="bad"><Siren className="h-3.5 w-3.5" aria-hidden="true" />{t.urgent}</Chip> : null}{i.must_move ? <Chip tone="warn">{t.move}</Chip> : null}{i.payment ? <PayChip status={i.payment.status} /> : null}<Chip tone={TONE[i.status] ?? 'quiet'}>{t.status[i.status]}</Chip></div>
+        <div className="col-span-2 flex flex-wrap gap-1.5 sm:col-span-1">{i.priority ? <Chip tone="bad"><Siren className="h-3.5 w-3.5" aria-hidden="true" />{t.urgent}</Chip> : null}{i.must_move ? <Chip tone="warn">{t.move}</Chip> : null}{i.payment ? <PayChip status={i.payment.status} /> : null}<Chip tone={TONE[i.status] ?? 'quiet'}>{t.status[i.status]}</Chip></div>
       </div>
       {desk.error ? <ProblemAlert error={desk.error} className="mt-3" /> : null}
       {today && !ENDED.has(i.status) ? (
@@ -145,7 +145,7 @@ export function QueueBoard({ canPay }: { canPay: boolean }) {
           <Stat icon={Clock} label={t.ends} value={d.ends_at ? fmt.time(d.ends_at) : '—'} tone="good" />
         </StatGrid>
       ) : null}
-      <Section icon={ListOrdered} title={t.title} testId="queue" action={<input type="date" aria-label={t.day} value={date} onChange={(e) => setDate(e.target.value || now)} className={`${FIELD} w-40`} />}>
+      <Section icon={ListOrdered} title={t.title} testId="queue" action={<input type="date" aria-label={t.day} value={date} onChange={(e) => setDate(e.target.value || now)} className={cn(FIELD, 'w-40')} />}>
         {q.error ? <ProblemAlert error={q.error} onRetry={() => void q.refetch()} /> : null}
         {act.error ? <ProblemAlert error={act.error} className="mb-3" /> : null}
         {!d && !q.error ? <SkeletonRows /> : null}

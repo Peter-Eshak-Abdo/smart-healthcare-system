@@ -5,7 +5,7 @@
  * demo journey (`npm run demo:journey -w backend-api`), Chrome and ffmpeg. Pictures go into the app, films only on the site.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { chromium, type Page } from '@playwright/test';
 import { as, signedPrescription } from '../e2e/api';
 import { DEMO_PASSWORD } from '../e2e/helpers';
@@ -24,6 +24,13 @@ const mail = (name: string) => `${name}@smarthealth.eg`;
 const PATIENT = mail('mona.patient');
 const MEDIC = mail('tarek.paramedic');
 const PHARMACIST = mail('khaled.pharmacist');
+
+/** The order, payments and visit that `record-guides.ts ar order` made for the demo patient. */
+async function sample(kind: 'order' | 'payment' | 'unpaid' | 'paid', base: string): Promise<string> {
+  if (kind !== 'paid') return base + JSON.parse(readFileSync(`${process.env.CLAUDE_JOB_DIR ?? '.'}/tmp/guide-samples.json`, 'utf8'))[kind];
+  const { data } = await (await as(PATIENT))('GET', '/v1/payments');
+  return base + data.find((p: { status: string }) => p.status === 'CONFIRMED').id;
+}
 
 /** Where each guide is, and who sees it. */
 const PLACES: Record<string, [who: string | null, route: string | (() => Promise<string>)]> = {
@@ -46,6 +53,15 @@ const PLACES: Record<string, [who: string | null, route: string | (() => Promise
   inbox: [PATIENT, '/notifications'],
   offline: [PATIENT, '/offline'],
   card: [PATIENT, '/card'],
+  details: [PATIENT, '/me'],
+  pharmacies: [PATIENT, '/p/pharmacies'],
+  cart: [PATIENT, '/p/pharmacies/fac-cairo-pharm-01'],
+  orders: [PATIENT, '/p/orders'],
+  order: [PATIENT, () => sample('order', '/p/orders/')],
+  payments: [PATIENT, '/p/payments'],
+  'pay-new': [PATIENT, () => sample('unpaid', '/p/pay?type=appointment&id=')],
+  payment: [PATIENT, () => sample('payment', '/p/payments/')],
+  receipt: [PATIENT, () => sample('paid', '/p/receipt/')],
   'er-scan': [MEDIC, '/er/scan'],
   'er-profile': [MEDIC, async () => {
     const res = await (await as(MEDIC))('POST', '/v1/emergency/identify/manual', {
@@ -106,7 +122,7 @@ const ffmpeg = (args: string[]) => {
 };
 
 /** Long pages get a taller picture, so that no number lies under the menu bar. */
-const LONG: Record<string, number> = { home: 2200, medicines: 1500, settings: 2400 };
+const LONG: Record<string, number> = { details: 2300, cart: 2600, pharmacies: 1500, order: 1500, payment: 1700, receipt: 1300, home: 2200, medicines: 1500, settings: 2400 };
 
 /** The page draws the numbers itself (`guide=picture`). */
 async function picture(page: Page, id: string, route: string): Promise<void> {

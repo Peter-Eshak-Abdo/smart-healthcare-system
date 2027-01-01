@@ -17,13 +17,13 @@ import { defineText, money, useLang, useText } from '@/lib/i18n/text';
 const TEXT = defineText(
   {
     today: 'عيادة النهارده', queue: 'افتح الدور', waiting: 'مستنيين', now: 'مع الدكتور', nobody: 'محدش', verify: 'تحويلات للمراجعة', refunds: 'فلوس لازم ترجع', disputes: 'شكاوى مفتوحة', visits: 'زيارات النهارده', kinds: { new: 'كشف', follow_up: 'استشارة', rep: 'مندوب' }, income: 'دخل النهارده', week: 'دخل آخر ٧ أيام', cash: 'كاش', instapay: 'إنستاباي', gateway: 'أونلاين', leaves: 'الإجازات الجاية', noLeaves: 'مفيش إجازات', secretaries: 'سكرتارية شغالة', list: 'أدوية في ليستتك',
-    pharmacy: 'الصيدلية النهارده', placed: 'طلبات جديدة', preparing: 'بيتجهّزوا', delivering: 'في الطريق', delivered: 'اتسلّموا النهارده', stock: 'المخزون', low: 'قرب يخلص', expiring: 'قرب ينتهي', expired: 'منتهي', shift: 'الشيفت', on: 'شيفتك شغال من', off: 'مفيش شيفت مفتوح', start: 'ابدأ الشيفت', drawer: 'المفروض في الدرج', pos: 'الربط مع برنامج الصيدلية', connected: 'شغال', apart: 'من غير ربط', seen: 'آخر اتصال', failed: 'رسايل مظبطتش', staff: 'في الفريق', activity: 'آخر اللي حصل', all: 'كله',
+    pharmacy: 'الصيدلية النهارده', placed: 'طلبات جديدة', preparing: 'بيتجهّزوا', delivering: 'في الطريق', delivered: 'اتسلّموا النهارده', stock: 'المخزون', low: 'قرب يخلص', expiring: 'قرب ينتهي', expired: 'منتهي', shift: 'الشيفت', on: 'شيفتك شغال من', off: 'مفيش شيفت مفتوح', start: 'ابدأ الشيفت', drawer: 'المفروض في الدرج', pos: 'الربط مع برنامج الصيدلية', connected: 'شغال', apart: 'من غير ربط', seen: 'آخر اتصال', failed: 'رسايل مظبطتش', staff: 'في الفريق', activity: 'آخر اللي حصل', quiet: 'لسه محصلش حاجة النهارده', all: 'كله',
     finance: 'الفلوس والشكاوى', net: 'صافي آخر ٧ أيام', dup: 'أرقام عمليات متكررة', insta: 'إنستاباي', up: 'شغال', down: 'واقف',
     actions: { SHIFT_STARTED: 'بدأ شيفت', SHIFT_CLOSED: 'قفل شيفت', STOCK_UPDATED: 'عدّل المخزون', STOCK_IMPORTED: 'استورد مخزون', PHARMACY_ORDER_CHANGED: 'حرّك طلب', PHARMACY_SETTINGS_UPDATED: 'عدّل إعدادات الصيدلية', PAYMENT_PROOF_DECIDED: 'راجع تحويل', PAYMENT_CASH_VOIDED: 'لغى استلام كاش', PAYMENT_CASH_ADJUSTED: 'صحّح مبلغ كاش', PAYMENT_REFUND_OPENED: 'فتح استرجاع', PAYMENT_REFUND_SENT: 'رجّع فلوس', PAYMENT_DISPUTE_RESOLVED: 'حل شكوى', POS_KEY_CREATED: 'عمل مفتاح ربط', POS_KEY_REVOKED: 'لغى مفتاح ربط', POS_SETTINGS_UPDATED: 'عدّل إعدادات الربط', POS_SECRET_CHANGED: 'غيّر كلمة التوقيع', RX_DISPENSED: 'صرف روشتة', RX_VERIFIED: 'راجع روشتة', RX_FRAUD_REPORTED: 'بلّغ عن روشتة', USER_PROFILE_UPDATED: 'عدّل بياناته' } as Record<string, string>,
   },
   {
     today: 'The clinic today', queue: 'Open the queue', waiting: 'Waiting', now: 'With the doctor', nobody: 'Nobody', verify: 'Transfers to check', refunds: 'Refunds to send', disputes: 'Open disputes', visits: 'Visits today', kinds: { new: 'New', follow_up: 'Follow-up', rep: 'Reps' }, income: 'Income today', week: 'Income of the last 7 days', cash: 'Cash', instapay: 'InstaPay', gateway: 'Online', leaves: 'Coming days off', noLeaves: 'None planned', secretaries: 'Active secretaries', list: 'Medicines on your list',
-    pharmacy: 'The pharmacy today', placed: 'New orders', preparing: 'Being packed', delivering: 'On the way', delivered: 'Delivered today', stock: 'Stock', low: 'Running low', expiring: 'Expiring soon', expired: 'Expired', shift: 'Shift', on: 'Your shift runs since', off: 'No open shift', start: 'Start the shift', drawer: 'Should be in the drawer', pos: 'Connection to your software', connected: 'On', apart: 'Not connected', seen: 'Last contact', failed: 'Failed messages', staff: 'In the team', activity: 'What happened last', all: 'All',
+    pharmacy: 'The pharmacy today', placed: 'New orders', preparing: 'Being packed', delivering: 'On the way', delivered: 'Delivered today', stock: 'Stock', low: 'Running low', expiring: 'Expiring soon', expired: 'Expired', shift: 'Shift', on: 'Your shift runs since', off: 'No open shift', start: 'Start the shift', drawer: 'Should be in the drawer', pos: 'Connection to your software', connected: 'On', apart: 'Not connected', seen: 'Last contact', failed: 'Failed messages', staff: 'In the team', activity: 'What happened last', quiet: 'Nothing yet', all: 'All',
     finance: 'Money and disputes', net: 'Net of the last 7 days', dup: 'Repeated transfer numbers', insta: 'InstaPay', up: 'Working', down: 'Stopped',
     actions: { SHIFT_STARTED: 'Started a shift', SHIFT_CLOSED: 'Closed a shift', STOCK_UPDATED: 'Changed the stock', STOCK_IMPORTED: 'Imported stock', PHARMACY_ORDER_CHANGED: 'Moved an order on', PHARMACY_SETTINGS_UPDATED: 'Changed the pharmacy settings', PAYMENT_PROOF_DECIDED: 'Checked a transfer', PAYMENT_CASH_VOIDED: 'Took back a cash entry', PAYMENT_CASH_ADJUSTED: 'Corrected a cash amount', PAYMENT_REFUND_OPENED: 'Opened a refund', PAYMENT_REFUND_SENT: 'Sent money back', PAYMENT_DISPUTE_RESOLVED: 'Solved a dispute', POS_KEY_CREATED: 'Created a connection key', POS_KEY_REVOKED: 'Revoked a connection key', POS_SETTINGS_UPDATED: 'Changed the connection', POS_SECRET_CHANGED: 'Changed the signing secret', RX_DISPENSED: 'Dispensed a prescription', RX_VERIFIED: 'Checked a prescription', RX_FRAUD_REPORTED: 'Reported a prescription', USER_PROFILE_UPDATED: 'Changed the profile' } as Record<string, string>,
   },
@@ -115,6 +115,7 @@ export function PharmacyBoard({ short = false }: { short?: boolean }) {
             </Section>
           ) : null}
           <Section icon={ScrollText} title={t.activity} className="md:col-span-2">
+            {d.activity.length === 0 ? <Muted>{t.quiet}</Muted> : null}
             <ul className="divide-y divide-border text-sm">{d.activity.slice(0, 8).map((a, i) => <li key={i} className="flex items-center gap-3 py-2"><span className="min-w-0 flex-1 truncate">{t.actions[a.action] ?? <bdi>{a.action.toLowerCase().replaceAll('_', ' ')}</bdi>}{a.by ? <span className="text-xs text-muted-foreground"> · {a.by}</span> : null}</span><span className="clinical-num text-xs text-muted-foreground">{fmt.when(a.at)}</span></li>)}</ul>
           </Section>
         </div>
@@ -148,6 +149,7 @@ export function DeskStrip() {
   const pay = useGet<{ data: unknown[] }>('/v1/desk/payments?view=to_verify', { every: 60_000 });
   const back = useGet<{ data: unknown[] }>('/v1/desk/payments?view=refunds');
   const queue = useGet<ClinicQueueResponse>('/v1/clinic/queue', { every: 60_000 });
+  const leaves = useGet<{ data: unknown[] }>('/v1/clinic/leaves');
   const count = (q: typeof pay) => q.data?.data.length ?? '—';
   return (
     <div className="mb-5" data-testid="desk-strip">
@@ -155,7 +157,7 @@ export function DeskStrip() {
         <Stat icon={Banknote} label={t.verify} value={count(pay)} tone={pay.data?.data.length ? 'warn' : 'quiet'} href="/desk/payments" />
         <Stat icon={Undo2} label={t.refunds} value={count(back)} tone={back.data?.data.length ? 'warn' : 'quiet'} href="/desk/payments" />
         <Stat icon={UserRound} label={t.now} value={queue.data?.now_serving?.name ?? t.nobody} tone="good" />
-        <Stat icon={CalendarOff} label={t.leaves} value="→" tone="quiet" href="/desk/leaves" />
+        <Stat icon={CalendarOff} label={t.leaves} value={count(leaves)} tone="quiet" href="/desk/leaves" />
       </StatGrid>
     </div>
   );

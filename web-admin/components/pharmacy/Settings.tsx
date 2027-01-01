@@ -13,6 +13,7 @@ import { Section, SkeletonRows } from '@/components/patient/ui';
 import { localPhone } from '@/components/profile/ProfilePage';
 import { useGet, useSend } from '@/lib/api/hooks';
 import { defineText, useLang, useText } from '@/lib/i18n/text';
+import { cn } from '@/lib/utils';
 
 const TEXT = defineText(
   {
@@ -61,7 +62,7 @@ function Form({ s }: { s: PharmacySettings }) {
               return (
                 <li key={day} className="flex flex-wrap items-center gap-2">
                   <label className="flex min-h-11 w-28 items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5" checked={Boolean(h)} onChange={(e) => set({ hours: e.target.checked ? [...f.hours, { weekday: day, start: '09:00', end: '23:00' }] : f.hours.filter((x) => x.weekday !== day) })} />{DAY(locale, day)}</label>
-                  {h ? <span className="flex items-center gap-2 text-xs"><input type="time" required aria-label={`${t.from} ${DAY(locale, day)}`} value={h.start} onChange={(e) => change({ start: e.target.value })} className={`${FIELD} clinical-num w-32`} />{t.to}<input type="time" required aria-label={`${t.to} ${DAY(locale, day)}`} value={h.end} onChange={(e) => change({ end: e.target.value })} className={`${FIELD} clinical-num w-32`} /></span> : null}
+                  {h ? <span className="flex items-center gap-2 text-xs"><input type="time" required aria-label={`${t.from} ${DAY(locale, day)}`} value={h.start} onChange={(e) => change({ start: e.target.value })} className={cn(FIELD, 'clinical-num w-28 px-2')} />{t.to}<input type="time" required aria-label={`${t.to} ${DAY(locale, day)}`} value={h.end} onChange={(e) => change({ end: e.target.value })} className={cn(FIELD, 'clinical-num w-28 px-2')} /></span> : null}
                 </li>
               );
             })}
@@ -83,7 +84,7 @@ function Form({ s }: { s: PharmacySettings }) {
             return (
               <li key={d.id} className="flex min-h-12 items-center gap-2 border-b border-border py-1">
                 <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-sm font-semibold"><input type="checkbox" data-testid={`area-${d.id}`} className="h-5 w-5 shrink-0" checked={Boolean(a)} onChange={(e) => set({ areas: e.target.checked ? [...f.areas, { district: d.id, fee_egp: f.areas[0]?.fee_egp ?? 20, eta_minutes: f.areas[0]?.eta_minutes ?? 45 }] : f.areas.filter((x) => x.district !== d.id) })} /><span className="truncate">{pick(d)}</span></label>
-                {a ? <><input type="number" required min={0} max={1000} step="0.5" aria-label={`${t.fee} ${pick(d)}`} value={Number.isNaN(a.fee_egp) ? '' : a.fee_egp} onChange={(e) => setArea(d.id, { fee_egp: e.target.valueAsNumber })} className={`${FIELD} clinical-num w-20`} /><input type="number" required min={10} max={1440} aria-label={`${t.eta} ${pick(d)}`} value={Number.isNaN(a.eta_minutes) ? '' : a.eta_minutes} onChange={(e) => setArea(d.id, { eta_minutes: e.target.valueAsNumber })} className={`${FIELD} clinical-num w-20`} /><span className="text-xs text-muted-foreground">{t.eta}</span></> : null}
+                {a ? <><input type="number" required min={0} max={1000} step="0.5" aria-label={`${t.fee} ${pick(d)}`} value={Number.isNaN(a.fee_egp) ? '' : a.fee_egp} onChange={(e) => setArea(d.id, { fee_egp: e.target.valueAsNumber })} className={cn(FIELD, 'clinical-num w-16 px-2')} /><input type="number" required min={10} max={1440} aria-label={`${t.eta} ${pick(d)}`} value={Number.isNaN(a.eta_minutes) ? '' : a.eta_minutes} onChange={(e) => setArea(d.id, { eta_minutes: e.target.valueAsNumber })} className={cn(FIELD, 'clinical-num w-16 px-2')} /><span className="text-xs text-muted-foreground">{t.eta}</span></> : null}
               </li>
             );
           })}

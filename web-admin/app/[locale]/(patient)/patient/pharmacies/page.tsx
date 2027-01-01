@@ -75,7 +75,7 @@ export default function PharmaciesPage() {
               </div>
               <div className="flex flex-wrap gap-2 text-xs">
                 {p.stock_match.wanted > 0 ? <Chip tone={p.stock_match.available === p.stock_match.wanted ? 'good' : 'warn'} testId="stock-match"><PackageCheck className="h-3.5 w-3.5" aria-hidden="true" /><span className="clinical-num">{p.stock_match.available}/{p.stock_match.wanted}</span> {t.match}</Chip> : null}
-                {p.delivery && p.delivery_fee_egp !== null ? <Chip tone="info"><Bike className="h-3.5 w-3.5" aria-hidden="true" />{t.delivery} {p.delivery_fee_egp === 0 ? t.free : money(p.delivery_fee_egp, locale)}{p.eta_minutes ? <span className="clinical-num"> · {p.eta_minutes} {t.min}</span> : null}</Chip> : p.delivery && place?.district ? <Chip>{t.notHere}</Chip> : p.delivery ? <Chip tone="info"><Bike className="h-3.5 w-3.5" aria-hidden="true" />{t.delivery}</Chip> : null}
+                {p.delivery && p.delivery_fee_egp !== null ? <Chip tone="info"><Bike className="h-3.5 w-3.5" aria-hidden="true" />{t.delivery} {p.delivery_fee_egp === 0 ? t.free : money(p.delivery_fee_egp, locale)}{p.eta_minutes ? ` · ${p.eta_minutes} ${t.min}` : null}</Chip> : p.delivery && place?.district ? <Chip>{t.notHere}</Chip> : p.delivery ? <Chip tone="info"><Bike className="h-3.5 w-3.5" aria-hidden="true" />{t.delivery}</Chip> : null}
                 {p.pickup ? <Chip><Store className="h-3.5 w-3.5" aria-hidden="true" />{t.pickup}</Chip> : null}
               </div>
               <div className="mt-auto flex flex-wrap gap-2">

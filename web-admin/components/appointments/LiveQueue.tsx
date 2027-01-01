@@ -24,7 +24,7 @@ export function LiveQueue({ id }: { id: string }) {
       <Hourglass className="h-4 w-4 text-primary" aria-hidden="true" />
       {d.status === 'in_consultation' ? t.now : (
         <>
-          <span>{t.wait} <span className="clinical-num">{cairoFormat(locale).time(d.eta!)}</span>{d.wait_minutes ? <span className="clinical-num"> ({d.wait_minutes} {t.min})</span> : null}</span>
+          <span>{t.wait} <span className="clinical-num">{cairoFormat(locale).time(d.eta!)}</span>{d.wait_minutes ? ` (${d.wait_minutes} ${t.min})` : null}</span>
           {d.ahead_of_you ? <span className="font-semibold text-muted-foreground"><span className="clinical-num">{d.ahead_of_you}</span> {t.ahead}</span> : null}
           {d.now_serving_number ? <span className="font-semibold text-muted-foreground">{t.serving} <span className="clinical-num">{d.now_serving_number}</span></span> : null}
         </>

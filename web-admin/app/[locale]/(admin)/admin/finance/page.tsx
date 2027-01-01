@@ -92,7 +92,7 @@ export default function AdminFinancePage() {
           {list.error ? <ProblemAlert error={list.error} onRetry={() => void list.refetch()} /> : null}
           {list.isLoading ? <SkeletonRows /> : null}
           {list.data?.data.length === 0 ? <EmptyState title={t.empty} /> : null}
-          <ul className="space-y-3" data-guide="list">{list.data?.data.map((p) => <DeskCard key={p.id} p={p} mayResolve />)}</ul>
+          <ul className="space-y-3" data-guide="list">{list.data?.data.map((p) => <DeskCard key={p.id} p={p} mayResolve base="/v1/admin/payments" />)}</ul>
         </div>
       </Section>
       <Section icon={Download} title={t.export} testId="finance-export">

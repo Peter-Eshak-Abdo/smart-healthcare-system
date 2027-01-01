@@ -16,6 +16,7 @@ import { useGet, useSend } from '@/lib/api/hooks';
 import { useRights } from '@/lib/auth/current-role';
 import { cairoFormat } from '@/lib/cairo';
 import { defineText, money, useLang, useText } from '@/lib/i18n/text';
+import { cn } from '@/lib/utils';
 
 const TEXT = defineText(
   {
@@ -84,7 +85,7 @@ function OrderCard({ o }: { o: OrderDto }) {
             </div>
             {i.needs_approval ? <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-warning"><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />{t.over}{o.status === 'placed' && mayCheck ? <span className="ms-auto inline-flex items-center gap-2 text-foreground"><input type="checkbox" data-testid="allow-over" className="h-5 w-5" checked={allowed.includes(i.key)} onChange={(e) => setAllowed(e.target.checked ? [...allowed, i.key] : allowed.filter((k) => k !== i.key))} />{t.allow}</span> : null}</label> : null}
             {i.substitute ? <p className="text-xs font-semibold text-foreground"><Repeat className="me-1 inline h-4 w-4 text-primary" aria-hidden="true" /><bdi>{i.substitute.name}</bdi> · <span className="clinical-num">{money(i.substitute.unit_price_egp, locale)}</span> · {i.substitute.approved === null ? t.swapWait : i.substitute.approved ? t.swapYes : t.swapNo}</p> : null}
-            {mayPack && o.status === 'pharmacist_verified' ? <label className="flex items-center gap-2 text-xs text-muted-foreground">{t.packed}<input type="number" min={0} max={i.quantity} data-testid="packed" value={packed[i.key] ?? i.quantity} onChange={(e) => setPacked({ ...packed, [i.key]: Math.max(0, Math.min(i.quantity, e.target.valueAsNumber || 0)) })} className={`${FIELD} clinical-num w-20`} /> {t.of} {i.quantity}</label> : null}
+            {mayPack && o.status === 'pharmacist_verified' ? <label className="flex items-center gap-2 text-xs text-muted-foreground">{t.packed}<input type="number" min={0} max={i.quantity} data-testid="packed" value={packed[i.key] ?? i.quantity} onChange={(e) => setPacked({ ...packed, [i.key]: Math.max(0, Math.min(i.quantity, e.target.valueAsNumber || 0)) })} className={cn(FIELD, 'clinical-num w-20')} /> {t.of} {i.quantity}</label> : null}
             {mayCheck && ['placed', 'pharmacist_verified'].includes(o.status) && !i.substitute && !i.is_controlled ? swap === i.key ? <Swap item={i} busy={busy} onClose={() => setSwap(null)} onPick={(drug_id) => { send('substitute', { key: i.key, drug_id }); setSwap(null); }} /> : <button type="button" data-testid="swap" className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-primary" onClick={() => setSwap(i.key)}><Repeat className="h-4 w-4" aria-hidden="true" />{t.swap}</button> : null}
           </li>
         ))}

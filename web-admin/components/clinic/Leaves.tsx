@@ -9,7 +9,7 @@ import { BTN_PRIMARY, FIELD } from '@/components/common/controls';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { Muted, Section, SkeletonRows } from '@/components/patient/ui';
 import { useGet, useSend } from '@/lib/api/hooks';
-import { cairoDate, cairoFormat } from '@/lib/cairo';
+import { addDays, cairoDate, cairoFormat } from '@/lib/cairo';
 import { defineText, useLang, useText } from '@/lib/i18n/text';
 
 const TEXT = defineText(
@@ -31,6 +31,7 @@ export function Leaves() {
   const { locale } = useLang();
   const fmt = cairoFormat(locale);
   const today = cairoDate();
+  const last = addDays(today, 365);
   const [f, setF] = useState({ date_from: today, date_to: today, part: 'full' as Part, reason: '' });
   const q = useGet<z.infer<typeof LeavesResponseSchema>>('/v1/clinic/leaves');
   const refresh = ['/v1/clinic', '/v1/desk'];
@@ -43,8 +44,8 @@ export function Leaves() {
           <Field label={t.part}><select data-testid="leave-part" value={f.part} onChange={(e) => setF({ ...f, part: e.target.value as Part, ...(e.target.value === 'emergency' ? { date_from: today, date_to: today } : {}) })} className={FIELD}>{(Object.keys(t.parts) as Part[]).map((p) => <option key={p} value={p}>{t.parts[p]}</option>)}</select></Field>
           {f.part !== 'emergency' ? (
             <div className="grid grid-cols-2 gap-3">
-              <Field label={t.from}><input type="date" data-testid="leave-from" required min={today} value={f.date_from} onChange={(e) => setF({ ...f, date_from: e.target.value, date_to: e.target.value > f.date_to ? e.target.value : f.date_to })} className={FIELD} /></Field>
-              <Field label={t.to}><input type="date" data-testid="leave-to" required min={f.date_from} value={f.date_to} onChange={(e) => setF({ ...f, date_to: e.target.value })} className={FIELD} /></Field>
+              <Field label={t.from}><input type="date" data-testid="leave-from" required min={today} max={last} value={f.date_from} onChange={(e) => setF({ ...f, date_from: e.target.value, date_to: e.target.value > f.date_to ? e.target.value : f.date_to })} className={FIELD} /></Field>
+              <Field label={t.to}><input type="date" data-testid="leave-to" required min={f.date_from} max={last} value={f.date_to} onChange={(e) => setF({ ...f, date_to: e.target.value })} className={FIELD} /></Field>
             </div>
           ) : null}
           <Field label={t.reason}><input maxLength={200} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} className={FIELD} /></Field>

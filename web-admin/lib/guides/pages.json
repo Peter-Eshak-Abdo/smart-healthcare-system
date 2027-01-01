@@ -13,8 +13,8 @@
   "steps": [
    {
     "target": "[data-guide=\"portals\"]",
-    "ar": "اختار الكارت اللي بيقول انت مين: مريض، دكتور، صيدلي، طوارئ، أو إدارة.",
-    "en": "Pick the card that says who you are: patient, doctor, pharmacist, emergency or administration."
+    "ar": "اختار الكارت اللي بيقول انت مين: مريض، دكتور، سكرتارية، صيدلية، طوارئ، أو إدارة.",
+    "en": "Pick the card that says who you are: patient, doctor, clinic desk, pharmacy, emergency or administration."
    },
    {
     "target": "[data-guide=\"sign-in\"]",
@@ -1022,6 +1022,658 @@
     "target": "[data-testid=\"backup-panel\"]",
     "ar": "خد نسخة احتياطية من هنا.",
     "en": "Make a backup copy here."
+   }
+  ]
+ },
+ {
+  "id": "profile",
+  "match": "/patient/profile|/doctor/profile|/desk/profile|/pharmacy/profile|/er/profile|/admin/profile",
+  "title": {
+   "ar": "بياناتي",
+   "en": "My profile"
+  },
+  "intro": {
+   "ar": "هنا صورتك وأرقامك وعنوانك.",
+   "en": "Your picture, numbers and address live here."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"photo\"]",
+    "ar": "دوس هنا وحط صورتك. بنصغّرها على جهازك قبل ما تتبعت.",
+    "en": "Press here to add your picture. It is made smaller on your device first."
+   },
+   {
+    "target": "[data-testid=\"name-ar\"]",
+    "ar": "اكتب اسمك بالعربي، وجنبه بالإنجليزي.",
+    "en": "Write your name in Arabic, and next to it in English."
+   },
+   {
+    "target": "[data-testid=\"add-address\"], [data-testid=\"address-fields\"]",
+    "ar": "ضيف عنوانك: المحافظة والحي والشارع، وحط الدبوس على الخريطة.",
+    "en": "Add your address: governorate, district and street, and put the pin on the map."
+   },
+   {
+    "target": "[data-testid=\"save-profile\"]",
+    "ar": "خلصت؟ دوس حفظ.",
+    "en": "All done? Press save."
+   }
+  ]
+ },
+ {
+  "id": "pharmacies",
+  "match": "/patient/pharmacies",
+  "title": {
+   "ar": "اختار صيدلية",
+   "en": "Choose a pharmacy"
+  },
+  "intro": {
+   "ar": "من هنا تطلب دواك من صيدلية قريبة.",
+   "en": "Order your medicine from a pharmacy near you."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"governorate\"]",
+    "ar": "اختار محافظتك والحي.",
+    "en": "Choose your governorate and district."
+   },
+   {
+    "target": "[data-testid=\"pharmacy-card\"]",
+    "ar": "كل كارت صيدلية: بتوصّل بكام، وفي كام دقيقة، وعندها كام دوا من روشتتك.",
+    "en": "Each card is a pharmacy: its delivery fee, its time, and how many of your medicines it has."
+   },
+   {
+    "target": "[data-testid=\"order-here\"]",
+    "ar": "دوس \"اطلب من هنا\" عند اللي تعجبك.",
+    "en": "Press \"Order here\" at the one you like."
+   }
+  ]
+ },
+ {
+  "id": "cart",
+  "match": "/patient/pharmacies/:id",
+  "title": {
+   "ar": "سلة الدوا",
+   "en": "Your basket"
+  },
+  "intro": {
+   "ar": "أدوية روشتتك بتتحط هنا لوحدها.",
+   "en": "The medicines of your prescription are put here for you."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"cart\"]",
+    "ar": "زوّد أو قلّل أو شيل أي دوا. لو زوّدت عن الروشتة، الصيدلي لازم يوافق.",
+    "en": "Add, reduce or remove a medicine. More than prescribed needs the pharmacist to agree."
+   },
+   {
+    "target": "[data-guide=\"otc\"]",
+    "ar": "عايز حاجة من غير روشتة؟ دوّر عليها هنا.",
+    "en": "Need something without a prescription? Look for it here."
+   },
+   {
+    "target": "[data-guide=\"fulfilment\"]",
+    "ar": "اختار: توصيل للبيت ولا تستلم بنفسك.",
+    "en": "Choose: delivered to your home, or you pick it up."
+   },
+   {
+    "target": "[data-guide=\"total\"]",
+    "ar": "هنا الحساب كله: الدوا والتوصيل والإجمالي.",
+    "en": "The whole sum is here: medicines, delivery and total."
+   },
+   {
+    "target": "[data-testid=\"place-order\"]",
+    "ar": "راجع كل حاجة ودوس اطلب.",
+    "en": "Look over everything and press order."
+   }
+  ]
+ },
+ {
+  "id": "orders",
+  "match": "/patient/orders",
+  "title": {
+   "ar": "طلباتي",
+   "en": "My orders"
+  },
+  "intro": {
+   "ar": "كل طلب دوا عملته موجود هنا.",
+   "en": "Every medicine order you made is here."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"order-row\"], [data-testid=\"go-shop\"]",
+    "ar": "دوس على الطلب تشوف وصل لفين.",
+    "en": "Press an order to see where it is now."
+   }
+  ]
+ },
+ {
+  "id": "order",
+  "match": "/patient/orders/:id",
+  "title": {
+   "ar": "تابع طلبك",
+   "en": "Follow your order"
+  },
+  "intro": {
+   "ar": "من هنا تعرف طلبك وصل لفين.",
+   "en": "See where your order is right now."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"timeline\"]",
+    "ar": "الخطوات اللي خلصت عليها علامة صح ووقتها.",
+    "en": "Finished steps have a tick and their time."
+   },
+   {
+    "target": "[data-testid=\"order-items\"]",
+    "ar": "دي الأدوية. لو الصيدلي اقترح بديل، وافق أو ارفض من هنا.",
+    "en": "These are the medicines. If the pharmacist offers a substitute, agree or decline here."
+   },
+   {
+    "target": "[data-testid=\"order-payment\"]",
+    "ar": "هنا حالة الدفع، ودوس عليها لو لسه مدفعتش.",
+    "en": "This is the payment. Press it if you have not paid yet."
+   }
+  ]
+ },
+ {
+  "id": "payments",
+  "match": "/patient/payments",
+  "title": {
+   "ar": "مدفوعاتي",
+   "en": "My payments"
+  },
+  "intro": {
+   "ar": "كل فلوس دفعتها أو رجعتلك مكتوبة هنا.",
+   "en": "Everything you paid or got back is written here."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"payments\"]",
+    "ar": "دوس على أي عملية تشوف تفاصيلها وإيصالها.",
+    "en": "Press a payment for its details and receipt."
+   }
+  ]
+ },
+ {
+  "id": "pay-new",
+  "match": "/patient/payments/new",
+  "title": {
+   "ar": "اختار هتدفع إزاي",
+   "en": "Choose how to pay"
+  },
+  "intro": {
+   "ar": "عندك كذا طريقة للدفع.",
+   "en": "There is more than one way to pay."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"methods\"]",
+    "ar": "إنستاباي، أو كاش لما توصل، أو كارت ومحفظة وفوري.",
+    "en": "InstaPay, cash on arrival, or card, wallet and Fawry."
+   },
+   {
+    "target": "[data-testid=\"pay-go\"]",
+    "ar": "اختار واحدة ودوس هنا.",
+    "en": "Choose one and press here."
+   }
+  ]
+ },
+ {
+  "id": "payment",
+  "match": "/patient/payments/:id",
+  "title": {
+   "ar": "ادفع وتابع",
+   "en": "Pay and follow"
+  },
+  "intro": {
+   "ar": "هنا بالظبط تدفع كام ولمين.",
+   "en": "Exactly how much to pay, and to whom."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"pay-amount\"], [data-testid=\"pay-status\"]",
+    "ar": "حوّل نفس المبلغ ده بالظبط.",
+    "en": "Send exactly this amount."
+   },
+   {
+    "target": "[data-testid=\"instapay-steps\"], [data-testid=\"gateway\"], [data-testid=\"cash-note\"], main section",
+    "ar": "امشي على الخطوات دي واحدة واحدة.",
+    "en": "Follow these steps one by one."
+   },
+   {
+    "target": "[data-testid=\"proof-form\"], [data-testid=\"open-receipt\"], [data-testid=\"verifying\"], main button",
+    "ar": "بعد التحويل اكتب رقم العملية هنا. ولما يتأكد، الإيصال بيظهر.",
+    "en": "After the transfer write its number here. The receipt appears once it is confirmed."
+   }
+  ]
+ },
+ {
+  "id": "receipt",
+  "match": "/receipt/:id",
+  "title": {
+   "ar": "إيصال رقمي",
+   "en": "Digital receipt"
+  },
+  "intro": {
+   "ar": "الصفحة دي بتقولك الإيصال سليم ولا لأ.",
+   "en": "This page tells you whether a receipt is genuine."
+  },
+  "steps": [
+   {
+    "target": "main",
+    "ar": "لو العلامة خضرا، الإيصال صادر مننا ومتغيرش.",
+    "en": "A green mark means we issued it and nobody changed it."
+   }
+  ]
+ },
+ {
+  "id": "desk",
+  "match": "/desk",
+  "title": {
+   "ar": "دور العيادة",
+   "en": "The clinic queue"
+  },
+  "intro": {
+   "ar": "من هنا تنظّم دور النهارده كله.",
+   "en": "Run the whole line of today from here."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"stats\"]",
+    "ar": "هنا التحويلات اللي مستنياك والاسترجاعات ومين مع الدكتور.",
+    "en": "Transfers waiting for you, refunds, and who is with the doctor."
+   },
+   {
+    "target": "[data-guide=\"next\"]",
+    "ar": "لما الدكتور يفضى، دوس \"نادي اللي بعده\".",
+    "en": "When the doctor is free, press \"Call the next one\"."
+   },
+   {
+    "target": "[data-guide=\"add\"]",
+    "ar": "ضيف مريض من غير حجز أو مندوب شركة.",
+    "en": "Add a patient without a booking, or a representative."
+   },
+   {
+    "target": "[data-testid=\"queue-row\"], [data-testid=\"queue\"]",
+    "ar": "عند كل اسم: وصل، كاش، مستعجل، أو قدّمه وأخّره.",
+    "en": "Next to each name: arrived, cash, urgent, or move up and down."
+   }
+  ]
+ },
+ {
+  "id": "doctor-queue",
+  "match": "/doctor/clinic/queue",
+  "title": {
+   "ar": "دور العيادة",
+   "en": "The clinic queue"
+  },
+  "intro": {
+   "ar": "نفس الدور اللي السكرتارية شايفاه.",
+   "en": "The same line your secretary sees."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"next\"]",
+    "ar": "دوس هنا ينادي المريض اللي بعده.",
+    "en": "Press here to call the next patient."
+   },
+   {
+    "target": "[data-testid=\"queue-row\"], [data-testid=\"queue\"]",
+    "ar": "هنا الأسماء بالترتيب والوقت المتوقع لكل واحد.",
+    "en": "The names in order, with the time each can expect."
+   }
+  ]
+ },
+ {
+  "id": "money-desk",
+  "match": "/desk/payments|/doctor/payments|/pharmacy/payments",
+  "title": {
+   "ar": "الحسابات",
+   "en": "The money desk"
+  },
+  "intro": {
+   "ar": "كل فلوس داخلة أو راجعة بتتراجع هنا.",
+   "en": "Money that comes in or goes back is checked here."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"tabs\"]",
+    "ar": "اختار القايمة: تحويلات للمراجعة، لسه مدفعوش، استرجاع، شكاوى.",
+    "en": "Choose the list: transfers to check, unpaid, refunds, disputes."
+   },
+   {
+    "target": "[data-testid=\"desk-payment\"], [data-testid=\"desk-payments\"]",
+    "ar": "افتح تطبيق البنك واتأكد إن المبلغ وصل، وبعدين وافق.",
+    "en": "Open your bank app, make sure the money arrived, then accept."
+   },
+   {
+    "target": "[data-testid=\"tab-cashup\"]",
+    "ar": "آخر اليوم دوس هنا تشوف التقفيل.",
+    "en": "At the end of the day press here for the totals."
+   }
+  ]
+ },
+ {
+  "id": "leaves",
+  "match": "/desk/leaves|/doctor/clinic/leaves",
+  "title": {
+   "ar": "الإجازات",
+   "en": "Days off"
+  },
+  "intro": {
+   "ar": "من هنا تقفل الحجز في أيام الإجازة.",
+   "en": "Close booking on days off."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"leave-part\"]",
+    "ar": "اختار: اليوم كله، الصبح، المسا، أو ظرف طارئ.",
+    "en": "Choose: whole day, morning, evening, or an emergency."
+   },
+   {
+    "target": "[data-testid=\"save-leave\"]",
+    "ar": "دوس هنا، والحجز يتقفل فورًا.",
+    "en": "Press here and booking closes at once."
+   },
+   {
+    "target": "[data-testid=\"leaves\"]",
+    "ar": "لو فيه ناس حاجزة، ابعتلهم ينقلوا أو رجّعلهم فلوسهم بضغطة.",
+    "en": "If people were booked, ask them to move or refund them with one press."
+   }
+  ]
+ },
+ {
+  "id": "team",
+  "match": "/doctor/clinic/team|/pharmacy/team",
+  "title": {
+   "ar": "الفريق",
+   "en": "The team"
+  },
+  "intro": {
+   "ar": "من هنا تعمل حسابات للي بيشتغلوا معاك.",
+   "en": "Make accounts for the people who work with you."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"staff-name\"]",
+    "ar": "اكتب الاسم والإيميل وكلمة سر مؤقتة.",
+    "en": "Write the name, the email and a temporary password."
+   },
+   {
+    "target": "main fieldset",
+    "ar": "علّم على اللي مسموحله يعمله.",
+    "en": "Tick what this person may do."
+   },
+   {
+    "target": "[data-testid=\"team\"]",
+    "ar": "تقدر توقّف أي حساب فورًا من هنا.",
+    "en": "You can stop any account at once here."
+   }
+  ]
+ },
+ {
+  "id": "clinic-settings",
+  "match": "/doctor/clinic/settings",
+  "title": {
+   "ar": "إعدادات العيادة",
+   "en": "Clinic settings"
+  },
+  "intro": {
+   "ar": "نظام الدور والأسعار وعنوان الدفع.",
+   "en": "How the queue works, prices, and where money goes."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"mode\"]",
+    "ar": "اختار: بالدور ولا بالمواعيد.",
+    "en": "Choose: first come first served, or by time."
+   },
+   {
+    "target": "[data-testid=\"follow-fee\"]",
+    "ar": "اكتب سعر الاستشارة وصالحة لكام يوم.",
+    "en": "Write the follow-up price and for how many days it is valid."
+   },
+   {
+    "target": "[data-testid=\"clinic-ipa\"]",
+    "ar": "اكتب عنوان إنستاباي بتاع العيادة.",
+    "en": "Write the InstaPay address of the clinic."
+   },
+   {
+    "target": "[data-testid=\"save-clinic\"]",
+    "ar": "دوس حفظ.",
+    "en": "Press save."
+   }
+  ]
+ },
+ {
+  "id": "formulary",
+  "match": "/doctor/formulary",
+  "title": {
+   "ar": "ليستة أدويتي",
+   "en": "My medicines list"
+  },
+  "intro": {
+   "ar": "الأدوية اللي بتكتبها كتير، جاهزة بجرعتها.",
+   "en": "The medicines you prescribe often, ready with their dose."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"add\"]",
+    "ar": "دوس هنا وضيف دوا من قاعدة الأدوية أو اكتبه بنفسك.",
+    "en": "Press here to add a medicine from the database or type your own."
+   },
+   {
+    "target": "[data-testid=\"formulary\"]",
+    "ar": "هتلاقيهم قدامك وإنت بتكتب الروشتة.",
+    "en": "They are in front of you when you prescribe."
+   }
+  ]
+ },
+ {
+  "id": "ask",
+  "match": "/doctor/ask|/pharmacy/ask",
+  "title": {
+   "ar": "اسأل مساعد الأدوية",
+   "en": "Ask the medicine assistant"
+  },
+  "intro": {
+   "ar": "بيجاوب من قاعدة الأدوية المصرية بس، وبيقولك مصدره.",
+   "en": "It answers only from the Egyptian medicine database and names its source."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"ask\"]",
+    "ar": "اكتب سؤالك: تعارض، جرعة، أو بديل.",
+    "en": "Write your question: an interaction, a dose or a substitute."
+   },
+   {
+    "target": "[data-testid=\"ask-agent\"]",
+    "ar": "الإجابة بتيجي ومعاها درجة الثقة والمصادر. القرار ليك.",
+    "en": "The answer shows how sure it is and its sources. You decide."
+   }
+  ]
+ },
+ {
+  "id": "pharmacy-orders",
+  "match": "/pharmacy/orders",
+  "title": {
+   "ar": "طلبات الصيدلية",
+   "en": "Pharmacy orders"
+  },
+  "intro": {
+   "ar": "كل طلب توصيل أو استلام بيوصلك هنا.",
+   "en": "Every delivery or pick-up order arrives here."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"tabs\"]",
+    "ar": "اختار الطلبات الشغالة أو اللي خلصت.",
+    "en": "Choose open or finished orders."
+   },
+   {
+    "target": "[data-testid=\"pharmacy-order\"], [data-testid=\"pharmacy-orders\"]",
+    "ar": "راجع الروشتة والختم، جهّز، وبعدين سلّم للمندوب.",
+    "en": "Check the prescription and its seal, pack, then hand to the courier."
+   }
+  ]
+ },
+ {
+  "id": "stock",
+  "match": "/pharmacy/stock",
+  "title": {
+   "ar": "المخزون",
+   "en": "The stock"
+  },
+  "intro": {
+   "ar": "كل اللي على الرف وتاريخ انتهاؤه.",
+   "en": "What is on the shelf and when it expires."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"stats\"]",
+    "ar": "هنا اللي قرب يخلص واللي قرب ينتهي.",
+    "en": "What runs low and what expires soon."
+   },
+   {
+    "target": "[data-guide=\"add\"], [data-testid=\"stock\"]",
+    "ar": "ضيف صنف جديد من هنا.",
+    "en": "Add a new item here."
+   },
+   {
+    "target": "[data-testid=\"stock-edit\"], [data-testid=\"stock-row\"]",
+    "ar": "عدّل الرصيد والتشغيلات والسعر.",
+    "en": "Change the amount, batches and price."
+   },
+   {
+    "target": "[data-testid=\"stock-import\"], [data-testid=\"stock\"]",
+    "ar": "عندك ملف CSV أو Excel؟ ارفعه هنا.",
+    "en": "Have a CSV or Excel file? Upload it here."
+   }
+  ]
+ },
+ {
+  "id": "shifts",
+  "match": "/pharmacy/shifts",
+  "title": {
+   "ar": "الشيفتات",
+   "en": "Shifts"
+  },
+  "intro": {
+   "ar": "ابدأ شيفتك وسلّمه والكاش مظبوط.",
+   "en": "Start your shift and hand it over with the cash right."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"drawer\"]",
+    "ar": "عدّ الكاش اللي في الدرج واكتبه.",
+    "en": "Count the cash in the drawer and write it."
+   },
+   {
+    "target": "[data-guide=\"clock\"]",
+    "ar": "دوس هنا تبدأ الشيفت أو تسلّمه.",
+    "en": "Press here to start or hand over the shift."
+   },
+   {
+    "target": "[data-testid=\"shifts\"]",
+    "ar": "هنا كل الشيفتات والفرق لو فيه.",
+    "en": "All shifts, and the difference if there is one."
+   }
+  ]
+ },
+ {
+  "id": "pharmacy-settings",
+  "match": "/pharmacy/settings",
+  "title": {
+   "ar": "إعدادات الصيدلية",
+   "en": "Pharmacy settings"
+  },
+  "intro": {
+   "ar": "مواعيدك ومناطق التوصيل وعنوان الدفع.",
+   "en": "Your hours, delivery areas and where money goes."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"accepting\"]",
+    "ar": "من هنا تفتح أو تقفل الطلبات الأونلاين.",
+    "en": "Switch online orders on or off."
+   },
+   {
+    "target": "[data-testid=\"pharmacy-ipa\"]",
+    "ar": "اكتب عنوان إنستاباي بتاع الصيدلية.",
+    "en": "Write the InstaPay address of the pharmacy."
+   },
+   {
+    "target": "[data-guide=\"areas\"]",
+    "ar": "علّم على كل منطقة بتوصّلها، واكتب السعر والوقت.",
+    "en": "Tick each area you deliver to, with its fee and time."
+   },
+   {
+    "target": "[data-testid=\"save-pharmacy\"]",
+    "ar": "دوس حفظ.",
+    "en": "Press save."
+   }
+  ]
+ },
+ {
+  "id": "pos",
+  "match": "/pharmacy/pos",
+  "title": {
+   "ar": "الربط مع برنامجك",
+   "en": "Connect your software"
+  },
+  "intro": {
+   "ar": "لو عندك برنامج كاشير، اربطه هنا.",
+   "en": "If you have till software, connect it here."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"scopes\"]",
+    "ar": "اختار بالظبط إيه اللي البرنامج يشوفه.",
+    "en": "Choose exactly what the software may see."
+   },
+   {
+    "target": "[data-testid=\"pos-keys\"]",
+    "ar": "اعمل مفتاح وانسخه فورًا، لأنه بيظهر مرة واحدة.",
+    "en": "Create a key and copy it at once: it is shown only one time."
+   },
+   {
+    "target": "[data-testid=\"pos-send\"]",
+    "ar": "ابعت رسالة تجربة واتأكد إنها وصلت.",
+    "en": "Send a test message and see that it arrives."
+   }
+  ]
+ },
+ {
+  "id": "admin-finance",
+  "match": "/admin/finance",
+  "title": {
+   "ar": "الفلوس والشكاوى",
+   "en": "Money and disputes"
+  },
+  "intro": {
+   "ar": "نظرة على كل المدفوعات من غير أي بيانات طبية.",
+   "en": "A look at all payments, without any medical data."
+  },
+  "steps": [
+   {
+    "target": "[data-guide=\"stats\"]",
+    "ar": "دخل آخر ٧ أيام حسب طريقة الدفع.",
+    "en": "The last 7 days by way of payment."
+   },
+   {
+    "target": "[data-testid=\"failover\"]",
+    "ar": "لو إنستاباي واقف، وقّفه من هنا والمرضى يتعرض عليهم بديل.",
+    "en": "If InstaPay is down, stop it here and patients are offered another way."
+   },
+   {
+    "target": "[data-testid=\"admin-payments\"]",
+    "ar": "هنا الشكاوى والإيصالات المشكوك فيها.",
+    "en": "Disputes and suspicious receipts."
+   },
+   {
+    "target": "[data-guide=\"export\"]",
+    "ar": "نزّل سجل الحسابات للمراجعين.",
+    "en": "Download the ledger for the auditors."
    }
   ]
  },

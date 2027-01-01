@@ -23,5 +23,6 @@ export function useLang() {
 /** `1,250.50` with the currency where each language puts it. Digits are the same in both, as on receipts. */
 export const money = (egp: number, locale: 'ar' | 'en'): string => {
   const n = egp.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(egp) ? 0 : 2, maximumFractionDigits: 2 });
-  return locale === 'en' ? `EGP ${n}` : `${n} ج.م`;
+  // The invisible marks keep number and currency in reading order, also inside left-to-right number styling.
+  return locale === 'en' ? `EGP ${n}` : `\u2067${n} ج.م\u2069`;
 };

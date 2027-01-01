@@ -24,6 +24,7 @@ const TEXT = defineText(
     again: 'الفلوس اتخصمت ومحدش ردّ؟', push: 'استعجلهم', checking: 'استلمنا رقم العملية. الاستقبال بيراجعها، ومكانك محجوز لحد ما يأكدوا.', recon: 'الفلوس خرجت من عندك ومستنيين تأكيدها. حجزك محفوظ، متحوّلش تاني. لو الموضوع طوّل قدّم شكوى.',
     cash: 'ادفع كاش في المكان أو للمندوب. الإيصال هيظهر هنا أول ما يستلموا.', other: 'ادفع بطريقة تانية', switch: 'كمّل بالطريقة دي', failed: 'الدفع منجحش ومفيش حاجة اتخصمت. اختار طريقة تانية؛ حجزك أو طلبك محفوظ.',
     open: 'افتح صفحة الدفع', fawry: 'كود فوري: ادفع بيه من أي محل فوري', unclear: 'شركة الدفع لسه مردّتش بنتيجة واضحة. متدفعش تاني دلوقتي، بنسألهم كل دقيقة.', ask: 'اسألهم تاني',
+    refused: 'التحويل اللي بعته متلقاش. راجع رقم العملية وابعته تاني، ولو فلوسك اتخصمت فعلًا قدّم شكوى من تحت.',
     sandbox: 'صفحة دفع تجريبية', sandboxNote: 'مفيش شركة دفع حقيقية وراها. اختار النتيجة اللي عايز تجرّبها.', approve: 'الدفع ينجح', decline: 'الكارت يترفض', timeout_paid: 'النت يقطع (والفلوس اتدفعت)', timeout_failed: 'النت يقطع (ومتدفعتش)',
     refund: 'فلوس راجعالك', refundWhere: 'تحب المبلغ يرجعلك فين؟', ipa: 'على إنستاباي', credit: 'رصيد تستخدمه المرة الجاية', cashBack: 'كاش من المكان', yourIpa: 'عنوان إنستاباي بتاعك', confirm: 'تأكيد',
     refundState: { needs_destination: 'مستني اختيارك', pending: 'هيتبعت قريب', done: 'اتبعت' }, transfers: 'التحويلات', tState: { pending: 'بيتراجع', accepted: 'مقبول', rejected: 'مرفوض', voided: 'اتلغى' },
@@ -37,6 +38,7 @@ const TEXT = defineText(
     again: 'The money left your account and nobody answered?', push: 'Remind them', checking: 'We have your transaction number. The desk is checking it and your place is kept until they confirm.', recon: 'The money left your account and we wait for confirmation. Your booking is kept, do not send it again. If it takes long, open a dispute.',
     cash: 'Pay in cash on the spot or to the courier. The receipt appears here as soon as they take it.', other: 'Pay another way', switch: 'Continue with this', failed: 'The payment did not go through and nothing was taken. Choose another way; your booking or order is kept.',
     open: 'Open the payment page', fawry: 'Fawry code: pay with it at any Fawry shop', unclear: 'The payment company has not given a clear answer yet. Do not pay again now; we ask them every minute.', ask: 'Ask them again',
+    refused: 'The transfer you sent was not found. Check its number and send it again. If the money really left your account, open a dispute below.',
     sandbox: 'Test payment page', sandboxNote: 'There is no real payment company behind it. Choose the result you want to try.', approve: 'Payment succeeds', decline: 'Card is declined', timeout_paid: 'Connection drops (money was paid)', timeout_failed: 'Connection drops (not paid)',
     refund: 'Money coming back to you', refundWhere: 'Where should it go?', ipa: 'To InstaPay', credit: 'Credit for next time', cashBack: 'Cash at the desk', yourIpa: 'Your InstaPay address', confirm: 'Confirm',
     refundState: { needs_destination: 'Waiting for your choice', pending: 'Will be sent soon', done: 'Sent' }, transfers: 'Transfers', tState: { pending: 'Being checked', accepted: 'Accepted', rejected: 'Refused', voided: 'Cancelled' },
@@ -133,10 +135,11 @@ export function PaymentView({ id }: { id: string }) {
   const send = (path: string, body: object = {}) => act.mutate({ path: `/v1/payments/${id}/${path}`, body });
   const busy = act.isPending;
   const pending = p.transfers.some((x) => x.status === 'pending');
-  const canProve = p.pay_to !== null && ['AWAITING_PROOF', 'PARTIALLY_PAID', 'EXPIRED'].includes(p.status);
+  const canProve = p.pay_to !== null && ['AWAITING_PROOF', 'PARTIALLY_PAID', 'EXPIRED', 'FAILED'].includes(p.status);
+  const refused = canProve && p.status === 'FAILED' ? p.transfers.filter((x) => x.status === 'rejected').at(-1) : undefined;
   const canSwitch = p.remaining_egp > 0 && !pending && !p.gateway?.unresolved && !['CANCELLED', 'REFUNDED', 'REFUND_PENDING', 'DISPUTED'].includes(p.status);
   const canDispute = p.dispute?.status !== 'open' && (p.paid_egp > 0 || p.transfers.some((x) => x.status === 'rejected' || x.status === 'pending')) && (!p.dispute_until || p.dispute_until > new Date().toISOString());
-  const switcher = switching || p.status === 'FAILED';
+  const switcher = switching || (p.status === 'FAILED' && !canProve);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5" data-testid="payment" data-status={p.status}>
@@ -167,6 +170,7 @@ export function PaymentView({ id }: { id: string }) {
       {canProve && p.pay_to ? (
         <Section icon={Landmark} title={t.how} testId="instapay-steps">
           {p.status === 'EXPIRED' ? <p className="mb-3 rounded-xl bg-warning-surface p-3 text-sm font-semibold text-foreground">{t.late}</p> : null}
+          {p.status === 'FAILED' ? <p data-testid="refused" className="mb-3 rounded-xl bg-warning-surface p-3 text-sm font-semibold text-foreground">{t.refused}{refused?.reason ? ` ${t.why}: ${refused.reason}` : ''}</p> : null}
           <ol className="mb-5 list-decimal space-y-2 ps-5 text-sm text-foreground">
             <li>{t.s1} <CopyValue testId="pay-amount" value={String(p.remaining_egp || p.due_egp)} /></li>
             <li>{t.s2} {p.pay_to.ipa ? <CopyValue testId="pay-ipa" value={p.pay_to.ipa} /> : null}{p.pay_to.phone ? <>{t.orPhone} <CopyValue value={p.pay_to.phone} /></> : null}</li>

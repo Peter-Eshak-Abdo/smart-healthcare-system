@@ -194,7 +194,7 @@ export function Checkout({ pharmacyId }: { pharmacyId: string }) {
         {q?.problem && !(q.problem === 'area_not_covered' && !body.district && fulfilment === 'delivery') ? <p role="alert" data-testid="order-problem" className="rounded-xl bg-warning-surface p-3 text-sm font-semibold text-foreground">{t.problem[q.problem]}</p> : null}
         <MethodPicker methods={methods} value={choice} onChange={setChoice} cashBlocked={q ? !q.cod_allowed : false} />
         {place.error ? <ProblemAlert error={place.error} onRetry={() => void quote.refetch()} /> : null}
-        <button type="submit" data-testid="place-order" className={`${BTN_PRIMARY} w-full`} disabled={!ready || place.isPending}>{t.go}{q ? <span className="clinical-num">· {money(q.total_egp, locale)}</span> : null}</button>
+        <button type="submit" data-testid="place-order" className={`${BTN_PRIMARY} w-full`} disabled={!ready || place.isPending}>{t.go}{q ? ` · ${money(q.total_egp, locale)}` : null}</button>
         {!choice ? <p className="text-center text-xs text-muted-foreground">{t.pick}</p> : null}
       </section>
     </form>
