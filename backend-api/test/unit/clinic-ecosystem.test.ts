@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { COLLECTIONS, type AppointmentDoc } from '../../src/firebase/firestore-types.js';
 import { buildQueue, type QueueRow } from '../../src/modules/clinic/queue.js';
 import { cairoDate } from '../../src/shared/cairo-time.js';
-import { at, book, key, openClinic, OTC, prescribe, RX, tomorrow, visit } from '../helpers/shop.js';
+import { at, book, key, openClinic, OTC, prescribe, RX, inTwoDays, visit } from '../helpers/shop.js';
 import { CLINIC, World } from '../helpers/world.js';
 
 const row = (over: Partial<QueueRow>): QueueRow => ({
@@ -126,7 +126,7 @@ describe('The clinic and its secretary', () => {
   });
 
   it('a half-day leave blocks only its half, and reopening gives the time back', async () => {
-    const day = tomorrow();
+    const day = inTwoDays();
     const leave = await post('/clinic/leaves', secretary, { date_from: day, date_to: day, part: 'morning' });
     expect(leave.status, JSON.stringify(leave.body)).toBe(201);
     expect((await post('/appointments', patient, { doctor_id: doctor, starts_at: at('10:00', day) })).status).toBeGreaterThanOrEqual(400);

@@ -6,7 +6,7 @@ import type { PaymentDoc } from '../../src/modules/payments/engine.js';
 import { SandboxProvider } from '../../src/modules/payments/gateway.js';
 import { createPaymentService, paymentService } from '../../src/modules/payments/service.js';
 import { cairoDate } from '../../src/shared/cairo-time.js';
-import { address, at, AREA, book, cart, FAR_AREA, GENERIC, key, openClinic, openPharmacy, order, OTC, prescribe, RX, shelf, tomorrow, visit } from '../helpers/shop.js';
+import { address, at, AREA, book, cart, FAR_AREA, GENERIC, key, openClinic, openPharmacy, order, OTC, prescribe, RX, shelf, inTwoDays, visit } from '../helpers/shop.js';
 import { PHARMACY, World } from '../helpers/world.js';
 
 /** One test for each numbered case of docs/payment_edge_cases_and_stories.md, all through the real HTTP routes. */
@@ -183,7 +183,7 @@ describe('The 30 payment edge cases', () => {
   it('11. the doctor has an emergency: everybody is told and can move or get the money back', async () => {
     const a = await paidVisit('10:00');
     const b = await paidVisit('11:00', 'IPN33333333');
-    const leave = await post('/clinic/leaves', secretary, { date_from: tomorrow(), date_to: tomorrow(), part: 'full', reason: 'Emergency' });
+    const leave = await post('/clinic/leaves', secretary, { date_from: inTwoDays(), date_to: inTwoDays(), part: 'full', reason: 'Emergency' });
     expect(leave.status, JSON.stringify(leave.body)).toBe(201);
     const id = leave.body.data[0].id;
     expect(leave.body.data[0].affected).toBe(2);

@@ -25,8 +25,9 @@ export const address = (district = AREA) => ({
 });
 export const key = () => ({ 'Idempotency-Key': randomUUID() });
 export const egp = (pt: number) => pt / 100;
-export const tomorrow = () => addDays(cairoDate(), 1);
-export const at = (time: string, date = tomorrow()) => cairoToUtc(date, time)!.toISOString();
+/** Far enough ahead that a cancellation is early at any hour of the day. */
+export const inTwoDays = () => addDays(cairoDate(), 2);
+export const at = (time: string, date = inTwoDays()) => cairoToUtc(date, time)!.toISOString();
 
 /** A clinic that takes bookings and InstaPay, with a secretary. */
 export async function openClinic(w: World, settings: object = {}) {
