@@ -443,6 +443,8 @@ export interface PushTokenDoc {
   own_reminders?: { at: string; until: string } | null;
   /** The sign-in this device was linked with, so that ending it also ends its messages. */
   auth_time?: number | null;
+  /** The role whose campaign group this device is in; see `push-topics.ts`. */
+  topic_role?: string | null;
   updated_at: string;
 }
 

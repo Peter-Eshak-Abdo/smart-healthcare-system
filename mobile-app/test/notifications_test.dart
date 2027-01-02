@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import 'package:smarthealth_mobile/core/network/api_client.dart';
 import 'package:smarthealth_mobile/core/providers/app_providers.dart';
 import 'package:smarthealth_mobile/core/services/push_service.dart';
 import 'package:smarthealth_mobile/core/theme/app_theme.dart';
+import 'package:smarthealth_mobile/features/notifications/campaign_view.dart';
 import 'package:smarthealth_mobile/features/notifications/inbox_screen.dart';
 import 'package:smarthealth_mobile/features/notifications/notification_bell.dart';
 import 'package:smarthealth_mobile/features/notifications/notification_center.dart';
@@ -117,6 +119,34 @@ void main() {
     for (final Object? bad in <Object?>['https://evil.example', '//evil.example', '/p/../login', '/', null, 7]) {
       expect(route(bad), isNull, reason: '$bad');
     }
+  });
+
+  test('only messages that the inbox does not have are shown from the push message itself', () {
+    RemoteMessage message(Map<String, String> data, {String? title = 'Flu season'}) =>
+        RemoteMessage(data: data, notification: RemoteNotification(title: title, body: title == null ? null : 'Ask us'));
+    expect(campaignOf(message(<String, String>{'notification_id': 'n1'})), isNull);
+    expect(campaignOf(message(<String, String>{}, title: null)), isNull);
+    final Campaign c = campaignOf(message(<String, String>{'show': 'card', 'route_mobile': '/p/medicines'}))!;
+    expect((c.title, c.body, c.route, c.card), ('Flu season', 'Ask us', '/p/medicines', true));
+    expect(campaignOf(message(<String, String>{'route_mobile': 'https://evil.example'}))!.route, isNull);
+  });
+
+  testWidgets('a campaign shows as a line or as a card, and opens its page', (WidgetTester t) async {
+    await _open(t, _Api(), _Push(PushPermission.unsupported));
+    final BuildContext page = t.element(find.byType(NotificationBell));
+    final GoRouter router = GoRouter.of(page);
+    showCampaign(page, router, const Campaign(title: 'Flu season', body: 'Ask us'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('campaign-toast')), findsOneWidget);
+    expect(find.text('Open'), findsNothing, reason: 'this one leads nowhere');
+
+    showCampaign(page, router, const Campaign(title: 'New', body: 'Card', route: '/p/medicines', card: true));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('campaign-card')), findsOneWidget);
+    await t.tap(find.text('Open'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('campaign-card')), findsNothing);
+    expect(find.text('medicines page'), findsOneWidget);
   });
 
   testWidgets('the bell counts, and a new message shows once and opens its page', (WidgetTester t) async {

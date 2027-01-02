@@ -247,6 +247,27 @@ Use a volunteer who agrees, and delete the face afterwards with **امسح بي�
 Do not use "Force stop" in the Android settings: Android then blocks all messages until the app is opened again. On Xiaomi, Oppo and similar phones allow
 automatic start for SmartHealth.
 
+### 3.11 A campaign from the Firebase console
+
+Firebase console → **Messaging** → new campaign → **Firebase Notification messages**. It reaches people who signed in and allowed notifications.
+
+1. [ ] Write the title and the text in Arabic: a campaign is not translated. Never a name, a medicine or a diagnosis.
+2. [ ] **Target → Topic**: `patient` for all patients, `all` for everybody. The other groups are named like the roles, such as `pharmacist` and `doctor`.
+3. [ ] **Additional options → Custom data**, each one optional:
+
+| Key | Value | What it does |
+|---|---|---|
+| `show` | `card` | With the app open: a card in the middle of the page (patient site and Android), or a message that stays (portal). Without it: a line that goes away |
+| `route_mobile` | `/p/medicines` | The page that opens on the patient site and Android |
+| `route_web` | `/patient/medicines` | The page that opens on the portal |
+
+4. [ ] Patient site open → the line or the card. Site closed or behind another window → a notification of the system.
+
+- To try it on one device only, use **Send test message** with the token of that device; a topic reaches everybody in it.
+- A group exists after the first person of that role has opened the site. New groups can take a day to show in the list of the console.
+- Campaigns do not appear in the bell, and quiet hours do not hold them back. Messages of the system itself do both.
+- **Firebase In-App messages**, the other kind in that list, work in Android and iOS apps only, never on a website, so they are not built in. The card does that job.
+
 ### 3.11 Without internet, settings and page guides (both sites and the app)
 
 1. [ ] **Install:** Chrome or Edge offers **ثبّت التطبيق**; on iPhone: Share → Add to Home Screen. The icon is the blue shield with the pulse.

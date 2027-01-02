@@ -29,6 +29,7 @@ import 'features/common/online_guard.dart';
 import 'features/common/status_screens.dart';
 import 'features/emergency_card/card_keeper.dart';
 import 'features/emergency_card/presentation/offline_emergency_card_screen.dart';
+import 'features/notifications/campaign_view.dart';
 import 'features/notifications/inbox_screen.dart';
 import 'features/notifications/notification_center.dart';
 import 'features/offline/offline_hub_screen.dart';
@@ -298,7 +299,15 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     restoreRole(ref.read(sharedPreferencesProvider));
     activeRole.addListener(_newTitle);
     _stopPush = ref.read(pushServiceProvider).listen(
-          onMessage: () => ref.read(pushArrivedProvider.notifier).state++,
+          onMessage: (Campaign? campaign) {
+            if (campaign == null) {
+              ref.read(pushArrivedProvider.notifier).state++;
+              return;
+            }
+            final GoRouter router = ref.read(routerProvider);
+            final BuildContext? page = router.routerDelegate.navigatorKey.currentContext;
+            if (page != null) showCampaign(page, router, campaign);
+          },
           // The router sends a signed-out person to the sign-in page.
           onOpen: (String route) => ref.read(routerProvider).go(route),
         );

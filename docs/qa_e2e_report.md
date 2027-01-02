@@ -2,6 +2,10 @@
 
 Updated 2 January 2027. How to repeat it: `AI_HANDOFF.md`, section 7.
 
+**Campaigns of the Firebase console, 2 January 2027:** sent to one real Chrome. On the live site of that day one arrived while the patient site was open and the page showed nothing;
+with the site closed the system showed it. With the new build, served locally with live Firebase, the line, the card and its button work (`campaign-real`, passed).
+Not tried: a topic sent from the console, the portal with a real campaign, and a real Android phone.
+
 **After 1.5.0, 2 January 2027:** a page whose account was signed out on another device went on asking the API and filled the console with 401 answers. It now leads to
 sign-in with an explanation, and back to the same page afterwards (`e2e/session-ended.spec.ts`, passed locally). The audit of every portal page ran with the data of
 `demo:day`: 23 of 24 passed in the first run; Dr. Karim's desktop pages ran out of time on the busy computer and passed alone. The pictures showed numbers of the clinic queue in the

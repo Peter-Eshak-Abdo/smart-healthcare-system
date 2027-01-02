@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BackupPanel } from '@/components/admin/BackupPanel';
 import { HealthMonitor } from '@/components/admin/HealthMonitor';
-import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { campaignToast, NotificationBell } from '@/components/notifications/NotificationBell';
 import { ApiRequestError } from '@/lib/api/errors';
 import ar from '@/i18n/messages/ar.json';
 import en from '@/i18n/messages/en.json';
@@ -87,6 +87,31 @@ describe('notification bell', () => {
     await act(() => client.invalidateQueries({ queryKey: ['notifications', 'unread'] }));
     const toast = await screen.findByRole('alert');
     expect(within(toast).getByText('تنبيه أمان')).toBeTruthy();
+  });
+
+  it('shows a campaign of the Firebase console, which the inbox does not have', async () => {
+    const worker = Object.assign(new EventTarget(), { startMessages: () => undefined });
+    Object.defineProperty(navigator, 'serviceWorker', { value: worker, configurable: true });
+    try {
+      show(<NotificationBell />);
+      await screen.findByTestId('notification-badge');
+      const arrives = (data: object) =>
+        act(() => void worker.dispatchEvent(new MessageEvent('message', { data: { isFirebaseMessaging: true, notification: { title: 'Flu season', body: 'Ask us' }, data } })));
+      arrives({ notification_id: 'n1' });
+      expect(screen.queryByText('Flu season')).toBeNull();
+      arrives({ route_web: '/patient/appointments' });
+      fireEvent.click(screen.getByText('Flu season'));
+      expect(push).toHaveBeenCalledWith('/en/patient/appointments');
+      expect(screen.queryByTestId('notification-toast')).toBeNull();
+    } finally {
+      cleanup(); // while the bell can still stop listening
+      Reflect.deleteProperty(navigator, 'serviceWorker');
+    }
+  });
+
+  it('never follows a campaign to another site', () => {
+    const go = (route_web: string) => campaignToast({ notification: { title: 'x' }, data: { route_web } })?.route.web;
+    expect([go('https://evil.example'), go('//evil.example'), go('/\\evil.example'), go('/patient')]).toEqual(['/', '/', '/', '/patient']);
   });
 
   it('asks for permission only after a tap, and explains a blocked browser', async () => {
