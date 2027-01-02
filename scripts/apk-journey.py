@@ -107,6 +107,22 @@ def allow_dialogs():
         time.sleep(1)
 
 
+def write(value, place):
+    """Types into the field that has the cursor. A slow emulator drops letters, so it goes in pieces and is counted."""
+    for _ in range(4):
+        for k in range(0, len(value), 3):
+            sh("input text '" + value[k : k + 3] + "'")
+            time.sleep(0.3)
+        time.sleep(2)
+        typed = [n[0] for n in nodes() if "EditText" in n[1]]
+        if len(typed) > place and (value in typed[place] or len(typed[place]) == len(value)):
+            return
+        print(f"Typed {len(typed[place]) if len(typed) > place else '?'} of {len(value)} characters, once more", flush=True)
+        sh("input keyevent 123; input keyevent " + " ".join(["67"] * (len(value) + 5)))  # to the end, then delete
+        time.sleep(2)
+    raise SystemExit("::error::The text could not be typed")
+
+
 def sign_in(who):
     fields = []
     for _ in range(15):
@@ -118,13 +134,10 @@ def sign_in(who):
         raise SystemExit("::error::The sign-in fields were not found")
     sh(f"input tap {fields[0][2]} {fields[0][3]}")
     time.sleep(3)
-    sh(f"input text '{who}@smarthealth.eg'")
-    time.sleep(1)
+    write(f"{who}@smarthealth.eg", 0)
     sh("input keyevent 66")  # Enter goes on to the password
     time.sleep(2)
-    sh("input text '" + PASSWORD.replace("'", "") + "'")
-    time.sleep(1)
-    print("Typed:", [len(n[0]) for n in nodes() if "EditText" in n[1]], "characters", flush=True)
+    write(PASSWORD, 1)
     sh("input keyevent 66")  # and then signs in
     time.sleep(4)
 
