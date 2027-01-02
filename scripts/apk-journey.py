@@ -97,7 +97,9 @@ def any_of(*keys):
 
 
 def start():
-    sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+    said = sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1 2>&1")
+    if "Events injected: 1" not in said:
+        print("Starting the app:", said.strip()[-300:], flush=True)
     time.sleep(12)
 
 
@@ -247,7 +249,12 @@ def main():
         raise SystemExit("::error::The sign-in page did not come after signing out")
     check("after sign-out: general icon", icon_becomes("General"))
     start()
-    print("After the change of the icon:", front(), flush=True)
+    opens = PKG in front()
+    check("opened again right after the icon changed", opens)
+    if not opens:
+        print("In front:", front(), flush=True)
+        look()
+        start()
     sign_in("khaled.pharmacist")
     time.sleep(12)
     allow_dialogs()
