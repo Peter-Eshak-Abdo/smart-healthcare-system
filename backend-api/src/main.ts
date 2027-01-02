@@ -1,6 +1,6 @@
 import { buildApp } from './app.js';
 import { createAppDeps } from './app-deps.js';
-import { loadEnv } from './config/env.js';
+import { cleanSettings, loadEnv } from './config/env.js';
 import { cryptoReadiness, signingReadiness } from './security/crypto/keyring.js';
 import { keyFingerprint } from './shared/seed-guard.js';
 import { createNotifier } from './integrations/notifier.js';
@@ -15,6 +15,11 @@ const deps = createAppDeps(env);
 const app = buildApp(env, { deps });
 
 setAiLogger(deps.logger);
+
+const { unreadable } = cleanSettings(process.env);
+if (unreadable.length > 0) {
+  deps.logger.error({ settings: unreadable }, 'SETTINGS WITH A WRONG FORM: they count as not set');
+}
 
 const crypto = cryptoReadiness(deps.keyring);
 if (!crypto.ok) {
