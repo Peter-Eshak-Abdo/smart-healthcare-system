@@ -44,6 +44,12 @@ export const IpaSchema = z
   .trim()
   .toLowerCase()
   .regex(/^[a-z0-9][a-z0-9._-]{2,48}@instapay$/, 'Expected name@instapay');
+/** The payment link that the InstaPay app makes for its owner. Only InstaPay's own address, so a patient is never led elsewhere. */
+export const InstapayLinkSchema = z
+  .string()
+  .trim()
+  .max(200)
+  .regex(/^https:\/\/ipn\.eg\/[A-Za-z0-9/._~%-]+$/);
 export const PaymentReferenceSchema = z.string().regex(/^SH-PAY-[0-9A-HJKMNP-TV-Z]{6}$/);
 /** The reference number of a transfer, as the bank shows it. */
 export const TransferReferenceSchema = z
@@ -190,7 +196,7 @@ export const PaymentDtoSchema = z
     refunded_egp: z.number(),
     remaining_egp: z.number(),
     /** Where to send an InstaPay transfer; null for the other methods. */
-    pay_to: z.object({ ipa: z.string().nullable(), phone: z.string().nullable(), name: z.string() }).strict().nullable(),
+    pay_to: z.object({ ipa: z.string().nullable(), phone: z.string().nullable(), link: z.string().nullable(), name: z.string() }).strict().nullable(),
     gateway: z
       .object({
         provider: z.string(),
@@ -362,7 +368,19 @@ export const AdminPaymentsQuerySchema = z
 export const AdminFinanceResponseSchema = z
   .object({
     instapay: z.object({ available: z.boolean(), note: z.string().nullable(), changed_at: TimestampSchema.nullable() }).strict(),
-    gateway: z.object({ provider: z.string(), is_test: z.boolean(), enabled: z.boolean() }).strict(),
+    /** Names of missing settings only, never a value. */
+    gateway: z
+      .object({
+        provider: z.string(),
+        is_test: z.boolean(),
+        enabled: z.boolean(),
+        channels: z.array(GatewayChannelSchema),
+        mode: z.enum(['off', 'sandbox', 'test', 'live', 'incomplete']),
+        missing: z.array(z.string()),
+        warnings: z.array(z.enum(['no_status_key', 'no_wallet', 'no_card', 'no_webhook_address', 'keys_of_two_modes'])),
+        webhook_url: z.string().nullable(),
+      })
+      .strict(),
     last_7_days: CashUpResponseSchema.shape.totals,
     by_status: z.record(z.string(), z.number().int()),
     /** Payments that started with InstaPay and were finished another way. */
@@ -372,5 +390,18 @@ export const AdminFinanceResponseSchema = z
   })
   .strict();
 export const SetInstapayRequestSchema = z.object({ available: z.boolean(), note: z.string().trim().max(200).optional() }).strict();
+/** What the browser came back with from the page of the payment company. */
+export const PaymentReturnRequestSchema = z
+  .object({
+    payment_id: DocIdSchema,
+    params: z
+      .record(z.string().max(60), z.string().max(400))
+      .refine((v) => Object.keys(v).length <= 60, { message: 'too_many' })
+      .default({}),
+  })
+  .strict();
+export const PaymentReturnResponseSchema = z
+  .object({ state: z.enum(['verified', 'pending', 'failed']), payment_id: DocIdSchema, reference: z.string(), amount_egp: z.number(), is_test: z.boolean() })
+  .strict();
 export const WebhookProviderParamSchema = z.object({ provider: z.enum(['sandbox', 'paymob']) }).strict();
 export const WebhookAckSchema = z.object({ received: z.literal(true), duplicate: z.boolean() }).strict();

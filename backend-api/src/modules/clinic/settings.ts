@@ -17,6 +17,7 @@ export const DEFAULT_CLINIC: ClinicSettings = {
   follow_up_limit: 1,
   instapay_ipa: null,
   instapay_phone: null,
+  instapay_link: null,
   prepay_required: false,
   clinic_name: null,
   clinic_address: null,

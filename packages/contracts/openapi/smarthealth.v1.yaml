@@ -387,11 +387,16 @@ components:
                     type:
                       - string
                       - 'null'
+                  link:
+                    type:
+                      - string
+                      - 'null'
                   name:
                     type: string
                 required:
                   - ipa
                   - phone
+                  - link
                   - name
                 additionalProperties: false
               gateway:
@@ -810,11 +815,16 @@ components:
               type:
                 - string
                 - 'null'
+            link:
+              type:
+                - string
+                - 'null'
             name:
               type: string
           required:
             - ipa
             - phone
+            - link
             - name
           additionalProperties: false
         gateway:
@@ -1271,11 +1281,16 @@ components:
                   type:
                     - string
                     - 'null'
+                link:
+                  type:
+                    - string
+                    - 'null'
                 name:
                   type: string
               required:
                 - ipa
                 - phone
+                - link
                 - name
               additionalProperties: false
             gateway:
@@ -1876,11 +1891,16 @@ components:
                   type:
                     - string
                     - 'null'
+                link:
+                  type:
+                    - string
+                    - 'null'
                 name:
                   type: string
               required:
                 - ipa
                 - phone
+                - link
                 - name
               additionalProperties: false
             gateway:
@@ -2536,10 +2556,49 @@ components:
               type: boolean
             enabled:
               type: boolean
+            channels:
+              type: array
+              items:
+                type: string
+                enum:
+                  - card
+                  - wallet
+                  - fawry
+            mode:
+              type: string
+              enum:
+                - 'off'
+                - sandbox
+                - test
+                - live
+                - incomplete
+            missing:
+              type: array
+              items:
+                type: string
+            warnings:
+              type: array
+              items:
+                type: string
+                enum:
+                  - no_status_key
+                  - no_wallet
+                  - no_card
+                  - no_webhook_address
+                  - keys_of_two_modes
+            webhook_url:
+              type:
+                - string
+                - 'null'
           required:
             - provider
             - is_test
             - enabled
+            - channels
+            - mode
+            - missing
+            - warnings
+            - webhook_url
           additionalProperties: false
         last_7_days:
           type: object
@@ -2629,6 +2688,46 @@ components:
           maxLength: 200
       required:
         - available
+      additionalProperties: false
+    PaymentReturnRequest:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,128}$
+        params:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 400
+          default: {}
+      required:
+        - payment_id
+      additionalProperties: false
+    PaymentReturnResponse:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - verified
+            - pending
+            - failed
+        payment_id:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,128}$
+        reference:
+          type: string
+        amount_egp:
+          type: number
+        is_test:
+          type: boolean
+      required:
+        - state
+        - payment_id
+        - reference
+        - amount_egp
+        - is_test
       additionalProperties: false
     PublicReceiptResponse:
       type: object
@@ -3197,6 +3296,10 @@ components:
               type:
                 - string
                 - 'null'
+            instapay_link:
+              type:
+                - string
+                - 'null'
             prepay_required:
               type: boolean
             clinic_name:
@@ -3258,6 +3361,7 @@ components:
             - follow_up_limit
             - instapay_ipa
             - instapay_phone
+            - instapay_link
             - prepay_required
             - clinic_name
             - clinic_address
@@ -3345,6 +3449,13 @@ components:
           type:
             - string
             - 'null'
+        instapay_link:
+          type:
+            - string
+            - 'null'
+          maxLength: 200
+          pattern: ^https:\/\/ipn\.eg\/[A-Za-z0-9/._~%-]+$
+          default: null
         prepay_required:
           type: boolean
         clinic_name:
@@ -5449,11 +5560,16 @@ components:
                   type:
                     - string
                     - 'null'
+                link:
+                  type:
+                    - string
+                    - 'null'
                 name:
                   type: string
               required:
                 - ipa
                 - phone
+                - link
                 - name
               additionalProperties: false
             gateway:
@@ -6256,6 +6372,10 @@ components:
           type:
             - string
             - 'null'
+        instapay_link:
+          type:
+            - string
+            - 'null'
         always_open:
           type: boolean
         hours:
@@ -6331,6 +6451,7 @@ components:
         - pickup
         - instapay_ipa
         - instapay_phone
+        - instapay_link
         - always_open
         - hours
         - governorate
@@ -6357,6 +6478,13 @@ components:
           type:
             - string
             - 'null'
+        instapay_link:
+          type:
+            - string
+            - 'null'
+          maxLength: 200
+          pattern: ^https:\/\/ipn\.eg\/[A-Za-z0-9/._~%-]+$
+          default: null
         always_open:
           type: boolean
         hours:
@@ -24240,6 +24368,55 @@ paths:
       responses:
         '200':
           description: OK
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/public/payments/return:
+    post:
+      tags:
+        - Payments
+      summary: >-
+        The result of an online payment, for the page after it; no sign-in and
+        no names
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentReturnRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentReturnResponse'
         '401':
           description: RFC 9457 Problem Details error
           content:

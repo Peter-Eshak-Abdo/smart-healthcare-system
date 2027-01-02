@@ -3364,4 +3364,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fuBookExam => 'Book a new visit';
+
+  @override
+  String get payInstapayLink => 'Pay in the InstaPay app';
 }

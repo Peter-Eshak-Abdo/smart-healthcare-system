@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ClockTimeSchema, AppointmentStatusSchema } from './appointments.js';
 import { DateSchema, DocIdSchema, TimestampSchema } from './common.js';
-import { CashUpResponseSchema, IpaSchema, PaymentStatusSchema } from './payments.js';
+import { CashUpResponseSchema, InstapayLinkSchema, IpaSchema, PaymentStatusSchema } from './payments.js';
 import { EgyptMobileSchema, GeoPointSchema, PostalAddressSchema } from './profile.js';
 
 export const VisitTypeSchema = z.enum(['new', 'follow_up']);
@@ -28,6 +28,7 @@ export const ClinicSettingsInputSchema = z
     follow_up_limit: z.number().int().min(0).max(5).default(1),
     instapay_ipa: IpaSchema.nullable(),
     instapay_phone: EgyptMobileSchema.nullable(),
+    instapay_link: InstapayLinkSchema.nullable().default(null),
     /** An InstaPay booking that stays unpaid gives its time back when the payment window ends. */
     prepay_required: z.boolean(),
     clinic_name: z.string().trim().max(120).nullable(),
@@ -44,6 +45,7 @@ export const ClinicSettingsSchema = z
     follow_up_limit: z.number().int(),
     instapay_ipa: z.string().nullable(),
     instapay_phone: z.string().nullable(),
+    instapay_link: z.string().nullable(),
     prepay_required: z.boolean(),
     clinic_name: z.string().nullable(),
     clinic_address: z

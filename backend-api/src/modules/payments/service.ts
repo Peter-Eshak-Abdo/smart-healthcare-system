@@ -93,6 +93,7 @@ export interface Subject {
 export interface PayeeAccount {
   ipa: string | null;
   phone: string | null;
+  link: string | null;
 }
 
 const SUBJECT_COLLECTION: Record<PaymentSubjectType, string> = {
@@ -205,7 +206,7 @@ export function createPaymentService(deps: AppDeps, provider: PaymentProvider | 
   async function payeeAccount(type: PayeeType, id: string): Promise<PayeeAccount> {
     const name = type === 'doctor' ? COLLECTIONS.clinicSettings : COLLECTIONS.pharmacySettings;
     const s = (await db().collection(name).doc(id).get()).data() as Partial<ClinicSettingsDoc> | undefined;
-    return { ipa: s?.instapay_ipa ?? null, phone: s?.instapay_phone ?? null };
+    return { ipa: s?.instapay_ipa ?? null, phone: s?.instapay_phone ?? null, link: s?.instapay_link ?? null };
   }
 
   async function config(): Promise<PaymentConfigDoc> {
@@ -340,7 +341,7 @@ export function createPaymentService(deps: AppDeps, provider: PaymentProvider | 
     const channel = p.channel ?? 'card';
     if (!provider || !provider.channels.includes(channel)) throw new AppError('PAY_METHOD_UNAVAILABLE', { detail: 'gateway_off' });
     try {
-      const c = await provider.createCheckout({ payment_id: p.id, reference: p.reference, amount_pt: p.amount_pt, channel });
+      const c = await provider.createCheckout({ payment_id: p.id, reference: p.reference, amount_pt: p.amount_pt, channel, return_url: `${deps.env.PORTAL_URL.replace(/\/+$/, '')}/payment/callback?pid=${p.id}` });
       await db().collection(COLLECTIONS.paymentKeys).doc(`gw_${c.provider_ref}`).set({ payment_id: p.id, at: new Date().toISOString() });
       return { provider: provider.id, is_test: provider.is_test, ...c, unresolved: false, polls: 0, outcome: null };
     } catch (err) {
@@ -449,12 +450,13 @@ export function createPaymentService(deps: AppDeps, provider: PaymentProvider | 
   /** Asks the company what happened, before anybody may try again. */
   async function pollGateway(p: PaymentDoc): Promise<PaymentDoc> {
     if (p.status !== 'PROCESSING_GATEWAY' || !p.gateway || !provider) return p;
-    const answer = await provider.status(p.gateway);
+    const { state: answer, event: told } = await provider.status(p.gateway);
     if (answer === 'pending') return p;
     if (answer === 'unknown') {
       return apply(p.id, { key: null, actor: SYSTEM }, (x, now) => engine.gatewayUnclear(x, { polls: (x.gateway?.polls ?? 0) + 1 }, now));
     }
-    const event: WebhookEvent = {
+    // What the company told is the same event as its message, so the money counts once whichever comes first.
+    const event: WebhookEvent = told ?? {
       event_id: `poll_${p.gateway.provider_ref}_${answer}`, provider_ref: p.gateway.provider_ref, status: answer, amount_pt: remainingPt(p),
       transaction_ref: p.gateway.is_test ? `TEST-${p.gateway.provider_ref.slice(4, 14).toUpperCase()}` : p.gateway.provider_ref,
     };

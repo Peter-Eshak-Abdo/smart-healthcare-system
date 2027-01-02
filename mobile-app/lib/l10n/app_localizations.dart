@@ -6313,6 +6313,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'احجز كشف جديد'**
   String get fuBookExam;
+
+  /// No description provided for @payInstapayLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع من تطبيق إنستاباي'**
+  String get payInstapayLink;
 }
 
 class _AppLocalizationsDelegate

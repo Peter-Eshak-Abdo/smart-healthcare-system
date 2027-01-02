@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DateSchema, DocIdSchema, TimestampSchema } from './common.js';
-import { CashUpResponseSchema, GatewayChannelSchema, IpaSchema, MoneySchema, PaymentDtoSchema, PaymentMethodSchema, PaymentStatusSchema, PositiveMoneySchema } from './payments.js';
+import { CashUpResponseSchema, GatewayChannelSchema, InstapayLinkSchema, IpaSchema, MoneySchema, PaymentDtoSchema, PaymentMethodSchema, PaymentStatusSchema, PositiveMoneySchema } from './payments.js';
 import { DayHoursSchema, DeliveryAreaSchema, EgyptMobileSchema, GeoPointSchema, PostalAddressSchema } from './profile.js';
 import { StaffPermissionSchema } from './clinic.js';
 
@@ -13,6 +13,7 @@ export const PharmacySettingsInputSchema = z
     pickup: z.boolean(),
     instapay_ipa: IpaSchema.nullable(),
     instapay_phone: EgyptMobileSchema.nullable(),
+    instapay_link: InstapayLinkSchema.nullable().default(null),
     always_open: z.boolean(),
     hours: z.array(DayHoursSchema).max(21),
     governorate: z.string().regex(/^\d{2}$/),
@@ -31,6 +32,7 @@ export const PharmacySettingsSchema = z
     pickup: z.boolean(),
     instapay_ipa: z.string().nullable(),
     instapay_phone: z.string().nullable(),
+    instapay_link: z.string().nullable(),
     always_open: z.boolean(),
     hours: z.array(DayHoursSchema),
     governorate: z.string(),

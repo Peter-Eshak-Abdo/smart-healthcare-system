@@ -147,6 +147,16 @@ class _PaymentState extends ConsumerState<_Payment> with Sends {
               _Step(2, l.payS2, <Widget>[
                 if (payTo['ipa'] != null) CopyValue('${payTo['ipa']}'),
                 if (payTo['phone'] != null) ...<Widget>[Text(l.payOrPhone), CopyValue(localPhone(payTo['phone']))],
+                if (payTo['link'] != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: FilledButton.icon(
+                      key: const Key('instapay-link'),
+                      onPressed: () => launchUrl(Uri.parse('${payTo['link']}'), mode: LaunchMode.externalApplication),
+                      icon: const Icon(Icons.open_in_new),
+                      label: Text(l.payInstapayLink),
+                    ),
+                  ),
               ]),
               _Step(3, l.payS3, <Widget>[CopyValue('${p['reference']}')]),
               _Step(4, l.payS4, const <Widget>[]),

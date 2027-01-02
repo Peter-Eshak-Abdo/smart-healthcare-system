@@ -3319,4 +3319,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fuBookExam => 'احجز كشف جديد';
+
+  @override
+  String get payInstapayLink => 'ادفع من تطبيق إنستاباي';
 }

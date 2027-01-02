@@ -179,6 +179,7 @@ export function registerClinicAndCommerce(registry: OpenAPIRegistry): void {
   add(PAYMENTS, 'Payments', '/v1', user);
   add(
     [
+      ['post', '/public/payments/return', 'The result of an online payment, for the page after it; no sign-in and no names', pay.PaymentReturnResponseSchema, { body: pay.PaymentReturnRequestSchema }],
       ['get', '/public/receipts/{code}', 'Check a printed receipt by its code; no names', pay.PublicReceiptResponseSchema, { params: pay.ReceiptCodeParamSchema }],
       ['post', '/payments/webhooks/{provider}', 'Signed message of a payment provider; a repeated one changes nothing', pay.WebhookAckSchema, { params: pay.WebhookProviderParamSchema }],
     ],

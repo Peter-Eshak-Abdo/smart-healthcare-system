@@ -112,14 +112,19 @@ export const EnvSchema = z
       .string()
       .optional()
       .transform((v) => v !== 'false'),
-    /** `sandbox` is a test company without money. `paymob` needs the four keys below. */
+    /** `sandbox` is a test company without money. `paymob` needs the keys below and is off until they are complete. */
     PAYMENT_GATEWAY: z.enum(['sandbox', 'paymob', 'off']).default('sandbox'),
     PAYMOB_SECRET_KEY: z.string().min(10).optional(),
     PAYMOB_PUBLIC_KEY: z.string().min(10).optional(),
     PAYMOB_HMAC_SECRET: z.string().min(10).optional(),
+    /** Only for asking Paymob about a payment whose message never came. */
+    PAYMOB_API_KEY: z.string().min(10).optional(),
     PAYMOB_CARD_INTEGRATION_ID: z.coerce.number().int().positive().optional(),
     PAYMOB_WALLET_INTEGRATION_ID: z.coerce.number().int().positive().optional(),
-    /** Address of the web portal, for the links on receipts. */
+    /** Public address of this API, for the messages of the payment company. Render gives its own by itself. */
+    API_PUBLIC_URL: z.string().url().optional(),
+    RENDER_EXTERNAL_URL: z.string().url().optional(),
+    /** Address of the web portal, for the links on receipts and the page after a payment. */
     PORTAL_URL: z.string().url().default('https://smart-healthcare-system-web-admin.vercel.app'),
     SMS_PROVIDER: z.enum(['none', 'twilio', 'webhook']).default('none'),
     TWILIO_ACCOUNT_SID: z.string().min(10).optional(),

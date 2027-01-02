@@ -17,10 +17,10 @@ import { cn } from '@/lib/utils';
 
 const TEXT = defineText(
   {
-    orders: 'الطلبات', accepting: 'بنستقبل طلبات أونلاين', delivery: 'بنوصّل', pickup: 'استلام من الصيدلية', money: 'الدفع', ipa: 'عنوان إنستاباي بتاع الصيدلية', ipaHint: 'من غيره الدفع بإنستاباي مش هيظهر للعملاء.', ipaPhone: 'موبايل إنستاباي (اختياري)', hours: 'مواعيد العمل', always: 'شغالين ٢٤ ساعة', from: 'من', to: 'لـ', place: 'مكان الفرع', areas: 'مناطق التوصيل وأسعارها', areasHint: 'علّم على المناطق اللي بتوصّلها واكتب السعر والوقت.', fee: 'السعر', eta: 'دقيقة', all: 'زي أول منطقة للكل', save: 'احفظ', saved: 'اتحفظ', license: 'الترخيص',
+    orders: 'الطلبات', accepting: 'بنستقبل طلبات أونلاين', delivery: 'بنوصّل', pickup: 'استلام من الصيدلية', money: 'الدفع', ipa: 'عنوان إنستاباي بتاع الصيدلية', ipaHint: 'من غيره الدفع بإنستاباي مش هيظهر للعملاء.', ipaLink: 'لينك الدفع من تطبيق إنستاباي (اختياري)', ipaLinkHint: 'من التطبيق: شارك اللينك بتاعك. بيبدأ بـ https://ipn.eg/', ipaPhone: 'موبايل إنستاباي (اختياري)', hours: 'مواعيد العمل', always: 'شغالين ٢٤ ساعة', from: 'من', to: 'لـ', place: 'مكان الفرع', areas: 'مناطق التوصيل وأسعارها', areasHint: 'علّم على المناطق اللي بتوصّلها واكتب السعر والوقت.', fee: 'السعر', eta: 'دقيقة', all: 'زي أول منطقة للكل', save: 'احفظ', saved: 'اتحفظ', license: 'الترخيص',
   },
   {
-    orders: 'Orders', accepting: 'We take online orders', delivery: 'We deliver', pickup: 'Pick-up at the pharmacy', money: 'Payment', ipa: 'InstaPay address of the pharmacy', ipaHint: 'Without it customers are not offered InstaPay.', ipaPhone: 'InstaPay mobile (optional)', hours: 'Opening hours', always: 'Open 24 hours', from: 'From', to: 'to', place: 'Where the branch is', areas: 'Delivery areas and fees', areasHint: 'Tick the areas you deliver to, and set the fee and the time.', fee: 'Fee', eta: 'min', all: 'Copy the first area to all', save: 'Save', saved: 'Saved', license: 'Licence',
+    orders: 'Orders', accepting: 'We take online orders', delivery: 'We deliver', pickup: 'Pick-up at the pharmacy', money: 'Payment', ipa: 'InstaPay address of the pharmacy', ipaHint: 'Without it customers are not offered InstaPay.', ipaLink: 'Payment link from the InstaPay app (optional)', ipaLinkHint: 'In the app, share your link. It begins with https://ipn.eg/', ipaPhone: 'InstaPay mobile (optional)', hours: 'Opening hours', always: 'Open 24 hours', from: 'From', to: 'to', place: 'Where the branch is', areas: 'Delivery areas and fees', areasHint: 'Tick the areas you deliver to, and set the fee and the time.', fee: 'Fee', eta: 'min', all: 'Copy the first area to all', save: 'Save', saved: 'Saved', license: 'Licence',
   },
 );
 const DAY = (locale: string, weekday: number) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-EG', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 7 + weekday)));
@@ -30,7 +30,7 @@ function Form({ s }: { s: PharmacySettings }) {
   const { locale, pick } = useLang();
   const { pharmacy } = s;
   const [f, setF] = useState<PharmacySettingsInput>({
-    accepting_orders: s.accepting_orders, delivery: s.delivery, pickup: s.pickup, instapay_ipa: s.instapay_ipa, instapay_phone: localPhone(s.instapay_phone), always_open: s.always_open,
+    accepting_orders: s.accepting_orders, delivery: s.delivery, pickup: s.pickup, instapay_ipa: s.instapay_ipa, instapay_phone: localPhone(s.instapay_phone), instapay_link: s.instapay_link, always_open: s.always_open,
     hours: s.hours, governorate: s.governorate, district: s.district, geo: s.geo, areas: s.areas,
   });
   const save = useSend<PharmacySettings>({ refresh: ['/v1/pharmacy'] });
@@ -39,7 +39,7 @@ function Form({ s }: { s: PharmacySettings }) {
   const area = (id: string) => f.areas.find((a) => a.district === id);
   const setArea = (id: string, patch: Partial<PharmacySettingsInput['areas'][number]>) => set({ areas: f.areas.map((a) => (a.district === id ? { ...a, ...patch } : a)) });
   return (
-    <form className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ path: '/v1/pharmacy/settings', method: 'PUT', body: { ...f, instapay_ipa: f.instapay_ipa?.trim() || null, instapay_phone: f.instapay_phone?.trim() || null, district: f.district || null } }); }}>
+    <form className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate({ path: '/v1/pharmacy/settings', method: 'PUT', body: { ...f, instapay_ipa: f.instapay_ipa?.trim() || null, instapay_phone: f.instapay_phone?.trim() || null, instapay_link: f.instapay_link?.trim() || null, district: f.district || null } }); }}>
       <Section icon={Bike} title={t.orders}>
         <p className="mb-2 text-sm text-muted-foreground"><b className="text-foreground">{pharmacy.name}</b>{pharmacy.license_number ? <> · {t.license} <bdi className="clinical-num">{pharmacy.license_number}</bdi></> : null}</p>
         <Toggle testId="accepting" checked={f.accepting_orders} onChange={(accepting_orders) => set({ accepting_orders })} label={t.accepting} />
@@ -50,6 +50,7 @@ function Form({ s }: { s: PharmacySettings }) {
         <div className="space-y-4">
           <Field label={t.ipa} hint={t.ipaHint}><input dir="ltr" data-testid="pharmacy-ipa" maxLength={80} placeholder="name@instapay" value={f.instapay_ipa ?? ''} onChange={(e) => set({ instapay_ipa: e.target.value })} className={FIELD} /></Field>
           <Field label={t.ipaPhone}><input type="tel" dir="ltr" pattern="(?:\+?20|0)1[0125][0-9]{8}" value={f.instapay_phone ?? ''} onChange={(e) => set({ instapay_phone: e.target.value })} className={`${FIELD} clinical-num`} /></Field>
+          <Field label={t.ipaLink} hint={t.ipaLinkHint}><input type="url" dir="ltr" data-testid="ipa-link" maxLength={200} pattern="https://ipn\.eg/[A-Za-z0-9\/._~%\-]+" placeholder="https://ipn.eg/…" value={f.instapay_link ?? ''} onChange={(e) => set({ instapay_link: e.target.value })} className={FIELD} /></Field>
         </div>
       </Section>
       <Section icon={Clock} title={t.hours}>

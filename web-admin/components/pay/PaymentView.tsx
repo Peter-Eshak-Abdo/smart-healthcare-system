@@ -3,10 +3,12 @@
 import type { PaymentDto, PaymentOptionsResponse, SandboxOutcome } from '@smarthealth/contracts';
 import { AlertTriangle, Copy, FileText, ImagePlus, Landmark, RefreshCw, Scale, Undo2, Wallet } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { AskButton, Chip, Field, Row } from '@/components/care/ui';
 import { BTN_PRIMARY, BTN_SECONDARY, FIELD } from '@/components/common/controls';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { Qr } from '@/components/common/Qr';
 import { Section, SkeletonRows } from '@/components/patient/ui';
 import { useGet, useSend } from '@/lib/api/hooks';
 import { cairoFormat } from '@/lib/cairo';
@@ -19,7 +21,7 @@ import { MethodPicker, type Choice } from './MethodPicker';
 const TEXT = defineText(
   {
     to: 'لـ', due: 'المطلوب', paid: 'اتدفع', back: 'رجع', left: 'الباقي', reference: 'رقم الدفعة', copied: 'اتنسخ', copy: 'انسخ', receipt: 'الإيصال', refresh: 'تحديث',
-    how: 'حوّل بإنستاباي', s1: 'افتح تطبيق البنك أو إنستاباي وحوّل المبلغ ده بالظبط:', s2: 'على العنوان ده:', orPhone: 'أو الموبايل:', s3: 'اكتب الرقم ده في خانة الملاحظات:', s4: 'ارجع هنا واكتب رقم العملية اللي ظهرلك.',
+    how: 'حوّل بإنستاباي', s1: 'افتح تطبيق البنك أو إنستاباي وحوّل المبلغ ده بالظبط:', link: 'ادفع من تطبيق إنستاباي', linkQr: 'أو صوّر الكود ده بموبايلك', s2: 'على العنوان ده:', orPhone: 'أو الموبايل:', s3: 'اكتب الرقم ده في خانة الملاحظات:', s4: 'ارجع هنا واكتب رقم العملية اللي ظهرلك.',
     ref: 'رقم العملية', refHint: 'زي ما ظاهر في إيصال التحويل: ٦ أرقام أو حروف أو أكتر', amount: 'المبلغ اللي حوّلته', shot: 'صورة الإيصال (اختياري)', shotOk: 'الصورة اتضافت', badShot: 'الملف ده مش صورة', send: 'أنا حوّلت', late: 'الوقت خلص، بس لو حوّلت فعلاً ابعت رقم العملية وإحنا هنلاقيها.',
     again: 'الفلوس اتخصمت ومحدش ردّ؟', push: 'استعجلهم', checking: 'استلمنا رقم العملية. الاستقبال بيراجعها، ومكانك محجوز لحد ما يأكدوا.', recon: 'الفلوس خرجت من عندك ومستنيين تأكيدها. حجزك محفوظ، متحوّلش تاني. لو الموضوع طوّل قدّم شكوى.',
     cash: 'ادفع كاش في المكان أو للمندوب. الإيصال هيظهر هنا أول ما يستلموا.', other: 'ادفع بطريقة تانية', switch: 'كمّل بالطريقة دي', failed: 'الدفع منجحش ومفيش حاجة اتخصمت. اختار طريقة تانية؛ حجزك أو طلبك محفوظ.',
@@ -33,7 +35,7 @@ const TEXT = defineText(
   },
   {
     to: 'To', due: 'Due', paid: 'Paid', back: 'Refunded', left: 'Remaining', reference: 'Payment number', copied: 'Copied', copy: 'Copy', receipt: 'Receipt', refresh: 'Refresh',
-    how: 'Transfer with InstaPay', s1: 'Open your bank app or InstaPay and send exactly:', s2: 'to this address:', orPhone: 'or to the mobile:', s3: 'Write this number in the note of the transfer:', s4: 'Come back here and enter the transaction number you got.',
+    how: 'Transfer with InstaPay', s1: 'Open your bank app or InstaPay and send exactly:', link: 'Pay in the InstaPay app', linkQr: 'or scan this code with your phone', s2: 'to this address:', orPhone: 'or to the mobile:', s3: 'Write this number in the note of the transfer:', s4: 'Come back here and enter the transaction number you got.',
     ref: 'Transaction number', refHint: 'As on the transfer receipt: 6 or more letters or digits', amount: 'Amount you sent', shot: 'Picture of the receipt (optional)', shotOk: 'Picture added', badShot: 'This file is not a picture', send: 'I sent it', late: 'The time is over, but if you did send the money, enter the transaction number and we will find it.',
     again: 'The money left your account and nobody answered?', push: 'Remind them', checking: 'We have your transaction number. The desk is checking it and your place is kept until they confirm.', recon: 'The money left your account and we wait for confirmation. Your booking is kept, do not send it again. If it takes long, open a dispute.',
     cash: 'Pay in cash on the spot or to the courier. The receipt appears here as soon as they take it.', other: 'Pay another way', switch: 'Continue with this', failed: 'The payment did not go through and nothing was taken. Choose another way; your booking or order is kept.',
@@ -121,6 +123,7 @@ export function PaymentView({ id }: { id: string }) {
   const { locale, pick, prefix } = useLang();
   const fmt = cairoFormat(locale);
   const methodName = useMethodName();
+  const router = useRouter();
   const q = useGet<PaymentDto>(`/v1/payments/${id}`, { every: 20_000 });
   const p = q.data;
   const act = useSend<PaymentDto>({ refresh: ['/v1/payments', '/v1/orders'] });
@@ -134,6 +137,12 @@ export function PaymentView({ id }: { id: string }) {
 
   const send = (path: string, body: object = {}) => act.mutate({ path: `/v1/payments/${id}/${path}`, body });
   const busy = act.isPending;
+  /** The test company sends the browser back to the same page as the real one. */
+  const playSandbox = (outcome: SandboxOutcome) =>
+    act.mutate(
+      { path: `/v1/payments/${id}/sandbox`, body: { outcome } },
+      { onSuccess: () => { if (!outcome.startsWith('timeout')) router.push(`${prefix}/payment/callback?pid=${id}` as never); } },
+    );
   const pending = p.transfers.some((x) => x.status === 'pending');
   const canProve = p.pay_to !== null && ['AWAITING_PROOF', 'PARTIALLY_PAID', 'EXPIRED', 'FAILED'].includes(p.status);
   const refused = canProve && p.status === 'FAILED' ? p.transfers.filter((x) => x.status === 'rejected').at(-1) : undefined;
@@ -173,7 +182,14 @@ export function PaymentView({ id }: { id: string }) {
           {p.status === 'FAILED' ? <p data-testid="refused" className="mb-3 rounded-xl bg-warning-surface p-3 text-sm font-semibold text-foreground">{t.refused}{refused?.reason ? ` ${t.why}: ${refused.reason}` : ''}</p> : null}
           <ol className="mb-5 list-decimal space-y-2 ps-5 text-sm text-foreground">
             <li>{t.s1} <CopyValue testId="pay-amount" value={String(p.remaining_egp || p.due_egp)} /></li>
-            <li>{t.s2} {p.pay_to.ipa ? <CopyValue testId="pay-ipa" value={p.pay_to.ipa} /> : null}{p.pay_to.phone ? <>{t.orPhone} <CopyValue value={p.pay_to.phone} /></> : null}</li>
+            <li>{t.s2} {p.pay_to.ipa ? <CopyValue testId="pay-ipa" value={p.pay_to.ipa} /> : null}{p.pay_to.phone ? <>{t.orPhone} <CopyValue value={p.pay_to.phone} /></> : null}
+              {p.pay_to.link ? (
+                <div className="mt-3 flex flex-wrap items-center gap-4">
+                  <a data-testid="instapay-link" className={BTN_PRIMARY} href={p.pay_to.link} target="_blank" rel="noopener noreferrer"><Landmark className="h-4 w-4" aria-hidden="true" />{t.link}</a>
+                  <figure className="hidden items-center gap-3 sm:flex"><Qr value={p.pay_to.link} size={112} label={t.link} /><figcaption className="text-xs text-muted-foreground">{t.linkQr}</figcaption></figure>
+                </div>
+              ) : null}
+            </li>
             <li>{t.s3} <CopyValue value={p.reference} /></li>
             <li>{t.s4}</li>
           </ol>
@@ -208,7 +224,7 @@ export function PaymentView({ id }: { id: string }) {
                   <p className="text-sm text-muted-foreground">{t.sandboxNote}</p>
                   <div className="flex flex-wrap gap-2">
                     {(['approve', 'decline', 'timeout_paid', 'timeout_failed'] as SandboxOutcome[]).map((o) => (
-                      <button key={o} type="button" data-testid={`sandbox-${o}`} className={o === 'approve' ? BTN_PRIMARY : BTN_SECONDARY} disabled={busy} onClick={() => send('sandbox', { outcome: o })}>{t[o]}</button>
+                      <button key={o} type="button" data-testid={`sandbox-${o}`} className={o === 'approve' ? BTN_PRIMARY : BTN_SECONDARY} disabled={busy} onClick={() => playSandbox(o)}>{t[o]}</button>
                     ))}
                   </div>
                 </>

@@ -602,6 +602,8 @@ export interface PharmacySettingsDoc {
   pickup: boolean;
   instapay_ipa: string | null;
   instapay_phone: string | null;
+  /** Since 1.5.0. */
+  instapay_link?: string | null;
   always_open: boolean;
   hours: Array<{ weekday: number; start: string; end: string }>;
   governorate: string;

@@ -1089,5 +1089,6 @@
   "@fuUsed": {"placeholders": {"exam": {"type": "String"}}},
   "fuPending": "A follow-up opens after the visit itself. Your visit with this doctor is not finished yet.",
   "fuNotOffered": "This clinic offers no follow-up visits. You can book a new visit.",
-  "fuBookExam": "Book a new visit"
+  "fuBookExam": "Book a new visit",
+  "payInstapayLink": "Pay in the InstaPay app"
 }
