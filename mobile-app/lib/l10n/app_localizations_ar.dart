@@ -3292,6 +3292,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ecSignIn => 'سجّل دخول وافتح الكارت';
 
   @override
+  String get ecNoDetails => 'تفاصيل الكارت لسه ما نزلتش.';
+
+  @override
+  String get ecNoDetailsBody =>
+      'ده مش معناه إن مفيش حساسية أو أمراض. افتح الكارت تاني وانت متصل بالنت.';
+
+  @override
   String get ecRetry => 'جرّب تاني';
 
   @override

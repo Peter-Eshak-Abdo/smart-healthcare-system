@@ -14,11 +14,12 @@ Future<void> setKeepsCard(bool keep, SharedPreferences? p) async => p?.setBool(_
 const String cardOwnerSlot = 'sh-card-owner';
 bool isSomebodyElsesCard(String uid, SharedPreferences? p) => (p?.getString(cardOwnerSlot) ?? uid) != uid;
 
-/// Saves the newest card on this device. Without a connection the saved one stays as it is.
+/// Saves the newest card on this device. Without a connection the saved one stays as it is. An answer without the
+/// readable part (an older server) is not a fresh card.
 Future<bool> keepCardFresh(PatientRepository patients) async {
   try {
-    await patients.syncEmergencyCard();
-    return true;
+    final Map<String, Object?> card = await patients.syncEmergencyCard();
+    return card['snapshot'] is Map;
   } catch (_) {
     return false;
   }

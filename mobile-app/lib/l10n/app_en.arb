@@ -1080,6 +1080,8 @@
   "ecEmpty": "No card is saved on this device.",
   "ecEmptyBody": "Sign in once as a patient while online. The card is then saved here and opens without internet too.",
   "ecSignIn": "Sign in and open my card",
+  "ecNoDetails": "The details of the card are not here yet.",
+  "ecNoDetailsBody": "This does not mean that there are no allergies or illnesses. Open the card again when you are online.",
   "ecRetry": "Try again",
   "errApptFollowUp": "A follow-up needs a recent completed visit with the same doctor. You can book a new visit.",
   "fuOk": "Available until {until} ({days} days left after your visit on {exam})",

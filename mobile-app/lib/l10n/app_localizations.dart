@@ -6278,6 +6278,18 @@ abstract class AppLocalizations {
   /// **'سجّل دخول وافتح الكارت'**
   String get ecSignIn;
 
+  /// No description provided for @ecNoDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الكارت لسه ما نزلتش.'**
+  String get ecNoDetails;
+
+  /// No description provided for @ecNoDetailsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مش معناه إن مفيش حساسية أو أمراض. افتح الكارت تاني وانت متصل بالنت.'**
+  String get ecNoDetailsBody;
+
   /// No description provided for @ecRetry.
   ///
   /// In ar, this message translates to:

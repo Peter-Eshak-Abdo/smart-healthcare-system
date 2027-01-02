@@ -410,6 +410,15 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
         children: <Widget>[
           const InstallCard(later: true),
           if (_loadError != null) ShProblemCard(error: _loadError!, onRetry: _load),
+          // The tiles below need the record; the emergency card is saved on the phone and must always be one tap away.
+          if (_loadError != null && _me == null)
+            FilledButton.icon(
+              key: const Key('home-card'),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56), backgroundColor: context.shColors.danger, foregroundColor: const Color(0xFFFFFFFF)),
+              onPressed: () => context.push('/card'),
+              icon: const Icon(Icons.medical_information_outlined),
+              label: Text(l10n.authOfflineCardBtn),
+            ),
           if (_loading && _me == null)
             ...const <Widget>[HoloLoader(shape: HoloShape.card), SizedBox(height: 16), HoloLoader(shape: HoloShape.rx, rows: 2)],
           if (_me != null) ...<Widget>[

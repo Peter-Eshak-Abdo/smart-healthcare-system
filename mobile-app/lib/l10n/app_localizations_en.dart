@@ -3337,6 +3337,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ecSignIn => 'Sign in and open my card';
 
   @override
+  String get ecNoDetails => 'The details of the card are not here yet.';
+
+  @override
+  String get ecNoDetailsBody =>
+      'This does not mean that there are no allergies or illnesses. Open the card again when you are online.';
+
+  @override
   String get ecRetry => 'Try again';
 
   @override
