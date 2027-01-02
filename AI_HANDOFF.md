@@ -15,8 +15,8 @@ are as they are, and how to release, test and rebuild the book.
 | Graduation book | `docs/Smart-Healthcare-System-Documentation.docx` and `.pdf` |
 | Demo accounts | `docs/DEMO-ACCOUNTS.md` |
 
-State on 2 January 2027: Vercel and Render follow `main`. The patient site and the Android app 1.5.0 are built from the commit of the tag
-`v1.5.0`. Paymob and OneSignal wait for the keys of the owner (`info.md`, section 4).
+State on 2 January 2027: Vercel and Render follow `main`. The patient site 1.5.0 is built from #102, the Android app (version code 7)
+from #104; the tag `v1.5.0` marks #101. Paymob and OneSignal wait for the keys of the owner (`info.md`, section 4).
 
 For people who test by hand, `info.md` has links, accounts and steps. `README.md` is the public face; its pictures and animations lie in
 `docs/assets/readme`, so that it does not depend on other sites. `social-preview.png` there is for GitHub → Settings → Social preview (only by hand).
