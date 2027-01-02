@@ -119,6 +119,8 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
     final DateTime now = (widget.now ?? DateTime.now)();
     final DateTime? savedAt = DateTime.tryParse('${_display?['saved_at'] ?? ''}');
     final bool hasCard = _card != null;
+    // "No allergies recorded" may only be said about data that is here.
+    final bool hasDetails = _display?.isNotEmpty ?? false;
     final AppLocalizations l = AppLocalizations.of(context);
     String named(Object? v) => v is Map ? '${v[ar ? 'ar' : 'en'] ?? v['en'] ?? ''}' : '${v ?? ''}';
 
@@ -198,6 +200,25 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
                           ),
                         )
                       else ...<Widget>[
+                        if (!hasDetails) ...<Widget>[
+                          _Panel(
+                            key: const Key('card-no-details'),
+                            sunlight: _sunlight,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Text(l.ecNoDetails, style: t.titleLarge?.copyWith(color: c.foreground, fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 8),
+                                Text(l.ecNoDetailsBody, style: t.titleMedium?.copyWith(color: c.foreground)),
+                                if (FirebaseConfig.isSignedIn) ...<Widget>[
+                                  const SizedBox(height: 16),
+                                  FilledButton.icon(onPressed: _busy ? null : _refresh, icon: const Icon(Icons.refresh), label: Text(l.ecRetry)),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ] else ...<Widget>[
                         _Identity(display: _display, arabic: ar),
                         const SizedBox(height: 12),
                         _BloodType(value: '${_display?['blood_type'] ?? ''}', arabic: ar, sunlight: _sunlight),
@@ -219,6 +240,7 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
                         ),
                         _Contacts(items: _list(_display?['contacts']), arabic: ar, sunlight: _sunlight),
                         const SizedBox(height: 12),
+                        ],
                         _Panel(
                           sunlight: _sunlight,
                           child: Column(

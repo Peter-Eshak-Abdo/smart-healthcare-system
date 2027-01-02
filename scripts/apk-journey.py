@@ -33,8 +33,16 @@ def sh(cmd):
 
 def nodes():
     """Everything on the screen that has a text or can be typed into: (text, class, x, y, top, bottom)."""
-    sh("rm -f /sdcard/s.xml; uiautomator dump /sdcard/s.xml")
-    xml = adb("exec-out", "cat", "/sdcard/s.xml")
+    xml = ""
+    for _ in range(3):
+        sh("rm -f /sdcard/s.xml; uiautomator dump /sdcard/s.xml")
+        xml = adb("exec-out", "cat", "/sdcard/s.xml")
+        wait = re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+        if "isn't responding" not in xml.replace("&apos;", "'") or not wait:
+            break
+        x1, y1, x2, y2 = map(int, wait.groups())  # a slow emulator, not our app
+        sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+        time.sleep(3)
     out = []
     for n in re.findall(r"<node [^>]*>", xml):
         get = lambda k, n=n: (re.search(rf'\b{k}="([^"]*)"', n) or ["", ""])[1]
@@ -61,10 +69,15 @@ def find(pattern, seconds=30, scroll=False):
     return None
 
 
+def look():
+    """The texts on the screen for the log, without what was typed."""
+    print("On the screen:", [x[0][:60] for x in nodes() if "EditText" not in x[1]][:40], flush=True)
+
+
 def need(pattern, what, **kw):
     n = find(pattern, **kw)
     if not n:
-        print("On the screen:", [x[0][:40] for x in nodes()][:40])
+        look()
         raise SystemExit(f"::error::{what} was not found")
     return n
 
@@ -94,6 +107,22 @@ def allow_dialogs():
         time.sleep(1)
 
 
+def write(value, place):
+    """Types into the field that has the cursor. A slow emulator drops letters, so it goes in pieces and is counted."""
+    for _ in range(4):
+        for k in range(0, len(value), 3):
+            sh("input text '" + value[k : k + 3] + "'")
+            time.sleep(0.3)
+        time.sleep(2)
+        typed = [n[0] for n in nodes() if "EditText" in n[1]]
+        if len(typed) > place and (value in typed[place] or len(typed[place]) == len(value)):
+            return
+        print(f"Typed {len(typed[place]) if len(typed) > place else '?'} of {len(value)} characters, once more", flush=True)
+        sh("input keyevent 123; input keyevent " + " ".join(["67"] * (len(value) + 5)))  # to the end, then delete
+        time.sleep(2)
+    raise SystemExit("::error::The text could not be typed")
+
+
 def sign_in(who):
     fields = []
     for _ in range(15):
@@ -103,13 +132,14 @@ def sign_in(who):
         time.sleep(2)
     if len(fields) < 2:
         raise SystemExit("::error::The sign-in fields were not found")
-    for n, value in zip(fields, (f"{who}@smarthealth.eg", PASSWORD)):
-        sh(f"input tap {n[2]} {n[3]}")
-        time.sleep(1)
-        sh("input text '" + value.replace("'", "") + "'")
-        sh("input keyevent 111")  # closes the keyboard, which may cover the next field
-        time.sleep(1)
-    tap(f"^({any_of('authSignInBtn')})$", "The sign-in button")
+    sh(f"input tap {fields[0][2]} {fields[0][3]}")
+    time.sleep(3)
+    write(f"{who}@smarthealth.eg", 0)
+    sh("input keyevent 66")  # Enter goes on to the password
+    time.sleep(2)
+    write(PASSWORD, 1)
+    sh("input keyevent 66")  # and then signs in
+    time.sleep(4)
 
 
 def icon():
@@ -166,7 +196,10 @@ def main():
     sign_in("mona.patient")
     allow_dialogs()
     blood = r"(^|\s)(A|B|AB|O)[+-](\s|$)"
-    check("signed in: the card shows the newest data", find(any_of("ecLive"), seconds=90) and find(blood, seconds=10))
+    signed = find(any_of("ecLive"), seconds=90) and find(blood, seconds=10)
+    if not signed:
+        look()
+    check("signed in: the card shows the newest data", signed)
     check("home screen: icon of the patient", icon_becomes("patient"))
 
     network(False)

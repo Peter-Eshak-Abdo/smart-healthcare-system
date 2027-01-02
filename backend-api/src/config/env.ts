@@ -155,10 +155,35 @@ export const EnvSchema = z
 
 export type AppEnv = z.infer<typeof EnvSchema>;
 
+/** Settings of outside services. The system works without each of them, so a mistyped one must not stop it. */
+const OUTSIDE = /^(ONESIGNAL|VAPID|PAYMOB|GEMINI_API|GROQ_API|TWILIO|SMS_WEBHOOK)_|^(GROQ_API_KEY|GEMINI_API_KEYS?|API_PUBLIC_URL|PAYMENT_GATEWAY)$/;
+
+/**
+ * Removes spaces around pasted values. An empty outside setting counts as not set, and so does one with a wrong form:
+ * its name, never its value, goes to `unreadable`. A wrong payment company switches online payment off.
+ */
+export function cleanSettings(source: NodeJS.ProcessEnv): { values: Record<string, string | undefined>; unreadable: string[] } {
+  const values: Record<string, string | undefined> = { ...source };
+  const unreadable: string[] = [];
+  for (const [name, rule] of Object.entries(EnvSchema.shape)) {
+    const given = source[name];
+    if (given === undefined) continue;
+    if (!OUTSIDE.test(name)) continue;
+    const value = name === 'PAYMENT_GATEWAY' ? given.trim().toLowerCase() : given.trim();
+    values[name] = value || undefined;
+    if (value && !rule.safeParse(value).success) {
+      values[name] = name === 'PAYMENT_GATEWAY' ? 'off' : undefined;
+      unreadable.push(name);
+    }
+  }
+  values.GIT_COMMIT = source.GIT_COMMIT ?? source.RENDER_GIT_COMMIT?.slice(0, 7);
+  return { values, unreadable };
+}
+
 export function loadEnv(source?: NodeJS.ProcessEnv): AppEnv {
   if (!source) {
     hydrateEnvFiles(process.env);
-    return EnvSchema.parse(process.env);
+    return EnvSchema.parse(cleanSettings(process.env).values);
   }
-  return EnvSchema.parse(source);
+  return EnvSchema.parse(cleanSettings(source).values);
 }

@@ -1,13 +1,17 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smarthealth_mobile/core/network/api_client.dart';
 import 'package:smarthealth_mobile/core/platform/call.dart';
 import 'package:smarthealth_mobile/core/providers/app_providers.dart';
 import 'package:smarthealth_mobile/core/security/encrypted_storage.dart';
 import 'package:smarthealth_mobile/features/emergency_card/card_keeper.dart';
 import 'package:smarthealth_mobile/features/emergency_card/presentation/offline_emergency_card_screen.dart';
 import 'package:smarthealth_mobile/features/patient/data/patient_repository.dart';
+import 'package:smarthealth_mobile/features/patient/presentation/patient_home_screen.dart';
 import 'package:smarthealth_mobile/l10n/app_localizations.dart';
 
 class _Storage extends Fake implements EncryptedStorage {
@@ -20,6 +24,11 @@ class _Storage extends Fake implements EncryptedStorage {
 
   @override
   Future<Map<String, Object?>?> readEmergencyDisplay() async => display;
+}
+
+class _NoNetwork extends Fake implements ApiClient {
+  @override
+  dynamic noSuchMethod(Invocation i) => Future<Map<String, Object?>>.error(const SocketException('no network'));
 }
 
 final DateTime _now = DateTime.utc(2026, 12, 1, 12);
@@ -154,6 +163,36 @@ void main() {
     expect(find.textContaining('حدّث لما النت يرجع'), findsOneWidget);
     expect(find.text('?'), findsOneWidget);
     expect(find.textContaining('غير مسجّلة'), findsOneWidget);
+  });
+
+  testWidgets('a card without readable details never says that there are no allergies', (WidgetTester t) async {
+    await _open(t, _Storage(card: <String, String>{'qr_payload': 'SHEC1.abc'}));
+    expect(find.byKey(const Key('card-no-details')), findsOneWidget);
+    expect(find.textContaining('مفيش حساسية مسجّلة'), findsNothing);
+    expect(find.byKey(const Key('blood-type-giant')), findsNothing);
+    expect(find.byKey(const Key('card-call')), findsOneWidget);
+  });
+
+  testWidgets('home page without internet and without a saved record still leads to the card', (WidgetTester t) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          encryptedStorageProvider.overrideWithValue(_Storage()),
+          apiClientProvider.overrideWithValue(_NoNetwork()),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
+          home: const Scaffold(body: PatientHomeScreen()),
+        ),
+      ),
+    );
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('problem-card')), findsOneWidget);
+    expect(find.byKey(const Key('home-card')), findsOneWidget);
   });
 
   testWidgets('no stored card -> clear instruction, no fake data', (WidgetTester t) async {
