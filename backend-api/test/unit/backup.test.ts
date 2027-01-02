@@ -150,6 +150,30 @@ describe('encrypted backups', () => {
   });
 });
 
+describe('a backup and the free reads of the day', () => {
+  const production = (w: World, reads: number) => ({ ...deps(w), env: { ...w.deps.env, APP_ENV: 'production' as const }, readMeter: { snapshot: () => ({ day: '2027-01-02', reads, saved: 0 }) } });
+  const lastOne = (w: World, document_count: number) =>
+    w.db.seed(COLLECTIONS.backups, 'old', { id: 'old', status: 'completed', started_at: new Date(Date.now() - 30 * 3_600_000).toISOString(), document_count, chunk_count: 1 });
+
+  it('waits when it would lock everybody out, by hand and at night', async () => {
+    const w = new World();
+    lastOne(w, 9_000);
+    await expect(startBackup(production(w, 40_000), { scope: 'clinical', trigger: 'manual' })).rejects.toMatchObject({ detail: 'backup_waits_for_reads' });
+    expect(await runMaintenance(production(w, 40_000))).toBe('waits_for_reads');
+    expect(w.db.rows(COLLECTIONS.backups)).toHaveLength(1);
+    expect(await runMaintenance(production(w, 1_000))).toBe('backup');
+  });
+
+  it('is made all the same when it would never fit, and outside the free live plan', async () => {
+    const w = new World();
+    lastOne(w, 60_000);
+    expect(await runMaintenance(production(w, 49_000))).toBe('backup');
+    const local = new World();
+    lastOne(local, 9_000);
+    expect(await runMaintenance({ ...production(local, 49_000), env: local.deps.env })).toBe('backup');
+  });
+});
+
 describe('backup panel API', () => {
   it('lets only an admin list, start, check and download', async () => {
     const w = new World();

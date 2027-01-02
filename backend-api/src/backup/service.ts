@@ -4,6 +4,7 @@ import { FieldPath, type Firestore } from 'firebase-admin/firestore';
 import type { Logger } from 'pino';
 import type { AppEnv } from '../config/env.js';
 import { COLLECTIONS } from '../firebase/firestore-types.js';
+import { DAILY_READ_LIMIT, type ReadMeter } from '../firebase/read-meter.js';
 import type { RedisClientLike } from '../integrations/redis.js';
 import type { Keyring } from '../security/crypto/keyring.js';
 import { AppError } from '../shared/errors.js';
@@ -33,7 +34,9 @@ export interface BackupDeps {
   fbAuth: Auth | null;
   redis: Pick<RedisClientLike, 'set' | 'del'>;
   keyring: Keyring;
-  env: Pick<AppEnv, 'FIREBASE_PROJECT_ID'>;
+  env: Pick<AppEnv, 'FIREBASE_PROJECT_ID'> & Partial<Pick<AppEnv, 'APP_ENV'>>;
+  /** What was read today. Without it, as in the command line tool, a backup is never held back. */
+  readMeter?: Pick<ReadMeter, 'snapshot'>;
   logger: Pick<Logger, 'info' | 'error' | 'warn'>;
 }
 
@@ -121,6 +124,20 @@ const errorCode = (err: unknown): string => {
   return /^backup_[a-z_]+/.exec(message)?.[0] ?? 'backup_failed';
 };
 
+/** Free reads that stay for the people who use the system that day. */
+export const READS_FOR_PEOPLE = 5_000;
+
+/**
+ * A backup reads every record once. On the free plan that can use up the day and lock everybody out, so it waits for the
+ * next day when too few reads are left. One that would not fit into a whole day is made all the same.
+ */
+export async function backupMustWait(deps: BackupDeps): Promise<boolean> {
+  if (!deps.readMeter || deps.env.APP_ENV !== 'production') return false;
+  const cost = (await lastGoodBackup(deps.db))?.document_count ?? 0;
+  const fits = (used: number) => used + cost + READS_FOR_PEOPLE <= DAILY_READ_LIMIT;
+  return fits(0) && !fits(deps.readMeter.snapshot().reads);
+}
+
 export interface StartedBackup {
   backup: BackupDoc;
   /** Resolves when the backup is finished, whether it worked or not. */
@@ -131,6 +148,9 @@ export async function startBackup(
   deps: BackupDeps,
   input: { scope: BackupDoc['scope']; trigger: BackupDoc['trigger'] },
 ): Promise<StartedBackup> {
+  if (await backupMustWait(deps)) {
+    throw new AppError('INTERNAL_ERROR', { statusOverride: 503, detail: 'backup_waits_for_reads' });
+  }
   const id = randomUUID();
   if ((await deps.redis.set(LOCK, id, 'EX', LOCK_SECONDS, 'NX')) === null) {
     throw new AppError('CONFLICT_VERSION', { detail: 'backup_already_running' });

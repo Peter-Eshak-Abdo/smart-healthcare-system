@@ -1,5 +1,5 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { BACKUP_POLICY, lastGoodBackup, startBackup, type BackupDeps } from '../backup/service.js';
+import { BACKUP_POLICY, backupMustWait, lastGoodBackup, startBackup, type BackupDeps } from '../backup/service.js';
 import { COLLECTIONS } from '../firebase/firestore-types.js';
 
 const KEEP_NOTIFICATIONS_DAYS = 90;
@@ -25,11 +25,12 @@ export async function removeOldPosMessages(db: Firestore, now = Date.now()): Pro
 }
 
 /** Makes the daily backup as soon as the last good one is a day old, also after the server was asleep. */
-export async function runMaintenance(deps: BackupDeps, now = Date.now()): Promise<'backup' | 'nothing_due'> {
+export async function runMaintenance(deps: BackupDeps, now = Date.now()): Promise<'backup' | 'nothing_due' | 'waits_for_reads'> {
   await removeOldNotifications(deps.db, now);
   await removeOldPosMessages(deps.db, now);
   const last = await lastGoodBackup(deps.db);
   if (last && now - Date.parse(last.started_at) < BACKUP_POLICY.interval_hours * 3_600_000) return 'nothing_due';
+  if (await backupMustWait(deps)) return 'waits_for_reads';
   const { done } = await startBackup(deps, { scope: 'clinical', trigger: 'scheduled' });
   await done;
   return 'backup';

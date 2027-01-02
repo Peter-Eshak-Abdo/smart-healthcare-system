@@ -75,6 +75,8 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
   });
 
   test(`${size}: admin sees the health of every service and makes, tests and downloads a backup`, async ({ page }) => {
+    // A backup reads every record: on the live site it would use up the free reads of the day.
+    test.skip(Boolean(process.env.E2E_WEB_BASE_URL?.startsWith('https')), 'a backup costs too much on the live site');
     await page.setViewportSize(viewport);
     const problems = watch(page);
     await signIn(page, 'admin@smarthealth.eg', '/admin');

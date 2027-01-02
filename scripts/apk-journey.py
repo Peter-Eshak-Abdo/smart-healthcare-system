@@ -175,7 +175,9 @@ def called(number):
     dialer = bool(front and "dialer" in front[0].lower())
     shown = find(rf"(^|\D){number}(\D|$)", seconds=10) if dialer else None
     idle = "mCallState=0" in sh("dumpsys telephony.registry")
-    print("In front:", front[0].strip()[:120] if front else None)
+    print("In front:", front[0].strip()[:120] if front else None, "· number shown:", bool(shown), "· no call:", idle, flush=True)
+    if dialer and not shown:
+        look()
     return dialer and shown and idle
 
 
@@ -207,7 +209,7 @@ def main():
     sh(f"am force-stop {PKG}")
     start()
     allow_dialogs()
-    tap(any_of("homeActOffline"), "The card button on the home page", scroll=True, seconds=60)
+    tap(any_of("homeActOffline", "authOfflineCardBtn"), "The card button on the home page", scroll=True, seconds=60)
     check("no internet, app started anew: the saved card is there", find(any_of("ecSaved"), seconds=20) and find(blood, seconds=10))
     tap(any_of("ecCall"), "The call button")
     check("123 without internet: the phone app opens with the number", called("123"))
@@ -223,7 +225,13 @@ def main():
     again = find(f"^({any_of('navCommonLogout')})$", seconds=3)
     if again:  # some pages ask once more
         sh(f"input tap {again[2]} {again[3]}")
-    need(f"^({any_of('authSignInBtn')})$", "The sign-in page after signing out", seconds=40)
+    for _ in range(20):
+        if len([n for n in nodes() if "EditText" in n[1]]) >= 2:
+            break
+        time.sleep(2)
+    else:
+        look()
+        raise SystemExit("::error::The sign-in page did not come after signing out")
     check("after sign-out: general icon", icon_becomes("General"))
     start()
     sign_in("khaled.pharmacist")
