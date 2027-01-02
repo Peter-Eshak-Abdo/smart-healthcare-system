@@ -30,7 +30,9 @@ export async function completeSignIn(
   await syncFirebaseSessionCookie(token);
 
   const nextPath = safeNextPath(next);
-  const choose = (home: string) => (nextPath && isPathWithinPortal(nextPath, home) ? nextPath : home);
+  // The emergency card is a page of its own, outside the patient's portal.
+  const card = nextPath && /^(\/en)?\/emergency-card$/.test(nextPath) ? nextPath : null;
+  const choose = (home: string) => (nextPath && isPathWithinPortal(nextPath, home) ? nextPath : card && home === portalPath('patient', locale) ? card : home);
 
   // What is saved on this device must belong to the person who just signed in.
   await claimVault(user.uid);

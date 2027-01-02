@@ -31,7 +31,7 @@ String landingRoute(AuthDestination dest, String? wanted) {
     _ => null,
   };
   if (to == null || own == null || to.hasScheme || to.hasAuthority) return dest.route;
-  return to.path.startsWith(own) || to.path == '/notifications' ? '$to' : dest.route;
+  return to.path.startsWith(own) || to.path == '/notifications' || (own == '/p/' && to.path == '/card') ? '$to' : dest.route;
 }
 
 class LoginScreen extends ConsumerStatefulWidget {

@@ -51,6 +51,7 @@
     "rate-limiter-flexible": "^8.2.0",
     "sharp": "^0.35.6",
     "undici": "^7.16.0",
+    "web-push": "^4.0.0",
     "yaml": "^2.8.1",
     "zod": "^4.6.6"
   },
@@ -63,6 +64,7 @@
     "@types/node": "^24.10.0",
     "@types/opossum": "^8.1.9",
     "@types/supertest": "^6.0.3",
+    "@types/web-push": "^3.6.4",
     "cors": "^2.8.5",
     "eslint": "^10.17.0",
     "supertest": "^7.1.4",

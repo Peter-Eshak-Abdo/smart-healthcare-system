@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
@@ -13,7 +14,7 @@ class ApiClient {
     required String baseUrl,
     required this._tokenProvider,
     required this._localeProvider,
-    this.appVersion = '1.4.0',
+    this.appVersion = '1.5.0',
     this.snapshots,
     this.waitForConnection,
     this.retryAfter = const <Duration>[Duration(milliseconds: 500), Duration(milliseconds: 1500)],
@@ -168,6 +169,17 @@ class ApiClient {
       data: formData,
       headers: <String, String>{'Idempotency-Key': idempotencyKey},
     );
+  }
+
+  /// A picture or another file.
+  Future<Uint8List> getBytes(String path) async {
+    try {
+      final Response<List<int>> r = await _dio.get<List<int>>(path, options: Options(responseType: ResponseType.bytes, headers: const <String, Object>{'Accept': '*/*'}));
+      return Uint8List.fromList(r.data ?? const <int>[]);
+    } on DioException catch (e) {
+      final int status = e.response?.statusCode ?? 0;
+      throw ApiException(statusCode: status, code: status == 0 ? 'NETWORK_OFFLINE' : 'INTERNAL_ERROR', message: 'file');
+    }
   }
 
   /// A question that costs the server nothing: does it answer?

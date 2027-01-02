@@ -191,6 +191,11 @@
     "en": "Or write how you feel in your own words."
    },
    {
+    "target": "assistant-mic",
+    "ar": "مش عايز تكتب؟ دوس على الميكروفون واتكلم.",
+    "en": "Do not want to type? Press the microphone and speak."
+   },
+   {
     "target": "assistant-send",
     "ar": "دوس السهم عشان تبعت. من غير نت هيرد عليك المساعد المحفوظ.",
     "en": "Press the arrow to send. Without internet the saved assistant answers."
@@ -293,6 +298,34 @@
     "target": "reminder-add",
     "ar": "ضيف دوا جديد من هنا.",
     "en": "Add a new medicine here."
+   }
+  ]
+ },
+ {
+  "id": "health",
+  "title": {
+   "ar": "القياسات والتحاليل",
+   "en": "Measurements and labs"
+  },
+  "intro": {
+   "ar": "سجّل ضغطك وسكرك، واحفظ تحاليلك في مكان واحد.",
+   "en": "Write down your pressure and sugar, and keep your lab reports in one place."
+  },
+  "steps": [
+   {
+    "target": "add-vital",
+    "ar": "اختار قست إيه، واكتب الرقم، ودوس «احفظ القياس».",
+    "en": "Choose what you measured, write the number and press “Save measurement”."
+   },
+   {
+    "target": "vitals",
+    "ar": "هنا بتشوف الرقم ماشي لفوق ولا لتحت. المس الخط عشان تقرا كل نقطة.",
+    "en": "Here you see whether the number goes up or down. Touch the line to read each point."
+   },
+   {
+    "target": "lab-reports",
+    "ar": "صوّر التحليل أو اختار ملف، وبعدها اطلب شرحه بكلام بسيط. ده مش بدل الدكتور.",
+    "en": "Take a picture of the report or choose a file, then ask for an explanation in plain words. It does not replace a doctor."
    }
   ]
  },
@@ -927,6 +960,11 @@
     "target": "save-details",
     "ar": "خلصت؟ دوس حفظ.",
     "en": "All done? Press save."
+   },
+   {
+    "target": "sign-ins",
+    "ar": "هنا كل جهاز داخل على حسابك. خرّج أي جهاز مش بتاعك.",
+    "en": "Here is every device signed in to your account. Sign out any that is not yours."
    }
   ]
  }

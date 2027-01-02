@@ -1,7 +1,7 @@
 'use client';
 
 import { Beat } from '@/components/skeletons/HoloSkeleton';
-import { Bot, PhoneCall, Send, ShieldCheck, Stethoscope, UserRound } from 'lucide-react';
+import { Bot, Mic, PhoneCall, Send, Square, ShieldCheck, Stethoscope, UserRound, Volume2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent, type ComponentProps } from 'react';
 import { CalmCrisis, SpecialtyPicker, type TrustedContact } from '@/components/assistant/AssistantFallbacks';
@@ -14,7 +14,9 @@ import { ApiRequestError } from '@/lib/api/errors';
 import { detectSelfHarm, isAiUnavailable, type ManualSpecialty } from '@/lib/safety/crisis';
 import { isOffline } from '@/lib/net/status';
 import { loadAssistant, type OfflineAnswer } from '@/lib/offline/assistant';
-import { readAlert } from '@/lib/voice/speak';
+import { useDictation } from '@/lib/voice/dictate';
+import { readAlert, useSpeech } from '@/lib/voice/speak';
+import { defineText, useText } from '@/lib/i18n/text';
 import { cn } from '@/lib/utils';
 import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 
@@ -38,6 +40,35 @@ interface Msg {
   evidence?: ComponentProps<typeof Evidence>;
 }
 
+const VOICE = defineText(
+  {
+    talk: 'اتكلم بدل ما تكتب', stop: 'كفاية كده', listening: 'سامعك… اتكلم', read: 'اقراهولي', quiet: 'وقّف القراية',
+    note: 'المتصفح بيحوّل صوتك لكلام مكتوب، وممكن يستخدم خدمة الشركة اللي عملته. راجع الكلام قبل ما تبعته.',
+    problem: { blocked: 'المتصفح مش سامح بالميكروفون. اسمح بيه من إعدادات الموقع أو اكتب.', silence: 'ما سمعتش حاجة. قرّب من الميكروفون وجرّب تاني.', service: 'خدمة الصوت مش شغالة دلوقتي. اكتب سؤالك.', unsupported: 'المتصفح ده مش بيحوّل الصوت لكتابة. جرّب Chrome أو Edge، أو اكتب سؤالك.' },
+  },
+  {
+    talk: 'Speak instead of typing', stop: 'Stop', listening: 'Listening… speak now', read: 'Read aloud', quiet: 'Stop reading',
+    note: 'Your browser turns your voice into text and may use the service of its maker. Read the text before you send it.',
+    problem: { blocked: 'The browser does not allow the microphone. Allow it in the site settings, or type.', silence: 'I heard nothing. Move closer to the microphone and try again.', service: 'The voice service does not work right now. Please type.', unsupported: 'This browser cannot turn voice into text. Try Chrome or Edge, or type.' },
+  },
+);
+
+/** Reads one answer aloud, with the advice under it. */
+function ReadAloud({ text, locale }: { text: string; locale: 'ar' | 'en' }) {
+  const v = useText(VOICE);
+  const { speaking, toggle, supported } = useSpeech(locale);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(supported), [supported]);
+  if (!ready) return null;
+  const Icon = speaking ? Square : Volume2;
+  return (
+    <button type="button" data-testid="read-aloud" aria-pressed={speaking} onClick={() => toggle(text)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-background">
+      <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+      {speaking ? v.quiet : v.read}
+    </button>
+  );
+}
+
 export default function PatientAssistantPage() {
   const t = useTranslations('patientPortal.assistant');
   const locale = useLocale() === 'en' ? 'en' : 'ar';
@@ -52,6 +83,10 @@ export default function PatientAssistantPage() {
   const [crisis, setCrisis] = useState<TrustedContact | null | undefined>(undefined); // undefined = closed
   const [pickSpecialty, setPickSpecialty] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const v = useText(VOICE);
+  /** What was already typed stays in front of what is spoken. */
+  const typed = useRef('');
+  const voice = useDictation(locale, (heard) => setText([typed.current, heard].filter(Boolean).join(' ').slice(0, 2000)));
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -255,6 +290,7 @@ export default function PatientAssistantPage() {
                   {t('specialty')}: {m.specialty}
                 </p>
               ) : null}
+              {m.from === 'bot' ? <ReadAloud locale={locale} text={[m.text, ...(m.selfCare ?? [])].join('. ')} /> : null}
               {m.evidence ? <Evidence {...m.evidence} /> : null}
               {m.followUps && m.followUps.length > 0 ? (
                 <div className="mt-2">
@@ -322,6 +358,20 @@ export default function PatientAssistantPage() {
           className="min-w-0 flex-1 rounded-2xl border border-input bg-card px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
         />
         <button
+          type="button"
+          data-testid="assistant-mic"
+          aria-pressed={voice.listening}
+          aria-label={voice.listening ? v.stop : v.talk}
+          title={voice.listening ? v.stop : v.talk}
+          onClick={() => {
+            typed.current = text.trim();
+            voice.toggle();
+          }}
+          className={cn('inline-flex min-h-12 w-12 shrink-0 items-center justify-center rounded-2xl border', voice.listening ? 'animate-pulse border-destructive bg-danger-surface text-destructive motion-reduce:animate-none' : 'border-border bg-card text-primary hover:bg-muted')}
+        >
+          {voice.listening ? <Square className="h-5 w-5" aria-hidden="true" /> : <Mic className="h-5 w-5" aria-hidden="true" />}
+        </button>
+        <button
           type="submit"
           disabled={busy || !text.trim()}
           data-testid="assistant-send"
@@ -331,6 +381,12 @@ export default function PatientAssistantPage() {
           {t('send')}
         </button>
       </form>
+      {voice.listening || voice.problem ? (
+        <div data-testid="assistant-voice" data-problem={voice.problem ?? undefined}>
+          <p role="status" className={cn('text-sm font-semibold', voice.problem ? 'text-warning' : 'text-primary')}>{voice.problem ? v.problem[voice.problem] : v.listening}</p>
+          {voice.listening ? <p className="mt-1 text-xs text-muted-foreground">{v.note}</p> : null}
+        </div>
+      ) : null}
       <p className="text-center text-xs text-muted-foreground">{t('disclaimer')}</p>
       {crisis !== undefined ? (
         <CalmCrisis arabic={locale === 'ar'} contact={crisis} onContinue={() => setCrisis(undefined)} />

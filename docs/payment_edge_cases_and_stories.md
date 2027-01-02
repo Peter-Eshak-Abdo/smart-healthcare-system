@@ -537,7 +537,8 @@ Web addresses start with `/ar` or `/en`. “App” is the Flutter app and the pa
 ## 4. What is not real
 
 - **InstaPay has no public interface** that tells a program about a transfer. That is why a person confirms it. The system helps: exact amount, own number, used numbers refused.
-- **The payment company is a test company** (`PAYMENT_GATEWAY=sandbox`). Pages that use it say “test”. Paymob is written behind the same interface and starts when its keys are set in
-  `backend-api/.env.example`. It has not been run with a real merchant account.
+- **The payment company is a test company** (`PAYMENT_GATEWAY=sandbox`) until somebody sets keys. Pages that use it say “test”. Paymob is complete behind the same interface: payment page,
+  signed messages, way back (`/payment/callback`), question about a lost message, refunds. The keys to paste are in [`info.md`](../info.md), section 4. It has not been run with a real merchant account.
+  Its rules were read closely for 1.5.0: only fields covered by the HMAC are used, because our order number beside them (`merchant_order_id`) is **not** signed. Tests: `paymob.test.ts`.
 - **Refunds to InstaPay are sent by a person**, who then enters the number of the transfer. Credit is given by the system at once.
 - All names, addresses and amounts of the demo are invented.

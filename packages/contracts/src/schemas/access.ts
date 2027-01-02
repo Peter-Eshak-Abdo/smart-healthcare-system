@@ -61,16 +61,17 @@ export const AccessLogQuerySchema = PaginationQuerySchema;
 
 export const AccessLogItemSchema = z
   .object({
-    at: TimestampSchema,
-    actor: z
-      .object({
-        name: z.string(),
-        role: AppRoleSchema,
-        facility: z.string().nullable(),
-      })
-      .strict(),
+    id: z.string(),
+    occurred_at: TimestampSchema,
+    actor_name: z.string(),
+    /** A role, or `system`. */
+    actor_role: z.string(),
+    /** Where this person works. */
+    facility: z.string().nullable(),
     action: z.string(),
-    context: z.enum(['grant', 'emergency', 'pharmacy', 'self', 'system']),
+    resource_type: z.string(),
+    /** Why an emergency crew opened the file. */
+    reason: z.string().nullable(),
   })
   .strict();
 

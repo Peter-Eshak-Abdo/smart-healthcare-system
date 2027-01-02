@@ -24,10 +24,4 @@ This appendix shows the central parts of the artificial intelligence module. The
 
 [[code: ai-key-classify]]
 
-[[code: ai-key-rest]]
-
 [[code: ai-router]]
-
-## I.5 Face enrolment
-
-[[code: ai-face-challenge]]

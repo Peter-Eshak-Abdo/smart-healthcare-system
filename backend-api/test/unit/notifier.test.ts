@@ -17,6 +17,7 @@ import { createTestEnv } from '../helpers/keys.js';
 const logger = createLogger('silent');
 const fieldCipher = createFieldCipher(createKeyring(createTestEnv()));
 const baseEnv = {
+  PORTAL_URL: 'https://portal.test',
   FCM_ENABLED: true,
   SMS_PROVIDER: 'none' as const,
   TWILIO_ACCOUNT_SID: undefined,
@@ -66,6 +67,7 @@ describe('#22 push notifications (FCM)', () => {
       notification_id: 'n1',
       route_web: '/patient/access',
       route_mobile: '/p/profile',
+        icon: 'https://portal.test/icon-192.png',
     });
     expect(JSON.stringify(sent[0]!.msg)).not.toMatch(/mona|penicillin|rx-/i);
   });

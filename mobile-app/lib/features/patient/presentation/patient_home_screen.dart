@@ -359,13 +359,32 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
         'SHARE_CODE_CREATED' => l10n.logShareCreated,
         'EMERGENCY_SESSION_OPENED' => l10n.logEmergencyOpened,
         'EMERGENCY_PROFILE_READ' => l10n.logEmergencyRead,
+        'EMERGENCY_CONTACTS_READ' => l10n.logEmergencyContacts,
+        'EMERGENCY_SESSION_EXTENDED' => l10n.logEmergencyLonger,
+        'EMERGENCY_SESSION_CLOSED' => l10n.logEmergencyClosed,
         'RX_ISSUED' => l10n.logRxIssued,
         'RX_DISPENSED' => l10n.logRxDispensed,
         'RX_VERIFIED' => l10n.logRxVerified,
         'RX_CANCELLED' => l10n.logRxCancelled,
         'CONSENT_UPDATED' => l10n.logConsent,
+        'VITALS_VIEWED' => l10n.logVitals,
+        'LAB_REPORT_VIEWED' => l10n.logLabOpened,
         _ => l10n.logOther,
       };
+
+  /// Where this person works, when it was, and why an emergency crew opened the file.
+  String _logDetails(Json e, AppLocalizations l10n) => <String>[
+        if (e['facility'] != null) '${e['facility']}',
+        '${_date(e['occurred_at'], 'ar')} · ${_time(e['occurred_at'])}',
+        if (e['reason'] != null)
+          '${l10n.logWhy}: ${switch (e['reason']) {
+            'unconscious' => l10n.whyUnconscious,
+            'unable_to_communicate' => l10n.whyCannotSpeak,
+            'altered_mental_status' => l10n.whyConfused,
+            'language_barrier' => l10n.whyLanguage,
+            _ => l10n.whyOther,
+          }}',
+      ].join('\n');
 
   @override
   Widget build(BuildContext context) {
@@ -431,7 +450,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                       .take(12)
                       .map(
                         (Json e) =>
-                            '${e['actor_name'] ?? ''} · ${_logLabel(e['action']?.toString() ?? '', l10n)}',
+                            '${e['actor_name'] ?? ''} · ${_logLabel(e['action']?.toString() ?? '', l10n)}\n${_logDetails(e, l10n)}',
                       )
                       .toList(),
                 ),
@@ -657,7 +676,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                         color: (e['action']?.toString() ?? '').startsWith('EMERGENCY') ? colors.danger : colors.mutedForeground,
                       ),
                       title: Text('${e['actor_name'] ?? ''} — ${_logLabel(e['action']?.toString() ?? '', l10n)}'),
-                      subtitle: Text('${_date(e['occurred_at'], 'ar')} · ${_time(e['occurred_at'])}'),
+                      subtitle: Text(_logDetails(e, l10n)),
                     ),
                 ],
               ),

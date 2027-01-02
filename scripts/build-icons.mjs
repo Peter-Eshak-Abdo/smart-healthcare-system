@@ -37,9 +37,11 @@ const text = {
   'web-admin/public/icon.svg': APP,
   'web-admin/public/brand/app-icon.svg': APP,
   'mobile-app/web/icons/icon.svg': APP,
+  'web-admin/public/brand/roles/default.svg': APP,
 };
 const png = [
   ['web-admin/public/icon-192.png', APP, 192],
+  ['web-admin/public/brand/roles/default.png', APP, 192],
   ['web-admin/public/icon-512.png', APP, 512],
   ['web-admin/public/icon-maskable-512.png', MASKABLE, 512],
   ['web-admin/public/apple-touch-icon.png', FULL, 180],
@@ -55,6 +57,16 @@ for (const [role, badge] of Object.entries(ROLES)) {
   text[`web-admin/public/brand/roles/${role}.svg`] = roleTile(badge);
   for (const dir of ['web-admin/public/brand/roles', 'mobile-app/assets/roles', 'mobile-app/web/icons/roles']) png.push([`${dir}/${role}.png`, roleTile(badge), 192]);
   png.push([`${RES}/mipmap-xxhdpi/ic_role_${role}.png`, roleTile(badge), 144]);
+  // The installed app shows the sign of the role. The same `id` keeps it one app, whoever signs in.
+  for (const lang of ['', '-en']) {
+    const general = JSON.parse(readFileSync(join(ROOT, `web-admin/public/manifest${lang}.webmanifest`), 'utf8'));
+    const own = [
+      { src: `/brand/roles/${role}.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: `/brand/roles/${role}.svg`, sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+    ];
+    const icons = [...own, ...general.icons.filter((i) => i.purpose === 'maskable')];
+    text[`web-admin/public/brand/roles/${role}${lang}.webmanifest`] = `${JSON.stringify({ ...general, icons }, null, 2)}\n`;
+  }
 }
 for (const [name, size] of Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 })) {
   png.push([`${RES}/mipmap-${name}/ic_launcher.png`, APP, size], [`${RES}/mipmap-${name}/ic_launcher_round.png`, tile({ mark: 0.58, radius: 0.5 }), size]);

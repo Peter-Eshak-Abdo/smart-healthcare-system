@@ -12,11 +12,11 @@ import { recordAiTelemetry } from '../telemetry.js';
 
 export const MAX_VISION_BYTES = 1_572_864; // 1.5 MB
 
-function assertImageWithinLimit(buf: Buffer): string {
+function assertImageWithinLimit(buf: Buffer, max = MAX_VISION_BYTES): string {
   if (buf.length === 0) {
     throw new AppError('VALIDATION_FAILED', { detail: 'empty_image' });
   }
-  if (buf.length > MAX_VISION_BYTES) {
+  if (buf.length > max) {
     throw new AppError('VALIDATION_FAILED', { detail: 'image_exceeds_1_5mb_limit' });
   }
   return createHash('sha256').update(buf).digest('hex');
@@ -157,10 +157,12 @@ export async function analyzeLabReportImage(
     locale: 'ar' | 'en';
     db?: Firestore | null;
     role?: string;
+    /** Saved reports may be larger than a fresh photo, and may be a PDF. */
+    maxBytes?: number;
   },
 ): Promise<LabReportAnalysisOutput> {
   const t0 = Date.now();
-  const imageHash = assertImageWithinLimit(input.imageBuffer);
+  const imageHash = assertImageWithinLimit(input.imageBuffer, input.maxBytes);
   const cache = getAiCache(input.db ?? null);
   const cacheKey = buildAiCacheKey('vision_lab_report', imageHash, input.locale);
 
@@ -224,7 +226,8 @@ export async function analyzeLabReportImage(
     provider: res.provider,
     image_hash: imageHash,
   };
-  await cache.set(cacheKey, out, { ttlSeconds: 30 * 86400, feature: 'vision_lab_report' });
+  // An answer without an AI service must not stand in for the real one after the outage.
+  if (out.provider !== 'deterministic_fallback') await cache.set(cacheKey, out, { ttlSeconds: 30 * 86400, feature: 'vision_lab_report' });
 
   await recordAiTelemetry(input.db ?? null, {
     feature: 'vision_lab_report',
@@ -344,7 +347,8 @@ export async function digitizePaperPrescription(
     provider: res.provider,
     image_hash: imageHash,
   };
-  await cache.set(cacheKey, out, { ttlSeconds: 30 * 86400, feature: 'vision_rx_ocr' });
+  // An answer without an AI service must not stand in for the real one after the outage.
+  if (out.provider !== 'deterministic_fallback') await cache.set(cacheKey, out, { ttlSeconds: 30 * 86400, feature: 'vision_rx_ocr' });
 
   await recordAiTelemetry(input.db ?? null, {
     feature: 'vision_rx_ocr',
@@ -441,7 +445,7 @@ export async function scanMedicineBoxImage(
       }),
     });
     baseVision = { ...res.data, provider: res.provider };
-    await cache.set(cacheKey, baseVision, { ttlSeconds: 30 * 86400, feature: 'vision_med_box' });
+    if (baseVision.provider !== 'deterministic_fallback') await cache.set(cacheKey, baseVision, { ttlSeconds: 30 * 86400, feature: 'vision_med_box' });
     await recordAiTelemetry(input.db ?? null, {
       feature: 'vision_med_box',
       model: res.model,

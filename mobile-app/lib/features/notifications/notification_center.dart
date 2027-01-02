@@ -134,6 +134,16 @@ class NotificationCenter extends StateNotifier<InboxState> {
 ({DateTime at, DateTime until})? _planned;
 DateTime? _told;
 
+/// Through which service the server sends to phones. An older server does not know the question: then it is Firebase.
+Future<Map<String, Object?>?> _pushConfig(ApiClient api) async {
+  if (kIsWeb) return null;
+  try {
+    return await api.getJson('/v1/notifications/push-config');
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Sends this device's push address to the API, with the medicine alarms that the device rings by itself: the server
 /// then stays quiet for those, and rings for what was added or changed elsewhere since.
 Future<void> linkPushDevice(ApiClient api, PushService push, {({DateTime at, DateTime until})? planned}) async {
@@ -143,13 +153,14 @@ Future<void> linkPushDevice(ApiClient api, PushService push, {({DateTime at, Dat
     _planned = planned;
     if (recent || await push.permission() != PushPermission.on) return;
   }
-  final String? token = await push.token();
-  if (token == null) return;
+  final ({String token, String? fallback})? address = await push.address(await _pushConfig(api));
+  if (address == null) return;
   try {
     await api.putJson(
       '/v1/notifications/push-tokens',
       body: <String, Object?>{
-        'token': token,
+        'token': address.token,
+        if (address.fallback != null) 'fallback': address.fallback,
         'platform': kIsWeb ? 'web' : (defaultTargetPlatform == TargetPlatform.android ? 'android' : 'ios'),
         if (_planned case (:final DateTime at, :final DateTime until))
           'own_reminders': <String, String>{

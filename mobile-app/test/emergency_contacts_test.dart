@@ -16,7 +16,7 @@ class _FakeStorage extends Fake implements EncryptedStorage {
   final List<String> savedQr = <String>[];
 
   @override
-  Future<void> saveEmergencyCard({required String cardJws, required String qrPayload, required String expiresAtIso}) async {
+  Future<void> saveEmergencyCard({required String cardJws, required String qrPayload, required String expiresAtIso, String offlineText = ''}) async {
     savedQr.add(qrPayload);
   }
 }

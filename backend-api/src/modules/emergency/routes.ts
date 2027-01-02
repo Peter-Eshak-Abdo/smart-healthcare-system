@@ -34,6 +34,7 @@ import type { Ed25519PublicKey } from '../../security/crypto/keyring.js';
 import { calculateAge, requireEgyptianNationalId } from '../../shared/egyptian-id.js';
 import { AppError } from '../../shared/errors.js';
 import { getRequestLocale } from '../../shared/request-context.js';
+import { sendNow } from '../../workers/outbox.js';
 import { loadCriticalInfo, safeDecrypt } from '../patients/shared.js';
 
 const upload = multer({
@@ -224,6 +225,7 @@ export function emergencyRoutes(deps: AppDeps): Router {
       template: 'emergency_break_glass',
       payload: { method: input.method },
     });
+    sendNow();
 
     const parsedProf = await buildClosedProfile(sessionDoc);
     return {

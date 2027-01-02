@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/platform/call.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/sh_surfaces.dart';
 import '../../../l10n/app_localizations.dart';
@@ -123,12 +123,13 @@ class _HomeNextState extends ConsumerState<HomeNext> {
             for (final (String id, IconData icon, String label, String route) in <(String, IconData, String, String)>[
               ('book', Icons.event_outlined, l.homeActBook, '/p/appointments'),
               ('medicines', Icons.alarm, l.homeActMedicines, '/p/medicines'),
+              ('health', Icons.monitor_heart_outlined, l.homeActHealth, '/p/health'),
               ('order', Icons.local_pharmacy_outlined, l.homeActOrder, '/p/pharmacies'),
               ('orders', Icons.delivery_dining_outlined, l.homeActOrders, '/p/orders'),
               ('payments', Icons.payments_outlined, l.homeActPayments, '/p/payments'),
               ('details', Icons.badge_outlined, l.homeActProfile, '/me'),
               ('scan', Icons.document_scanner_outlined, l.homeActScan, '/p/vision'),
-              ('offline', Icons.cloud_off_outlined, l.homeActOffline, '/offline'),
+              ('offline', Icons.cloud_off_outlined, l.homeActOffline, '/card'),
             ])
               ActionChip(
                 key: Key('act-$id'),
@@ -140,7 +141,7 @@ class _HomeNextState extends ConsumerState<HomeNext> {
               key: const Key('act-call'),
               avatar: Icon(Icons.call, color: c.danger),
               label: Text(l.homeActCall),
-              onPressed: () => launchUrl(Uri(scheme: 'tel', path: '123')),
+              onPressed: () => callNumber(context, ambulance),
             ),
           ],
         ),

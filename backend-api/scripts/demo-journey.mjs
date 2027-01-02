@@ -122,6 +122,18 @@ for (const type of ['ai_assistant', 'emergency_contacts_share', 'biometric_face'
 }
 log('✅', 'consents: AI assistant ✓, share contacts with emergency teams ✓');
 
+// Two months of measurements at home, so that the trend lines have something to show.
+if ((await api(patientToken, 'GET', '/v1/patients/me/vitals?days=90')).data.length === 0) {
+  const ago = (days) => new Date(Date.now() - days * 86_400_000).toISOString();
+  const rows = [
+    ...[[56, 148, 94], [42, 144, 92], [28, 139, 88], [14, 135, 86], [3, 131, 84]].map(([d, value, value2]) => ({ kind: 'bp', value, value2, at: ago(d) })),
+    ...[[54, 168], [40, 152], [26, 141], [12, 133], [2, 127]].map(([d, value]) => ({ kind: 'sugar', value, sugar_time: 'fasting', at: ago(d) })),
+    ...[[50, 84.5], [25, 83.2], [4, 82.1]].map(([d, value]) => ({ kind: 'weight', value, at: ago(d) })),
+  ];
+  for (const row of rows) await api(patientToken, 'POST', '/v1/patients/me/vitals', row);
+  log('🩸', `measurements at home: ${rows.length}`);
+}
+
 const contacts = (await api(patientToken, 'GET', '/v1/patients/me/emergency-contacts')).data;
 const wanted = [
   { full_name: 'أحمد علي حسن', relationship: 'spouse', phone: '+201001112233', priority: 1, share_with_emergency: true },

@@ -3,12 +3,12 @@ import { useCases } from '../svg.mjs';
 export default {
   'usecase-global': () => useCases({
     title: 'Smart Healthcare System: use cases of all roles',
-    left: { Patient: ['rec', 'book', 'pick', 'share', 'ask'], Doctor: ['clinic', 'visit', 'sign'] },
-    right: { Pharmacist: ['scan', 'disp'], Paramedic: ['find', 'prof'], Administrator: ['appr', 'audit', 'health', 'back'] },
+    left: { Patient: ['rec', 'book', 'pick', 'share', 'ask', 'pay', 'order'], Doctor: ['visit', 'sign'], Secretary: ['clinic', 'cash'] },
+    right: { Pharmacist: ['scan', 'disp'], 'Pharmacy manager and staff': ['orders', 'stock', 'shift'], Paramedic: ['find', 'prof'], Administrator: ['appr', 'audit', 'health', 'back'] },
     cases: {
-      rec: ['View own medical record', 'l'], book: ['Book an appointment', 'l'], pick: ['Show a pickup code', 'l'], share: ['Share or withdraw access', 'l'], ask: ['Ask the AI assistant', 'l'],
-      clinic: ['Run the clinic queue', 'l'], visit: ['Record a visit and diagnosis', 'l'], sign: ['Sign a prescription', 'l'],
-      scan: ['Verify a prescription', 'r'], disp: ['Dispense medicines', 'r'], find: ['Identify a patient', 'r'], prof: ['Read the emergency profile', 'r'],
+      rec: ['View own medical record', 'l'], book: ['Book an appointment', 'l'], pick: ['Show a pickup code', 'l'], share: ['Share or withdraw access', 'l'], ask: ['Ask the AI assistant', 'l'], pay: ['Pay and get a receipt', 'l'], order: ['Order medicines', 'l'],
+      visit: ['Record a visit and diagnosis', 'l'], sign: ['Sign a prescription', 'l'], clinic: ['Run the clinic queue', 'l'], cash: ['Confirm payments', 'l'],
+      scan: ['Verify a prescription', 'r'], disp: ['Dispense medicines', 'r'], orders: ['Prepare and deliver orders', 'r'], stock: ['Keep stock and prices', 'r'], shift: ['Open and close a shift', 'r'], find: ['Identify a patient', 'r'], prof: ['Read the emergency profile', 'r'],
       appr: ['Approve staff licences', 'r'], audit: ['Search the audit log', 'r'], health: ['Watch system health', 'r'], back: ['Make and test backups', 'r'],
     },
   }),
@@ -58,5 +58,25 @@ export default {
       note: ['Notify the person', 'r'], two: ['Second administrator agrees', 'r'], out: ['End all sessions', 'r'], chain: ['Check the hash chain', 'r'], keys: ['See masked AI keys', 'r'], test: ['Read the backup back', 'r'], down: ['Download with password', 'r'],
     },
     links: [['role', 'two', 'include'], ['lic', 'note', 'include'], ['susp', 'out', 'include'], ['audit', 'chain', 'include'], ['keys', 'health', 'extend'], ['back', 'test', 'include'], ['down', 'back', 'extend']],
+  }),
+  'usecase-secretary': () => useCases({
+    title: 'Secretary of a doctor',
+    left: { Secretary: ['in', 'walk', 'urg', 'type', 'pay', 'leave', 'hist'] },
+    right: { Patient: ['wait', 'told'] },
+    cases: {
+      in: ['Mark a patient as arrived', 'l'], walk: ['Add somebody without a booking', 'l'], urg: ['Move an urgent person forward', 'l'], type: ['Change the kind of visit', 'l'], pay: ['Confirm a transfer or cash', 'l'], leave: ['Enter a day off', 'l'], hist: ['See past visits and money', 'l'],
+      wait: ['See the waiting time', 'r'], why: ['Write the reason', 'r'], right: ['Check the right to a follow-up', 'r'], rec: ['Issue a receipt', 'r'], told: ['Choose a new day or a refund', 'r'], no: ['No medical data, by permission', 'r'],
+    },
+    links: [['in', 'wait', 'include'], ['urg', 'why', 'include'], ['type', 'right', 'include'], ['pay', 'rec', 'include'], ['leave', 'told', 'include'], ['hist', 'no', 'include']],
+  }),
+  'usecase-pharmacy-team': () => useCases({
+    title: 'Pharmacy manager and pharmacy staff',
+    left: { Manager: ['team', 'set', 'till', 'stock'], Staff: ['order', 'del', 'shift'] },
+    right: { Patient: ['code'] },
+    cases: {
+      team: ['Add staff and their rights', 'l'], set: ['Set delivery districts and fees', 'l'], till: ['Connect an outside till', 'l'], stock: ['Keep stock, dates and prices', 'l'], order: ['Check and prepare an order', 'l'], del: ['Hand over or deliver', 'l'], shift: ['Close the shift', 'l'],
+      key: ['Make a key, shown once', 'r'], low: ['Warn: low or near its date', 'r'], sig: ['Check the signature again', 'r'], res: ['Reserve the packs', 'r'], code: ['Be told about each step', 'r'], diff: ['Explain a difference in cash', 'r'],
+    },
+    links: [['till', 'key', 'include'], ['low', 'stock', 'extend'], ['order', 'sig', 'include'], ['order', 'res', 'include'], ['del', 'code', 'include'], ['diff', 'shift', 'extend']],
   }),
 };

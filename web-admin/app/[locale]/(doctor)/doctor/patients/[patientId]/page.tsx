@@ -15,6 +15,7 @@ import { useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { DoseText } from '@/components/clinical/DoseText';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { PatientHealth } from '@/components/health/PatientHealth';
 import { AddAllergy } from '@/components/patient/AddAllergy';
 import { apiFetch } from '@/lib/api/client';
 import { formatCairoDateTime } from '@/lib/format/date';
@@ -295,6 +296,8 @@ export default function DoctorPatientSummaryPage() {
             ))}
           </div>
         </section>
+
+        <PatientHealth patientId={params.patientId} />
       </div>
 
       <div className="space-y-5 lg:col-span-5">

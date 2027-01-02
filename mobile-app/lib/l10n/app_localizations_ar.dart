@@ -979,6 +979,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logEmergencyRead => 'شاف ملف الطوارئ بتاعك';
 
   @override
+  String get logEmergencyContacts => 'شاف جهات الطوارئ بتاعتك';
+
+  @override
+  String get logEmergencyLonger => 'مدّ وقت دخول الطوارئ';
+
+  @override
+  String get logEmergencyClosed => 'قفل دخول الطوارئ';
+
+  @override
   String get logRxIssued => 'كتبلك روشتة جديدة';
 
   @override
@@ -3225,4 +3234,341 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get appIconHint =>
       'بتتغير على الشاشة الرئيسية للموبايل. ممكن الشاشة تاخد ثواني لحد ما تتحدّث.';
+
+  @override
+  String callNone(String number) {
+    return 'الجهاز ده مابيعملش مكالمات. الرقم هو $number.';
+  }
+
+  @override
+  String get callCopy => 'انسخ الرقم';
+
+  @override
+  String get callCopied => 'اتنسخ';
+
+  @override
+  String get callClose => 'قفل';
+
+  @override
+  String get callAmbulance => 'الإسعاف المصري، مجاني وشغال ليل ونهار';
+
+  @override
+  String get callBody =>
+      'ممكن الكمبيوتر ده مايكونش عليه برنامج مكالمات. اطلب الرقم من أي تليفون.';
+
+  @override
+  String get ecCall => 'اتصل بالإسعاف: 123';
+
+  @override
+  String get ecNid => 'الرقم القومي';
+
+  @override
+  String get ecLive => 'محدّث';
+
+  @override
+  String get ecSaved => 'محفوظ على الجهاز';
+
+  @override
+  String get ecQrOffline => 'أي كاميرا موبايل بتقرا الكود ده من غير نت';
+
+  @override
+  String get ecQrSigned => 'لتطبيق فريق الطوارئ: موقّع ومايتزوّرش';
+
+  @override
+  String get ecKeep => 'سيب الكارت على الجهاز بعد ما أخرج';
+
+  @override
+  String get ecKeepNote =>
+      'على موبايلك انت بس، لأن أي حد يفتح الجهاز هيقدر يقرا الكارت.';
+
+  @override
+  String get ecEmpty => 'مفيش كارت محفوظ على الجهاز.';
+
+  @override
+  String get ecEmptyBody =>
+      'سجّل دخول مرة واحدة كمريض وانت متصل، والكارت هيتحفظ هنا ويفتح من غير نت كمان.';
+
+  @override
+  String get ecSignIn => 'سجّل دخول وافتح الكارت';
+
+  @override
+  String get ecRetry => 'جرّب تاني';
+
+  @override
+  String get errApptFollowUp =>
+      'لا يمكن حجز استشارة بدون كشف حديث مع نفس الطبيب. يمكنك حجز كشف جديد.';
+
+  @override
+  String fuOk(String until, int days, String exam) {
+    return 'متاح حتى $until (متبقي $days أيام من كشفك بتاريخ $exam)';
+  }
+
+  @override
+  String fuToday(String exam) {
+    return 'آخر يوم للاستشارة هو النهارده (كشفك كان بتاريخ $exam)';
+  }
+
+  @override
+  String fuNone(int days) {
+    return 'لا يمكن حجز استشارة بدون كشف حديث مع نفس الطبيب خلال آخر $days يوم — يمكنك حجز كشف جديد';
+  }
+
+  @override
+  String fuUsed(String exam) {
+    return 'استخدمت الاستشارة بتاعة كشفك بتاريخ $exam — يمكنك حجز كشف جديد';
+  }
+
+  @override
+  String get fuPending =>
+      'الاستشارة بتتفتح بعد ما الكشف يتم. كشفك مع الطبيب ده لسه ماخلصش.';
+
+  @override
+  String get fuNotOffered =>
+      'العيادة دي مابتقدمش استشارات — يمكنك حجز كشف جديد';
+
+  @override
+  String get fuBookExam => 'احجز كشف جديد';
+
+  @override
+  String get payInstapayLink => 'ادفع من تطبيق إنستاباي';
+
+  @override
+  String get healthTitle => 'القياسات والتحاليل';
+
+  @override
+  String get healthYes => 'أيوه';
+
+  @override
+  String get homeActHealth => 'الضغط والسكر والتحاليل';
+
+  @override
+  String get vitBp => 'الضغط';
+
+  @override
+  String get vitSugar => 'السكر';
+
+  @override
+  String get vitHeart => 'النبض';
+
+  @override
+  String get vitOxygen => 'الأكسجين';
+
+  @override
+  String get vitWeight => 'الوزن';
+
+  @override
+  String get vitUnitBp => 'مم زئبق';
+
+  @override
+  String get vitUnitSugar => 'مجم/دل';
+
+  @override
+  String get vitUnitHeart => 'في الدقيقة';
+
+  @override
+  String get vitUnitWeight => 'كجم';
+
+  @override
+  String get vitUpper => 'الرقم الكبير';
+
+  @override
+  String get vitLower => 'الرقم الصغير';
+
+  @override
+  String get vitFasting => 'صايم';
+
+  @override
+  String get vitAfterMeal => 'بعد الأكل';
+
+  @override
+  String get vitRandom => 'أي وقت';
+
+  @override
+  String get vitLevelOk => 'في المعتاد';
+
+  @override
+  String get vitLevelLow => 'أقل من المعتاد';
+
+  @override
+  String get vitLevelHigh => 'أعلى من المعتاد';
+
+  @override
+  String get vitLevelUrgent => 'محتاج تتصرف دلوقتي';
+
+  @override
+  String get vitAdd => 'سجّل قياس';
+
+  @override
+  String get vitSave => 'احفظ القياس';
+
+  @override
+  String get vitSaved => 'اتسجّل';
+
+  @override
+  String get vitBad => 'راجع الرقم. في الضغط، الرقم الأول أكبر من التاني.';
+
+  @override
+  String get vitUrgent =>
+      'الرقم ده خطر. لو حاسس بألم في الصدر أو دوخة أو صعوبة في النفس، اتصل بالإسعاف دلوقتي. ولو كويس، ارتاح خمس دقايق وقيس تاني وكلّم دكتورك.';
+
+  @override
+  String get vitTrends => 'قياساتي في 3 شهور';
+
+  @override
+  String get vitNone => 'لسه مفيش قياسات. سجّل أول واحد.';
+
+  @override
+  String get vitTable => 'كل القراءات';
+
+  @override
+  String get vitRemove => 'امسح';
+
+  @override
+  String get vitRemoveAsk => 'تمسح القياس ده؟';
+
+  @override
+  String get vitGeneral =>
+      'الحدود دي عامة للكبار ومش تشخيص. دكتورك ممكن يحدد لك أرقام تانية.';
+
+  @override
+  String get labTitle => 'التحاليل';
+
+  @override
+  String get labName => 'اسم التحليل';
+
+  @override
+  String get labNameHint => 'مثال: صورة دم كاملة';
+
+  @override
+  String get labNameFirst => 'اكتب اسم التحليل الأول.';
+
+  @override
+  String get labCamera => 'صوّر التحليل';
+
+  @override
+  String get labGallery => 'من الصور';
+
+  @override
+  String get labPdf => 'ملف PDF';
+
+  @override
+  String get labFileHint =>
+      'لحد 3 ميجا. بيتحفظ مشفّر ومحدش يشوفه غيرك والدكتور اللي تديله إذن.';
+
+  @override
+  String get labTooBig => 'الملف أكبر من 3 ميجا.';
+
+  @override
+  String get labNone => 'لسه مفيش تحاليل محفوظة.';
+
+  @override
+  String get labOpen => 'افتح الصورة';
+
+  @override
+  String get labOpenPdf => 'افتحه في الموقع';
+
+  @override
+  String get labExplain => 'اشرحه بكلام بسيط';
+
+  @override
+  String get labExplaining => 'بنقرا التحليل…';
+
+  @override
+  String get labRemoveAsk => 'تمسح التحليل ده وملفه؟';
+
+  @override
+  String get labConsent => 'الملف هيتبعت لخدمة ذكاء اصطناعي عشان تقراه. موافق؟';
+
+  @override
+  String get labNoAi =>
+      'خدمة القراية مش متاحة دلوقتي. ده كلام عام، جرّب تاني بعد شوية.';
+
+  @override
+  String get labNotDoctor =>
+      'الشرح من ذكاء اصطناعي وممكن يغلط، ومش تشخيص. ورّي التحليل لدكتور.';
+
+  @override
+  String get devTitle => 'الأجهزة الداخلة على حسابك';
+
+  @override
+  String get devHint => 'لو شفت جهاز مش بتاعك، خرّجه وغيّر كلمة السر.';
+
+  @override
+  String get devSeen => 'آخر استخدام';
+
+  @override
+  String get devHere => 'الجهاز ده';
+
+  @override
+  String get devMore => 'اعرض الباقي';
+
+  @override
+  String get devUnknown => 'جهاز غير معروف';
+
+  @override
+  String get devEnd => 'خرّجه';
+
+  @override
+  String get devEndAsk => 'الجهاز ده هيحتاج يسجل دخول من جديد. متأكد؟';
+
+  @override
+  String get devOthers => 'خرّج كل الأجهزة التانية';
+
+  @override
+  String get devOthersAsk => 'كل الأجهزة هتخرج ما عدا ده. متأكد؟';
+
+  @override
+  String get devAll => 'خرّج كل الأجهزة وأنا كمان';
+
+  @override
+  String get devAllAsk => 'هتخرج من هنا ومن كل مكان. متأكد؟';
+
+  @override
+  String get voiceTalk => 'اتكلم بدل ما تكتب';
+
+  @override
+  String get voiceStop => 'كفاية كده';
+
+  @override
+  String get voiceListening => 'سامعك… اتكلم';
+
+  @override
+  String get voiceRead => 'اقراهولي';
+
+  @override
+  String get voiceQuiet => 'وقّف القراية';
+
+  @override
+  String get voiceBlocked =>
+      'اسمح للتطبيق بالميكروفون من إعدادات الموبايل، أو اكتب.';
+
+  @override
+  String get voiceSilence => 'ما سمعتش حاجة. قرّب من الموبايل وجرّب تاني.';
+
+  @override
+  String get voiceService => 'خدمة الصوت مش شغالة على الجهاز ده. اكتب سؤالك.';
+
+  @override
+  String get logVitals => 'شاف قياساتك';
+
+  @override
+  String get logLabOpened => 'فتح تحليل من تحاليلك';
+
+  @override
+  String get logWhy => 'السبب';
+
+  @override
+  String get whyUnconscious => 'فاقد الوعي';
+
+  @override
+  String get whyCannotSpeak => 'مش قادر يتكلم';
+
+  @override
+  String get whyConfused => 'وعيه مش كامل';
+
+  @override
+  String get whyLanguage => 'مشكلة في اللغة';
+
+  @override
+  String get whyOther => 'سبب تاني';
 }

@@ -1,0 +1,207 @@
+"""Drives the installed Android app on an emulator: card online and offline, call to 123, icon of the role.
+
+    python scripts/apk-journey.py            # needs adb in the PATH and a started emulator with the app installed
+
+It reads the labels from the app's own language files and the demo password from the browser tests, and prints neither
+passwords nor medical texts. About 60 database reads in all.
+"""
+
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PKG = "app.smarthealth.smarthealth_mobile"
+TEXTS = [json.loads((ROOT / f"mobile-app/lib/l10n/app_{x}.arb").read_text("utf8")) for x in ("ar", "en")]
+PASSWORD = re.search(r"DEMO_PASSWORD[^'\"\n]*['\"]([^'\"]+)", (ROOT / "web-admin/e2e/helpers.ts").read_text("utf8"))[1]
+results = []
+
+
+def adb(*args, check=False):
+    r = subprocess.run(["adb", *args], capture_output=True, timeout=90)
+    if check and r.returncode:
+        raise SystemExit(r.stderr.decode("utf8", "replace"))
+    return r.stdout.decode("utf8", "replace")
+
+
+def sh(cmd):
+    return adb("shell", cmd)
+
+
+def nodes():
+    """Everything on the screen that has a text or can be typed into: (text, class, x, y, top, bottom)."""
+    sh("rm -f /sdcard/s.xml; uiautomator dump /sdcard/s.xml")
+    xml = adb("exec-out", "cat", "/sdcard/s.xml")
+    out = []
+    for n in re.findall(r"<node [^>]*>", xml):
+        get = lambda k, n=n: (re.search(rf'\b{k}="([^"]*)"', n) or ["", ""])[1]
+        x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", get("bounds")) or [0] * 4)
+        text = " ".join(x for x in (get("text"), get("content-desc"), get("hint")) if x).replace("&#10;", " ")
+        if text or "EditText" in get("class"):
+            out.append((text, get("class"), (x1 + x2) // 2, (y1 + y2) // 2, y1, y2))
+    return out
+
+
+def label(key):
+    return [re.escape(t[key]) for t in TEXTS]
+
+
+def find(pattern, seconds=30, scroll=False):
+    end = time.time() + seconds
+    while time.time() < end:
+        for n in nodes():
+            if re.search(pattern, n[0]) and n[5] > n[4]:
+                return n
+        if scroll:
+            sh("input swipe 540 1700 540 900 300")
+        time.sleep(1)
+    return None
+
+
+def need(pattern, what, **kw):
+    n = find(pattern, **kw)
+    if not n:
+        print("On the screen:", [x[0][:40] for x in nodes()][:40])
+        raise SystemExit(f"::error::{what} was not found")
+    return n
+
+
+def tap(pattern, what, **kw):
+    n = need(pattern, what, **kw)
+    sh(f"input tap {n[2]} {n[3]}")
+    time.sleep(2)
+
+
+def any_of(*keys):
+    return "|".join(x for k in keys for x in label(k))
+
+
+def start():
+    sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+    time.sleep(12)
+
+
+def allow_dialogs():
+    """Questions of Android itself, such as the one for notifications."""
+    for _ in range(3):
+        n = find(r"^(Don.t allow|Not now|No thanks)$", seconds=3)
+        if not n:
+            return
+        sh(f"input tap {n[2]} {n[3]}")
+        time.sleep(1)
+
+
+def sign_in(who):
+    fields = []
+    for _ in range(15):
+        fields = [n for n in nodes() if "EditText" in n[1]]
+        if len(fields) >= 2:
+            break
+        time.sleep(2)
+    if len(fields) < 2:
+        raise SystemExit("::error::The sign-in fields were not found")
+    for n, value in zip(fields, (f"{who}@smarthealth.eg", PASSWORD)):
+        sh(f"input tap {n[2]} {n[3]}")
+        time.sleep(1)
+        sh("input text '" + value.replace("'", "") + "'")
+        sh("input keyevent 111")  # closes the keyboard, which may cover the next field
+        time.sleep(1)
+    tap(f"^({any_of('authSignInBtn')})$", "The sign-in button")
+
+
+def icon():
+    return re.findall(r"\.icon\.(\w+)", sh(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {PKG}"))
+
+
+def icon_becomes(wanted):
+    sh("input keyevent 3")  # the icon changes when nobody is looking
+    for _ in range(10):
+        if icon() == [wanted]:
+            return True
+        time.sleep(1)
+    print("The icon is", icon())
+    return False
+
+
+def check(name, ok):
+    results.append((name, bool(ok)))
+    print(("PASS  " if ok else "FAIL  ") + name, flush=True)
+
+
+def network(on):
+    sh(f"cmd connectivity airplane-mode {'disable' if on else 'enable'}")
+    for radio in ("wifi", "data"):
+        sh(f"svc {radio} {'enable' if on else 'disable'}")
+    time.sleep(6)
+
+
+def called(number):
+    """The phone app is in front with the number typed in, and nothing is being called."""
+    time.sleep(3)
+    front = re.search(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[^\n]*", sh("dumpsys activity activities"))
+    dialer = bool(front and "dialer" in front[0].lower())
+    shown = find(rf"(^|\D){number}(\D|$)", seconds=10) if dialer else None
+    idle = "mCallState=0" in sh("dumpsys telephony.registry")
+    print("In front:", front[0].strip()[:120] if front else None)
+    return dialer and shown and idle
+
+
+def main():
+    adb("wait-for-device", check=True)
+    start()
+    allow_dialogs()
+    check("starts with the general icon", icon() == ["General"])
+
+    tap(any_of("authOfflineCardBtn"), "The card button on the sign-in page", scroll=True)
+    check("the card page opens without an account", find(any_of("ecEmpty", "ecSignIn"), seconds=15))
+    tap(any_of("ecCall"), "The call button")
+    check("123 without an account: the phone app opens with the number", called("123"))
+    sh(f"am start -n {PKG}/.icon.General")
+    time.sleep(3)
+
+    tap(any_of("ecSignIn"), "The sign-in button of the card page")
+    sign_in("mona.patient")
+    allow_dialogs()
+    blood = r"(^|\s)(A|B|AB|O)[+-](\s|$)"
+    check("signed in: the card shows the newest data", find(any_of("ecLive"), seconds=90) and find(blood, seconds=10))
+    check("home screen: icon of the patient", icon_becomes("patient"))
+
+    network(False)
+    check("the network is off", "1 packets transmitted, 1 received" not in sh("ping -c 1 -W 3 8.8.8.8"))
+    sh(f"am force-stop {PKG}")
+    start()
+    allow_dialogs()
+    tap(any_of("homeActOffline"), "The card button on the home page", scroll=True, seconds=60)
+    check("no internet, app started anew: the saved card is there", find(any_of("ecSaved"), seconds=20) and find(blood, seconds=10))
+    tap(any_of("ecCall"), "The call button")
+    check("123 without internet: the phone app opens with the number", called("123"))
+
+    network(True)
+    log = adb("logcat", "-d")
+    check("no crash", not re.search(rf"FATAL EXCEPTION[\s\S]{{0,300}}{re.escape(PKG)}", log) and "E/flutter" not in log and "E flutter" not in log)
+
+    sh(f"am start -n {PKG}/.icon.patient")
+    time.sleep(3)
+    sh("input keyevent 4")  # back from the card to the home page
+    tap(f"^({any_of('navCommonLogout')})$", "The sign-out button", seconds=40)
+    again = find(f"^({any_of('navCommonLogout')})$", seconds=3)
+    if again:  # some pages ask once more
+        sh(f"input tap {again[2]} {again[3]}")
+    need(f"^({any_of('authSignInBtn')})$", "The sign-in page after signing out", seconds=40)
+    check("after sign-out: general icon", icon_becomes("General"))
+    start()
+    sign_in("khaled.pharmacist")
+    time.sleep(12)
+    allow_dialogs()
+    check("home screen: icon of the pharmacist", icon_becomes("pharmacist"))
+
+    bad = [n for n, ok in results if not ok]
+    print(f"{len(results) - len(bad)} of {len(results)} passed")
+    sys.exit(f"::error::Failed: {'; '.join(bad)}" if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

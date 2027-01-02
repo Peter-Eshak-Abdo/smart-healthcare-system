@@ -56,6 +56,19 @@ export function safeNextPath(next: string | null | undefined): string | null {
   return next;
 }
 
+/**
+ * A way back that somebody else may have written into the address of this page. It is never used as it came: it has to
+ * be a plain path of this site, and the fixed start with the language makes another host or `javascript:` impossible.
+ */
+export function pathInThisSite(from: string | null | undefined): string | null {
+  const safe = safeNextPath(from);
+  if (!safe) return null;
+  const found = /^\/(?:(ar|en)(?=\/|$)\/?)?((?:[\w-]+(?:\/[\w-]+)*\/?)?)$/.exec(safe.split(/[?#]/, 1)[0] ?? '');
+  if (!found) return null;
+  const rest = found[2] ?? '';
+  return found[1] === 'en' ? `/en/${rest}` : `/ar/${rest}`;
+}
+
 /** True when `candidate` is strictly equal to `portalHome` or a child path (prevents /er matching /error). */
 export function isPathWithinPortal(candidate: string, portalHome: string): boolean {
   const pathOnly = candidate.split(/[?#]/, 1)[0] ?? '';

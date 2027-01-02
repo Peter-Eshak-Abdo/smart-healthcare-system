@@ -1,6 +1,11 @@
 # Test evidence: both sites
 
-Updated 1 January 2027. How to repeat it: `AI_HANDOFF.md`, section 7.
+Updated 2 January 2027. How to repeat it: `AI_HANDOFF.md`, section 7.
+
+**Version 1.5.0:** all 145 browser tests passed on local servers with the built portal and the built patient site: 143 in one run of 35 minutes, and two alone afterwards.
+One of the two ran out of time on the busy computer. The other looked for a link by its exact address, and the link now has the full address in front; the test was corrected.
+New: the emergency card with and without internet, calling 123, the follow-up rule, the public check of a prescription, measurements and lab reports, who opened the record,
+signed-in devices, tab icons of the roles, the return from the payment company.
 
 **Version 1.4.0:** all 128 browser tests passed on local servers with the built portal and the built patient site. In the full run 109 passed; 8 failed and 11 were
 skipped behind them. Six of the eight needed demo records that the new database did not have yet, one ran out of time on the busy computer, and one had found a real
@@ -29,10 +34,10 @@ were confirmed by emergency lookups. One old duplicate `PENICILLIN` row of Mona 
 
 | Suite | Result |
 |---|---|
-| API, `npm test -w backend-api` | 551 of 551 |
-| Web components, `npm test -w web-admin` | 358 of 358 |
-| Flutter, `flutter test` | 182 of 182, analyzer clean |
-| Browser, `npx playwright test` | 128 of 128 |
+| API, `npm test -w backend-api` | 602 of 602 |
+| Web components, `npm test -w web-admin` | 399 of 399 |
+| Flutter, `flutter test` | 193 of 193, analyzer clean |
+| Browser, `npx playwright test` | 145 of 145 |
 | Restore drill, weekly on GitHub | Passed |
 | Lint, types, builds, contracts, contrast, design sync, CodeQL, `npm audit` | Passed |
 

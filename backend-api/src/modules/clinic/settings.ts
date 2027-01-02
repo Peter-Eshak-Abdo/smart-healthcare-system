@@ -1,8 +1,8 @@
 import type { ClinicSettings } from '@smarthealth/contracts';
 import type { Firestore, Query, Transaction } from 'firebase-admin/firestore';
-import { COLLECTIONS, type AppointmentDoc, type ClinicLeaveDoc, type ClinicSettingsDoc } from '../../firebase/firestore-types.js';
+import { COLLECTIONS, type ClinicLeaveDoc, type ClinicSettingsDoc } from '../../firebase/firestore-types.js';
 import type { AuthLocals } from '../../security/auth-context.js';
-import { addDays, cairoDate, cairoTime } from '../../shared/cairo-time.js';
+import { cairoDate, cairoTime } from '../../shared/cairo-time.js';
 import { AppError } from '../../shared/errors.js';
 
 /** From this Cairo time a clinic day counts as the evening. */
@@ -14,8 +14,10 @@ export const DEFAULT_CLINIC: ClinicSettings = {
   rep_every: 3,
   follow_up_fee_egp: 0,
   follow_up_days: 14,
+  follow_up_limit: 1,
   instapay_ipa: null,
   instapay_phone: null,
+  instapay_link: null,
   prepay_required: false,
   clinic_name: null,
   clinic_address: null,
@@ -25,7 +27,10 @@ export async function clinicSettings(db: Firestore, doctorId: string): Promise<C
   const doc = (await db.collection(COLLECTIONS.clinicSettings).doc(doctorId).get()).data() as ClinicSettingsDoc | undefined;
   if (!doc) return DEFAULT_CLINIC;
   const keys = Object.keys(DEFAULT_CLINIC) as Array<keyof ClinicSettings>;
-  return { ...DEFAULT_CLINIC, ...Object.fromEntries(keys.filter((k) => doc[k] !== undefined).map((k) => [k, doc[k]])) };
+  const saved: ClinicSettings = { ...DEFAULT_CLINIC, ...Object.fromEntries(keys.filter((k) => doc[k] !== undefined).map((k) => [k, doc[k]])) };
+  // Before 1.5.0 the window could be 0 to 90 days, and 0 meant no follow-up visits.
+  if (saved.follow_up_days === 0) return { ...saved, follow_up_days: DEFAULT_CLINIC.follow_up_days, follow_up_limit: 0 };
+  return { ...saved, follow_up_days: Math.min(30, Math.max(3, saved.follow_up_days)) };
 }
 
 /** The doctor whose clinic this person runs. */
@@ -52,13 +57,4 @@ export function leaveAt(leaves: readonly ClinicLeaveDoc[], at: Date): ClinicLeav
       return true;
     }) ?? null
   );
-}
-
-/** A follow-up visit belongs to an examination by the same doctor some days ago. */
-export async function mayFollowUp(db: Firestore, doctorId: string, patientId: string, on: string, days: number): Promise<boolean> {
-  const snap = await db.collection(COLLECTIONS.appointments).where('patient_id', '==', patientId).where('status', '==', 'completed').get();
-  const since = addDays(on, -days);
-  return snap.docs
-    .map((d) => d.data() as AppointmentDoc)
-    .some((a) => a.doctor_id === doctorId && (a.visit_type ?? 'new') === 'new' && a.date >= since && a.date <= on);
 }

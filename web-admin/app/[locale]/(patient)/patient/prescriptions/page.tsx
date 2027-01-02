@@ -8,6 +8,7 @@ import {
   Clock,
   FileText,
   Pill,
+  Printer,
   QrCode,
   RefreshCw,
   ShieldCheck,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { BTN_SECONDARY } from '@/components/common/controls';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { useStepUp } from '@/components/patient/StepUpProvider';
 import { type RxDetail, type RxSummary, useFormat } from '@/components/patient/patient-api';
@@ -309,6 +311,10 @@ function RxRow({ rx, index }: { rx: RxSummary; index: number }) {
                   </div>
                 );
               })}
+              <a href={`${isAr ? '' : '/en'}/print/prescriptions/${rx.id}?mine=1`} target="_blank" rel="noopener" data-testid="print-rx" className={BTN_SECONDARY}>
+                <Printer className="h-4 w-4" aria-hidden="true" />
+                {isAr ? 'اطبع أو احفظ PDF' : 'Print or save as PDF'}
+              </a>
               {detail.data.dispensations.map((d) => (
                 <p key={d.id} className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Store className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />

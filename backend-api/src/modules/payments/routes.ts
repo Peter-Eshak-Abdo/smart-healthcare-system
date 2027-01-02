@@ -10,6 +10,7 @@ import {
   DeskPaymentsQuerySchema,
   OpenDisputeRequestSchema,
   PaymentIdParamSchema,
+  PaymentReturnRequestSchema,
   PaymentSubjectSchema,
   PaymentTransferParamSchema,
   ReceiptCodeParamSchema,
@@ -47,7 +48,7 @@ import { toCsvRow } from '../../shared/csv.js';
 import { AppError } from '../../shared/errors.js';
 import * as engine from './engine.js';
 import { toEgp, toPt, type PaymentDoc } from './engine.js';
-import { SandboxProvider } from './gateway.js';
+import { gatewayReadiness, SandboxProvider, type WebhookEvent } from './gateway.js';
 import { actorOf, deskOf, GENESIS_HASH, ledgerHash, paymentService, referenceKey, type CreditDoc, type LedgerDoc } from './service.js';
 
 interface RefClaim {
@@ -83,13 +84,42 @@ export function publicPaymentRoutes(deps: AppDeps): Router {
     try {
       const { provider } = res.locals.validated!.params as { provider: string };
       if (service.provider?.id !== provider) throw new AppError('RESOURCE_NOT_FOUND');
+      const sender = req.ip ?? 'unknown';
+      await deps.rateLimit.assertNotBlocked('webhook_fail', sender);
       const event = service.provider.readWebhook(
         { 'x-smarthealth-signature': req.header('x-smarthealth-signature'), 'x-hmac': req.header('x-hmac') ?? (typeof req.query.hmac === 'string' ? req.query.hmac : undefined) },
         req.body,
       );
-      if (!event) throw new AppError('PAY_SIGNATURE_INVALID');
-      const out = await service.gatewayEvent(event);
-      res.status(200).json({ received: true, duplicate: out.duplicate });
+      if (!event) {
+        await deps.rateLimit.consume('webhook_fail', sender);
+        throw new AppError('PAY_SIGNATURE_INVALID');
+      }
+      const duplicate = event !== 'ignored' && (await service.gatewayEvent(event)).duplicate;
+      res.status(200).json({ received: true, duplicate });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  /**
+   * The page after the payment, for anybody who has the number of the payment, because the app opens it in a browser
+   * without a session. What the address says counts only with the signature of the company; it says no name and no reason.
+   */
+  router.post('/public/payments/return', validate({ body: PaymentReturnRequestSchema }), async (_req, res, next) => {
+    try {
+      const body = res.locals.validated!.body as { payment_id: string; params: Record<string, string> };
+      const load = async () => (await service.ref(body.payment_id).get()).data() as PaymentDoc | undefined;
+      let p = await load();
+      if (!p) throw new AppError('RESOURCE_NOT_FOUND');
+      const event = service.provider?.readReturn?.(body.params) ?? null;
+      if (event && event !== 'ignored' && event.provider_ref === p.gateway?.provider_ref) {
+        p = (await service.gatewayEvent(event)).payment ?? p;
+      } else if (p.status === 'PROCESSING_GATEWAY' && (await deps.redis.set(`pay:ask:${p.id}`, '1', 'EX', 15, 'NX'))) {
+        p = await service.pollGateway(p);
+      }
+      const paid = engine.isSettled(p.status) || engine.isCovered(p);
+      const state = paid ? 'verified' : p.status === 'FAILED' || p.status === 'EXPIRED' || p.status === 'CANCELLED' ? 'failed' : 'pending';
+      res.status(200).json({ state, payment_id: p.id, reference: p.reference, amount_egp: toEgp(p.due_pt), is_test: p.is_test });
     } catch (err) {
       next(err);
     }
@@ -313,7 +343,7 @@ export function paymentRoutes(deps: AppDeps): Router {
         out = await service.apply(paymentId, { key: res.locals.idempotencyKey ?? null, actor: actorOf(auth) }, (x, now) => engine.gatewayUnclear(x, { outcome }, now));
       } else {
         const event = provider.event(p, outcome);
-        const read = provider.readWebhook({ 'x-smarthealth-signature': provider.sign(event) }, event)!;
+        const read = provider.readWebhook({ 'x-smarthealth-signature': provider.sign(event) }, event) as WebhookEvent;
         out = (await service.gatewayEvent(read)).payment!;
       }
       res.status(200).json(await service.toDto(out));
@@ -677,7 +707,7 @@ export function paymentRoutes(deps: AppDeps): Router {
       const p = service.provider;
       res.status(200).json({
         instapay: { available: config.instapay_available, note: config.note, changed_at: config.changed_at || null },
-        gateway: { provider: p?.id ?? 'none', is_test: p?.is_test ?? false, enabled: p !== null },
+        gateway: { provider: p?.id ?? 'none', is_test: p?.is_test ?? false, enabled: p !== null, channels: [...(p?.channels ?? [])], ...gatewayReadiness(deps.env) },
         last_7_days: cash.totals,
         by_status,
         failover: {

@@ -42,9 +42,9 @@ test('the offline page says when the connection drops and offers the way back', 
   await context.setOffline(true);
   await expect(page.locator('h1')).toHaveText('سمارت هيلث من غير إنترنت');
   await expect(page.getByTestId('offline-chat')).toBeVisible();
-  await expect(page.locator('a[href="/terms"]')).toBeHidden();
+  await expect(page.locator('a[href$="/terms"]')).toBeHidden();
   await context.setOffline(false);
-  await page.locator('a[href="/terms"]').click();
+  await page.locator('a[href$="/terms"]').click();
   await page.waitForURL(/\/terms$/);
 });
 

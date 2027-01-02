@@ -19,6 +19,10 @@ export interface AuditEntry {
 const GENESIS_HASH = '0'.repeat(64);
 const VERIFY_PAGE_SIZE = 1000;
 
+/**
+ * A checksum that chains the rows, so that a changed or removed row is noticed. It protects no password and nothing is
+ * looked up by it: a slow password hash (CodeQL js/insufficient-password-hash) would only slow every request down.
+ */
 export function computeAuditHash(payload: Omit<SystemLogDoc, 'entry_hash'>): string {
   const material = JSON.stringify({
     seq: payload.seq,

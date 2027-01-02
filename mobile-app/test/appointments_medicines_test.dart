@@ -30,6 +30,7 @@ const _Json _doctor = <String, Object?>{
 };
 
 class _Api implements HttpClientAdapter {
+  _Json right = <String, Object?>{'eligible': false, 'reason': 'no_exam', 'lastExamDate': null, 'validUntil': null, 'remainingDays': 0, 'alreadyUsed': false, 'windowDays': 14};
   final List<RequestOptions> calls = <RequestOptions>[];
   final List<_Json> appointments = <_Json>[];
   bool slotTaken = false;
@@ -87,7 +88,16 @@ class _Api implements HttpClientAdapter {
               'date': '2027-01-05',
               'slots': <String>['2027-01-05T15:00:00.000Z'],
             },
+            <String, Object?>{
+              'date': '2027-01-12',
+              'slots': <String>['2027-01-12T15:00:00.000Z'],
+            },
           ],
+          'visit_types': <_Json>[
+            <String, Object?>{'type': 'new', 'fee_egp': 400, 'minutes': 20, 'available': true},
+            <String, Object?>{'type': 'follow_up', 'fee_egp': 150, 'minutes': 10, 'available': right['eligible']},
+          ],
+          'follow_up': right,
         },
       'GET /v1/patients/me/doses' => <String, Object?>{
           'date': '2027-01-05',
@@ -207,6 +217,30 @@ void main() {
     // Free times are read again and nothing stays selected.
     expect(api.sent('GET', '/v1/doctors/doc1/slots'), hasLength(2));
     expect(find.byKey(const Key('confirm-booking')), findsNothing);
+  });
+
+  testWidgets('a follow-up is off without a recent visit and leads to a new visit', (WidgetTester t) async {
+    final _Api api = _Api();
+    await _open(t, api, const AppointmentsScreen());
+    await _tap(t, 'pick-doctor-doc1');
+    expect(t.widget<ChoiceChip>(find.byKey(const Key('kind-follow_up'))).onSelected, isNull);
+    expect(find.textContaining('خلال آخر 14 يوم'), findsOneWidget);
+    await _tap(t, 'book-exam-instead');
+    expect(t.widget<ChoiceChip>(find.byKey(const Key('kind-new'))).selected, isTrue);
+  });
+
+  testWidgets('a follow-up shows its last day and no later time', (WidgetTester t) async {
+    final _Api api = _Api()
+      ..right = <String, Object?>{'eligible': true, 'reason': null, 'lastExamDate': '2027-01-02', 'validUntil': '2027-01-08', 'remainingDays': 6, 'alreadyUsed': false, 'windowDays': 14};
+    await _open(t, api, const AppointmentsScreen(), lang: 'en');
+    await _tap(t, 'pick-doctor-doc1');
+    expect(find.textContaining('8 January 2027 (6 days left'), findsOneWidget);
+    expect(find.byKey(const Key('slot-2027-01-12T15:00:00.000Z')), findsOneWidget);
+    await _tap(t, 'kind-follow_up');
+    expect(find.byKey(const Key('slot-2027-01-12T15:00:00.000Z')), findsNothing);
+    await _tap(t, 'slot-2027-01-05T15:00:00.000Z');
+    await _tap(t, 'confirm-booking');
+    expect(api.sent('POST', '/v1/appointments').single.data, containsPair('visit_type', 'follow_up'));
   });
 
   testWidgets('cancelling asks first', (WidgetTester t) async {

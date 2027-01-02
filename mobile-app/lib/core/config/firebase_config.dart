@@ -121,6 +121,8 @@ class FirebaseConfig {
     }
   }
 
+  static String? get uid => isSignedIn ? FirebaseAuth.instance.currentUser?.uid : null;
+
   static Future<String?> currentIdToken({bool forceRefresh = false}) async {
     await initializeSafely();
     if (!_initialized && Firebase.apps.isEmpty) return null;

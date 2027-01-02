@@ -10,6 +10,7 @@ import {
   type MultiFactorResolver,
 } from 'firebase/auth';
 
+import { SIGNED_OUT } from '@/lib/auth/signed-out';
 import { BROWSER_API_BASE, AUTH_EMULATOR_HOST, FIREBASE_WEB_CONFIG } from '@/lib/env';
 
 // Sanitised (trailing commas / quotes stripped) — see lib/env.ts.
@@ -80,7 +81,10 @@ export function startSessionCookieSync(): () => void {
   if (!auth) return () => undefined;
   let lastToken: string | null = null;
   return onIdTokenChanged(auth, (user) => {
-    if (!user) return;
+    if (!user) {
+      window.dispatchEvent(new Event(SIGNED_OUT));
+      return;
+    }
     void user
       .getIdToken()
       .then(async (token) => {
@@ -108,6 +112,7 @@ export async function signOutFirebaseBrowser(): Promise<void> {
   if (auth) {
     await fbSignOut(auth).catch(() => undefined);
   }
+  window.dispatchEvent(new Event(SIGNED_OUT));
   await fetch('/api/auth/session', { method: 'DELETE' }).catch(() => undefined);
   await import('@/lib/offline/vault').then((m) => m.clearVault()).catch(() => undefined);
   await import('@/lib/notifications/push').then((m) => m.unlinkPush()).catch(() => undefined);

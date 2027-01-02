@@ -33,6 +33,7 @@ import type {
   RxFrequencySchema,
   RxItemStatus,
   Sex,
+  VitalKind,
 } from '@smarthealth/contracts';
 
 export type OverrideReasonCode = z.infer<typeof OverrideReasonCodeSchema>;
@@ -107,6 +108,10 @@ export const COLLECTIONS = {
   posConnections: 'pos_connections',
   posKeys: 'pos_keys',
   posDeliveries: 'pos_deliveries',
+  vitals: 'vitals',
+  labReports: 'lab_reports',
+  labReportParts: 'lab_report_parts',
+  signIns: 'sign_ins',
 } as const;
 
 export interface UserDoc {
@@ -114,6 +119,8 @@ export interface UserDoc {
   role: AppRole;
   status: AccountStatus;
   session_epoch: number;
+  /** Sign-ins that were ended one by one, by the time of the sign-in (`auth_time`). */
+  ended_sign_ins?: number[];
   full_name: string;
   email: string | null;
   /** Legacy plain-text value; new accounts store `phone_enc` only. */
@@ -430,9 +437,44 @@ export interface PushTokenDoc {
   user_id: string;
   token: string;
   platform: 'web' | 'android' | 'ios';
+  /** Firebase address of a phone linked through OneSignal, for when OneSignal does not answer. */
+  fallback?: string | null;
   /** Medicine alarms the app planned on the device: see `RegisterPushTokenRequestSchema`. */
   own_reminders?: { at: string; until: string } | null;
+  /** The sign-in this device was linked with, so that ending it also ends its messages. */
+  auth_time?: number | null;
   updated_at: string;
+}
+
+/** The numbers are encrypted; only the kind and the time are readable, for the query. */
+export interface VitalDoc {
+  id: string;
+  patient_id: string;
+  kind: VitalKind;
+  at: string;
+  data_enc: string;
+}
+
+/** A lab report. The file is cut into encrypted parts, because a document holds 1 MiB at most. */
+export interface LabReportDoc {
+  id: string;
+  patient_id: string;
+  date: string;
+  type: 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
+  size: number;
+  parts: number;
+  title_enc: string;
+  explanation_enc: string | null;
+  created_at: string;
+}
+
+export interface SignInDoc {
+  id: string;
+  user_id: string;
+  auth_time: number;
+  device: string;
+  client: 'web' | 'app';
+  last_seen_at: string;
 }
 
 export interface SystemLogDoc {
@@ -495,6 +537,8 @@ export interface AppointmentDoc {
   cancelled_by: 'patient' | 'doctor' | null;
   // Since 1.4.0; missing on older bookings.
   visit_type?: VisitType;
+  /** The clinic made this a follow-up itself, so the rules for patients do not apply when it is moved. */
+  follow_up_granted?: boolean;
   payment_id?: string | null;
   payment_status?: PaymentStatus | null;
   /** The clinic closed this day, and the patient has to choose another time. */
@@ -600,6 +644,8 @@ export interface PharmacySettingsDoc {
   pickup: boolean;
   instapay_ipa: string | null;
   instapay_phone: string | null;
+  /** Since 1.5.0. */
+  instapay_link?: string | null;
   always_open: boolean;
   hours: Array<{ weekday: number; start: string; end: string }>;
   governorate: string;

@@ -21,16 +21,18 @@ The project addresses one central problem: **medical information in Egypt does n
 5. **Medical questions answered by strangers.** People describe symptoms in Egyptian Arabic to search engines and general chat programs that may play down a danger, or give a dose with confidence and without a source.
 6. **Fragile operation.** Student and small commercial systems often fail for ordinary reasons: a free service reaches its limit, a key expires, a database is lost and there is no copy of it. A medical system must plan for these events.
 
-## 1.3 The Proposed Solution: a Five-Role Integrated Ecosystem
+## 1.3 The Proposed Solution: an Ecosystem of Eight Roles
 
-The Smart Healthcare System places one medical record in the middle and gives five roles different doors to it. {tab:roles} shows what each door opens, and what it keeps closed.
+The Smart Healthcare System places one medical record in the middle and gives eight roles different doors to it. {tab:roles} shows what each door opens, and what it keeps closed.
 
-[[table: roles | 1.0,2.7,2.4,1.2]] The five roles of the system
+[[table: roles | 1.0,2.7,2.4,1.2]] The eight roles of the system
 | Role | What the role does | What it cannot do | Where |
 |---|---|---|---|
 | Patient | Keeps the record, books visits, shares the record with a code, shows a pickup QR code, follows medicines, asks the assistant, sees who opened the file | See another patient; change a fact confirmed by a doctor | Web and app |
 | Doctor | Publishes clinic hours, runs the queue, records visits, checks medicines, signs prescriptions | Open a record without the patient's grant | Web |
+| Secretary | Runs the queue, confirms payments, enters days off | Open any medical record | Web |
 | Pharmacist | Verifies a prescription and records what was dispensed | Read visit notes or other prescriptions | Web and app |
+| Pharmacy manager, pharmacy staff | Prepare orders, keep stock, count the cash; the manager also sets fees and staff rights | Read a record; staff do only what the manager allows | Web |
 | Emergency crew | Identifies a patient and reads the critical profile for one hour | Read the full record; keep access after the session | Web and app |
 | Administrator | Reviews licences, facilities, the audit log, health and backups | Read any medical data | Web |
 
@@ -56,15 +58,16 @@ Four ideas connect the roles:
 | O6 | A complete interface in Arabic, right to left, on desktop and phone | Sections 3.6, 3.10 and 3.19 |
 | O7 | Operation that survives limits, lost keys and a lost database | Sections 3.4, 3.16 and 3.17 |
 | O8 | Evidence from automated tests for every role | Section 4.2 and Appendix V |
+| O9 | The daily work of a clinic and a pharmacy: queue, payment, orders | Sections 3.21 to 3.23 |
 
 ### 1.4.2 Scope
 
-Inside the scope are registration and licence review, the medical record, appointments and the clinic queue, encounters and diagnoses, prescriptions and dispensing, dose reminders, emergency identification, the assistant, reading a photographed prescription or medicine box, notifications, administration, and backup.
+Inside the scope are registration and licence review, the medical record, appointments and the clinic queue, encounters and diagnoses, prescriptions and dispensing, dose reminders, emergency identification, the assistant, reading a photographed prescription or medicine box, notifications, administration, and backup. Versions 1.4.0 and 1.5.0 added the clinic queue, payment, medicine orders with stock and delivery, a link for the tills of pharmacies, measurements, and laboratory reports that the patient uploads.
 
-Outside the scope are payment, medicine stock, home delivery, laboratory and imaging integration, video consultation, and a link with the national insurance system. Doctors and administrators work on the web portal only: their tasks need a keyboard and a wide screen, and the application shows them a page that leads to the portal.
+Outside the scope are bookkeeping and suppliers of a pharmacy, a direct link to laboratories and imaging, video consultation, and a link with the national insurance system. Doctors, secretaries, pharmacy teams and administrators work on the web portal only: their tasks need a keyboard and a wide screen, and the application shows them a page that leads to the portal.
 
 The project uses **fictitious data only**. It has no licence from the Personal Data Protection Centre, which the law on personal data requires for medical data [21], and no approval from a health authority; section 5.2 explains what would be needed before a real patient could register.
 
 ## 1.5 Project Outline
 
-Chapter 2 studies existing products and presents the design: architecture, use cases, data flows, the data model, activities and sequences, followed by the modules, tools and requirements. Chapter 3 describes the implementation in four parts: artificial intelligence, web, back end and mobile. Chapter 4 describes the deployed system, the test strategy and its results, the security analysis and the measured speed. Chapter 5 summarises the achievements and states the limitations and the plan for future work. The appendices contain the central parts of the source code with explanations, and the full test results. An Arabic summary closes the book.
+Chapter 2 studies existing products and presents the design: architecture, use cases, data flows, the data model, activities and sequences, followed by the modules, tools and requirements. Chapter 3 describes the implementation in five parts: artificial intelligence, web, back end, mobile, and the daily work of clinic and pharmacy. Chapter 4 describes the deployed system, the test strategy and its results, the security analysis and the measured speed. Chapter 5 summarises the achievements and states the limitations and the plan for future work. The appendices contain the central parts of the source code with explanations, and the full test results. An Arabic summary closes the book.

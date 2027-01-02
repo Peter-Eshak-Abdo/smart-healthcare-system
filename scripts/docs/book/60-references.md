@@ -45,3 +45,9 @@
 [22] Google, *Firebase documentation: Cloud Firestore, Authentication, Cloud Messaging*. firebase.google.com/docs
 
 [23] W3C, *Web Authentication: An API for accessing Public Key Credentials*. w3.org/TR/webauthn
+
+[24] Paymob, *Developer documentation: Intention API, transaction callbacks and HMAC*. developers.paymob.com
+
+[25] OneSignal, *REST API and Web SDK documentation*. documentation.onesignal.com
+
+[26] M. Thomson, P. Beverloo, *Voluntary Application Server Identification (VAPID) for Web Push*, RFC 8292, IETF, 2017

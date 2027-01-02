@@ -54,6 +54,7 @@ const PLACES: Record<string, [who: string | null, route: string | (() => Promise
   offline: [PATIENT, '/offline'],
   card: [PATIENT, '/card'],
   details: [PATIENT, '/me'],
+  health: [PATIENT, '/p/health'],
   pharmacies: [PATIENT, '/p/pharmacies'],
   cart: [PATIENT, '/p/pharmacies/fac-cairo-pharm-01'],
   orders: [PATIENT, '/p/orders'],

@@ -11,10 +11,11 @@ import { CheckCircle2, FileText, Mic, Plus, Sparkles, Stethoscope } from 'lucide
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
 import { apiFetch } from '@/lib/api/client';
+import { useDictation } from '@/lib/voice/dictate';
 
 type PatchEncounterRes = z.infer<typeof PatchEncounterResponseSchema>;
 type AddendumRes = z.infer<typeof CreateAddendumResponseSchema>;
@@ -39,7 +40,6 @@ export default function DoctorEncounterWorkspacePage() {
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [scribeTranscript, setScribeTranscript] = useState('');
-  const [listening, setListening] = useState(false);
 
   const soapMutation = useMutation({
     mutationFn: (transcript: string) =>
@@ -66,45 +66,18 @@ export default function DoctorEncounterWorkspacePage() {
     onError: (err) => setError(err),
   });
 
+  /** What was there before stays in front of what is dictated now. */
+  const written = useRef('');
+  const voice = useDictation(locale, (heard) => setScribeTranscript([written.current, heard].filter(Boolean).join(' ')));
   function startBrowserVoiceScribe() {
-    const w = window as unknown as {
-      SpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        onresult: (ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
-        onend: () => void;
-        start: () => void;
-      };
-      webkitSpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        onresult: (ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
-        onend: () => void;
-        start: () => void;
-      };
-    };
-    const Rec = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-    if (!Rec) {
-      setSavedNotice(
-        isEn
-          ? 'Browser speech API unavailable; type dictation below and click Format SOAP.'
-          : 'المتصفح لا يدعم التسجيل الصوتي؛ يمكنك كتابة الملاحظة والضغط على تنظيم SOAP.',
-      );
-      return;
-    }
-    const rec = new Rec();
-    rec.lang = isEn ? 'en-US' : 'ar-EG';
-    rec.interimResults = false;
-    setListening(true);
-    rec.onresult = (ev) => {
-      const text = ev.results[0]?.[0]?.transcript ?? '';
-      if (text) {
-        setScribeTranscript((prev) => `${prev} ${text}`.trim());
-      }
-    };
-    rec.onend = () => setListening(false);
-    rec.start();
+    written.current = scribeTranscript.trim();
+    voice.toggle();
   }
+  const voiceNotice = voice.problem
+    ? isEn
+      ? 'The browser did not take the dictation. Allow the microphone, or type below and click Format SOAP.'
+      : 'المتصفح مقدرش يسجّل الصوت. اسمح بالميكروفون، أو اكتب الملاحظة ودوس على تنظيم SOAP.'
+    : null;
 
   const icdSearch = useQuery({
     queryKey: ['icd10-search', icdQuery],
@@ -216,7 +189,7 @@ export default function DoctorEncounterWorkspacePage() {
             >
               <Mic className="h-3.5 w-3.5" />
               <span>
-                {listening
+                {voice.listening
                   ? isEn
                     ? 'Listening...'
                     : 'جاري الاستماع...'
@@ -227,6 +200,7 @@ export default function DoctorEncounterWorkspacePage() {
             </button>
           </div>
 
+          {voiceNotice ? <p role="status" data-testid="scribe-problem" className="text-sm font-semibold text-warning">{voiceNotice}</p> : null}
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-background p-2.5">
             <input
               type="text"

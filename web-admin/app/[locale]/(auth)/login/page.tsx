@@ -9,7 +9,7 @@ import {
   type MultiFactorError,
   type User,
 } from 'firebase/auth';
-import { LockKeyhole, ShieldCheck } from 'lucide-react';
+import { IdCard, LockKeyhole, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
@@ -44,6 +44,7 @@ export default function LoginPage() {
   const tApp = useTranslations('app');
   const tAuth = useTranslations('auth');
   const tLegal = useTranslations('legal');
+  const tCard = useTranslations('card');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -269,6 +270,10 @@ export default function LoginPage() {
             setPassword(demoPassword);
           }}
         />
+        <a href={`${prefix}/emergency-card`} data-testid="login-card" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-destructive/50 bg-danger-surface px-4 py-2 text-sm font-bold text-destructive">
+          <IdCard className="h-5 w-5" aria-hidden="true" />
+          {tCard('title')}
+        </a>
         <InstallBanner />
 
         <p className="text-center text-sm text-muted-foreground">

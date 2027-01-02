@@ -346,10 +346,28 @@ export const EmergencyContactsResponseSchema = z
   })
   .strict();
 
+/** What a helper reads on the card, also without internet. Only contacts that the patient shares with emergency teams. */
+export const EmergencyCardSnapshotSchema = z
+  .object({
+    full_name: z.string(),
+    national_id: z.string().nullable(),
+    mrn: z.string(),
+    blood_type: z.string(),
+    allergies: z.array(z.object({ name: LocalizedTextSchema, severity: z.string() }).strict()),
+    conditions: z.array(LocalizedTextSchema),
+    medications: z.array(z.string()),
+    contacts: z.array(z.object({ name: z.string(), phone: z.string() }).strict()),
+    updated_at: TimestampSchema,
+  })
+  .strict();
+
 export const EmergencyCardResponseSchema = z
   .object({
     card_jws: z.string().min(20),
     expires_at: TimestampSchema,
     qr_payload: z.string().startsWith('SHEC1.'),
+    snapshot: EmergencyCardSnapshotSchema,
+    /** Plain text for a QR code that any phone camera can read without internet. It leaves out the National ID. */
+    offline_text: z.string().max(900),
   })
   .strict();

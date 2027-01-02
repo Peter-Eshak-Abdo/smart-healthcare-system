@@ -218,6 +218,8 @@ String _title(String key, Object error, ProblemCategory c, AppLocalizations l) {
       return l.errApptPatientConflict;
     case 'APPT_NOT_AVAILABLE':
       return l.errApptNotAvailable;
+    case 'APPT_FOLLOW_UP_NOT_ALLOWED':
+      return l.errApptFollowUp;
     case 'APPT_LIMIT_REACHED':
       return l.errApptLimitReached;
     case 'APPT_STATE_INVALID':

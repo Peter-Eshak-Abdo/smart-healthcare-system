@@ -117,6 +117,8 @@ import {
   DoctorSearchResponseSchema,
   DoctorSlotsQuerySchema,
   DoctorSlotsResponseSchema,
+  FollowUpEligibilitySchema,
+  FollowUpQuerySchema,
   MyAppointmentsResponseSchema,
   RescheduleAppointmentRequestSchema,
   SetAppointmentStatusRequestSchema,
@@ -243,6 +245,8 @@ import {
   NotificationsUnreadResponseSchema,
   PushTokenIdParamSchema,
   RegisterPushTokenRequestSchema,
+  PushConfigResponseSchema,
+  AdminNotificationsResponseSchema,
   RegisterPushTokenResponseSchema,
 } from '../src/schemas/notifications.js';
 import {
@@ -1055,6 +1059,22 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     responses: { 200: { description: 'Unread count', ...jsonBody(NotificationsUnreadResponseSchema) }, 422: PROBLEM_RESPONSE },
   });
   registry.registerPath({
+    method: 'get',
+    path: '/v1/notifications/push-config',
+    summary: 'Through which service this browser or phone should receive push messages',
+    tags: ['Notifications'],
+    security: authSec,
+    responses: { 200: { description: 'Public identifiers only', ...jsonBody(PushConfigResponseSchema) }, 401: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/admin/notifications',
+    summary: 'The newest messages and what happened to them, without who they were for',
+    tags: ['Admin'],
+    security: authSec,
+    responses: { 200: { description: 'Messages', ...jsonBody(AdminNotificationsResponseSchema) }, 403: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
     method: 'put',
     path: '/v1/notifications/push-tokens',
     summary: 'Link this browser or phone to the signed-in user for push messages',
@@ -1436,6 +1456,15 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     security: authSec,
     request: { params: DoctorIdParamSchema, query: DoctorSlotsQuerySchema },
     responses: { 200: { description: 'Times per day', ...jsonBody(DoctorSlotsResponseSchema) } },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/appointments/followup-eligibility',
+    summary: 'Whether I may book a follow-up with this doctor, until when, and why not',
+    tags: ['Appointments'],
+    security: authSec,
+    request: { query: FollowUpQuerySchema },
+    responses: { 200: { description: 'The right to a follow-up', ...jsonBody(FollowUpEligibilitySchema) } },
   });
   registry.registerPath({
     method: 'get',

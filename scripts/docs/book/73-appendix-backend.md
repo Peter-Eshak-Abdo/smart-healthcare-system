@@ -18,8 +18,6 @@ This appendix shows the parts of the service on which the security of the system
 
 [[code: api-verify]]
 
-[[code: api-pickup-once]]
-
 ## III.3 Encryption
 
 [[code: api-encrypt]]
@@ -30,16 +28,20 @@ This appendix shows the parts of the service on which the security of the system
 
 [[code: api-audit]]
 
-[[code: api-audit-verify]]
-
 ## III.5 Messages
 
 [[code: api-outbox]]
 
-[[code: api-fcm]]
+[[code: api-push-sender]]
 
 ## III.6 Backup and restore
 
-[[code: api-backup-write]]
-
 [[code: api-restore]]
+
+## III.7 Follow-up visits and payments
+
+[[code: api-follow-up]]
+
+[[code: api-payment-receive]]
+
+[[code: api-paymob-hmac]]

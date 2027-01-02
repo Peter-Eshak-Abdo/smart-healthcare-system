@@ -141,6 +141,11 @@
    "duration": 3600,
    "blockDuration": 3600
   },
+  "webhook_fail": {
+   "points": 20,
+   "duration": 300,
+   "blockDuration": 900
+  },
   "share_code_fail": {
    "points": 5,
    "duration": 900,
@@ -210,6 +215,7 @@
   "APPT_SLOT_TAKEN": 409,
   "APPT_PATIENT_CONFLICT": 409,
   "APPT_NOT_AVAILABLE": 422,
+  "APPT_FOLLOW_UP_NOT_ALLOWED": 422,
   "APPT_LIMIT_REACHED": 409,
   "APPT_STATE_INVALID": 409,
   "PAY_STATE_INVALID": 409,
@@ -296,7 +302,11 @@
   "patient_standing",
   "pos_connections",
   "pos_keys",
-  "pos_deliveries"
+  "pos_deliveries",
+  "vitals",
+  "lab_reports",
+  "lab_report_parts",
+  "sign_ins"
  ],
  "endpoints": [
   {
@@ -881,6 +891,20 @@
    "ok": "200"
   },
   {
+   "method": "GET",
+   "path": "/v1/notifications/push-config",
+   "summary": "Through which service this browser or phone should receive push messages",
+   "tag": "Notifications",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/admin/notifications",
+   "summary": "The newest messages and what happened to them, without who they were for",
+   "tag": "Admin",
+   "ok": "200"
+  },
+  {
    "method": "PUT",
    "path": "/v1/notifications/push-tokens",
    "summary": "Link this browser or phone to the signed-in user for push messages",
@@ -1143,6 +1167,13 @@
    "method": "GET",
    "path": "/v1/doctors/{doctorId}/slots",
    "summary": "Free and taken times for a doctor",
+   "tag": "Appointments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/appointments/followup-eligibility",
+   "summary": "Whether I may book a follow-up with this doctor, until when, and why not",
    "tag": "Appointments",
    "ok": "200"
   },
@@ -1539,6 +1570,20 @@
    "ok": "200"
   },
   {
+   "method": "POST",
+   "path": "/v1/public/payments/return",
+   "summary": "The result of an online payment, for the page after it; no sign-in and no names",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/public/prescriptions/{code}",
+   "summary": "Check a printed prescription by its code; no patient and no medicine",
+   "tag": "Payments",
+   "ok": "200"
+  },
+  {
    "method": "GET",
    "path": "/v1/public/receipts/{code}",
    "summary": "Check a printed receipt by its code; no names",
@@ -1550,6 +1595,104 @@
    "path": "/v1/payments/webhooks/{provider}",
    "summary": "Signed message of a payment provider; a repeated one changes nothing",
    "tag": "Payments",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/vitals",
+   "summary": "My measurements, newest first",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/vitals",
+   "summary": "Write down a measurement",
+   "tag": "Patient record",
+   "ok": "201"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/patients/me/vitals/{vitalId}",
+   "summary": "Remove a measurement",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/lab-reports",
+   "summary": "My lab reports",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/lab-reports",
+   "summary": "Keep a lab report: multipart with `file` (PDF or picture, up to 3 MB), `title` and `date`",
+   "tag": "Patient record",
+   "ok": "201"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/patients/me/lab-reports/{reportId}/file",
+   "summary": "The file itself",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/patients/me/lab-reports/{reportId}/explain",
+   "summary": "Explain the report in plain words; never a diagnosis",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/patients/me/lab-reports/{reportId}",
+   "summary": "Remove a lab report and its file",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/patients/{patientId}/vitals",
+   "summary": "Measurements of a patient who gave access",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/patients/{patientId}/lab-reports",
+   "summary": "Lab reports of a patient who gave access",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/doctor/patients/{patientId}/lab-reports/{reportId}/file",
+   "summary": "The file itself; the patient sees that it was opened",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "GET",
+   "path": "/v1/auth/sessions",
+   "summary": "Where my account is signed in",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "DELETE",
+   "path": "/v1/auth/sessions/{signInId}",
+   "summary": "Sign out one other device",
+   "tag": "Patient record",
+   "ok": "200"
+  },
+  {
+   "method": "POST",
+   "path": "/v1/auth/sessions/end-others",
+   "summary": "Sign out every device except this one",
+   "tag": "Patient record",
    "ok": "200"
   },
   {
@@ -2208,6 +2351,21 @@
    "en": {
     "title": "Upcoming appointment",
     "body": "You have an appointment soon. Open SmartHealth for details."
+   },
+   "route": {
+    "web": "/patient/appointments",
+    "mobile": "/p/appointments"
+   }
+  },
+  {
+   "template": "follow_up_reminder",
+   "ar": {
+    "title": "ميعاد الاستشارة قرّب",
+    "body": "عندك استشارة قريب. جهّز التحاليل اللي الدكتور طلبها."
+   },
+   "en": {
+    "title": "Upcoming follow-up",
+    "body": "You have a follow-up visit soon. Have any tests the doctor asked for ready."
    },
    "route": {
     "web": "/patient/appointments",
@@ -3414,6 +3572,10 @@
     "tests": 5
    },
    {
+    "file": "emergency-card.test.ts",
+    "tests": 2
+   },
+   {
     "file": "emergency-identify.test.ts",
     "tests": 8
    },
@@ -3424,6 +3586,10 @@
    {
     "file": "firestore-error-mapping.test.ts",
     "tests": 3
+   },
+   {
+    "file": "follow-up.test.ts",
+    "tests": 9
    },
    {
     "file": "idempotency-and-errors.test.ts",
@@ -3466,12 +3632,20 @@
     "tests": 4
    },
    {
+    "file": "patient-record.test.ts",
+    "tests": 12
+   },
+   {
     "file": "patient-summary.test.ts",
     "tests": 1
    },
    {
     "file": "payment-edge-cases.test.ts",
     "tests": 33
+   },
+   {
+    "file": "paymob.test.ts",
+    "tests": 10
    },
    {
     "file": "pharmacy-ecosystem.test.ts",
@@ -3494,6 +3668,10 @@
     "tests": 5
    },
    {
+    "file": "push-channels.test.ts",
+    "tests": 7
+   },
+   {
     "file": "read-budget.test.ts",
     "tests": 3
    },
@@ -3508,6 +3686,10 @@
    {
     "file": "register.test.ts",
     "tests": 6
+   },
+   {
+    "file": "request-log.test.ts",
+    "tests": 2
    },
    {
     "file": "revoke-access.test.ts",
@@ -3565,7 +3747,7 @@
    },
    {
     "file": "clinic-and-medicines.test.tsx",
-    "tests": 4
+    "tests": 7
    },
    {
     "file": "contact-order.test.ts",
@@ -3573,11 +3755,15 @@
    },
    {
     "file": "describe-problem.test.ts",
-    "tests": 1
+    "tests": 2
    },
    {
     "file": "dose-text.test.tsx",
     "tests": 2
+   },
+   {
+    "file": "emergency-card.test.tsx",
+    "tests": 6
    },
    {
     "file": "env.test.ts",
@@ -3612,6 +3798,14 @@
     "tests": 1
    },
    {
+    "file": "patient-record.test.tsx",
+    "tests": 11
+   },
+   {
+    "file": "payment-callback.test.tsx",
+    "tests": 5
+   },
+   {
     "file": "pending-staff.test.tsx",
     "tests": 1
    },
@@ -3620,12 +3814,20 @@
     "tests": 6
    },
    {
+    "file": "push-channels.test.ts",
+    "tests": 3
+   },
+   {
     "file": "query-freshness.test.tsx",
     "tests": 1
    },
    {
     "file": "reminders.test.ts",
     "tests": 6
+   },
+   {
+    "file": "role-icon-sync.test.tsx",
+    "tests": 3
    },
    {
     "file": "rtl-and-contrast.test.ts",
@@ -3649,7 +3851,7 @@
    },
    {
     "file": "security-hardening-150.test.ts",
-    "tests": 3
+    "tests": 4
    },
    {
     "file": "service-worker.test.ts",
@@ -3674,6 +3876,10 @@
    {
     "file": "vision.test.tsx",
     "tests": 5
+   },
+   {
+    "file": "hosting-headers.test.ts",
+    "tests": 1
    }
   ],
   "e2e": [
@@ -3714,6 +3920,10 @@
     "tests": 4
    },
    {
+    "file": "record-and-safety.spec.ts",
+    "tests": 9
+   },
+   {
     "file": "roles.spec.ts",
     "tests": 7
    },
@@ -3741,7 +3951,7 @@
    },
    {
     "file": "appointments_medicines_test.dart",
-    "tests": 7
+    "tests": 9
    },
    {
     "file": "assistant_fallbacks_test.dart",
@@ -3765,7 +3975,11 @@
    },
    {
     "file": "errors_and_status_test.dart",
-    "tests": 9
+    "tests": 10
+   },
+   {
+    "file": "health_voice_test.dart",
+    "tests": 7
    },
    {
     "file": "inclusive_ui_test.dart",
@@ -3777,7 +3991,7 @@
    },
    {
     "file": "offline_card_test.dart",
-    "tests": 6
+    "tests": 8
    },
    {
     "file": "offline_reliability_test.dart",
@@ -3819,24 +4033,24 @@
  },
  "size": {
   "contracts": {
-   "files": 33,
-   "lines": 6925
+   "files": 34,
+   "lines": 7197
   },
   "backend": {
-   "files": 127,
-   "lines": 27991
+   "files": 134,
+   "lines": 29107
   },
   "web": {
-   "files": 315,
-   "lines": 29010
+   "files": 345,
+   "lines": 31446
   },
   "mobile": {
-   "files": 123,
-   "lines": 36589
+   "files": 129,
+   "lines": 39206
   },
   "tests": {
-   "files": 123,
-   "lines": 14689
+   "files": 137,
+   "lines": 16453
   }
  },
  "versions": {
@@ -3862,6 +4076,7 @@
    "rate-limiter-flexible": "^8.2.0",
    "sharp": "^0.35.6",
    "undici": "^7.16.0",
+   "web-push": "^4.0.0",
    "yaml": "^2.8.1",
    "zod": "^4.6.6",
    "@eslint/js": "^9.39.2",
@@ -3872,6 +4087,7 @@
    "@types/node": "^24.10.0",
    "@types/opossum": "^8.1.9",
    "@types/supertest": "^6.0.3",
+   "@types/web-push": "^3.6.4",
    "cors": "^2.8.5",
    "eslint": "^10.17.0",
    "supertest": "^7.1.4",
@@ -3954,6 +4170,7 @@
    "pointycastle": "^4.0.0",
    "google_fonts": "^9.0.0",
    "firebase_messaging": "17.1.0",
+   "onesignal_flutter": "5.9.1",
    "flutter_local_notifications": "^23.2.0",
    "timezone": "^0.11.2",
    "flutter_tts": "^4.2.5",
@@ -3961,7 +4178,9 @@
    "video_player": "^2.14.1",
    "flutter_map": "^8.4.0",
    "latlong2": "^0.10.1",
-   "geolocator": "^14.0.2"
+   "geolocator": "^14.0.2",
+   "speech_to_text": "^7.5.0",
+   "file_selector": "^1.1.0"
   }
  },
  "tokens": {

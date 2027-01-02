@@ -118,7 +118,7 @@ function getSafeEnvForDryRun(): AppEnv {
   }
 }
 
-async function ensureDemoAuthUser(
+async function ensureDemoUser(
   auth: NonNullable<ReturnType<typeof createFirebaseBundle>['auth']>,
   input: {
     email: string;
@@ -253,13 +253,13 @@ async function main(): Promise<void> {
       for (const adm of admins) {
         uidMap.set(
           adm.uid,
-          await ensureDemoAuthUser(fbAuth, { email: adm.email, fullName: adm.fullNameAr, role: 'admin' }),
+          await ensureDemoUser(fbAuth, { email: adm.email, fullName: adm.fullNameAr, role: 'admin' }),
         );
       }
       for (const doc of doctors.filter((d) => d.isDemoAccount)) {
         uidMap.set(
           doc.uid,
-          await ensureDemoAuthUser(fbAuth, {
+          await ensureDemoUser(fbAuth, {
             email: doc.email,
             fullName: doc.fullNameAr,
             role: 'doctor',
@@ -271,7 +271,7 @@ async function main(): Promise<void> {
       for (const ph of pharmacies.filter((p) => p.isDemoAccount)) {
         uidMap.set(
           ph.leadPharmacistUid,
-          await ensureDemoAuthUser(fbAuth, {
+          await ensureDemoUser(fbAuth, {
             email: ph.leadPharmacistEmail,
             fullName: ph.leadPharmacistNameAr,
             role: 'pharmacist',
@@ -283,7 +283,7 @@ async function main(): Promise<void> {
       for (const amb of ambulances.filter((a) => a.isDemoAccount)) {
         uidMap.set(
           amb.paramedicUid,
-          await ensureDemoAuthUser(fbAuth, {
+          await ensureDemoUser(fbAuth, {
             email: amb.paramedicEmail,
             fullName: amb.paramedicNameAr,
             role: 'paramedic',
@@ -295,7 +295,7 @@ async function main(): Promise<void> {
       for (const pat of patients.filter((p) => p.isDemoAccount)) {
         uidMap.set(
           pat.uid,
-          await ensureDemoAuthUser(fbAuth, {
+          await ensureDemoUser(fbAuth, {
             email: pat.email,
             fullName: pat.fullNameAr,
             role: 'patient',

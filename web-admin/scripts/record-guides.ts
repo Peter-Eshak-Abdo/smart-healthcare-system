@@ -60,7 +60,7 @@ async function pageOf(who: Who): Promise<Page> {
 }
 
 /** An order, a payment that waits for its transfer, a receipt and somebody in the queue, for the pages that show one. */
-type Samples = { order: string; payment: string; receipt: string; unpaid: string };
+type Samples = { order: string; payment: string; receipt: string; unpaid: string; cash: string };
 /** Shared by the Arabic and the English run, because a patient may hold only three visits at a time. */
 const SAMPLES = `${process.env.CLAUDE_JOB_DIR ?? '.'}/tmp/guide-samples.json`;
 let samples: Promise<Samples> | undefined;
@@ -89,7 +89,7 @@ async function makeSamples(): Promise<Samples> {
   shop.items = [{ drug_id: data[0].drug_id, quantity: 1, prescription_item_id: null }];
   const quote = await send(mona, '/v1/orders/quote', shop);
   const { order } = await send(mona, '/v1/orders', { ...shop, method: 'CASH', expected_total_egp: quote.total_egp, delivery: null });
-  const made = { order: order.id as string, payment: payment.id as string, receipt: new URL(receipt.verify_url).pathname, unpaid: unpaid.id as string };
+  const made = { order: order.id as string, payment: payment.id as string, receipt: new URL(receipt.verify_url).pathname, unpaid: unpaid.id as string, cash: cash.id as string };
   writeFileSync(SAMPLES, JSON.stringify(made));
   return made;
 }
@@ -97,6 +97,7 @@ async function makeSamples(): Promise<Samples> {
 const whoOf = (g: Guide): Who => {
   if (g.id === 'not-authorized') return 'patient';
   if (g.id === 'pending') return 'pending';
+  if (g.id === 'emergency-card') return 'patient';
   if (g.match.startsWith('/print')) return 'doctor';
   const portal = /^\/(patient|doctor|pharmacy|er|admin|desk)\b/.exec(g.match)?.[1];
   if (portal === 'desk') return 'secretary';
@@ -116,6 +117,8 @@ async function visit(page: Page, g: Guide): Promise<void> {
   if (g.id === 'order') await go(`/patient/orders/${(await sample()).order}`);
   else if (g.id === 'payment') await go(`/patient/payments/${(await sample()).payment}`);
   else if (g.id === 'receipt') await go((await sample()).receipt);
+  else if (g.id === 'payment-callback') await go(`/payment/callback?pid=${(await sample()).cash}`);
+  else if (g.id === 'verify-rx') await go(new URL((await signedPrescription()).verifyUrl).pathname);
   else if (g.id === 'cart') await go('/patient/pharmacies/fac-cairo-pharm-01');
   else if (g.id === 'pay-new') await go(`/patient/payments/new?type=appointment&id=${(await sample()).unpaid}`);
   else if (['orders', 'payments', 'desk', 'doctor-queue', 'money-desk', 'pharmacy-orders', 'admin-finance'].includes(g.id)) {

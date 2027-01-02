@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 export default function PatientAccessPage() {
   const t = useTranslations('patientPortal.access');
   const tShare = useTranslations('patientPortal.share');
+  const tRole = useTranslations('auth.roles');
   const f = useFormat();
   const qc = useQueryClient();
   const [error, setError] = useState<unknown>(null);
@@ -115,7 +116,10 @@ export default function PatientAccessPage() {
                   <p className="text-foreground">
                     <span className="font-semibold">{e.actor_name}</span> — {label(e.action)}
                   </p>
-                  <p className="text-xs text-muted-foreground">{f.dateTime(e.occurred_at)}</p>
+                  <p className="text-xs text-muted-foreground" data-testid="log-who">
+                    {[tRole.has(e.actor_role as never) ? tRole(e.actor_role as never) : null, e.facility, f.dateTime(e.occurred_at)].filter(Boolean).join(' · ')}
+                  </p>
+                  {e.reason ? <p className="text-xs font-semibold text-foreground">{t('reasons.title')}: {t.has(`reasons.${e.reason}` as never) ? t(`reasons.${e.reason}` as never) : t('reasons.other')}</p> : null}
                 </div>
                 {emergency ? <span className="text-xs font-bold text-destructive">{t('emergency')}</span> : null}
               </li>

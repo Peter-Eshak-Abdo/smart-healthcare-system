@@ -1,6 +1,6 @@
 /**
  * Makes the portal open without internet. It keeps three things:
- *   - the offline page in both languages with the scripts, styles and letters it needs, and the assistant's knowledge;
+ *   - the offline page and the emergency card in both languages with the scripts, styles and letters it needs, and the assistant's knowledge;
  *   - files whose name changes with their content (/_next/static), pictures and icons;
  *   - answers of the public reference lists (medicines, specialties), shown at once and refreshed behind the scenes.
  * It never keeps an answer with personal data. Those are saved, encrypted, by lib/offline/vault.ts.
@@ -10,7 +10,7 @@ const SHELL = `sh-shell-${VERSION}`;
 const MEDIA = 'sh-media-1';
 const REFERENCE = 'sh-reference-1';
 
-const PAGES = ['/offline', '/en/offline'];
+const PAGES = ['/offline', '/en/offline', '/emergency-card', '/en/emergency-card'];
 const FILES = ['/offline/kit.json', '/manifest.webmanifest', '/manifest-en.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.ico'];
 
 /** The scripts, styles and letters named in a page. */

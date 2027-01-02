@@ -204,7 +204,7 @@ class Book:
         from docx.enum.style import WD_STYLE_TYPE
         for name, left, bold in (("toc 1", 0, True), ("toc 2", 0.2, False), ("toc 3", 0.45, False), ("table of figures", 0, False)):
             t = st.add_style(name, WD_STYLE_TYPE.PARAGRAPH, builtin=True)  # Word's own names, else it makes a second style
-            t.base_style, t.font.size, t.font.bold = n, Pt(10), bold
+            t.base_style, t.font.size, t.font.bold = n, Pt(9 if name == "toc 3" else 9.5), bold
             t.paragraph_format.space_after, t.paragraph_format.line_spacing = Pt(0), 1.0
             t.paragraph_format.left_indent = Inches(left)
             t.paragraph_format.tab_stops.add_tab_stop(Inches(WIDTH), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
@@ -265,10 +265,10 @@ class Book:
             p.alignment = align
         return write(p, self.refs(text), **kw)
 
-    def caption(self, kind, ident, text, keep=False):
+    def caption(self, kind, ident, text, keep=False, cell=None):
         self.count[kind] += 1
         self.found[f"{'fig' if kind == 'Figure' else 'tab'}:{ident}"] = self.count[kind]
-        p = self.d.add_paragraph(style="Caption")
+        p = (cell or self.d).add_paragraph(style="Caption")
         p.paragraph_format.keep_with_next = keep
         p.add_run(f"{kind} ")
         field(p, f"SEQ {kind} \\* ARABIC", str(self.count[kind]))
@@ -330,8 +330,21 @@ class Book:
         for cell, n in zip(t.rows[0].cells, names):
             p = cell.paragraphs[0]
             p.alignment, p.paragraph_format.keep_with_next, p.paragraph_format.line_spacing = WD_ALIGN_PARAGRAPH.CENTER, True, 1.0
-            self.place(p, f"screenshots/{n}.png", WIDTH / len(names) - 0.15, 4.4 if len(names) > 1 else 2.8, text)
+            self.place(p, f"screenshots/{n}.png", WIDTH / len(names) - 0.15, 3.7 if len(names) > 1 else 2.8, text)
         self.caption("Figure", ident, text)
+
+    def pair(self, two):
+        """Two screen pictures beside each other, each with its own number."""
+        t = self.d.add_table(rows=1, cols=2)
+        t.alignment = WD_TABLE_ALIGNMENT.CENTER
+        no_split = t.rows[0]._tr.get_or_add_trPr()
+        no_split.append(el("w:cantSplit"))
+        for cell, m in zip(t.rows[0].cells, two):
+            p = cell.paragraphs[0]
+            p.alignment, p.paragraph_format.keep_with_next, p.paragraph_format.line_spacing = WD_ALIGN_PARAGRAPH.CENTER, True, 1.0
+            p.paragraph_format.space_after = Pt(3)
+            self.place(p, m[2], WIDTH / 2 - 0.12, 2.3, m[4])
+            self.caption("Figure", m[1], m[4], cell=cell)
 
     def table(self, rows, ident, text, widths=None, size=9.5, mono_first=False):
         self.caption("Table", ident, text, keep=True)
@@ -446,11 +459,14 @@ class Book:
             self.missing.append("sample " + ident)
             return
         self.par(text or f"**{s['method']} {s['path']}** answered with {s['status']}:", align=WD_ALIGN_PARAGRAPH.LEFT)
-        out = [f"{s['method']} {s['path']}"]
-        if s.get("request"):
-            out += compact(s["request"])
-        out += ["", f"HTTP {s['status']}", *(compact(s["response"]) if s["response"] is not None else [])]
-        self.block("\n".join(out), 7.5)
+        def text_of(width):
+            sent = [f"{s['method']} {s['path']}", *(compact(s["request"], 0, width) if s.get("request") else [])]
+            return [*sent, "", f"HTTP {s['status']}", *(compact(s["response"], 0, width) if s["response"] is not None else [])]
+
+        if len(text_of(100)) > 12:
+            self.columns(text_of(56))
+        else:
+            self.block("\n".join(text_of(100)), 7.5)
 
     # ---- text files -------------------------------------------------------------------------
     def md(self, name):
@@ -475,8 +491,13 @@ class Book:
                     self.block(body)
                 i = j + 1
             elif m := re.match(r"!\[([\w-]+)\]\(([^)]+)\)(?:\{([^}]*)\})? (.+)", ln):
-                self.figure(m[1], m[2], m[4], m[3] or "")
-                i += 1
+                after = re.match(r"!\[([\w-]+)\]\(([^)]+)\)(?:\{([^}]*)\})? (.+)", lines[i + 2].rstrip()) if i + 2 < len(lines) and not lines[i + 1].strip() else None
+                if after and all("-desktop.png" in x[2] for x in (m, after)):
+                    self.pair([m, after])
+                    i += 3
+                else:
+                    self.figure(m[1], m[2], m[4], m[3] or "")
+                    i += 1
             elif m := re.match(r"\[\[phones: ([^\]]+)\]\] (.+)", ln):
                 self.phones([x.strip() for x in m[1].split(",")], m[2])
                 i += 1

@@ -5,7 +5,7 @@
 The service is one Express 5 program written in TypeScript. A single program was preferred to several small services: the team is small, the modules share transactions, and one deployment is easier to observe. The borders between modules are kept inside the code instead.
 
 ```
-TREE backend-api 4
+TREE backend-api 3
 ```
 
 `app.ts` builds the application from its dependencies: the database, Redis, the clock, the message sender, the keys. Tests pass replacements for these and then send real HTTP requests to the real routes. This is why most of the tests of the service check behaviour as a client sees it, and not internal functions.
@@ -48,8 +48,13 @@ Every error has the form of RFC 9457 (Problem Details) [13], with a stable code 
 | Messages | `notifications`, `push_tokens`, `outbox_events` | No medical words; removed after 90 days |
 | Backup | `backups`, `backup_chunks` | File encrypted |
 | Operation | `system_logs`, `audit_meta`, `security_flags`, `pending_approvals`, `idempotency_keys`, `verify_sessions`, `dispense_leases` | Audit entries linked by hashes |
+| Profile and devices | `user_profiles`, `user_photos`, `sign_ins` | Address and National ID encrypted; no IP address kept |
+| Team and queue | `staff_members`, `clinic_settings`, `clinic_leaves`, `queue_entries`, `formularies` | Names of walk-in patients encrypted |
+| Money | `payments`, `payment_ledger`, `payment_refs`, `payment_proofs`, `payment_keys`, `payment_credits`, `payment_config`, `patient_standing` | Ledger lines linked by hashes; screenshots encrypted |
+| Pharmacy | `pharmacy_settings`, `pharmacy_stock`, `pharmacy_orders`, `pharmacy_shifts`, `pos_connections`, `pos_keys`, `pos_deliveries` | Addresses encrypted; only a hash of a key |
+| Measurements | `vitals`, `lab_reports`, `lab_report_parts` | Values and files encrypted |
 
-Fifteen composite indexes support the queries that filter by one field and sort by another. They are part of the repository and must be deployed before the code that needs them; otherwise Firestore refuses the query. The deployment instructions state this order.
+Composite indexes support the queries that filter by one field and sort by another. They are part of the repository and must be deployed before the code that needs them; otherwise Firestore refuses the query. The deployment instructions state this order.
 
 ### 3.12.2 Security rules
 
@@ -65,6 +70,9 @@ The rules file protects the database against a client that talks to it directly,
 | Two doctors, one share code | The code is read again inside the transaction |
 | A repeated press or a lost answer | The client sends an `Idempotency-Key`; the first answer is kept for 24 hours and returned again |
 | Two servers, one reminder | The dose is claimed before sending |
+| Two patients, the last pack | The pack is reserved in the transaction of the order |
+| A message of the payment company arrives twice | The number of the transaction is stored with the payment; the second changes nothing |
+| Two requests, one right to a follow-up visit | The right is read again inside the transaction of the booking |
 | Two "extend" requests in an emergency | One extension is granted; the other receives a conflict |
 
 Uniqueness deserves a remark. Firestore has no unique constraint. A check followed by a write leaves a gap in which a second request can pass. The lock documents close this gap, because both requests write to the same document, and the database then forces an order.
@@ -81,7 +89,7 @@ All paths begin with `/v1`. A client sends the token of Firebase in the header `
 
 ### 3.13.1 Accounts and sign-in
 
-[[auto: api-auth | 0.7,2.5,2.6,0.7]] Operations: accounts and sign-in
+[[auto: api-auth | 2.4,4.1]] Operations: accounts and sign-in
 
 [[json: register]] **Registration of a pharmacist.** The answer has the state `pending_verification`; the account cannot do anything until the licence is approved.
 
@@ -91,37 +99,33 @@ All paths begin with `/v1`. A client sends the token of Firebase in the header `
 
 ### 3.13.2 Patient, sharing and biometrics
 
-[[auto: api-patient | 0.7,2.5,2.6,0.7]] Operations: patient record, access and face data
+[[auto: api-patient | 2.4,4.1]] Operations: patient record, access and face data
 
 [[json: critical-info]] **Critical facts of the patient:**
 
 ### 3.13.3 Appointments and medicines at home
 
-[[auto: api-appointments | 0.7,2.5,2.6,0.7]] Operations: appointments and medicines
+[[auto: api-appointments | 2.4,4.1]] Operations: appointments and medicines
 
 [[json: book]] **Booking a time:**
 
-[[json: book-again]] **The same time again.** The service answers with a conflict and the reason:
-
 ### 3.13.4 Doctor and prescriptions
 
-[[auto: api-doctor | 0.7,2.5,2.6,0.7]] Operations: doctor and prescriptions
+[[auto: api-doctor | 2.4,4.1]] Operations: doctor and prescriptions
 
 [[json: rx-check]] **Checking a medicine for a patient who is allergic to penicillin.** The answer explains the danger in both languages and says whether signing is possible:
 
 ### 3.13.5 Pharmacy
 
-[[auto: api-pharmacy | 0.7,2.5,2.6,0.7]] Operations: pharmacy
+[[auto: api-pharmacy | 2.4,4.1]] Operations: pharmacy
 
 [[json: verify-forged]] **A pickup code with one changed character:**
 
 [[json: verify]] **The genuine code:**
 
-[[json: verify-again]] **The genuine code for the second time:**
-
 ### 3.13.6 Emergency
 
-[[auto: api-emergency | 0.7,2.5,2.6,0.7]] Operations: emergency
+[[auto: api-emergency | 2.4,4.1]] Operations: emergency
 
 [[json: emergency]] **Identification by National ID.** A reason is compulsory and is stored:
 
@@ -129,27 +133,33 @@ All paths begin with `/v1`. A client sends the token of Firebase in the header `
 
 ### 3.13.7 Assistant and AI functions
 
-[[auto: api-ai | 0.7,2.5,2.6,0.7]] Operations: assistant and AI
+[[auto: api-ai | 2.4,4.1]] Operations: assistant and AI
 
 [[json: assistant]] **A message with danger signs.** The answer came from the rules; no model was asked:
 
 ### 3.13.8 Notifications
 
-[[auto: api-notifications | 0.7,2.5,2.6,0.7]] Operations: notifications
-
-[[json: notifications]] **The inbox:**
+[[auto: api-notifications | 2.4,4.1]] Operations: notifications
 
 ### 3.13.9 Administration
 
-[[auto: api-admin | 0.7,2.5,2.6,0.7]] Operations: administration
-
-[[json: forbidden]] **A patient calls an administrator's operation:**
+[[auto: api-admin | 2.4,4.1]] Operations: administration
 
 [[json: audit]] **Checking the audit chain:**
 
-### 3.13.10 System and reference data
+### 3.13.10 Clinic, payments, orders and measurements
 
-[[auto: api-system | 0.7,2.5,2.6,0.7]] Operations: system and reference data
+[[auto: api-clinic | 2.4,4.1]] Operations: clinic and team
+
+[[auto: api-payments | 2.4,4.1]] Operations: payments
+
+[[auto: api-orders | 2.4,4.1]] Operations: pharmacy orders, stock and tills
+
+[[auto: api-record | 2.4,4.1]] Operations: measurements, reports and own profile
+
+### 3.13.11 System and reference data
+
+[[auto: api-system | 2.4,4.1]] Operations: system and reference data
 
 ## 3.14 Cryptographic Prescription Security
 

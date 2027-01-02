@@ -10,7 +10,7 @@ const ROLES = [
   {
     email: 'mona.patient@smarthealth.eg',
     home: '/patient',
-    pages: ['/patient', '/patient/prescriptions', '/patient/appointments', '/patient/medicines', '/patient/security', '/patient/history', '/patient/access', '/patient/contacts', '/patient/assistant', '/patient/scanner', '/patient/pharmacies', '/patient/orders', '/patient/payments', '/patient/profile'],
+    pages: ['/patient', '/patient/prescriptions', '/patient/appointments', '/patient/medicines', '/patient/security', '/patient/history', '/patient/health', '/patient/access', '/patient/contacts', '/patient/assistant', '/patient/scanner', '/patient/pharmacies', '/patient/orders', '/patient/payments', '/patient/profile'],
     forbidden: '/admin',
   },
   {

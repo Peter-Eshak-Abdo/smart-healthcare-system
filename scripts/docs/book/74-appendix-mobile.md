@@ -12,11 +12,7 @@ This appendix shows routing, sign-in, messages and the protected emergency card 
 
 ## IV.3 Messages
 
-[[code: app-push-background]]
-
 [[code: app-push-listen]]
-
-[[code: app-inbox]]
 
 ## IV.4 Emergency card and signatures
 

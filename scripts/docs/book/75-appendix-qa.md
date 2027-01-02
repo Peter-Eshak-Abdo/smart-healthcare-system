@@ -1,6 +1,6 @@
 # Appendix V: Full Test Results
 
-This appendix lists what was tested. The names of the tests are read from the test files, so that the list is the one that ran.
+This appendix lists what was tested. The numbers are read from the test files. One written test can run many times with different data, so the totals of {tab:tests} are higher.
 
 ## V.1 Browser journeys on both sites
 
@@ -8,25 +8,21 @@ This appendix lists what was tested. The names of the tests are read from the te
 
 ## V.2 Tests of the service
 
-Every line is one test. The names say what must be true.
+The name of a file says what it covers; each test in it has a sentence that says what must be true.
 
-[[auto: names-backend | 1.7,4.8]] Tests of the service by file
+[[auto: names-backend | 1.6,0.5,1.6,0.5,1.6,0.5]] Tests of the service by file
 
 ## V.3 Tests of the web components
 
-[[auto: names-web | 1.7,4.8]] Tests of the web portal by file
+[[auto: names-web | 1.6,0.5,1.6,0.5,1.6,0.5]] Tests of the web portal by file
 
 ## V.4 Tests of the Flutter application
 
-[[auto: names-mobile | 1.7,4.8]] Tests of the application by file
+[[auto: names-mobile | 1.6,0.5,1.6,0.5,1.6,0.5]] Tests of the application by file
 
-## V.5 Edge cases of the medical core
+## V.5 Edge cases
 
-The repository contains a list of 200 edge cases with the behaviour of the system and the proof. The two most critical groups follow: medicine safety and dispensing. "T" stands for an automated test, "B" for a browser test and "C" for a review of the code; "GAP" marks a case that is not solved.
-
-[[auto: edge-drugs | 0.4,2.3,2.7,1.1]] Edge cases: medicine safety and prescribing
-
-[[auto: edge-pharmacy | 0.4,2.3,2.7,1.1]] Edge cases: dispensing
+The file `docs/EDGE_CASES_200.md` in the repository lists 200 edge cases with the behaviour of the system and the proof, and `docs/payment_edge_cases_and_stories.md` the thirty cases of payment with their tests ({tab:edge-payments}). A script fails when a test named there no longer exists.
 
 ## V.6 How to repeat the tests
 
@@ -47,5 +43,5 @@ E2E_WEB_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app
 E2E_API_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app
 E2E_APP_BASE_URL=https://smart-healthcare-system-cce19.web.app
 E2E_FIREBASE_API_KEY=<web API key of the project>
-npx playwright test roles patient-site care-journey patient-journey --workers=1
+npx playwright test roles patient-site care-journey patient-journey record-and-safety --workers=1
 ```

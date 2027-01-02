@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 import '../config/firebase_config.dart';
 
@@ -68,8 +69,54 @@ class PushService {
     }
   }
 
+  /// The address of this phone. With the keys of OneSignal on the server ([config]) it is OneSignal's number of this phone,
+  /// and the Firebase address goes along for when OneSignal does not answer. The website always uses Firebase.
+  Future<({String token, String? fallback})?> address(Map<String, Object?>? config) async {
+    final String? firebase = await token();
+    final Object? one = config?['onesignal'];
+    if (!kIsWeb && one is Map) {
+      final String? id = await _linkOneSignal('${one['app_id']}', '${one['external_id']}');
+      if (id != null) return (token: 'onesignal:$id', fallback: firebase);
+    }
+    return firebase == null ? null : (token: firebase, fallback: null);
+  }
+
+  static bool _oneSignalStarted = false;
+  static void Function()? _onMessage;
+  static void Function(String route)? _onOpen;
+
+  Future<String?> _linkOneSignal(String appId, String externalId) async {
+    try {
+      if (!_oneSignalStarted) {
+        await OneSignal.initialize(appId);
+        _oneSignalStarted = true;
+        OneSignal.Notifications.addForegroundWillDisplayListener((OSNotificationWillDisplayEvent e) {
+          // The app shows its own line, as it does for messages of Firebase.
+          e.preventDefault();
+          _onMessage?.call();
+        });
+        OneSignal.Notifications.addClickListener((OSNotificationClickEvent e) {
+          final String? route = pushRoute(e.notification.additionalData ?? const <String, dynamic>{});
+          if (route != null) _onOpen?.call(route);
+        });
+      }
+      await OneSignal.login(externalId);
+      final OneSignalPushSubscription sub = OneSignal.User.pushSubscription;
+      // The number comes from OneSignal's server a moment after the start. Without it, or without a push address
+      // (OneSignal has no Firebase key of this app), the phone stays with Firebase.
+      for (int i = 0; i < 20; i++) {
+        if (sub.id != null && sub.token != null && sub.optedIn == true) return sub.id;
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+    } catch (_) {
+      // Firebase takes over.
+    }
+    return null;
+  }
+
   /// After sign-out: the next person on this phone must not see this person's messages.
   Future<void> forget() async {
+    if (_oneSignalStarted) await OneSignal.logout().catchError((Object _) {});
     if (await permission() != PushPermission.on) return;
     try {
       // ignore: deprecated_member_use
@@ -86,6 +133,8 @@ class PushService {
     required void Function(String route) onOpen,
   }) {
     if (!_available) return () async {};
+    _onMessage = onMessage;
+    _onOpen = onOpen;
     void open(RemoteMessage? m) {
       final String? route = m == null ? null : pushRoute(m.data);
       if (route != null) onOpen(route);

@@ -36,6 +36,8 @@
 | U2 | `USER_STORIES_200.md` | Tech Lead + UI/UX | Everyone |
 | PE | `payment_edge_cases_and_stories.md` | Backend Lead + QA | Everyone: money, 30 cases, 30 stories |
 | PI | `pharmacy_integration_api.md` | Backend Lead | Makers of tills |
+| SA | `security_audit.md` | Security Lead | Everyone: findings, limits, headers, what is open |
+| GR | `github_free_integrations_research.md` | Tech Lead | Everyone: why Paymob, OneSignal and web-push |
 
 ### Suggested allocation of the 8 team members
 
@@ -360,7 +362,7 @@ All errors use RFC 9457 Problem Details with an extra `code` field (see `03 §2.
 `payment:pay:self`, `order:manage:self` (patient), `payment:desk` (whoever receives money), `clinic:queue`, `clinic:leave`, `clinic:manage`, `formulary:manage` (doctor; the first two also secretary),
 `pharmacy:orders`, `pharmacy:inventory`, `pharmacy:shift`, `pharmacy:manage`, `finance:audit` (administrator).
 
-**Firestore collections** (68, `COLLECTIONS` in `backend-api/src/firebase/firestore-types.ts`):
+**Firestore collections** (72, `COLLECTIONS` in `backend-api/src/firebase/firestore-types.ts`):
 
 ```
 users  patients  doctors  pharmacists  paramedics  practitioners  facilities  practitioner_facilities
@@ -372,7 +374,8 @@ passkeys  consents  doctor_schedules  appointments  booking_locks  medication_sc
 system_logs  audit_meta  notifications  push_tokens  backups  backup_chunks  user_profiles  user_photos
 staff_members  clinic_settings  clinic_leaves  queue_entries  formularies  payments  payment_ledger
 payment_refs  payment_proofs  payment_keys  payment_credits  payment_config  pharmacy_settings  pharmacy_stock
-pharmacy_orders  pharmacy_shifts  patient_standing  pos_connections  pos_keys  pos_deliveries
+pharmacy_orders  pharmacy_shifts  patient_standing  pos_connections  pos_keys  pos_deliveries  vitals
+lab_reports  lab_report_parts  sign_ins
 ```
 
 **Error codes missing from section 7** (`packages/contracts/src/errors.ts`):
@@ -383,21 +386,21 @@ PAY_STATE_INVALID  PAY_REFERENCE_USED  PAY_METHOD_UNAVAILABLE  PAY_GATEWAY_UNRES
 ORDER_NOT_AVAILABLE  ORDER_OUT_OF_STOCK  ORDER_STATE_INVALID  ORDER_COD_BLOCKED  POS_KEY_INVALID  POS_SCOPE_FORBIDDEN
 ```
 
-**Audit actions** (104):
+**Audit actions** (113):
 
 ```
 ACCESS_DENIED  ACCESS_GRANT_CREATED  ACCESS_GRANT_REVOKED  ACCOUNT_REGISTERED  ADMIN_USER_INVITED
 ADMIN_USER_STATUS_CHANGED  AI_VISION_ANALYZED  ALLERGY_ADDED  ALLERGY_REMOVED  ALLERGY_VERIFIED
 APPOINTMENT_BOOKED  APPOINTMENT_CANCELLED  APPOINTMENT_DAY_READ  APPOINTMENT_RESCHEDULED
 APPOINTMENT_STATUS_CHANGED  APPOINTMENT_TYPE_CHANGED  ASSISTANT_RED_FLAG  ASSISTANT_SESSION_CREATED
-AUDIT_LOG_EXPORTED  AUTH_LOGOUT  BACKUP_DOWNLOADED  BACKUP_STARTED  BACKUP_VERIFIED  BIO_LIVENESS_FAILED
+AUDIT_LOG_EXPORTED  AUTH_LOGOUT  AUTH_SESSION_ENDED  BACKUP_DOWNLOADED  BACKUP_STARTED  BACKUP_VERIFIED  BIO_LIVENESS_FAILED
 CLINIC_LEAVE_ADDED  CLINIC_LEAVE_REMOVED  CLINIC_LEAVE_RESOLVED  CLINIC_SETTINGS_UPDATED  CONDITION_ADDED
 CONDITION_UPDATED  CONSENT_UPDATED  CRITICAL_INFO_UPDATED  DEVICE_REGISTERED  DEVICE_REVOKED  DIAGNOSIS_ADDED
 DOCTOR_SCHEDULE_UPDATED  EMERGENCY_CONTACTS_READ  EMERGENCY_CONTACT_CHANGED  EMERGENCY_IDENTIFY_FAILED
 EMERGENCY_PROFILE_READ  EMERGENCY_SESSION_CLOSED  EMERGENCY_SESSION_EXTENDED  EMERGENCY_SESSION_OPENED
-EMERGENCY_SESSION_REVIEWED  ENCOUNTER_ADDENDUM_ADDED  ENCOUNTER_CREATED  ENCOUNTER_ENTERED_IN_ERROR
+EMERGENCY_SESSION_REVIEWED  FACILITY_CREATED  FACILITY_MEMBER_ADDED  FACILITY_UPDATED  ENCOUNTER_ADDENDUM_ADDED  ENCOUNTER_CREATED  ENCOUNTER_ENTERED_IN_ERROR
 ENCOUNTER_UPDATED  ENCOUNTER_VISIBILITY_CHANGED  FACE_ENROLLED  FACE_IDENTIFY_ATTEMPT  FACE_TEMPLATES_DELETED
-FACE_VERIFY_ATTEMPT  LICENSE_STATUS_UPDATED  MEDICATION_SCHEDULE_CREATED  MEDICATION_SCHEDULE_DELETED
+FACE_VERIFY_ATTEMPT  LAB_REPORT_ADDED  LAB_REPORT_EXPLAINED  LAB_REPORT_REMOVED  LAB_REPORT_VIEWED  LICENSE_STATUS_UPDATED  MEDICATION_SCHEDULE_CREATED  MEDICATION_SCHEDULE_DELETED
 MEDICATION_SCHEDULE_UPDATED  OFFLINE_CARD_VIEWED  PASSKEY_ADDED  PASSKEY_REMOVED  PATIENT_HISTORY_READ
 PATIENT_ONBOARDED  PATIENT_RECORD_READ  PATIENT_TIMELINE_READ  PAYMENT_CASH_ADJUSTED  PAYMENT_CASH_VOIDED
 PAYMENT_DISPUTE_OPENED  PAYMENT_DISPUTE_RESOLVED  PAYMENT_INSTAPAY_SWITCHED  PAYMENT_LEDGER_EXPORTED
@@ -407,14 +410,15 @@ POS_SETTINGS_UPDATED  PROFILE_UPDATED  QUEUE_NEXT_CALLED  QUEUE_ORDER_CHANGED  Q
 QUEUE_REP_ADDED  QUEUE_WALK_IN_ADDED  ROLE_CHANGE_APPROVED  ROLE_CHANGE_REQUESTED  RX_CANCELLED  RX_DISPENSED
 RX_FRAUD_REPORTED  RX_ISSUED  RX_TAMPER_DETECTED  RX_VERIFIED  RX_VIEWED  SHARE_CODE_CREATED
 SHARE_CODE_REDEEMED  SHIFT_CLOSED  SHIFT_STARTED  STAFF_MEMBER_ADDED  STAFF_MEMBER_UPDATED  STEP_UP_VERIFIED
-STOCK_IMPORTED  STOCK_UPDATED
+STOCK_IMPORTED  STOCK_UPDATED  VITALS_VIEWED
 ```
 
 **Consent types:** `terms_of_service`, `biometric_face`, `emergency_contacts_share`, `ai_assistant`, `ai_vision`.
 
 **Settings:** `env.example` is the list. These replace the `SUPABASE_*`, `DATABASE_*`, `AI_SERVICE_*`, `INTERNAL_JWT_*`, `FACE_TRANSFORM_*` and `LLM_*` names of section 8:
 `FIREBASE_*`, `UPSTASH_REDIS_REST_*`, `GEMINI_*`, `GROQ_*`, `BIOMETRIC_TRANSFORM_*`, `AI_DAILY_LIMIT_*`, `STAFF_MFA_REQUIRED`,
-`RX_SIGNING_PREVIOUS_PUBLIC_KEYS`, `EMERGENCY_CARD_SIGNING_PREVIOUS_PUBLIC_KEYS`, `ONNXRUNTIME_NODE_INSTALL`.
+`RX_SIGNING_PREVIOUS_PUBLIC_KEYS`, `EMERGENCY_CARD_SIGNING_PREVIOUS_PUBLIC_KEYS`, `ONNXRUNTIME_NODE_INSTALL`,
+`PAYMENT_GATEWAY`, `PAYMOB_*`, `ONESIGNAL_*`, `VAPID_*` (what to paste: `info.md`, section 4).
 
 **Decisions that changed:** SD-03 and SD-08: faces use YuNet and SFace (128 numbers) inside the API. SD-04 stands, inside Firestore.
 SD-05: the rule tables were written by the team; DDInter was not imported. SD-07: the database refuses all clients through Firestore rules.

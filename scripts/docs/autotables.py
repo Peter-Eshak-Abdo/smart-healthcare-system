@@ -1,5 +1,6 @@
 """Tables of the book that come straight from the code (facts.json), from recorded calls and from measurements."""
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -13,21 +14,21 @@ def load(name):
 
 
 F, SAMPLES, BENCH, QA = load("facts.json"), load("samples.json"), load("bench.json"), load("qa.json")
-ROLES = ["patient", "doctor", "pharmacist", "paramedic", "admin"]
+ROLES = {"patient": "Pat.", "doctor": "Doc.", "secretary": "Sec.", "pharmacist": "Pharm.", "pharmacy_manager": "Mgr.", "pharmacy_staff": "Staff", "paramedic": "Crew", "admin": "Admin"}
 
 
 def t_permissions():
     names = []
     for r in ROLES:
         names += [p for p in F["permissions"][r] if p not in names]
-    return [["Permission", "Patient", "Doctor", "Pharmacist", "Paramedic", "Admin"]] + [[p] + ["yes" if p in F["permissions"][r] else "-" for r in ROLES] for p in names]
+    return [["Permission", *ROLES.values()]] + [[p] + ["yes" if p in F["permissions"][r] else "-" for r in ROLES] for p in names]
 
 
 def t_limits():
     what = {
         "auth_ip": "Sign-up attempts from one address", "auth_connection": "Sign-in calls from one connection", "global_user": "All calls of one user",
         "emergency_identify_min": "Emergency identification, short term", "emergency_identify_hour": "Emergency identification, long term", "emergency_manual_search": "Search by National ID",
-        "rx_check": "Safety checks of a doctor", "rx_verify_fail": "Failed pickup codes", "share_code_fail": "Wrong share codes", "assistant_msg": "Messages to the assistant",
+        "rx_check": "Safety checks of a doctor", "rx_verify_fail": "Failed pickup codes", "webhook_fail": "Forged payment messages from one sender", "pos_key": "Calls of one pharmacy till", "share_code_fail": "Wrong share codes", "assistant_msg": "Messages to the assistant",
         "biometric_enroll_fail": "Failed face enrolments", "liveness_fail": "Failed head-turn checks", "otp_send": "SMS codes sent", "otp_verify_fail": "Wrong SMS codes",
     }
     t = lambda s: f"{s // 3600} h" if s >= 3600 and s % 3600 == 0 else f"{s // 60} min" if s >= 60 else f"{s} s"
@@ -35,11 +36,12 @@ def t_limits():
 
 
 def _endpoints(*tags):
-    rows = [["Method", "Path", "What it does", "Success"]]
+    """One row for each path; the calls of a path stand together."""
+    by = {}
     for e in F["endpoints"]:
         if e["tag"] in tags:
-            rows.append([e["method"], e["path"].replace("/v1", "", 1).replace("/", "/\u200b"), e["summary"], e["ok"]])
-    return rows
+            by.setdefault(e["path"], []).append(e)
+    return [["Path", "Calls"]] + [[p.replace("/v1", "", 1).replace("/", "/\u200b"), "; ".join(f"{e['method']}: {e['summary'].rstrip('.')}" for e in es)] for p, es in by.items()]
 
 
 t_api_auth = lambda: _endpoints("Auth", "Account")
@@ -51,6 +53,10 @@ t_api_emergency = lambda: _endpoints("Emergency")
 t_api_ai = lambda: _endpoints("AI", "Assistant")
 t_api_notifications = lambda: _endpoints("Notifications")
 t_api_admin = lambda: _endpoints("Admin")
+t_api_clinic = lambda: _endpoints("Clinic")
+t_api_payments = lambda: _endpoints("Payments")
+t_api_orders = lambda: _endpoints("Pharmacy orders", "Till connection")
+t_api_record = lambda: _endpoints("Patient record", "Me")
 t_api_system = lambda: _endpoints("System", "Reference")
 
 
@@ -104,11 +110,11 @@ def t_versions():
     pick = [
         ("express", "backend", "HTTP server"), ("firebase-admin", "backend", "Accounts, Firestore, push messages"), ("zod", "backend", "Validation of every request"), ("@google/genai", "backend", "Gemini client"),
         ("onnxruntime-node", "backend", "Runs the two face models"), ("sharp", "backend", "Image decoding and scaling"), ("jose", "backend", "Signed tokens (EdDSA)"), ("canonicalize", "backend", "Canonical JSON (RFC 8785)"),
-        ("ioredis", "backend", "Redis client"), ("rate-limiter-flexible", "backend", "Limits by purpose"), ("pino", "backend", "Structured log"), ("@simplewebauthn/server", "backend", "Passkeys"), ("helmet", "backend", "Security headers"),
+        ("ioredis", "backend", "Redis client"), ("rate-limiter-flexible", "backend", "Limits by purpose"), ("pino", "backend", "Structured log"), ("@simplewebauthn/server", "backend", "Passkeys"), ("web-push", "backend", "Web push with own keys"), ("helmet", "backend", "Security headers"),
         ("next", "web", "Web framework"), ("react", "web", "User interface"), ("tailwindcss", "web", "Styles"), ("next-intl", "web", "Arabic and English"), ("@tanstack/react-query", "web", "Loading and caching"), ("zustand", "web", "Small shared state"),
-        ("firebase", "web", "Sign-in and web push"), ("@playwright/test", "web", "Browser tests"), ("vitest", "web", "Unit and component tests"),
+        ("firebase", "web", "Sign-in and web push"), ("leaflet", "web", "Maps"), ("@playwright/test", "web", "Browser tests"), ("vitest", "web", "Unit and component tests"),
         ("flutter_riverpod", "pubspec", "State of the app"), ("go_router", "pubspec", "Navigation and links"), ("dio", "pubspec", "HTTP client"), ("firebase_messaging", "pubspec", "Push messages"), ("hive_ce", "pubspec", "Encrypted local box"),
-        ("flutter_secure_storage", "pubspec", "Keys in the phone's keystore"), ("local_auth", "pubspec", "Fingerprint and face of the phone"), ("mobile_scanner", "pubspec", "QR scanner"),
+        ("flutter_secure_storage", "pubspec", "Keys in the phone's keystore"), ("local_auth", "pubspec", "Fingerprint and face of the phone"), ("mobile_scanner", "pubspec", "QR scanner"), ("onesignal_flutter", "pubspec", "Push messages"), ("speech_to_text", "pubspec", "Dictation"), ("flutter_map", "pubspec", "Maps"),
     ]
     part = {"backend": "API", "web": "Web", "pubspec": "App"}
     return [["Library", "Version", "Part", "Used for"]] + [[n, str(v[p][n]).lstrip("^"), part[p], use] for n, p, use in pick]
@@ -153,8 +159,8 @@ def tree(path):
     def walk(n, prefix, level):
         dirs = sorted(k for k, v in n.items() if v)
         plain = sorted(k for k, v in n.items() if not v)
-        items = [(d, n[d]) for d in dirs] + [(f, None) for f in plain[: 14 if level else 8]]
-        more = len(plain) - len(plain[: 14 if level else 8])
+        items = [(d, n[d]) for d in dirs] + [(f, None) for f in plain[: 5 if level else 8]]
+        more = len(plain) - len(plain[: 5 if level else 8])
         for i, (name, sub) in enumerate(items):
             last = i == len(items) - 1 and not more
             closed = sub is not None and level + 1 >= depth
@@ -170,16 +176,17 @@ def tree(path):
 
 def _names(folder, pattern, regex):
     import re
-    rows = [["File", "What is tested"]]
+    files = []
     for p in sorted((ROOT / folder).rglob(pattern)):
         if "node_modules" in p.parts:
             continue
         found = re.findall(regex, p.read_text("utf8"))
         short = re.sub(r"(\.test\.tsx?|_test\.dart)$", "", p.name).replace("-", " ").replace("_", " ")
         names = [re.sub(r"\$\{[^}]*\}|\$\w+|\"?%[sdijo]\"?", "...", n[1]).replace("\\'", "'").strip() for n in found]
-        for k in range(0, len(names), 6):
-            rows.append([short if k == 0 else f"{short} (continued)", "; ".join(names[k:k + 6])])
-    return rows
+        if names:
+            files += [short, str(len(names))]
+    files += [""] * (-len(files) % 6)
+    return [["File", "Tests"] * 3] + [files[k:k + 6] for k in range(0, len(files), 6)]
 
 
 t_names_backend = lambda: _names("backend-api/test", "*.test.ts", r"\bit(?:\.each\([^)]*\))?\(\s*(['\"`])(.+?)(?<!\\)\1")
@@ -192,6 +199,16 @@ def _edge(number):
     part = text.split(f"## {number}. ")[1].split("\n## ")[0]
     rows = [[c.strip() for c in ln.strip().strip("|").split(" | ")] for ln in part.split("\n") if ln.startswith("|") and "---" not in ln]
     return [["No.", "Situation", "What the system does", "Proof"]] + [r[:4] for r in rows[1:] if len(r) >= 4]
+
+
+def t_edge_payments():
+    text = (ROOT / "docs" / "payment_edge_cases_and_stories.md").read_text("utf8")
+    rows = [["No.", "Case", "What the system does"]]
+    for part in text.split("\n### ")[1:31]:
+        number, title = part.split("\n")[0].split(". ", 1)
+        what = part.split("**What the system does:** ")[1].split("\n")[0]
+        rows.append([number, title.strip(), re.split(r"(?<=[.!?]) ", what)[0]])
+    return rows
 
 
 t_edge_drugs = lambda: _edge(3)

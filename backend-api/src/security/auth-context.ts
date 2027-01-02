@@ -16,6 +16,8 @@ export interface AuthContextRecord {
   role: AppRole;
   status: AccountStatus;
   sessionEpoch: number;
+  /** Sign-ins that were ended one by one (`auth_time`). */
+  endedSignIns?: number[];
   fullName: string;
   preferredLocale: 'ar' | 'en';
   practitionerType: 'doctor' | 'pharmacist' | 'paramedic' | null;
@@ -101,6 +103,7 @@ export function createAuthContextService(
         role: user.role,
         status: user.status,
         sessionEpoch: user.session_epoch ?? 0,
+        endedSignIns: user.ended_sign_ins ?? [],
         fullName: user.full_name,
         preferredLocale: user.preferred_locale ?? 'ar',
         practitionerType: staff ? null : (prac?.practitioner_type ?? null),

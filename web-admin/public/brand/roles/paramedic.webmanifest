@@ -1,0 +1,78 @@
+{
+  "id": "/?app=smarthealth",
+  "name": "نظام سمارت هيلث للرعاية الصحية",
+  "short_name": "سمارت هيلث",
+  "description": "ملفك الطبي، روشتاتك، ومساعد طبي بيشتغل من غير إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#0B1220",
+  "theme_color": "#0B1220",
+  "categories": [
+    "medical",
+    "health"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/brand/roles/paramedic.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/roles/paramedic.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "المساعد من غير إنترنت",
+      "url": "/offline?tab=assistant",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "الكارت الطبي المحفوظ",
+      "url": "/offline?tab=card",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "مواعيد الدوا",
+      "url": "/patient/medicines",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

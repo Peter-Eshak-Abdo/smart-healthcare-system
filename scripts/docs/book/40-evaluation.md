@@ -66,6 +66,11 @@ Testing is worth its effort when it finds something. {tab:defects} lists defects
 | The demo data held a penicillin for an allergic patient | The generator wrote past the check of the doctor | The generator skips medicines that match an allergy |
 | The free daily database limit was used up; nobody could sign in | Many test runs on one day, and questions that cost reads without need | Fewer reads; a clear message instead of "internal error" |
 | A failed answer stayed for five minutes | The route allowed caching before it failed | Errors are never cached |
+| The emergency card did not open, with or without internet | The button opened another section; the data was saved only after visits to certain pages | The card is saved at sign-in and after each change; its page is part of the offline copy |
+| "Call 123" did nothing on a computer | A link for telephones, without any visible reaction | A bar with the number, a copy button and the contact |
+| Follow-up visits without an examination | The right was not checked when a visit was moved or changed | One rule, checked before and inside each transaction |
+| Keys of pharmacy tills stood in the request log | The log wrote all headers | The log has no headers and no typed values |
+| An unsigned order number of the payment company was trusted | The documents were read too quickly | Only signed fields are used |
 | The backup drill failed in the cloud | The emulators needed Java 25 | The workflow installs it |
 
 ### 4.2.5 User acceptance testing
@@ -90,7 +95,12 @@ Acceptance criteria were written for each of the 200 user stories. {tab:uat} sho
 | A13 | Admin | Opens the list of practitioners who wait, with their licence numbers | Browser test | Passed |
 | A14 | Admin | Changes a stored audit entry; the check names the place | API test | Passed |
 | A15 | Admin | Creates and tests a backup | Browser test | Passed |
-| A16 | All | Receives a push message on a real Android phone | - | Open |
+| A16 | Patient | Books a follow-up without an examination; it is refused and an examination is offered | Browser and API test | Passed |
+| A17 | Patient | Opens the emergency card in flight mode | Browser test | Passed |
+| A18 | Patient | Presses "pay" twice; one payment exists | API test | Passed |
+| A19 | Secretary | Tries to open a medical record; it is refused | API test | Passed |
+| A20 | Guest | Scans a printed prescription; sees genuine or not, and no patient | Browser test | Passed |
+| A21 | All | Receives a push message on a real Android phone | - | Open |
 
 ## 4.3 Cybersecurity and Data Integrity Analysis
 
@@ -102,10 +112,13 @@ We asked for each part of the system what could go wrong, following the six cate
 | Category | Example in this system | Countermeasure |
 |---|---|---|
 | Spoofing | Somebody uses the open computer of a doctor | Lock after inactivity, renewed proof for sensitive actions, sign-out on all devices |
+| Spoofing | Somebody sends a forged "paid" message | HMAC-SHA512 over the signed fields, amount and order compared, limit for forged messages |
 | Spoofing | A person registers as a doctor | No rights before an administrator has reviewed the licence |
 | Tampering | A patient changes the quantity on a prescription | Ed25519 signature over the canonical document |
 | Tampering | Somebody with access to the database edits the log | Linked entries; number and last hash kept apart |
 | Repudiation | A crew member denies having opened a profile | Entry with name, role, reason and time before the profile is shown |
+| Repudiation | A patient says the visit was paid | Ledger with linked lines, receipt with a public check |
+| Information disclosure | A secretary opens a record | The role has no permission that could |
 | Information disclosure | The database is copied | Encrypted fields; the keys are not in the database |
 | Information disclosure | A lock screen shows a diagnosis | Messages contain no medical words |
 | Information disclosure | A model provider learns who asks | Names and numbers removed; separate consent |
@@ -121,7 +134,7 @@ We asked for each part of the system what could go wrong, following the six cate
 | 1 | Transport | HTTPS only, HSTS, list of permitted origins |
 | 2 | Limits | Size of the body; requests by address, user and purpose |
 | 3 | Identity | Signature and age of the token, status of the account, session epoch |
-| 4 | Role | 33 permissions; what is not permitted is refused |
+| 4 | Role | 45 permissions; what is not permitted is refused |
 | 5 | Content | Schema for body, query and path; unknown fields are refused |
 | 6 | Relation to the patient | Live grant, membership in the pharmacy, or open emergency session |
 | 7 | Renewed proof | Passkey, device key or password, valid for five minutes and one purpose |
@@ -133,7 +146,7 @@ We asked for each part of the system what could go wrong, following the six cate
 
 {tab:permissions} was generated from the code. The column of the administrator contains no medical permission; a test fails if somebody adds one.
 
-[[auto: permissions | 2.6,0.75,0.75,0.9,0.9,0.7]] Permissions of the five roles
+[[auto: permissions | 2.0,0.55,0.55,0.55,0.6,0.55,0.55,0.55,0.6]] Permissions of the eight roles
 
 ### 4.3.4 Authentication and session
 
@@ -173,6 +186,8 @@ The content security policy permits scripts only from the own site, and those of
 - Name, email, birth date, blood type and the codes of allergies and illnesses are not encrypted field by field, since checks and searches need them. They rely on the encryption of Google and on access control.
 - A photo held in front of the camera could be matched during an emergency search, because the crew scans once without asking for a movement. The crew must confirm the person, and the opening is reviewed.
 - No external company has tested the system.
+
+The file `docs/security_audit.md` in the repository lists the findings of the last review, all limits and headers, and what is still open.
 
 ## 4.4 Performance and Reliability
 

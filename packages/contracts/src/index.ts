@@ -19,6 +19,7 @@ export * from './schemas/medications.js';
 export * from './schemas/admin.js';
 export * from './schemas/system.js';
 export * from './schemas/notifications.js';
+export * from './schemas/record.js';
 export * from './schemas/operations.js';
 export * from './schemas/prescriptions.js';
 export * from './schemas/pharmacy.js';

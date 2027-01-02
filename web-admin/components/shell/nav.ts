@@ -1,6 +1,6 @@
 import type { AppRole } from '@smarthealth/contracts';
 import {
-  Activity, BadgeCheck, Banknote, Building2, CalendarDays, CalendarOff, ClipboardCheck, ClipboardList, FileText, Fingerprint, Landmark, ListOrdered, PackageSearch, Pill,
+  Activity, BadgeCheck, Banknote, Building2, CalendarDays, CalendarOff, ClipboardCheck, ClipboardList, FileText, Fingerprint, HeartPulse, Landmark, ListOrdered, PackageSearch, Pill,
   Plug, ScanLine, Server, Settings2, ShieldAlert, ShieldCheck, ShoppingCart, Sparkles, Star, Timer, UserRound, Users, Wallet, type LucideIcon,
 } from 'lucide-react';
 
@@ -24,6 +24,7 @@ const NAV: Record<Exclude<PortalKind, 'pharmacy'>, NavItem[]> = {
     item('/patient/pharmacies', 'patient.pharmacies', ShoppingCart),
     item('/patient/orders', 'patient.orders', PackageSearch),
     item('/patient/payments', 'patient.payments', Wallet),
+    item('/patient/health', 'patient.health', HeartPulse),
     item('/patient/history', 'patient.history', ClipboardCheck),
     item('/patient/access', 'patient.access', ShieldCheck),
     item('/patient/contacts', 'patient.contacts', Users),

@@ -2,13 +2,18 @@ name: APK Smoke Test
 
 # Installs the published Android app on an emulator, starts it and checks that it stays open.
 # Start by hand after each release: gh workflow run apk-smoke.yml -f tag=v1.3.0
-# It only opens the start page, so it does not spend database reads.
+# The first part only opens the start page. The journey (-f journey=true) signs in as two demo accounts: card with and without
+# internet, 123, icon of the role. It spends about 60 database reads.
 on:
   workflow_dispatch:
     inputs:
       tag:
         description: Release tag (empty = the latest release)
         default: ''
+      journey:
+        description: Also sign in and try the emergency card, 123 and the icons
+        type: boolean
+        default: false
   push:
     branches-ignore: [main]
     paths:
@@ -28,6 +33,7 @@ jobs:
       IMAGE: system-images;android-34;google_apis;x86_64
       GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v7
       - name: Download the published app
         run: gh release download ${TAG:+"$TAG"} --repo "$GITHUB_REPOSITORY" --pattern smarthealth.apk && sha256sum smarthealth.apk
       - name: Start an emulator
@@ -60,6 +66,9 @@ jobs:
           echo "Texts on the screen:"; cat texts.txt || true
           [ -s texts.txt ] || { echo "::error::The app shows no text"; exit 1; }
           "$adb" shell pidof "$PKG" || { echo "::error::The app is not running any more"; exit 1; }
+      - name: Emergency card, 123 and icons
+        if: inputs.journey
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" python3 scripts/apk-journey.py
       - name: Keep the texts and the log
         if: always()
         uses: actions/upload-artifact@v7

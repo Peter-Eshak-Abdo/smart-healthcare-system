@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/platform/call.dart';
 import '../../core/theme/sh_colors.dart';
 import '../../core/widgets/holo_skeleton.dart';
 import '../../core/widgets/page_tools.dart';
@@ -111,7 +111,7 @@ class _OrderState extends ConsumerState<_Order> with Sends {
     int packsOf(Json i) => packs?['${i['key']}'] ?? (i['quantity']! as num).toInt();
     final List<Json> left = items.where((Json i) => packsOf(i) > 0).toList();
     Widget call(Object? phone, String who) => OutlinedButton.icon(
-          onPressed: () => launchUrl(Uri(scheme: 'tel', path: '$phone')),
+          onPressed: () => callNumber(context, '$phone'),
           icon: const Icon(Icons.call_outlined),
           label: Text('${l.ordCall} $who'),
         );

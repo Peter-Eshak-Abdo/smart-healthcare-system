@@ -1,14 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../core/config/firebase_config.dart';
+import '../../../core/platform/call.dart';
 import '../../../core/platform/platform_services.dart';
+import '../../../core/prefs/preferences.dart';
 import '../../../core/widgets/holo_skeleton.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/sh_colors.dart';
 import '../../../core/widgets/page_tools.dart';
 import '../../../core/widgets/sh_bdi.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../patient/data/patient_repository.dart';
+import '../card_keeper.dart';
 
 /// "Updated 3 hours ago" for the offline ribbon. Pure so it can be tested.
 String offlineAgeLabel(DateTime savedAt, DateTime now, {required bool arabic}) {
@@ -41,11 +50,34 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
   bool _loading = true;
   bool _sunlight = false;
 
+  /// The card on the screen came from the server just now.
+  bool _live = false;
+  bool _busy = false;
+
   @override
   void initState() {
     super.initState();
     PlatformServices.enableEmergencyDisplay();
-    _load();
+    unawaited(_open());
+  }
+
+  /// What is saved comes first and waits for nothing; the newest card replaces it when the server answers.
+  Future<void> _open() async {
+    await _load();
+    await _refresh();
+  }
+
+  Future<void> _refresh() async {
+    if (!mounted || !FirebaseConfig.isSignedIn) return;
+    setState(() => _busy = true);
+    final bool fresh = await keepCardFresh(ref.read(patientRepositoryProvider));
+    if (fresh) await _load();
+    if (mounted) {
+      setState(() {
+        _live = fresh;
+        _busy = false;
+      });
+    }
   }
 
   @override
@@ -87,6 +119,8 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
     final DateTime now = (widget.now ?? DateTime.now)();
     final DateTime? savedAt = DateTime.tryParse('${_display?['saved_at'] ?? ''}');
     final bool hasCard = _card != null;
+    final AppLocalizations l = AppLocalizations.of(context);
+    String named(Object? v) => v is Map ? '${v[ar ? 'ar' : 'en'] ?? v['en'] ?? ''}' : '${v ?? ''}';
 
     return Scaffold(
       key: Key(_sunlight ? 'offline-card-sunlight' : 'offline-card-emergency'),
@@ -127,16 +161,40 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
                         now: now,
                         arabic: ar,
                         sunlight: _sunlight,
+                        state: _live ? l.ecLive : l.ecSaved,
+                        live: _live,
                       ),
                       const SizedBox(height: 12),
-                      if (!hasCard)
+                      FilledButton.icon(
+                        key: const Key('card-call'),
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(60), backgroundColor: c.danger, foregroundColor: const Color(0xFFFFFFFF)),
+                        onPressed: () => callNumber(context, ambulance),
+                        icon: const Icon(Icons.call, size: 28),
+                        label: Text(l.ecCall, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                      ),
+                      const SizedBox(height: 12),
+                      if (!hasCard && _busy)
+                        const HoloLoader(shape: HoloShape.card)
+                      else if (!hasCard)
                         _Panel(
                           sunlight: _sunlight,
-                          child: Text(
-                            ar
-                                ? 'مفيش كارت محفوظ على الجهاز. افتح التطبيق مرة وانت متصل بالنت عشان الكارت يتخزّن.'
-                                : 'No card is saved on this device. Open the app once while online to store it.',
-                            style: t.titleMedium?.copyWith(color: c.foreground),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Text(l.ecEmpty, key: const Key('card-empty'), style: t.titleLarge?.copyWith(color: c.foreground, fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 8),
+                              Text(l.ecEmptyBody, style: t.titleMedium?.copyWith(color: c.foreground)),
+                              const SizedBox(height: 16),
+                              if (FirebaseConfig.isSignedIn)
+                                FilledButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: Text(l.ecRetry))
+                              else
+                                FilledButton.icon(
+                                  key: const Key('card-sign-in'),
+                                  onPressed: () => context.go('/login?role=patient&next=%2Fcard'),
+                                  icon: const Icon(Icons.login),
+                                  label: Text(l.ecSignIn),
+                                ),
+                            ],
                           ),
                         )
                       else ...<Widget>[
@@ -144,17 +202,19 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
                         const SizedBox(height: 12),
                         _BloodType(value: '${_display?['blood_type'] ?? ''}', arabic: ar, sunlight: _sunlight),
                         const SizedBox(height: 12),
-                        _Allergies(items: _list(_display?['allergies']), arabic: ar, sunlight: _sunlight),
+                        _Allergies(
+                          items: _list(_display?['allergies']).map((Map<String, Object?> a) => <String, Object?>{...a, 'name': named(a['name'])}).toList(),
+                          arabic: ar, sunlight: _sunlight),
                         _TextList(
                           title: ar ? 'أمراض مزمنة' : 'Chronic conditions',
                           icon: Icons.monitor_heart_outlined,
-                          items: _strings(_display?['conditions']),
+                          items: _names(_display?['conditions'], named),
                           sunlight: _sunlight,
                         ),
                         _TextList(
                           title: ar ? 'الأدوية الحالية' : 'Current medications',
                           icon: Icons.medication_outlined,
-                          items: _strings(_display?['medications']),
+                          items: _names(_display?['medications'], named),
                           sunlight: _sunlight,
                         ),
                         _Contacts(items: _list(_display?['contacts']), arabic: ar, sunlight: _sunlight),
@@ -163,23 +223,24 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
                           sunlight: _sunlight,
                           child: Column(
                             children: <Widget>[
-                              Container(
-                                color: const Color(0xFFFFFFFF), // a QR needs a white quiet zone to scan
-                                padding: const EdgeInsets.all(12),
-                                child: QrImageView(
-                                  key: const Key('offline-qr'),
-                                  data: _card!['qr_payload'] ?? '',
-                                  size: 220,
-                                  backgroundColor: const Color(0xFFFFFFFF),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                ar ? 'الإسعاف يمسح الكود ده للتحقق' : 'Paramedics scan this code to verify',
-                                style: t.bodyMedium?.copyWith(color: c.foreground),
-                              ),
+                              if ((_card!['offline_text'] ?? '').isNotEmpty) ...<Widget>[
+                                _Code(key: const Key('offline-text-qr'), data: _card!['offline_text']!, label: l.ecQrOffline),
+                                const SizedBox(height: 20),
+                              ],
+                              _Code(key: const Key('offline-qr'), data: _card!['qr_payload'] ?? '', label: l.ecQrSigned),
                             ],
                           ),
+                        ),
+                        SwitchListTile(
+                          key: const Key('card-keep'),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(l.ecKeep, style: TextStyle(color: c.foreground, fontWeight: FontWeight.w700)),
+                          subtitle: Text(l.ecKeepNote, style: TextStyle(color: c.foreground)),
+                          value: keepsCard(ref.read(sharedPreferencesProvider)),
+                          onChanged: (bool on) async {
+                            await setKeepsCard(on, ref.read(sharedPreferencesProvider));
+                            if (mounted) setState(() {});
+                          },
                         ),
                       ],
                     ],
@@ -194,7 +255,29 @@ class _OfflineEmergencyCardScreenState extends ConsumerState<OfflineEmergencyCar
       ? v.whereType<Map<Object?, Object?>>().map((Map<Object?, Object?> m) => m.map((Object? k, Object? x) => MapEntry<String, Object?>('$k', x))).toList()
       : const <Map<String, Object?>>[];
 
-  static List<String> _strings(Object? v) => v is List ? v.map((Object? e) => '$e').where((String s) => s.trim().isNotEmpty).toList() : const <String>[];
+  static List<String> _names(Object? v, String Function(Object?) named) =>
+      v is List ? v.map(named).where((String s) => s.trim().isNotEmpty).toList() : const <String>[];
+}
+
+/// A QR code on white, with what it is for.
+class _Code extends StatelessWidget {
+  const _Code({super.key, required this.data, required this.label});
+
+  final String data;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: <Widget>[
+          Container(
+            color: const Color(0xFFFFFFFF), // a QR needs a white quiet zone to scan
+            padding: const EdgeInsets.all(12),
+            child: QrImageView(data: data, size: 260, backgroundColor: const Color(0xFFFFFFFF)),
+          ),
+          const SizedBox(height: 8),
+          Text(label, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.shColors.foreground)),
+        ],
+      );
 }
 
 /// Tier E panel: deep-red on black, or white with a 4 px red border in Sunlight.
@@ -226,9 +309,11 @@ class _Panel extends StatelessWidget {
 }
 
 class _Ribbon extends StatelessWidget {
-  const _Ribbon({required this.savedAt, required this.now, required this.arabic, required this.sunlight});
+  const _Ribbon({required this.savedAt, required this.now, required this.arabic, required this.sunlight, required this.state, required this.live});
 
   final DateTime? savedAt;
+  final String state;
+  final bool live;
   final DateTime now;
   final bool arabic;
   final bool sunlight;
@@ -252,11 +337,11 @@ class _Ribbon extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
-            Icon(Icons.wifi_off_rounded, color: sunlight ? c.foreground : c.background),
+            Icon(live ? Icons.cloud_done_outlined : Icons.save_outlined, color: sunlight ? c.foreground : c.background),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                '${arabic ? 'مفيش نت' : 'Offline'} · $age${stale ? (arabic ? ' · حدّث لما النت يرجع' : ' · refresh when online') : ''}',
+                '$state · $age${stale ? (arabic ? ' · حدّث لما النت يرجع' : ' · refresh when online') : ''}',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(color: sunlight ? c.foreground : c.background, fontWeight: FontWeight.w800),
               ),
             ),
@@ -279,11 +364,13 @@ class _Identity extends StatelessWidget {
     final TextTheme t = Theme.of(context).textTheme;
     final String name = '${display?['name'] ?? ''}';
     final String mrn = '${display?['mrn'] ?? ''}';
+    final String nid = '${display?['national_id'] ?? ''}';
     if (name.isEmpty && mrn.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         if (name.isNotEmpty) Text(name, style: t.headlineMedium?.copyWith(color: c.foreground, fontWeight: FontWeight.w800)),
+        if (nid.isNotEmpty) Wrap(spacing: 6, children: <Widget>[Text('${AppLocalizations.of(context).ecNid}:', style: TextStyle(color: c.foreground)), ShBdi(nid)]),
         if (mrn.isNotEmpty) ShBdi(mrn),
       ],
     );
@@ -438,13 +525,18 @@ class _Contacts extends StatelessWidget {
           for (final Map<String, Object?> p in items)
             Padding(
               padding: const EdgeInsetsDirectional.only(bottom: 4),
-              child: Wrap(
-                spacing: 10,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: <Widget>[
-                  Text('${p['priority'] ?? ''}. ${p['name'] ?? ''}', style: t.titleMedium?.copyWith(color: c.foreground, fontWeight: FontWeight.w800)),
-                  ShBdi('${p['phone'] ?? ''}'),
-                ],
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(foregroundColor: c.foreground, minimumSize: const Size.fromHeight(52), side: BorderSide(color: c.foreground)),
+                onPressed: () => callNumber(context, '${p['phone'] ?? ''}'),
+                icon: const Icon(Icons.call),
+                label: Wrap(
+                  spacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    Text('${p['name'] ?? ''}', style: t.titleMedium?.copyWith(color: c.foreground, fontWeight: FontWeight.w800)),
+                    ShBdi('${p['phone'] ?? ''}'),
+                  ],
+                ),
               ),
             ),
         ],

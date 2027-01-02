@@ -6,10 +6,28 @@ import type { Logger } from 'pino';
 import type { AppEnv } from '../config/env.js';
 import { requestContext } from '../shared/request-context.js';
 
+/**
+ * The address without what was typed: a search for a patient carries the name, and the code of a public prescription
+ * page opens that page. Names of the filters stay, so that a slow request can still be recognised.
+ */
+export function addressForLog(url: string): string {
+  const [path = '', query] = url.split('?', 2);
+  const shown = path.replace(/(\/public\/prescriptions\/)[^/]+/, '$1:code');
+  const names = query ? [...new Set(new URLSearchParams(query).keys())] : [];
+  return names.length > 0 ? `${shown}?${names.join('&')}` : shown;
+}
+
 export function httpLoggerMiddleware(logger: Logger): RequestHandler {
   return pinoHttp({
     logger,
     genReqId: (_req, res) => String(res.locals.requestId ?? ''),
+    // No headers: tokens, till keys and cookies are in there.
+    serializers: {
+      req: (req: { id: unknown; method: string; url: string; headers: Record<string, unknown> }) => ({
+        id: req.id, method: req.method, url: addressForLog(req.url), client: req.headers['x-client'],
+      }),
+      res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+    },
     customProps: () => ({ db_reads: requestContext.getStore()?.dbReads ?? 0 }),
     customLogLevel: (_req, res, err) => {
       if (err || res.statusCode >= 500) return 'error';

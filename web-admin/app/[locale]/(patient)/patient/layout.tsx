@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 import { ReminderAlerts } from '@/components/medicines/ReminderAlerts';
+import { CardKeeper } from '@/components/offline/CardKeeper';
 import { StepUpProvider } from '@/components/patient/StepUpProvider';
 import { AppShell } from '@/components/shell/AppShell';
 import { requireRole } from '@/lib/auth/require-role';
@@ -26,6 +27,7 @@ export default async function PatientLayout({
       <StepUpProvider>{children}</StepUpProvider>
       <WidgetBoundary fallback={null}>
         <ReminderAlerts />
+        <CardKeeper />
       </WidgetBoundary>
     </AppShell>
   );

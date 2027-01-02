@@ -17,6 +17,9 @@ String roleName(AppLocalizations l, String role) => switch (role) {
       _ => l.authRolesPatient,
     };
 
+/// The name of the app with the role that is signed in, such as “SmartHealth · Patient”.
+String appTitle(AppLocalizations l, String? role) => role == null ? 'SmartHealth' : 'SmartHealth · ${roleName(l, role)}';
+
 /// Prepares the screen. It never decides what the account may open.
 class RoleSelector extends StatelessWidget {
   const RoleSelector({super.key, required this.role, required this.onPick});

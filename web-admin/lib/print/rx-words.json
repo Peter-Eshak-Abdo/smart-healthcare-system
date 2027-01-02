@@ -1,0 +1,52 @@
+{
+  "frequency": {
+    "once_daily": ["مرة في اليوم", "once daily"],
+    "twice_daily": ["مرتين في اليوم", "twice daily"],
+    "three_times_daily": ["3 مرات في اليوم", "3 times daily"],
+    "four_times_daily": ["4 مرات في اليوم", "4 times daily"],
+    "every_x_hours": ["كل كام ساعة زي ما الدكتور قال", "every few hours as directed"],
+    "at_bedtime": ["قبل النوم", "at bedtime"],
+    "as_needed": ["عند اللزوم", "as needed"],
+    "once": ["مرة واحدة", "once"],
+    "weekly": ["مرة في الأسبوع", "weekly"]
+  },
+  "route": {
+    "oral": ["بالفم", "by mouth"],
+    "topical": ["على الجلد", "on the skin"],
+    "inhalation": ["استنشاق", "inhaled"],
+    "ophthalmic": ["في العين", "in the eye"],
+    "otic": ["في الودن", "in the ear"],
+    "nasal": ["في الأنف", "in the nose"],
+    "intramuscular": ["حقن في العضل", "into the muscle"],
+    "intravenous": ["حقن في الوريد", "into the vein"],
+    "subcutaneous": ["حقن تحت الجلد", "under the skin"],
+    "rectal": ["لبوس", "rectal"],
+    "vaginal": ["مهبلي", "vaginal"],
+    "sublingual": ["تحت اللسان", "under the tongue"]
+  },
+  "specialty": {
+    "cardiology": ["قلب وأوعية دموية", "Cardiology"],
+    "dentistry": ["أسنان", "Dentistry"],
+    "dermatology": ["جلدية وتناسلية", "Dermatology"],
+    "emergency_medicine": ["طب الطوارئ", "Emergency Medicine"],
+    "endocrinology": ["غدد صماء وسكر", "Endocrinology & Diabetes"],
+    "ent": ["أنف وأذن وحنجرة", "ENT (Otolaryngology)"],
+    "gastroenterology": ["جهاز هضمي وكبد", "Gastroenterology"],
+    "general_practice": ["طب عام", "General Practice"],
+    "general_surgery": ["جراحة عامة", "General Surgery"],
+    "hematology": ["أمراض الدم", "Hematology"],
+    "internal_medicine": ["باطنة عامة", "Internal Medicine"],
+    "nephrology": ["أمراض الكلى", "Nephrology"],
+    "neurology": ["مخ وأعصاب", "Neurology"],
+    "obstetrics_gynecology": ["نساء وتوليد", "Obstetrics & Gynecology"],
+    "oncology": ["أورام", "Oncology"],
+    "ophthalmology": ["رمد وجراحة عيون", "Ophthalmology"],
+    "orthopedics": ["عظام ومفاصل", "Orthopedics"],
+    "pediatrics": ["أطفال وحديثي الولادة", "Pediatrics"],
+    "psychiatry": ["طب نفسي", "Psychiatry"],
+    "pulmonology": ["صدرية وجهاز تنفسي", "Pulmonology"],
+    "rheumatology": ["روماتيزم ومناعة", "Rheumatology"],
+    "urology": ["مسالك بولية", "Urology"]
+  },
+  "sex": { "male": ["ذكر", "male"], "female": ["أنثى", "female"] }
+}

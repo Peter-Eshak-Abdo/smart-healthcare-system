@@ -350,5 +350,45 @@
   "from": "  static Future<String> verifyCompactJwsWithJwks",
   "title": "Verifying a signed code on the phone",
   "text": "The same Ed25519 check as in the browser, written in Dart."
+ },
+ {
+  "id": "api-follow-up",
+  "group": "api",
+  "file": "backend-api/src/modules/appointments/follow-up.ts",
+  "from": "export function followUpRight",
+  "title": "The right to a follow-up visit",
+  "text": "A pure function: it receives the visits of one patient with one doctor and the doctor's rules, and returns the right with its reason. The booking calls it before the time is reserved and again inside the transaction."
+ },
+ {
+  "id": "api-paymob-hmac",
+  "group": "api",
+  "file": "backend-api/src/modules/payments/gateway.ts",
+  "from": "  static hmac\\(",
+  "title": "The signature of the payment company",
+  "text": "The values of twenty fields are joined in the order that the company prescribes, and hashed with the shared secret. The comparison takes the same time for every wrong value."
+ },
+ {
+  "id": "api-payment-receive",
+  "group": "api",
+  "file": "backend-api/src/modules/payments/engine.ts",
+  "from": "export function receive",
+  "title": "Money that is certain",
+  "text": "Cash, an answer of the payment company and credit go through the same function. It changes a copy of the payment and returns the lines for the ledger. Too much money becomes credit or a refund at once."
+ },
+ {
+  "id": "web-card",
+  "group": "web",
+  "file": "web-admin/lib/offline/card.ts",
+  "from": "export async function refreshCard",
+  "title": "Saving the emergency card on the device",
+  "text": "Called after sign-in and after each change of the record. The page of the card draws from this copy and never waits for the network."
+ },
+ {
+  "id": "api-push-sender",
+  "group": "api",
+  "file": "backend-api/src/integrations/push-channels.ts",
+  "from": "export function createPushSender",
+  "title": "One message, three channels",
+  "text": "The form of the saved address decides the channel, so a device is never reached twice. If OneSignal does not answer, a phone is reached through Firebase."
  }
 ]

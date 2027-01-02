@@ -20,7 +20,7 @@ export async function pharmacySettings(db: Firestore, id: string): Promise<Pharm
   const f = facility.data() as FacilityDoc | undefined;
   if (!f || f.type !== 'pharmacy') throw new AppError('RESOURCE_NOT_FOUND', { detail: 'pharmacy_not_found' });
   return {
-    id, name: f.name, address: f.address ?? null, phone: f.phone ?? null, license_number: f.license_number ?? null, accepting_orders: false, delivery: false, pickup: true, instapay_ipa: null, instapay_phone: null, always_open: false,
+    id, name: f.name, address: f.address ?? null, phone: f.phone ?? null, license_number: f.license_number ?? null, accepting_orders: false, delivery: false, pickup: true, instapay_ipa: null, instapay_phone: null, instapay_link: null, always_open: false,
     hours: [], governorate: (f.governorate ? governorateByName(f.governorate)?.code : undefined) ?? '01', district: null, geo: f.geo ?? null, areas: [], updated_at: '',
   };
 }
@@ -28,7 +28,7 @@ export async function pharmacySettings(db: Firestore, id: string): Promise<Pharm
 export function toSettings(s: PharmacySettingsDoc, canEdit: boolean): PharmacySettings {
   return {
     pharmacy: { id: s.id, name: s.name, address: s.address, phone: s.phone, license_number: s.license_number }, accepting_orders: s.accepting_orders, delivery: s.delivery, pickup: s.pickup, instapay_ipa: s.instapay_ipa,
-    instapay_phone: s.instapay_phone, always_open: s.always_open, hours: s.hours, governorate: s.governorate, district: s.district, geo: s.geo, areas: s.areas, can_edit: canEdit,
+    instapay_phone: s.instapay_phone, instapay_link: s.instapay_link ?? null, always_open: s.always_open, hours: s.hours, governorate: s.governorate, district: s.district, geo: s.geo, areas: s.areas, can_edit: canEdit,
   };
 }
 

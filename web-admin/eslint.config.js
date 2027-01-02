@@ -48,6 +48,10 @@ export default tseslint.config(
     languageOptions: { globals: { self: 'readonly', URL: 'readonly', caches: 'readonly', fetch: 'readonly', Response: 'readonly' } },
   },
   {
+    files: ['public/push/onesignal/*.js'],
+    languageOptions: { globals: { importScripts: 'readonly' } },
+  },
+  {
     ignores: ['.next/**', 'out/**', 'playwright-report/**', 'test-results/**'],
   },
 );

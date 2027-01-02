@@ -60,7 +60,7 @@ export function authenticateMiddleware(
         throw new AppError('ACCOUNT_SUSPENDED');
       }
 
-      if (claims.session_epoch < ctx.sessionEpoch || claims.app_role !== ctx.role) {
+      if (claims.session_epoch < ctx.sessionEpoch || claims.app_role !== ctx.role || (claims.auth_time !== undefined && ctx.endedSignIns?.includes(claims.auth_time))) {
         throw new AppError('AUTH_SESSION_REVOKED');
       }
 

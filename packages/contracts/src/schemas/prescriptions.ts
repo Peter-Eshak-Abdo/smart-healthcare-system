@@ -250,6 +250,8 @@ export const PrescriptionDetailSchema = z
       .strict(),
     version: z.number().int(),
     verification_code_hint: z.string().optional(),
+    /** Address of the public check, for the QR code on paper. */
+    verify_url: z.string().url().optional(),
   })
   .strict();
 

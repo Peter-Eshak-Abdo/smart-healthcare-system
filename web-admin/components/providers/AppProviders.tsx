@@ -2,6 +2,8 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
+import { RoleIconSync } from '@/components/brand/RoleIconSync';
+import { CallHelper } from '@/components/common/CallHelper';
 import { AppWorker } from '@/components/net/AppWorker';
 import { NetworkBanner } from '@/components/net/NetworkBanner';
 import { PageTools, Panels } from '@/components/shell/PageTools';
@@ -10,7 +12,7 @@ import { DATA_CHANGED } from '@/lib/api/changes';
 import { startSessionCookieSync } from '@/lib/firebase/client';
 import { applyPreferences, usePreferences } from '@/lib/prefs/preferences';
 
-export function AppProviders({ children }: { children: ReactNode }) {
+export function AppProviders({ children, title }: { children: ReactNode; title: string }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -52,11 +54,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <AppWorker />
+      <RoleIconSync generalTitle={title} />
       <NetworkBanner />
       <PageTools placement="corner" />
       {children}
       <Panels />
       <OnlineGuard />
+      <CallHelper />
     </QueryClientProvider>
   );
 }

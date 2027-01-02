@@ -1,197 +1,93 @@
 'use client';
 
 import type { PrescriptionDetailSchema } from '@smarthealth/contracts';
-import { useQuery } from '@tanstack/react-query';
-import { Printer } from 'lucide-react';
 import { useParams, useSearchParams } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
-import { z } from 'zod';
+import type { z } from 'zod';
+import { LogoMark } from '@/components/brand/Logo';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
-import { apiFetch } from '@/lib/api/client';
-import { formatCairoDateTime } from '@/lib/format/date';
+import { Qr } from '@/components/common/Qr';
+import { En, Paper } from '@/components/print/Paper';
 import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
+import { useGet } from '@/lib/api/hooks';
+import { formatCairoDateTime } from '@/lib/format/date';
+import WORDS from '@/lib/print/rx-words.json';
 
-type PrescriptionDetail = z.infer<typeof PrescriptionDetailSchema>;
+type Detail = z.infer<typeof PrescriptionDetailSchema>;
+type Pair = readonly [string, string];
+/** A code of the record in both languages; something unknown is printed as it is. */
+const words = (kind: keyof typeof WORDS, code: string): Pair => {
+  const found = (WORDS[kind] as Record<string, string[]>)[code];
+  return found ? [found[0]!, found[1]!] : [code, code];
+};
+const Both = ({ of }: { of: Pair }) => <>{of[0]}{of[0] === of[1] ? null : <En block>{of[1]}</En>}</>;
 
-function BarcodeSvg({ value }: { value: string }) {
-  // Deterministic monochrome Code-style bars suitable for monochrome A4 laser printing
-  const bits: number[] = [1, 0, 1, 1, 0, 1];
-  for (let i = 0; i < value.length; i += 1) {
-    const code = value.charCodeAt(i);
-    for (let b = 7; b >= 0; b -= 1) {
-      bits.push((code >> b) & 1);
-    }
-    bits.push(0);
-  }
-  bits.push(1, 1, 0, 1, 0, 1);
-
-  const width = Math.max(bits.length * 2, 120);
-  return (
-    <svg
-      viewBox={`0 0 ${width} 44`}
-      className="h-12 w-full max-w-xs"
-      role="img"
-      aria-label={value}
-    >
-      <rect x={0} y={0} width={width} height={44} className="fill-white" />
-      {bits.map((bit, idx) =>
-        bit === 1 ? (
-          <rect key={idx} x={idx * 2} y={4} width={1.6} height={36} className="fill-black" />
-        ) : null,
-      )}
-    </svg>
-  );
-}
-
+/** Both languages on one sheet: the patient reads one, and a pharmacist or a doctor abroad may read the other. */
 export default function PrintPrescriptionPage() {
-  const params = useParams<{ id: string }>();
-  const searchParams = useSearchParams();
-  const locale = useLocale() as 'ar' | 'en';
-  const isEn = locale === 'en';
-  const tRx = useTranslations('rx');
-  const tFrequency = useTranslations('patientPortal.frequency');
-  const tApp = useTranslations('app');
-
-  const paperCode = searchParams.get('code');
-
-  const query = useQuery({
-    queryKey: ['print-prescription', params.id],
-    queryFn: () => apiFetch<PrescriptionDetail>(`/v1/prescriptions/${params.id}`, { locale }),
-  });
-
-  if (query.isLoading) {
-    return (
-      <main className="mx-auto max-w-3xl p-8">
-        <HoloLoader shape="rx" />
-      </main>
-    );
-  }
-
-  if (query.error || !query.data) {
-    return (
-      <main className="mx-auto max-w-3xl p-8">
-        <ProblemAlert error={query.error} />
-      </main>
-    );
-  }
-
-  const rx = query.data;
-
+  const { id } = useParams<{ id: string }>();
+  const params = useSearchParams();
+  const paperCode = params.get('code');
+  const q = useGet<Detail>(params.get('mine') ? `/v1/patients/me/prescriptions/${id}` : `/v1/prescriptions/${id}`);
+  if (q.error) return <main className="mx-auto max-w-3xl p-8"><ProblemAlert error={q.error} onRetry={() => void q.refetch()} /></main>;
+  if (!q.data) return <main className="mx-auto max-w-3xl p-8"><HoloLoader shape="rx" /></main>;
+  const rx = q.data;
+  const fact = (label: Pair, value: string, more?: string) => (
+    <div className="min-w-0">
+      <p className="text-[0.85em] opacity-75">{label[0]} · <En>{label[1]}</En></p>
+      <p className="font-bold"><bdi>{value}</bdi></p>
+      {more ? <p className="text-[0.85em]"><bdi>{more}</bdi></p> : null}
+    </div>
+  );
   return (
-    <main className="mx-auto max-w-3xl bg-white p-8 text-black print:p-4">
-      <div className="mb-6 flex items-center justify-between border-b-2 border-black pb-4">
-        <div>
-          <h1 className="text-xl font-bold">{tApp('name')} — {isEn ? 'E-Prescription Summary' : 'ملخص روشتة إلكترونية'}</h1>
-          <p className="mt-1 text-xs">{rx.prescriber.facility}</p>
+    <Paper testId="rx-paper">
+      <header className="flex items-start justify-between gap-3 border-b-2 border-black pb-3">
+        <div className="min-w-0">
+          <h1 className="text-[1.4em] font-extrabold leading-snug">{rx.prescriber.name}</h1>
+          {rx.prescriber.specialty ? <p>{[...new Set(words('specialty', rx.prescriber.specialty))].join(' · ')}</p> : null}
+          <p className="text-[0.9em]">ترخيص · <En>Licence</En> <bdi className="clinical-num font-bold" data-testid="licence">{rx.prescriber.license_number}</bdi></p>
         </div>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-lg border border-black px-3 py-1.5 text-xs font-bold print:hidden"
-        >
-          <Printer className="h-4 w-4" />
-          <span>{tRx('printSummary')}</span>
-        </button>
-      </div>
-
-      <section className="grid grid-cols-2 gap-4 border-b border-black/30 pb-4 text-sm">
-        <div>
-          <p className="text-xs opacity-70">{isEn ? 'Patient' : 'المريض'}</p>
-          <p className="font-bold">{rx.patient.full_name}</p>
-          <p className="clinical-num font-mono text-xs">
-            <bdi>{rx.patient.mrn}</bdi> · {rx.patient.age} · {rx.patient.sex}
-          </p>
+        <div className="flex items-center gap-2 text-end">
+          <div><p className="font-bold">{rx.prescriber.facility}</p><p className="text-[0.85em]">سمارت هيلث · <En>SmartHealth</En></p></div>
+          <LogoMark size={40} variant="light" />
         </div>
-        <div>
-          <p className="text-xs opacity-70">{isEn ? 'Prescriber' : 'الدكتور المعالج'}</p>
-          <p className="font-bold">{rx.prescriber.name}</p>
-          <p className="clinical-num font-mono text-xs">
-            <bdi>{rx.prescriber.license_number}</bdi>
-            {rx.prescriber.specialty ? ` · ${rx.prescriber.specialty}` : ''}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs opacity-70">{isEn ? 'Rx Number' : 'رقم الروشتة'}</p>
-          <p className="clinical-num font-mono text-base font-bold">
-            <bdi>{rx.rx_number}</bdi>
-          </p>
-        </div>
-        <div>
-          <p className="text-xs opacity-70">{isEn ? 'Paper Verification Code' : 'كود الصرف الورقي'}</p>
-          <p className="clinical-num font-mono text-base font-bold">
-            <bdi>{paperCode ?? rx.verification_code_hint ?? '••••••'}</bdi>
-          </p>
-        </div>
-        <div>
-          <p className="text-xs opacity-70">{isEn ? 'Issued' : 'تاريخ الإصدار'}</p>
-          <p className="text-xs">{formatCairoDateTime(rx.issued_at, locale)}</p>
-        </div>
-        <div>
-          <p className="text-xs opacity-70">{isEn ? 'Valid Until' : 'صالحة حتى'}</p>
-          <p className="text-xs">{formatCairoDateTime(rx.expires_at, locale)}</p>
-        </div>
+      </header>
+      <section className="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-black/30 py-3">
+        {fact(['المريض', 'Patient'], rx.patient.full_name, `${rx.patient.mrn} · ${rx.patient.age} · ${words('sex', rx.patient.sex).join(' / ')}`)}
+        {fact(['رقم الروشتة', 'Prescription no.'], rx.rx_number)}
+        {fact(['تاريخ الإصدار', 'Issued'], formatCairoDateTime(rx.issued_at, 'en'))}
+        {fact(['صالحة حتى', 'Valid until'], formatCairoDateTime(rx.expires_at, 'en'))}
+        {paperCode ? fact(['كود الصرف', 'Code for the pharmacy'], paperCode) : null}
       </section>
-
-      <section className="my-5">
-        <h2 className="mb-2 text-sm font-bold">{isEn ? 'Prescribed Medications' : 'الأدوية المصروفة'}</h2>
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-black text-start text-xs">
-              <th className="py-2 text-start">{isEn ? 'Medication' : 'الدواء'}</th>
-              <th className="py-2 text-start">{tRx('dose')}</th>
-              <th className="py-2 text-start">{tRx('frequency')}</th>
-              <th className="py-2 text-start">{tRx('durationDays')}</th>
-              <th className="py-2 text-start">{tRx('quantity')}</th>
+      <table className="my-3 w-full border-separate border-spacing-0 [&_td]:pe-3 [&_th]:pe-3">
+        <thead>
+          <tr className="text-start text-[0.85em] [&>th]:border-b-2 [&>th]:border-black">
+            {([['الدواء', 'Medicine'], ['الجرعة', 'Dose'], ['كام مرة', 'How often'], ['المدة', 'Days'], ['الكمية', 'Quantity']] as const).map((h) => <th key={h[1]} className="py-1.5 text-start align-bottom"><Both of={h} /></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rx.items.map((i) => (
+            <tr key={i.id} className="break-inside-avoid align-top [&>td]:border-b [&>td]:border-black/20">
+              <td className="py-2">
+                <p dir="ltr" className="text-start font-bold">{i.drug.brand_name} {i.drug.strength}</p>
+                <p dir="ltr" className="text-start text-[0.85em]">{i.drug.generic_name} · {i.drug.dosage_form}</p>
+                {i.instructions ? <p className="mt-1" dir="auto">{i.instructions}</p> : null}
+              </td>
+              <td className="py-2"><bdi>{i.dose}</bdi><p className="text-[0.85em]"><Both of={words('route', i.route)} /></p></td>
+              <td className="py-2"><Both of={words('frequency', i.frequency)} /></td>
+              <td className="py-2"><bdi>{i.duration_days}</bdi></td>
+              <td className="py-2"><bdi>{i.quantity_prescribed} {i.quantity_unit}</bdi></td>
             </tr>
-          </thead>
-          <tbody>
-            {rx.items.map((item) => (
-              <tr key={item.id} className="border-b border-black/20 align-top">
-                <td className="py-2 pe-2">
-                  <p className="font-bold">
-                    <bdi>{item.drug.brand_name}</bdi> ({item.drug.strength})
-                  </p>
-                  <p className="text-xs opacity-75">
-                    <bdi>{item.drug.generic_name}</bdi> · {item.drug.dosage_form}
-                  </p>
-                  {item.instructions && <p className="mt-1 text-xs">{item.instructions}</p>}
-                </td>
-                <td className="clinical-num py-2 pe-2">
-                  <bdi>{item.dose}</bdi>
-                </td>
-                <td className="py-2 pe-2">
-                  <bdi>{tFrequency(item.frequency)}</bdi>
-                </td>
-                <td className="clinical-num py-2 pe-2">
-                  <bdi>{item.duration_days}</bdi>
-                </td>
-                <td className="clinical-num py-2">
-                  <bdi>
-                    {item.quantity_prescribed} {item.quantity_unit}
-                  </bdi>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      {rx.notes_to_pharmacist && (
-        <section className="mb-5 rounded border border-black/30 p-3 text-xs">
-          <p className="font-bold">{tRx('notesToPharmacist')}:</p>
-          <p className="mt-1">{rx.notes_to_pharmacist}</p>
-        </section>
-      )}
-
-      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-black pt-4">
-        <div className="space-y-1 text-xs">
-          <p className="font-bold">{isEn ? 'Ed25519 Signature Verification' : 'توقيع رقمي موثّق Ed25519'}</p>
-          <p className="clinical-num font-mono text-[11px] opacity-75">
-            kid: <bdi>{rx.signature.kid}</bdi>
-          </p>
+          ))}
+        </tbody>
+      </table>
+      {rx.notes_to_pharmacist ? <section className="mb-3 rounded border border-black/40 p-2"><p className="text-[0.85em] font-bold">ملاحظات للصيدلي · <En>Notes for the pharmacist</En></p><p dir="auto">{rx.notes_to_pharmacist}</p></section> : null}
+      <footer className="flex break-inside-avoid items-end justify-between gap-4 border-t-2 border-black pt-3">
+        <div className="min-w-0 text-[0.85em] leading-relaxed">
+          <p className="font-bold">موقّعة رقمياً من الدكتور (Ed25519) · <En>Digitally signed by the doctor</En></p>
+          {rx.verify_url ? <p>صوّر الكود بالموبايل للتأكد إنها حقيقية وإنها لسه ما اتصرفتش.<En block>Scan the code to check that it is genuine and not yet dispensed.</En></p> : null}
+          <p className="mt-1">ما توقفش الدوا من غير ما تسأل دكتورك. للطوارئ اتصل 123.<En block>Do not stop a medicine without asking your doctor. In an emergency call 123.</En></p>
         </div>
-        <BarcodeSvg value={`${rx.rx_number}${paperCode ? `:${paperCode}` : ''}`} />
+        {rx.verify_url ? <div className="shrink-0"><Qr testId="rx-qr" value={rx.verify_url} size={112} label={rx.verify_url} /></div> : null}
       </footer>
-    </main>
+    </Paper>
   );
 }

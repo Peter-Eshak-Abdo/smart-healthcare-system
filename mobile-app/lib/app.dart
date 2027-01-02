@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +18,8 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/motion_tokens.dart';
 import 'core/time/cairo_time.dart';
 import 'core/widgets/sh_surfaces.dart';
+import 'features/health/health_screen.dart';
+import 'features/auth/presentation/role_selector.dart';
 import 'features/auth/presentation/account_status_screen.dart';
 import 'features/auth/presentation/forgot_password_screen.dart';
 import 'features/auth/presentation/login_screen.dart';
@@ -24,6 +27,7 @@ import 'features/auth/presentation/register_screen.dart';
 import 'features/common/legal_screen.dart';
 import 'features/common/online_guard.dart';
 import 'features/common/status_screens.dart';
+import 'features/emergency_card/card_keeper.dart';
 import 'features/emergency_card/presentation/offline_emergency_card_screen.dart';
 import 'features/notifications/inbox_screen.dart';
 import 'features/notifications/notification_center.dart';
@@ -37,6 +41,7 @@ import 'features/patient/presentation/face_enrollment_screen.dart';
 import 'features/patient/presentation/medicines_screen.dart';
 import 'features/patient/presentation/patient_onboarding_screen.dart';
 import 'features/patient/presentation/smart_vision_screen.dart';
+import 'features/patient/data/patient_repository.dart';
 import 'features/patient/presentation/patient_shell.dart';
 import 'features/payments/payment_screen.dart';
 import 'features/payments/payments_screen.dart';
@@ -77,6 +82,7 @@ String? portalAddress(Uri uri) {
     '/admin': '/web-only',
     '/pharmacy': '/web-only',
     '/desk': '/web-only',
+    '/emergency-card': '/card',
   };
   final String? home = homes[page];
   if (home == null) return uri.path == page ? null : Uri(path: page, query: uri.hasQuery ? uri.query : null).toString();
@@ -214,6 +220,7 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext context, GoRouterState state) =>
             const AppointmentsScreen(),
       ),
+      GoRoute(path: '/p/health', builder: (_, _) => const HealthScreen()),
       GoRoute(path: '/me', builder: (_, _) => const DetailsScreen()),
       GoRoute(path: '/p/pharmacies', builder: (_, _) => const PharmaciesScreen()),
       GoRoute(path: '/p/pharmacies/:id', builder: (_, GoRouterState s) => CheckoutScreen(pharmacyId: s.pathParameters['id']!)),
@@ -289,6 +296,7 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     restoreRole(ref.read(sharedPreferencesProvider));
+    activeRole.addListener(_newTitle);
     _stopPush = ref.read(pushServiceProvider).listen(
           onMessage: () => ref.read(pushArrivedProvider.notifier).state++,
           // The router sends a signed-out person to the sign-in page.
@@ -319,10 +327,21 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     if (!mounted) return;
     if (role != null) unawaited(showRole(role, ref.read(sharedPreferencesProvider)));
     if (role != 'patient') return;
+    // Before anything else: from now on the card opens without a connection.
+    unawaited(_saveCard());
     // Plans the alarms of the coming days with the newest times.
     await ref.read(doseBookProvider.notifier).load();
     final RingAnswer? first = await ref.read(reminderServiceProvider).firstAnswer();
     if (first != null && mounted) _answerRing(first);
+  }
+
+  /// Somebody else's card must never be taken for the card of the person who just signed in.
+  Future<void> _saveCard() async {
+    final SharedPreferences? prefs = ref.read(sharedPreferencesProvider);
+    final String? me = FirebaseConfig.uid;
+    if (me == null) return;
+    if (isSomebodyElsesCard(me, prefs)) await ref.read(encryptedStorageProvider).wipeCard();
+    if (await keepCardFresh(ref.read(patientRepositoryProvider))) await prefs?.setString(cardOwnerSlot, me);
   }
 
   void _answerRing(RingAnswer a) {
@@ -359,6 +378,7 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     _clock?.cancel();
     unawaited(_session.cancel());
     unawaited(_rings.cancel());
+    activeRole.removeListener(_newTitle);
     unawaited(_stopPush());
     super.dispose();
   }
@@ -380,6 +400,10 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     if (state == AppLifecycleState.resumed) unawaited(ref.read(doseBookProvider.notifier).replan());
   }
 
+  void _newTitle() {
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final Locale locale = ref.watch(localeProvider);
@@ -391,7 +415,8 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     final GoRouter router = ref.watch(routerProvider);
 
     return MaterialApp.router(
-      title: 'SmartHealth',
+      // The browser tab, and the list of open apps on a phone.
+      onGenerateTitle: (BuildContext ctx) => appTitle(AppLocalizations.of(ctx), activeRole.value),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: <LocalizationsDelegate<dynamic>>[

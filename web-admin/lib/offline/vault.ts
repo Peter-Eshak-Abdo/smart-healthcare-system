@@ -79,11 +79,16 @@ export async function load<T>(name: string): Promise<Saved<T> | null> {
   }
 }
 
-/** At sign-out, and when another person signs in on this browser. */
+/** The emergency card, and whether its owner wants it to stay on this device; see lib/offline/card.ts. */
+const STAYS = ['emergency-card', 'emergency-card-keep'];
+
+/** At sign-out, and when another person signs in on this browser. Only a card that its owner asked to keep stays. */
 export async function clearVault(): Promise<void> {
   try {
+    const kept = (await load<boolean>('emergency-card-keep'))?.value === true ? await Promise.all(STAYS.map((name) => load<unknown>(name))) : [];
     await run(SAVED, 'readwrite', (s) => s.clear());
     await run(KEYS, 'readwrite', (s) => s.clear());
+    for (const [i, row] of kept.entries()) if (row) await save(STAYS[i]!, row.value);
   } catch {
     // Nothing was saved.
   }

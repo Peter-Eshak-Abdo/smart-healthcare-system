@@ -62,6 +62,9 @@ export interface AccessLogEntry {
   occurred_at: string;
   actor_name: string;
   actor_role: string;
+  /** Where this person works, and why an emergency crew opened the file. */
+  facility?: string | null;
+  reason?: string | null;
   action: string;
   resource_type: string;
 }

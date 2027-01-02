@@ -226,6 +226,10 @@ const TITLES: Record<ErrorCode, { en: string; ar: string }> = {
     en: 'This time is not available for booking',
     ar: 'الميعاد ده مش متاح للحجز',
   },
+  APPT_FOLLOW_UP_NOT_ALLOWED: {
+    en: 'A follow-up needs a recent completed visit with the same doctor. You can book a new visit.',
+    ar: 'لا يمكن حجز استشارة بدون كشف حديث مع نفس الطبيب. يمكنك حجز كشف جديد.',
+  },
   APPT_LIMIT_REACHED: {
     en: 'You have reached the maximum number of upcoming appointments',
     ar: 'وصلت لأقصى عدد حجوزات قادمة',

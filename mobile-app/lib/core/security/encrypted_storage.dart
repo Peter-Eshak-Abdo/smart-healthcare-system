@@ -44,6 +44,7 @@ class EncryptedStorage {
     required String cardJws,
     required String qrPayload,
     required String expiresAtIso,
+    String offlineText = '',
   }) async {
     final Box<String> box = await openEncryptedEmergencyBox();
     await box.put(
@@ -52,6 +53,7 @@ class EncryptedStorage {
         'card_jws': cardJws,
         'qr_payload': qrPayload,
         'expires_at': expiresAtIso,
+        'offline_text': offlineText,
       }),
     );
   }
@@ -84,7 +86,31 @@ class EncryptedStorage {
     );
   }
 
-  Future<void> wipeAllOnSignOut() async {
+  /// Removes everything of the person who signs out. With [keepCard] the emergency card stays, under a new key: on a
+  /// phone it is there for the people who help its owner, signed in or not.
+  Future<void> wipeAllOnSignOut({bool keepCard = false}) async {
+    final List<String?> card = <String?>[];
+    if (keepCard) {
+      try {
+        final Box<String> box = await openEncryptedEmergencyBox();
+        card.addAll(_cardSlots.map(box.get));
+      } catch (_) {
+        // Nothing readable to keep.
+      }
+    }
+    await _wipe();
+    if (card.isEmpty || card.first == null) return;
+    final Box<String> box = await openEncryptedEmergencyBox();
+    for (int i = 0; i < card.length; i++) {
+      if (card[i] != null) await box.put(_cardSlots[i], card[i]!);
+    }
+  }
+
+  Future<void> wipeCard() async => (await openEncryptedEmergencyBox()).deleteAll(_cardSlots);
+
+  static const List<String> _cardSlots = <String>['card_payload', 'card_display'];
+
+  Future<void> _wipe() async {
     if (_box != null && _box!.isOpen) {
       await _box!.clear();
       await _box!.close();
