@@ -109,10 +109,9 @@ Updated 2 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDO
 
 **Not tested**
 
-- An answer from Gemini: Google refuses the key in Render, and Groq answered instead (tested live).
 - A real phone, an iPhone build, a screen reader, and heavy load.
 - Medicine alarms of the Android app on a real phone; the installed site on an iPhone.
-- Real SMS and push delivery to a phone. The Android app is registered; the steps are in `AI_HANDOFF.md`, section 9.
+- Real SMS and push delivery to a phone (a push message to a closed Chrome was tested live). The Android app is registered; the steps are in `AI_HANDOFF.md`, section 9.
 
 ## 4. Known limits
 

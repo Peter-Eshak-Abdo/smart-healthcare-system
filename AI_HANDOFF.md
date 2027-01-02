@@ -245,7 +245,7 @@ SEED_CONFIRM_PROJECT=smart-healthcare-system-cce19 npm run demo:accounts -w back
 ```
 Nothing is deleted, because the audit log refers to these accounts.
 
-**2. Gemini key.** Google refuses the one in Render. Set new ones in `GEMINI_API_KEYS`; until then Groq answers.
+**2. Gemini keys.** Three keys are set in Render (`GEMINI_API_KEYS`) and were ready on 2 January 2027. When Google refuses one or is slow, Groq answers.
 
 **3. Push on a real Android phone.** The Android app is registered in Firebase (`1:279948304041:android:20a2141d827bee424ad3b8`, package
 `app.smarthealth.smarthealth_mobile`). It needs no `google-services.json`, because the settings are build values. Still to do by hand:
