@@ -40,7 +40,8 @@ npm run dev:emulator -w web-admin                      # web :3000
 cd mobile-app && flutter run -d chrome
 ```
 The API does not reload by itself in this mode: restart it after a change in `backend-api`.
-To fill in a visit, a prescription and a dispensing: `npm run demo:journey -w backend-api`.
+To fill in a visit, a prescription and a dispensing: `npm run demo:journey -w backend-api`. For every other page
+of every role (queue, payments, orders, shifts): `npm run demo:day -w backend-api`.
 
 ## Demo accounts (emulators and demo project only)
 Password for all: `SmartHealth@2026!`. The full list of 24 is in docs/DEMO-ACCOUNTS.md. **Never create them where real data exists.**

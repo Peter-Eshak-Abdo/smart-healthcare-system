@@ -1,6 +1,7 @@
 'use client';
 
 import type { ProblemDetails } from '@smarthealth/contracts';
+import { isRefusedByFirebase, isSessionEnded, leaveForSignIn, needsSession, sessionEndedError } from '@/lib/auth/session-ended';
 import { getFirebaseIdToken } from '@/lib/firebase/client';
 import { isOffline, reportCall } from '@/lib/net/status';
 import { offlineError, requireOnline } from '@/lib/net/guard';
@@ -54,7 +55,7 @@ async function send(path: string, opts: ApiCallOptions): Promise<Response> {
         return res;
       }
     } catch (err) {
-      if (opts.signal?.aborted) throw err;
+      if (opts.signal?.aborted || isSessionEnded(err)) throw err;
       if (attempt >= tries || isOffline()) {
         reportCall('unreachable');
         throw err;
@@ -70,7 +71,15 @@ async function isQuota(res: Response): Promise<boolean> {
 }
 
 async function sendOnce(path: string, opts: ApiCallOptions): Promise<Response> {
-  const token = await getFirebaseIdToken();
+  const token = await getFirebaseIdToken().catch((err: unknown) => {
+    if (isRefusedByFirebase(err)) return undefined;
+    throw err;
+  });
+  // Without a sign-in every answer here would be 401, so the request is not even sent.
+  if (!token && needsSession() && !isOffline()) {
+    leaveForSignIn();
+    throw sessionEndedError();
+  }
 
   const headers = new Headers({
     'X-Client': `web/${APP_VERSION}`,
@@ -109,8 +118,11 @@ async function readJson(res: Response): Promise<unknown> {
   return contentType.includes('json') ? ((await res.json()) as unknown) : undefined;
 }
 
-const problem = async (res: Response) =>
-  new ApiRequestError(res.status, ((await readJson(res)) as Partial<ProblemDetails> | undefined) ?? {});
+async function problem(res: Response): Promise<ApiRequestError> {
+  const err = new ApiRequestError(res.status, ((await readJson(res)) as Partial<ProblemDetails> | undefined) ?? {});
+  if (isSessionEnded(err)) leaveForSignIn();
+  return err;
+}
 
 async function fetchLive<T>(path: string, opts: ApiCallOptions): Promise<T> {
   const res = await send(path, opts);

@@ -21,6 +21,7 @@
     "offline:build": "tsx scripts/build-offline-kit.ts",
     "ai:index": "tsx src/ai/rag/build-index.ts",
     "dev:emulator": "tsx scripts/emulator.ts",
+    "demo:day": "node scripts/demo-day.mjs",
     "demo:journey": "node scripts/demo-journey.mjs",
     "db:reads": "cross-env READS_REPORT=1 vitest run test/unit/read-budget.test.ts --silent=false",
     "demo:clean": "node scripts/demo-clean.mjs",
