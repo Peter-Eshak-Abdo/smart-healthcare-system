@@ -29,6 +29,12 @@ describe('150-point security hardening (web-admin)', () => {
     expect(pathInThisSite('/en')).toBe('/en/');
     expect(pathInThisSite('/')).toBe('/ar/');
     expect(pathInThisSite('/entrance')).toBe('/ar/entrance');
+    expect(pathInThisSite('/patient/')).toBe('/ar/patient/');
+
+    // CodeQL js/redos: a long address that fits almost to its end must be refused at once.
+    const start = performance.now();
+    expect(pathInThisSite(`/${'-'.repeat(50_000)}!`)).toBeNull();
+    expect(performance.now() - start).toBeLessThan(200);
   });
 
   it('SEC-20: escapes spreadsheet formula prefixes in CSV cells', () => {

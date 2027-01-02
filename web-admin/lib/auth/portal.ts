@@ -63,7 +63,7 @@ export function safeNextPath(next: string | null | undefined): string | null {
 export function pathInThisSite(from: string | null | undefined): string | null {
   const safe = safeNextPath(from);
   if (!safe) return null;
-  const found = /^\/(?:(ar|en)(?=\/|$)\/?)?((?:[\w-]+\/?)*)$/.exec(safe.split(/[?#]/, 1)[0] ?? '');
+  const found = /^\/(?:(ar|en)(?=\/|$)\/?)?((?:[\w-]+(?:\/[\w-]+)*\/?)?)$/.exec(safe.split(/[?#]/, 1)[0] ?? '');
   if (!found) return null;
   const rest = found[2] ?? '';
   return found[1] === 'en' ? `/en/${rest}` : `/ar/${rest}`;

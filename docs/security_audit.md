@@ -31,6 +31,9 @@ Cause: an address that somebody else can write was used as the target. Now `path
 2. accepts only letters, digits, `-`, `_` and `/` in the path and drops the query and the anchor;
 3. builds the link again behind a fixed `/ar/` or `/en/`, so another host or `javascript:` is impossible.
 
+**#30, `js/redos`, the same function.** CodeQL found this one on the pull request, before it was released: the first pattern of step 2 could need very long for an
+address of many `-` with a wrong ending. Each part is now separated by exactly one `/`, so there is one way to read an address. A test checks 50,000 characters.
+
 Test: `web-admin/tests/components/security-hardening-150.test.ts`.
 
 **#23, `js/insufficient-password-hash`, `backend-api/src/security/audit.ts`.** Each row of the audit log carries a SHA-256 over its content and the hash of
