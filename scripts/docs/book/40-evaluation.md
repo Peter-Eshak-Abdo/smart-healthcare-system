@@ -71,6 +71,7 @@ Testing is worth its effort when it finds something. {tab:defects} lists defects
 | Follow-up visits without an examination | The right was not checked when a visit was moved or changed | One rule, checked before and inside each transaction |
 | Keys of pharmacy tills stood in the request log | The log wrote all headers | The log has no headers and no typed values |
 | An unsigned order number of the payment company was trusted | The documents were read too quickly | Only signed fields are used |
+| The app could be found closed after a short call | Its icon changed while the telephone was in front, and Android closes such a window | The icon changes only when the person leaves the app |
 | The backup drill failed in the cloud | The emulators needed Java 25 | The workflow installs it |
 
 ### 4.2.5 User acceptance testing

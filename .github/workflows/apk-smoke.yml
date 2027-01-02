@@ -78,4 +78,6 @@ jobs:
             screen.xml
             logcat.txt
             emulator.log
+            phone-*.png
+            journey-log.txt
           if-no-files-found: ignore

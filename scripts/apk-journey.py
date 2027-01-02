@@ -18,6 +18,7 @@ PKG = "app.smarthealth.smarthealth_mobile"
 TEXTS = [json.loads((ROOT / f"mobile-app/lib/l10n/app_{x}.arb").read_text("utf8")) for x in ("ar", "en")]
 PASSWORD = re.search(r"DEMO_PASSWORD[^'\"\n]*['\"]([^'\"]+)", (ROOT / "web-admin/e2e/helpers.ts").read_text("utf8"))[1]
 results = []
+shots = []
 
 
 def adb(*args, check=False):
@@ -70,7 +71,10 @@ def find(pattern, seconds=30, scroll=False):
 
 
 def look():
-    """The texts on the screen for the log, without what was typed."""
+    """A picture and the texts of the screen for the log, without what was typed."""
+    shots.append(0)
+    with open(f"phone-{len(shots)}.png", "wb") as f:
+        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=90).stdout)
     print("On the screen:", [x[0][:60] for x in nodes() if "EditText" not in x[1]][:40], flush=True)
 
 
@@ -93,7 +97,9 @@ def any_of(*keys):
 
 
 def start():
-    sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+    said = sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1 2>&1")
+    if "Events injected: 1" not in said:
+        print("Starting the app:", said.strip()[-300:], flush=True)
     time.sleep(12)
 
 
@@ -129,8 +135,9 @@ def sign_in(who):
         fields = [n for n in nodes() if "EditText" in n[1]]
         if len(fields) >= 2:
             break
-        time.sleep(2)
+        allow_dialogs()
     if len(fields) < 2:
+        look()
         raise SystemExit("::error::The sign-in fields were not found")
     sh(f"input tap {fields[0][2]} {fields[0][3]}")
     time.sleep(3)
@@ -168,15 +175,23 @@ def network(on):
     time.sleep(6)
 
 
+def front():
+    """The activity that is in front."""
+    top = re.search(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[^\n]*", sh("dumpsys activity activities"))
+    return top[0].strip()[:120] if top else ""
+
+
 def called(number):
     """The phone app is in front with the number typed in, and nothing is being called."""
     time.sleep(3)
-    front = re.search(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[^\n]*", sh("dumpsys activity activities"))
-    dialer = bool(front and "dialer" in front[0].lower())
-    shown = find(rf"(^|\D){number}(\D|$)", seconds=10) if dialer else None
+    top = front()
+    dialer = "dialer" in top.lower()
+    # Some phone apps group the digits: "1 23".
+    shown = find(r"(^|\D)" + r"[\s-]?".join(number) + r"(\D|$)", seconds=10) if dialer else None
     idle = "mCallState=0" in sh("dumpsys telephony.registry")
-    print("In front:", front[0].strip()[:120] if front else None, "· number shown:", bool(shown), "· no call:", idle, flush=True)
+    print("In front:", top, "· number shown:", bool(shown), "· no call:", idle, flush=True)
     if dialer and not shown:
+        print("Digits:", [ascii(n[0]) for n in nodes() if "EditText" in n[1]], flush=True)
         look()
     return dialer and shown and idle
 
@@ -202,6 +217,15 @@ def main():
     if not signed:
         look()
     check("signed in: the card shows the newest data", signed)
+    tap(any_of("ecCall"), "The call button")
+    called("123")
+    time.sleep(12)  # as long as a short call
+    for _ in range(3):
+        sh("input keyevent 4")
+        time.sleep(3)
+        if "dialer" not in front().lower():
+            break
+    check("back from the call: the card is still open", PKG in front() and find(any_of("ecCall"), seconds=10))
     check("home screen: icon of the patient", icon_becomes("patient"))
 
     network(False)
@@ -234,6 +258,12 @@ def main():
         raise SystemExit("::error::The sign-in page did not come after signing out")
     check("after sign-out: general icon", icon_becomes("General"))
     start()
+    opens = PKG in front()
+    check("opened again right after the icon changed", opens)
+    if not opens:
+        print("In front:", front(), flush=True)
+        look()
+        start()
     sign_in("khaled.pharmacist")
     time.sleep(12)
     allow_dialogs()
@@ -245,4 +275,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        with open("journey-log.txt", "w", encoding="utf8") as f:
+            f.write(adb("logcat", "-d"))

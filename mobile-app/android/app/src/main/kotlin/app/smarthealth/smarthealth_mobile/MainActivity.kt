@@ -2,6 +2,7 @@ package app.smarthealth.smarthealth_mobile
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -25,11 +26,37 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    /** Some phones close an app whose icon changes, so this waits until nobody is looking. */
+    /** The app itself opened something, such as the phone or the pictures, and the person comes back from there. */
+    private var openedSomething = false
+    private var personLeaves = false
+
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        openedSomething = true
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        openedSomething = false
+        personLeaves = false
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        personLeaves = !openedSomething
+    }
+
+    /**
+     * Android closes a window that was opened with an icon which is now switched off, some seconds later. So this waits
+     * until the person has left, and closes the window at once: whoever comes back quickly gets a new one that stays.
+     */
     override fun onStop() {
         super.onStop()
-        wantedIcon?.let { RoleIcon.apply(applicationContext, it.getOrNull()) }
+        val wanted = wantedIcon ?: return
+        if (!personLeaves) return
         wantedIcon = null
+        if (RoleIcon.apply(applicationContext, wanted.getOrNull())) finishAndRemoveTask()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

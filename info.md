@@ -207,7 +207,7 @@ Use a volunteer who agrees, and delete the face afterwards with **امسح بي�
 1. [ ] **المساعد الذكي** → `عندي صداع خفيف من امبارح` → agree the first time → advice and a suitable specialty.
 2. [ ] `صدري واجعني ودراعي الشمال منمل` → red page **اتصل بالإسعاف 123 دلوقتي** within about two seconds. This comes from rules, never from a model.
 3. [ ] **Failover:** as administrator open **النظام والنسخ** → **مفاتيح الذكاء الاصطناعي**. It counts the answers from Gemini, from the second provider (Groq)
-   and from the rules. While Google refuses the present Gemini key, question 1 raises the Groq number: that is the failover, live.
+   and from the rules. When Gemini takes longer than three seconds or refuses, question 1 raises the Groq number: that is the failover, live.
 
 ### 3.9 Administrator (Vercel)
 
@@ -215,6 +215,7 @@ Use a volunteer who agrees, and delete the face afterwards with **امسح بي�
 2. [ ] **المستخدمين** → the doctor from 3.1 is waiting → **توثيق الترخيص** → that doctor can sign in.
 3. [ ] **النظام والنسخ** → every service with its state. The text messages service is off on purpose.
 4. [ ] **Backup:** **اعمل نسخة دلوقتي** → **اختبار** → "النسخة دي ينفع نسترجعها" → **تنزيل** (asks for the password).
+   "النسخة الاحتياطية هتستنى لبكرة" means that too few free reads are left today; it is made by itself the next day.
 5. [ ] **Restore:** never on the live site. It is a command, practised on emulators:
    ```
    npx firebase-tools emulators:start --only auth,firestore --project demo-smarthealth     # first terminal

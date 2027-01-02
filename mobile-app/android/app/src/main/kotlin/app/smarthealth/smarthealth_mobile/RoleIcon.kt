@@ -16,10 +16,13 @@ object RoleIcon {
     private fun entry(context: Context, name: String) =
         ComponentName(context.packageName, "${MainActivity::class.java.name.substringBeforeLast('.')}.icon.$name")
 
-    fun apply(context: Context, role: String?) {
+    /** Says whether the icon is now another one. */
+    fun apply(context: Context, role: String?): Boolean {
         // Development builds start from the activity itself and keep the plain icon.
-        if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) return
+        if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) return false
         val wanted = role?.takeIf(ROLES::contains) ?: GENERAL
+        val before = (ROLES + GENERAL).filter { isOn(context, it) }
+        if (before == listOf(wanted)) return false
         try {
             choose(context, wanted)
         } catch (e: RuntimeException) {
@@ -27,7 +30,15 @@ object RoleIcon {
             // Whatever happened, the app must stay on the home screen.
             runCatching { choose(context, GENERAL) }
         }
+        return true
     }
+
+    private fun isOn(context: Context, name: String) =
+        when (context.packageManager.getComponentEnabledSetting(entry(context, name))) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> name == GENERAL // as in the manifest
+            else -> false
+        }
 
     private fun choose(context: Context, wanted: String) {
         val packages = context.packageManager

@@ -15,8 +15,8 @@ are as they are, and how to release, test and rebuild the book.
 | Graduation book | `docs/Smart-Healthcare-System-Documentation.docx` and `.pdf` |
 | Demo accounts | `docs/DEMO-ACCOUNTS.md` |
 
-State on 2 January 2027: Vercel and Render follow `main`. The patient site and the Android app 1.5.0 are built from the commit of the tag
-`v1.5.0`. Paymob and OneSignal wait for the keys of the owner (`info.md`, section 4).
+State on 2 January 2027: Vercel and Render follow `main`. The patient site 1.5.0 is built from #102, the Android app (version code 7)
+from #104; the tag `v1.5.0` marks #101. Paymob and OneSignal wait for the keys of the owner (`info.md`, section 4).
 
 For people who test by hand, `info.md` has links, accounts and steps. `README.md` is the public face; its pictures and animations lie in
 `docs/assets/readme`, so that it does not depend on other sites. `social-preview.png` there is for GitHub → Settings → Social preview (only by hand).
@@ -33,6 +33,7 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
 | Push texts hold no name, medicine or diagnosis | They appear on lock screens |
 | Restoring is a command, not a button | Nobody overwrites live records by accident |
 | Backups lie in Firestore, encrypted | The free plan has no storage bucket. Download one weekly |
+| A backup waits when fewer than 5,000 free reads would be left that day (`backupMustWait`) | It reads every record; on 2 January 2027 backups of a live test run locked everybody out until 10:00 |
 | Booking uses lock documents | Firestore has no unique constraint |
 | Doctor and admin use the web only | The app shows them a button to the portal |
 | `useMotionTier()` when rendering, `detectMotionTier()` in effects | Device checks while rendering make server and browser disagree (React error 418) |
@@ -80,7 +81,7 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
    cd mobile-app && flutter build apk --release --dart-define-from-file=<path>/defines-android.json
    cp build/app/outputs/flutter-apk/app-release.apk smarthealth.apk && sha256sum smarthealth.apk
    gh release create v<version> smarthealth.apk --prerelease --title "SmartHealth <version>" --notes-file <notes>
-   gh workflow run apk-smoke.yml -f tag=v<version>                 # installs and starts it on an emulator and lists the texts on the screen
+   gh workflow run apk-smoke.yml -f tag=v<version> -f journey=true # emulator: card with and without internet, 123, role icons (reads the live data)
    gh release edit v<version> --prerelease=false --latest
    ```
    It is signed with the Android debug key of the owner's computer (`~/.android/debug.keystore`), like 1.0.x, so a phone takes it as an update.
@@ -244,7 +245,7 @@ SEED_CONFIRM_PROJECT=smart-healthcare-system-cce19 npm run demo:accounts -w back
 ```
 Nothing is deleted, because the audit log refers to these accounts.
 
-**2. Gemini key.** Google refuses the one in Render. Set new ones in `GEMINI_API_KEYS`; until then Groq answers.
+**2. Gemini keys.** Three keys are set in Render (`GEMINI_API_KEYS`) and were ready on 2 January 2027. When Google refuses one or is slow, Groq answers.
 
 **3. Push on a real Android phone.** The Android app is registered in Firebase (`1:279948304041:android:20a2141d827bee424ad3b8`, package
 `app.smarthealth.smarthealth_mobile`). It needs no `google-services.json`, because the settings are build values. Still to do by hand:
