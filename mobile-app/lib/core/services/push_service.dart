@@ -24,6 +24,27 @@ String? pushRoute(Map<String, dynamic> data) {
   return route;
 }
 
+/// A campaign written in the Firebase console. It is not in the inbox of the API, so the open app shows it from here.
+@immutable
+class Campaign {
+  const Campaign({required this.title, required this.body, this.route, this.card = false});
+
+  final String title;
+  final String body;
+  final String? route;
+
+  /// A card in the middle of the page that stays until it is closed, instead of a line at the bottom.
+  final bool card;
+}
+
+/// Null for messages of the API (they carry the number of their inbox entry) and for messages without text.
+Campaign? campaignOf(RemoteMessage m) {
+  final String title = m.notification?.title?.trim() ?? '';
+  final String body = m.notification?.body?.trim() ?? '';
+  if (m.data.containsKey('notification_id') || (title.isEmpty && body.isEmpty)) return null;
+  return Campaign(title: title, body: body, route: pushRoute(m.data), card: m.data['show'] == 'card');
+}
+
 /// Everything the app needs from Firebase Cloud Messaging. Every call is safe on platforms without it
 /// (Windows, Linux, tests): it answers `unsupported` or does nothing.
 class PushService {
@@ -82,7 +103,7 @@ class PushService {
   }
 
   static bool _oneSignalStarted = false;
-  static void Function()? _onMessage;
+  static void Function(Campaign? campaign)? _onMessage;
   static void Function(String route)? _onOpen;
 
   Future<String?> _linkOneSignal(String appId, String externalId) async {
@@ -93,7 +114,7 @@ class PushService {
         OneSignal.Notifications.addForegroundWillDisplayListener((OSNotificationWillDisplayEvent e) {
           // The app shows its own line, as it does for messages of Firebase.
           e.preventDefault();
-          _onMessage?.call();
+          _onMessage?.call(null);
         });
         OneSignal.Notifications.addClickListener((OSNotificationClickEvent e) {
           final String? route = pushRoute(e.notification.additionalData ?? const <String, dynamic>{});
@@ -126,10 +147,10 @@ class PushService {
     }
   }
 
-  /// [onMessage]: arrived while the app is open. [onOpen]: a notification was tapped, also when the
+  /// [onMessage]: arrived while the app is open, with its text if the inbox does not have it. [onOpen]: a notification was tapped, also when the
   /// tap started the app. Returns a function that stops listening.
   Future<void> Function() listen({
-    required void Function() onMessage,
+    required void Function(Campaign? campaign) onMessage,
     required void Function(String route) onOpen,
   }) {
     if (!_available) return () async {};
@@ -145,7 +166,7 @@ class PushService {
       unawaited(FirebaseMessaging.instance.getInitialMessage().then(open, onError: (Object _) {}));
     }
     final List<StreamSubscription<RemoteMessage>> subs = <StreamSubscription<RemoteMessage>>[
-      FirebaseMessaging.onMessage.listen((_) => onMessage()),
+      FirebaseMessaging.onMessage.listen((RemoteMessage m) => onMessage(campaignOf(m))),
       FirebaseMessaging.onMessageOpenedApp.listen(open),
     ];
     return () async {

@@ -172,6 +172,8 @@ Open work:
 - **A follow-up is used up by booking it** and given back by cancelling. The check runs again inside the booking transaction.
 - **Lab files** lie encrypted in parts in `lab_report_parts`, because there is no storage bucket.
 - **A session that ended elsewhere** (the demo accounts are shared, and signing out ends every session): `web-admin/lib/auth/session-ended.ts` stops the requests and leads to sign-in. Only the four sign-in codes do that; a wrong pickup code is also 401 and stays on the page.
+- **Campaigns of the Firebase console** have no `notification_id`, so the open page shows them from the push message itself (`campaignOf`, `campaignToast`). The API puts each
+  device into the topics `all` and its role (`push-topics.ts`) and takes it out at sign-out. How to send one: `info.md`, section 3.11. Real test: `web-admin/e2e/campaign-real.spec.ts`.
 - **Signing out one device** ends its session at the next request (`sign_ins`), not only its refresh token.
 - The findings of the security review and what was decided: `docs/security_audit.md`.
 

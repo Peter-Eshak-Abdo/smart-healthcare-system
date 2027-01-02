@@ -26,6 +26,32 @@ const LIST = ['notifications', 'list'];
 const POLL_MS = 45_000;
 const TOAST_MS = 9_000;
 
+/** What the corner message needs. A campaign of the Firebase console has no entry in the inbox, so it has no id. */
+type Toast = Pick<NotificationDto, 'title' | 'body' | 'urgent'> & { id?: string; route: { web: string }; stays?: boolean };
+
+interface PushEvent {
+  type?: string;
+  route?: string;
+  notification_id?: string;
+  isFirebaseMessaging?: boolean;
+  notification?: { title?: string; body?: string };
+  data?: Record<string, string>;
+}
+
+/** Null for messages of the API: the inbox has those, in both languages. */
+export function campaignToast({ notification, data = {} }: PushEvent): Toast | null {
+  const [title, body] = [notification?.title?.trim() ?? '', notification?.body?.trim() ?? ''];
+  if (data.notification_id || (!title && !body)) return null;
+  const route = data.route_web ?? '';
+  return {
+    title: { ar: title, en: title },
+    body: { ar: body, en: body },
+    route: { web: /^\/(?![/\\])/.test(route) ? route : '/' },
+    urgent: false,
+    stays: data.show === 'card',
+  };
+}
+
 /**
  * The bell in the header: unread count, the list, a toast for new messages, and the switch for push.
  * It also works when push is off or blocked, because it asks the API every 45 seconds.
@@ -36,7 +62,7 @@ export function NotificationBell() {
   const router = useRouter();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [toast, setToast] = useState<NotificationDto | null>(null);
+  const [toast, setToast] = useState<Toast | null>(null);
   const [push, setPush] = useState<PushState>('unsupported');
   const [linking, setLinking] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -92,7 +118,7 @@ export function NotificationBell() {
   }, [client, count, loadList, unread.data]);
 
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || toast.stays) return;
     const timer = window.setTimeout(() => setToast(null), TOAST_MS);
     return () => window.clearTimeout(timer);
   }, [toast]);
@@ -106,8 +132,12 @@ export function NotificationBell() {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     const onMessage = (event: MessageEvent) => {
-      const data = event.data as { type?: string; route?: string; notification_id?: string; isFirebaseMessaging?: boolean } | null;
-      if (data?.isFirebaseMessaging) void client.invalidateQueries({ queryKey: UNREAD });
+      const data = event.data as PushEvent | null;
+      if (data?.isFirebaseMessaging) {
+        const campaign = campaignToast(data);
+        if (campaign) setToast(campaign);
+        else void client.invalidateQueries({ queryKey: UNREAD });
+      }
       if (data?.type === 'sh-open' && data.route) go(data.route, data.notification_id);
     };
     const arrived = () => void client.invalidateQueries({ queryKey: UNREAD });

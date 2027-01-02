@@ -230,7 +230,7 @@ export function authRoutes(deps: AppDeps): Router {
         deps.firebaseAdmin
           .setCustomClaims(auth.userId, { session_epoch: nextEpoch })
           .then(() => deps.firebaseAdmin.signOutUserGlobal(auth.userId)),
-        removePushTokens(db, auth.userId),
+        removePushTokens(db, auth.userId, deps.pushTopics),
         forgetSignIns(db, auth.userId),
         writeAuditLog(db, auth, {
           action: 'AUTH_LOGOUT',

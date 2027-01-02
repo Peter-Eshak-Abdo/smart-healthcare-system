@@ -241,7 +241,7 @@ export function adminRoutes(deps: AppDeps): Router {
           session_epoch: user.session_epoch + 1,
         });
         await deps.firebaseAdmin.signOutUserGlobal(id);
-        if (body.status !== 'active') await removePushTokens(db, id);
+        if (body.status !== 'active') await removePushTokens(db, id, deps.pushTopics);
         await deps.authContext.invalidate(id);
 
         await writeAuditLog(db, auth, {

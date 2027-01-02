@@ -11,6 +11,7 @@ import {
 } from './firebase/firebase-admin.js';
 import { ReadMeter } from './firebase/read-meter.js';
 import { AiClient, type AiClientPort } from './integrations/ai-client.js';
+import { createPushTopics, type PushTopics } from './integrations/push-topics.js';
 import { createRedisClient, type RedisClientLike } from './integrations/redis.js';
 import { createRateLimitService, type RateLimitService } from './middleware/rate-limit.js';
 import { createAuthContextService, type AuthContextService } from './security/auth-context.js';
@@ -44,6 +45,7 @@ export interface AppDeps {
   rateLimit: RateLimitService;
   aiReadiness?: AiReadinessPort | undefined;
   aiClient: AiClientPort;
+  pushTopics: PushTopics;
   close: () => Promise<void>;
 }
 
@@ -134,6 +136,7 @@ export function createAppDeps(
     stepUp,
     rateLimit,
     aiClient,
+    pushTopics: overrides.pushTopics ?? createPushTopics(env, logger),
     aiReadiness: overrides.aiReadiness,
     async close() {
       if (fbApp) await deleteApp(fbApp).catch(() => undefined);

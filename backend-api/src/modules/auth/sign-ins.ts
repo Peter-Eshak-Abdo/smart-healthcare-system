@@ -5,6 +5,7 @@ import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
 import { COLLECTIONS, type PushTokenDoc, type SignInDoc } from '../../firebase/firestore-types.js';
+import { leaveTopics } from '../../integrations/push-topics.js';
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import type { AuthLocals } from '../../security/auth-context.js';
@@ -72,8 +73,10 @@ export function signInRoutes(deps: AppDeps): Router {
     const batch = db.batch();
     batch.update(db.collection(COLLECTIONS.users).doc(auth.userId), { ended_sign_ins: FieldValue.arrayUnion(...times) });
     for (const r of rows) batch.delete(db.collection(COLLECTIONS.signIns).doc(r.id));
-    for (const d of tokens.docs) if (times.has((d.data() as PushTokenDoc).auth_time ?? -1)) batch.delete(d.ref);
+    const gone = tokens.docs.filter((d) => times.has((d.data() as PushTokenDoc).auth_time ?? -1));
+    for (const d of gone) batch.delete(d.ref);
     await batch.commit();
+    await leaveTopics(deps.pushTopics, gone.map((d) => d.data() as PushTokenDoc));
     await deps.authContext.invalidate(auth.userId);
     await writeAuditLog(db, auth, { action: 'AUTH_SESSION_ENDED', resourceType: 'user', resourceId: auth.userId, metadata: { count: rows.length } });
   }

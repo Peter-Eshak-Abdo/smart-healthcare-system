@@ -13,7 +13,9 @@ import type { UserRecord } from 'firebase-admin/auth';
 import { loadEnv } from '../src/config/env.js';
 import { createFirebaseBundle } from '../src/firebase/firebase-admin.js';
 import { COLLECTIONS, type UserDoc } from '../src/firebase/firestore-types.js';
+import { createPushTopics } from '../src/integrations/push-topics.js';
 import { removePushTokens } from '../src/modules/notifications/routes.js';
+import { createLogger } from '../src/shared/logger.js';
 import { assertSeedAllowed, keyFingerprint } from '../src/shared/seed-guard.js';
 
 const flag = (name: string) => process.argv.includes(`--${name}`);
@@ -27,6 +29,7 @@ async function main(): Promise<void> {
   const { auth, db } = createFirebaseBundle(env);
   if (!auth || !db) throw new Error('Firebase credentials are required');
 
+  const topics = createPushTopics(env, createLogger('error'));
   const all: UserRecord[] = [];
   let page: string | undefined;
   do {
@@ -80,7 +83,7 @@ async function main(): Promise<void> {
     await auth.revokeRefreshTokens(u.uid);
     if (doc) await ref.update({ session_epoch, updated_at: new Date().toISOString(), ...(close ? { status: 'deactivated' } : {}) });
     if (!close) return;
-    await removePushTokens(db, u.uid);
+    await removePushTokens(db, u.uid, topics);
     // Last, so that a second run still finds an account whose change failed half way.
     await auth.updateUser(u.uid, { disabled: true });
   };
