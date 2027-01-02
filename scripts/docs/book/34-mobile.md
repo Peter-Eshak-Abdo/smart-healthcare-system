@@ -5,7 +5,7 @@
 The application is written in Flutter. One code base produces the Android application and the website for patients, pharmacists and crews on Firebase Hosting. Folders follow the features of the product and not the technical layers: all that belongs to the pharmacist is in one place. Each feature has a `data` part that talks to the service and a `presentation` part with screens. Shared parts live in `core`.
 
 ```
-TREE mobile-app/lib 4
+TREE mobile-app/lib 3
 ```
 
 **State.** Riverpod providers hold the state. A screen watches a provider and draws one of three forms: loading, error with a way to repeat, or data. The session is a provider too. The router listens to it, so that a sign-out on one screen leads all others back to the entrance.
@@ -26,6 +26,9 @@ TREE mobile-app/lib 4
 | `features/pharmacist` | Scan and dispense |
 | `features/paramedic` | Identify and critical profile |
 | `features/emergency_card` | Card without internet |
+| `features/payments`, `features/shop` | Paying, receipts, medicine orders |
+| `features/health` | Measurements, charts, laboratory reports |
+| `features/profile` | Photo, address, signed-in devices |
 | `features/notifications` | Bell and inbox |
 | `l10n` | Texts in Arabic and English |
 
@@ -46,7 +49,7 @@ The text size can be raised in the settings of the application. Rows then wrap i
 
 ### 3.20.1 Flows and navigation
 
-{fig:journey-mobile} shows the entrance and the paths of the three roles, {fig:journey-mobile-patient} the pages of the patient. `go_router` contains one list of addresses and one function that decides, for each address, whether the present user may open it. A doctor or an administrator is led to a page with a button that opens the web portal.
+{fig:journey-mobile} shows the entrance and the paths of the three roles, {fig:journey-mobile-patient} the pages of the patient. `go_router` contains one list of addresses and one function that decides, for each address, whether the present user may open it. A doctor, secretary, pharmacy manager or administrator is led to a page with a button that opens the web portal.
 
 ![journey-mobile](diagrams/journey-mobile.png) User flow of the application: entrance and roles
 
@@ -64,6 +67,8 @@ The text size can be raised in the settings of the application. Rows then wrap i
 | `/p/vision` | Reading a photo | `SmartVisionScanner` |
 | `/p/face-enroll` | Face enrolment | `FaceMeshScanner` |
 | `/p/profile` | Contacts, consents, theme | Settings |
+| `/p/orders`, `/p/pharmacies` | Cart, orders, delivery | Map, time line |
+| `/p/health` | Measurements and laboratory reports | Chart, camera |
 | `/card` | Emergency card without internet | Signed QR code |
 | `/rx/scan`, `/rx/dispense/:id` | Pharmacist | `QrScanner`, `RxAuthenticitySeal` |
 | `/er/scan`, `/er/profile/:sessionId` | Emergency crew | Scanner, `CountdownRing` |

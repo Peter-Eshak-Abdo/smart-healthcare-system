@@ -1,7 +1,7 @@
 # Handoff
 
 Where the project stands, what changed in the production-hardening work, what was tested, and what to check before the defence.
-Updated 1 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDOFF.md`.
+Updated 2 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDOFF.md`.
 
 ## 1. In one minute
 
@@ -78,6 +78,17 @@ Updated 1 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDO
 - A profile with photo, encrypted National ID, and an address on a map for everybody. All 27 governorates and 367 districts.
 - Answers of the assistant are written from the medicine references, checked by a second model call and by rules, and show their sources.
 
+**Trust, emergency and daily health (version 1.5.0)**
+
+- The emergency card opens before sign-in is ready, with the internet off, on the web and in the app. A tap calls 123; a computer shows the number, a copy button and the contact.
+- A follow-up visit can be booked only after a completed examination with the same doctor, within 3 to 30 days that the doctor sets. The page says why not, and offers an examination.
+- Paymob is complete: signed messages only, way back, question about a lost message, refunds, and a page that shows which key is missing. Forged messages are limited.
+- Push goes through OneSignal when its keys are set, else our own web push, else Firebase; one service for each device, and the administrator sees what happened to each message.
+- Tab icon, title and installed app follow the signed-in role and are general after sign-out.
+- A printed prescription carries a QR code that anybody can check; it shows no patient and no medicine. Blood pressure, sugar and other readings with charts; lab reports explained after consent.
+- Who opened my record, and for what reason. Signed-in devices, each with a sign-out. Speaking and listening in the assistant.
+- The full request log held the keys of outside tills and typed searches. Both are removed now. All findings: `security_audit.md`.
+
 **Operations**
 
 - Changing encryption keys moved one field out of about twenty; now all. Old prescriptions stay valid when the signing key changes.
@@ -88,10 +99,10 @@ Updated 1 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDO
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | 551 passed |
-| Web components | `npm test -w web-admin` | 358 passed |
-| Mobile | `flutter test` in `mobile-app` | 182 passed, analyzer clean |
-| Browser, on a running system | `npx playwright test` in `web-admin` | 128 passed: every role on both sites, on desktop, tablet and phone sizes. Live sites: see `qa_e2e_report.md` |
+| API | `npm test -w backend-api` | 602 passed |
+| Web components | `npm test -w web-admin` | 399 passed |
+| Mobile | `flutter test` in `mobile-app` | 193 passed, analyzer clean |
+| Browser, on a running system | `npx playwright test` in `web-admin` | 145 passed: every role on both sites, on desktop, tablet and phone sizes. Live sites: see `qa_e2e_report.md` |
 | Lint, types, builds, contracts, tokens, contrast | see `CLAUDE.md` | All pass; no pending design changes |
 
 `EDGE_CASES_200.md` and `USER_STORIES_200.md` name the test behind each row, and mark what has none.
@@ -115,24 +126,26 @@ Updated 1 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDO
 | Drug rules | A small table, not reviewed by a clinical pharmacist; no maximum dose, child dose or pregnancy check |
 | **Daily limit** | The free Firestore plan allows 50,000 reads and 20,000 writes a day. On 31 December 2026 the live tests used it up and nobody could sign in until the next day. Version 1.2.0 reads 72 % less on a busy day (`github_research_improvements.md`), but a crowd can still use the limit up. The Blaze plan removes the limit (it needs a payment card; the free amount stays) |
 | Dispensing | The pharmacist sees the allergies, but only the doctor's signature is blocked by them. A prescription signed before an allergy was recorded can still be dispensed |
-| **Payments** | The payment company is a test company, and a person confirms InstaPay transfers, because InstaPay offers no interface. Paymob is written but was never run with a real account. Real use needs a contract and an accountant |
+| **Payments** | Until Paymob keys are set, the payment company is a test company. A person confirms InstaPay transfers, because InstaPay offers no interface. Paymob is complete but was never run with a real account. Real use needs a contract and an accountant |
+| Push | OneSignal is complete but has no account yet; until then our own web push and Firebase carry the messages. One OneSignal app serves one web address, so the patient site stays with Firebase |
+| Speaking | The browser sends the sound to the speech service of its maker (Google in Chrome). The page says so |
 | Map | OpenStreetMap unless a Google key is set. Its public tiles are meant for light use. The address search sends only the typed words |
 | Medicine in the cart | Whole packs are worked out from the dose text; what cannot be read counts as one pack, and the pharmacist decides |
 | Prices | A public list of 20 June 2026, not from the EDA |
 | Reminders | The Android app rings by itself. In a closed browser they need push and an awake server; the free Render plan sleeps |
 | Without internet | Reading only: booking, visits, prescriptions, dispensing and emergency lookups need the server. The offline assistant knows its own topics and is no diagnosis |
 | Backups | Daily and encrypted, but in the same Firebase project: download one each week. Restoring was practised on emulators only |
-| Server only, no screen | Pharmacy face check, visit entered in error, staff-to-facility links, batch number, fraud list, home-readings check |
+| Server only, no screen | Pharmacy face check, visit entered in error, staff-to-facility links, batch number, fraud list |
 | Not built | Video visits, an own courier app, tax invoices |
 
 ## 5. For the owner
 
 1. Set new Gemini keys in Render (`GEMINI_API_KEYS`); Google refuses the present one.
 2. Deploy new Firestore indexes **before** merging the code that needs them (`runbooks/deploy.md`).
-3. Issue #24: old `PENICILLIN` rows in the live database (`npm run cleanup:legacy-allergies -w backend-api`). The safety check already understands them.
+3. Paste the keys of Paymob and OneSignal when the accounts exist: names, places and addresses in `../info.md`, section 4. Renew any till key that was used before 1.5.0; old logs held it.
 4. Issue #27: Firebase Storage is not enabled and needs the Blaze plan. Nothing depends on it.
 5. Dependabot pull requests: CI passes on #51, #52, #55, #57, #59 and #60; it fails on #53, #54, #56 and #58, which need code changes.
-6. CodeQL: one alert is open (#23, `security/audit.ts`). It is a false alarm: the line links audit entries with SHA-256 and holds no password. Close it on GitHub as "false positive".
+6. CodeQL: the two alerts (#26 and #23) are answered in `security_audit.md`.
    Pull request #64 is part of #65 and can be closed.
 7. Run `npm run keys:dev` for the live service if any key was ever shared.
 
@@ -163,6 +176,7 @@ Updated 1 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDO
 5. Assistant: a normal complaint, then "صدري واجعني ودراعي الشمال منمل" → 123 (1 min)
 6. Administrator: audit chain and emergency review (1 min)
 7. Phone in flight mode: the emergency card still opens, and the offline assistant answers (1 min)
+8. If time is left: scan the QR code of a printed prescription with a phone of the audience (1 min)
 
 **Questions to expect**
 

@@ -39,6 +39,7 @@
 | NSAID | Non-Steroidal Anti-Inflammatory Drug |
 | OCR | Optical Character Recognition |
 | OTP | One-Time Password |
+| POS | Point of Sale, the till of a shop |
 | PDPC | Personal Data Protection Centre (Egypt) |
 | PDPL | Personal Data Protection Law 151/2020 |
 | PIN | Personal Identification Number |
@@ -57,5 +58,6 @@
 | UHIS | Universal Health Insurance System |
 | UI | User Interface |
 | URL | Uniform Resource Locator |
+| VAPID | Voluntary Application Server Identification |
 | WebAuthn | Web Authentication, the standard behind passkeys |
 | WHO | World Health Organization |

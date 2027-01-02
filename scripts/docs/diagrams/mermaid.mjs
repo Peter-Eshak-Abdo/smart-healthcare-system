@@ -3,7 +3,7 @@ export default {
   architecture: `flowchart TB
   subgraph C["Clients"]
     direction LR
-    WEB["Web portal<br/>Next.js 16, React 19<br/>all five roles"]
+    WEB["Web portal<br/>Next.js 16, React 19<br/>all eight roles"]
     APP["Patient site and Android app<br/>Flutter, one code base<br/>patient, pharmacist, paramedic"]
   end
   subgraph H["Hosting"]
@@ -13,17 +13,19 @@ export default {
   end
   subgraph A["API service: Express 5, TypeScript, on Render"]
     direction LR
-    MW["Middleware<br/>headers, limits, sign-in,<br/>permissions, validation"] --> MOD["Modules under /v1<br/>appointments, prescriptions,<br/>pharmacy, emergency, admin"]
+    MW["Middleware<br/>headers, limits, sign-in,<br/>permissions, validation"] --> MOD["Modules under /v1<br/>visits, prescriptions, clinic,<br/>payments, orders, emergency,<br/>record, administration"]
     MOD --> SEC["Security<br/>AES-256-GCM, Ed25519,<br/>linked audit log"]
     MOD --> AI["AI and rules<br/>red flags, drug safety,<br/>retrieval, vision, faces"]
-    JOB["Workers<br/>messages, reminders,<br/>daily backup"]
+    JOB["Workers<br/>messages, reminders, payment<br/>clock, daily backup"]
   end
   subgraph D["Data and outside services"]
     direction LR
     AUTH["Firebase<br/>Authentication"]
-    FS[("Cloud Firestore<br/>46 collections")]
+    FS[("Cloud Firestore<br/>72 collections")]
     RED[("Upstash Redis<br/>limits, one-time codes")]
-    FCM["Firebase Cloud<br/>Messaging"]
+    FCM["Push services<br/>OneSignal, browser (VAPID),<br/>Firebase Messaging"]
+    PAY["Payment company<br/>Paymob"]
+    TILL["Till of a pharmacy<br/>(optional)"]
     LLM["Gemini key pool,<br/>then Groq"]
   end
   WEB --> V
@@ -38,7 +40,10 @@ export default {
   MOD --> FS
   AI -.->|only with consent,<br/>names removed| LLM
   JOB --> FCM
-  JOB --> FS`,
+  JOB --> FS
+  MOD -->|payment page| PAY
+  PAY -.->|signed message| MW
+  TILL -.->|own key| MW`,
 
 
 
@@ -523,17 +528,25 @@ export default {
   PD --> C["Medicines"]
   PD --> D["Assistant"]
   PD --> E["Emergency card"]
+  PD --> F["Pharmacy orders"]
+  PD --> G["Measurements<br/>and lab reports"]
   A --> A1["Search a doctor"] --> A2["Choose a time"] --> A3["Confirmed"]
   B --> B1["Read each medicine"] --> B2["Confirm identity"] --> B3["Pickup code,<br/>10 minutes"]
   C --> C1["Set dose times"] --> C2["Prices and<br/>alternatives"]
   D --> D1["Agree to AI"] --> D2["Describe symptoms"] --> D3["Level and<br/>specialty"]
   D3 -->|book this specialty| A1
-  E --> E1["Print or show<br/>the QR"]`,
+  E --> E1["Print or show<br/>the QR"]
+  A3 --> P1["Pay: InstaPay, cash<br/>or card"]
+  F --> F1["Cart from a<br/>prescription"] --> F2["Delivery or<br/>pickup"] --> P1
+  P1 --> P2["Receipt with<br/>a QR check"]
+  G --> G1["Chart, explanation<br/>in plain words"]`,
 
   'journey-web-staff': `flowchart TB
   DD["Doctor dashboard"] --> D1["Waiting list"] --> D2["Patient record"] --> D3["Visit and diagnosis"] --> D4["Signed prescription"]
   FD["Pharmacy desk"] --> F1["Scan or type a code"] --> F2["Verified medicines"] --> F3["Dispense"] --> F4["History"]
   ED["Emergency desk"] --> E1["ID, card or face"] --> E2["Critical profile"] --> E3["Call a contact"] --> E4["Close the session"]
+  SD["Secretary desk"] --> S1["Queue and walk-ins"] --> S2["Payments"] --> S3["Days off"]
+  MD["Pharmacy manager<br/>and staff"] --> M1["Orders"] --> M2["Stock and dates"] --> M3["Shift and cash"] --> M4["Connection<br/>to a till"]
   AD["Admin overview"] --> A1["Approvals"] --> A2["Audit log"] --> A3["Emergency reviews"] --> A4["System and backups"]`,
 
   'journey-mobile': `flowchart TB
@@ -545,11 +558,11 @@ export default {
   R -->|patient| H["Home, health card"]
   R -->|pharmacist| PS["Scan a prescription"]
   R -->|paramedic| ES["Find a patient"]
-  R -->|doctor, admin| W["Button to the<br/>web portal"]
+  R -->|doctor, secretary,<br/>pharmacy team, admin| W["Button to the<br/>web portal"]
   PS --> P1["Verified medicines"] --> P2["Dispense"]
   ES --> E1["Critical profile"] --> E2["Close the session"]`,
 
-  'journey-mobile-patient': `flowchart TB
+  'journey-mobile-patient': `flowchart LR
   N["Message on the phone"] -->|tap| H3
   N -->|tap| H4
   N -->|tap| H5
@@ -559,12 +572,16 @@ export default {
   H --> H4["Medicines"]
   H --> H5["Prescriptions"]
   H --> H6["Profile"]
+  H --> H7["Orders and<br/>payments"]
+  H --> H8["Measurements<br/>and lab reports"]
   H1 --> I1["Hide a visit"]
   H2 --> I2["Call 123 or<br/>book a doctor"]
   H3 --> I3["Book, move,<br/>cancel"]
   H4 --> I4["Mark a dose<br/>as taken"]
   H5 --> I5["Pickup code"]
-  H6 --> I6["Emergency<br/>contacts"]`,
+  H6 --> I6["Contacts and<br/>signed-in devices"]
+  H7 --> I7["Pay and follow<br/>the delivery"]
+  H8 --> I8["Chart and<br/>explanation"]`,
 
   'deployment': `flowchart TB
   DEV["Developer, feature branch"] --> PR["Pull request"] --> CI{"GitHub Actions<br/>types, lint, tests,<br/>contracts, CodeQL"}
@@ -598,7 +615,7 @@ export default {
   participant H as Module, for example prescriptions
   participant D as Firestore
   participant W as Outbox worker
-  participant F as Cloud Messaging
+  participant F as OneSignal, browser push or Firebase
   participant B as Browser or phone
   actor U as User
   H->>D: Change, inbox entry and queued message in one batch
@@ -622,10 +639,202 @@ export default {
   W->>D: Delete the address`,
 
   'test-levels': `flowchart TB
-  E["Browser journeys, Playwright<br/>five roles, desktop and phone, both sites"]
+  E["Browser journeys, Playwright<br/>eight roles, desktop and phone, both sites"]
   I["API tests, Vitest and Supertest<br/>real routes on an in-memory database"]
   C["Component and widget tests<br/>Testing Library, flutter_test"]
   U["Unit tests<br/>rules, signatures, encryption, time"]
   S["Static checks<br/>types, ESLint, contracts, contrast, CodeQL"]
   E --- I --- C --- U --- S`,
+
+  'state-payment': `stateDiagram-v2
+  [*] --> AwaitingProof: InstaPay
+  [*] --> AtDesk: cash
+  [*] --> AtCompany: card, wallet, Fawry
+  AwaitingProof --> AwaitingVerification: proof sent
+  AwaitingProof --> Expired: 30 minutes
+  Expired --> AwaitingVerification: late proof
+  AwaitingVerification --> Reconciliation: no answer
+  Reconciliation --> Confirmed: accepted
+  AwaitingVerification --> Confirmed: accepted
+  AwaitingVerification --> PartlyPaid: too little
+  PartlyPaid --> Confirmed: rest paid
+  AwaitingVerification --> Failed: rejected
+  AtDesk --> Confirmed: money taken
+  AtCompany --> Confirmed: signed message
+  AtCompany --> Failed: refused
+  Confirmed --> RefundPending: cancelled or too much
+  RefundPending --> Refunded: sent back
+  Confirmed --> Disputed: patient objects`,
+
+  'state-order': `stateDiagram-v2
+  [*] --> Placed
+  Placed --> Verified: pharmacist checks signature and stock
+  Verified --> Preparing
+  Preparing --> ReadyForPickup: pickup
+  Preparing --> OutForDelivery: delivery
+  ReadyForPickup --> Delivered: handed over
+  OutForDelivery --> Delivered: given
+  OutForDelivery --> DeliveryFailed: no one
+  DeliveryFailed --> OutForDelivery: again, 3 at most
+  OutForDelivery --> CashRefused: not paid at the door
+  Placed --> Cancelled
+  Verified --> Cancelled
+  Delivered --> [*]
+  Cancelled --> [*]: packs go back to the shelf`,
+
+  'sequence-payment': `sequenceDiagram
+  autonumber
+  actor P as Patient
+  participant W as Web or app
+  participant A as API
+  participant G as Paymob
+  participant D as Firestore
+  P->>W: Pay by card
+  W->>A: Start, with an idempotency key
+  A->>A: Price from the doctor's fee, never from the browser
+  A->>G: Intention: amount, signed order number, addresses
+  G-->>A: Client secret
+  A-->>W: Address of the payment page
+  P->>G: Card data, only there
+  par Message from server to server
+    G->>A: Result with HMAC-SHA512
+    A->>A: Compare the HMAC, company, amount, order number
+    A->>D: Transaction: payment, ledger line, receipt
+  and Way back of the browser
+    G-->>W: /payment/callback with signed fields
+    W->>A: What is the state?
+    A-->>W: Verified, waiting or failed
+  end
+  opt No message after some minutes
+    A->>G: Ask for the state of this order
+    G-->>A: Result, booked once only
+  end
+  W-->>P: Receipt, or try again, InstaPay or cash`,
+
+  'erd-payments': `erDiagram
+  PATIENTS ||--o{ PAYMENTS : "owes"
+  PAYMENTS ||--|{ PAYMENT_LEDGER : "is written in"
+  PAYMENTS ||--o{ PAYMENT_PROOFS : "is proven by"
+  PAYMENTS ||--o{ PAYMENT_REFS : "uses once"
+  PATIENTS ||--o{ PAYMENT_CREDITS : "keeps"
+  PAYMENTS {
+    string id PK
+    string subject_type
+    string subject_id FK
+    string payer_id FK
+    string method
+    string status
+    int due_pt
+    int paid_pt
+    array transfers
+  }
+  PAYMENT_LEDGER {
+    string id PK
+    string payment_id FK
+    string type
+    int amount_pt
+    string prev_hash
+    string hash
+  }
+  PAYMENT_PROOFS {
+    string id PK
+    string payment_id FK
+    string image_enc
+  }
+  PAYMENT_REFS {
+    string id PK
+    string payment_id FK
+  }
+  PAYMENT_CREDITS {
+    string id PK
+    string patient_id FK
+    int balance_pt
+  }`,
+
+  'erd-commerce': `erDiagram
+  FACILITIES ||--o{ PHARMACY_STOCK : "keeps"
+  PATIENTS ||--o{ PHARMACY_ORDERS : "places"
+  FACILITIES ||--o{ PHARMACY_ORDERS : "fills"
+  PRESCRIPTIONS |o--o{ PHARMACY_ORDERS : "is the basis of"
+  PHARMACY_ORDERS ||--o| PAYMENTS : "is paid by"
+  FACILITIES ||--o{ PHARMACY_SHIFTS : "counts cash in"
+  PHARMACY_STOCK {
+    string id PK
+    string pharmacy_id FK
+    string drug_id FK
+    array batches
+    int reserved
+    int sell_price_pt
+  }
+  PHARMACY_ORDERS {
+    string id PK
+    string number UK
+    string patient_id FK
+    string payment_id FK
+    array items
+    string status
+    string delivery_enc
+    array timeline
+  }
+  PHARMACY_SHIFTS {
+    string id PK
+    string pharmacy_id FK
+    string staff_id FK
+    int opening_pt
+    int cash_in_pt
+    int counted_pt
+  }
+  `,
+
+  'erd-clinic': `erDiagram
+  USERS ||--o| CLINIC_SETTINGS : "sets"
+  USERS ||--o{ STAFF_MEMBERS : "employs"
+  USERS ||--o{ CLINIC_LEAVES : "takes"
+  USERS ||--o{ QUEUE_ENTRIES : "sees"
+  USERS ||--o| FORMULARIES : "prefers"
+  CLINIC_SETTINGS {
+    string id PK
+    string queue_mode
+    int follow_up_days
+    int follow_up_limit
+  }
+  STAFF_MEMBERS {
+    string id PK
+    string employer_id FK
+    array permissions
+    boolean active
+  }
+  QUEUE_ENTRIES {
+    string id PK
+    string doctor_id FK
+    string kind
+    string name_enc
+    string status
+    string priority_reason
+  }`,
+
+  'erd-record': `erDiagram
+  PATIENTS ||--o{ VITALS : "measures"
+  PATIENTS ||--o{ LAB_REPORTS : "keeps"
+  LAB_REPORTS ||--|{ LAB_REPORT_PARTS : "is stored in"
+  USERS ||--o{ SIGN_INS : "is signed in at"
+  VITALS {
+    string id PK
+    string patient_id FK
+    string kind
+    string at
+    string data_enc
+  }
+  LAB_REPORTS {
+    string id PK
+    string patient_id FK
+    string title_enc
+    string explanation_enc
+  }
+  SIGN_INS {
+    string id PK
+    string user_id FK
+    int auth_time
+    string device
+  }`,
 };

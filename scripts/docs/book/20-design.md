@@ -29,7 +29,8 @@
 | Check for allergies and interactions | - | - | - | Some products | Yes, by rules |
 | Emergency identification | - | - | - | - | Yes |
 | Assistant in Egyptian Arabic | - | - | - | - | Yes |
-| Medicine delivery | Yes | Yes | Yes | - | No |
+| Medicine delivery | Yes | Yes | Yes | - | Orders and tracking; no own couriers |
+| Payment in the program | Yes | Yes | Yes | Some products | Yes; the card company not yet with a real contract |
 | Insurance approval | - | Yes | Yes | Some products | No |
 | Real users and commercial partners | Yes | Yes | Yes | Yes | No, demonstration |
 
@@ -45,13 +46,13 @@ The design follows one rule from which most others can be derived: **no client i
 
 {fig:architecture} shows the parts of the system and the paths between them.
 
-**Clients.** The web portal (Next.js) serves all five roles. The Flutter application serves patients, pharmacists and emergency crews, as an Android application and as a web page. Both use Firebase only to sign in and to receive push messages. All medical data comes through the interface of the service, under the path `/v1`.
+**Clients.** The web portal (Next.js) serves all eight roles. The Flutter application serves patients, pharmacists and emergency crews, as an Android application and as a web page. Both use Firebase only to sign in and to receive push messages. All medical data comes through the interface of the service, under the path `/v1`.
 
-**The service.** One Express application contains 16 modules with 143 operations. A request passes a fixed chain of checks before it reaches a module: request number, security headers, permitted origins, size limit, sign-in, limit per user, permission of the role, and validation of the content. Two workers run beside the modules: one sends messages from a queue, the other finds due reminders.
-
-**Data and outside services.** Firestore stores the documents, Redis stores short-lived codes and counters, Firebase Authentication stores passwords, and Cloud Messaging delivers notifications. Gemini and Groq supply language models. The service works without Redis, without a model and without an SMS company in a reduced form.
+**The service.** One Express application contains 23 modules with 273 operations. A request passes a fixed chain of checks before it reaches a module: request number, security headers, permitted origins, size limit, sign-in, limit per user, permission of the role, and validation of the content. Workers run beside the modules: they send messages from a queue, find due reminders, close payments whose time is over, and inform the tills of pharmacies.
 
 ![architecture](diagrams/architecture.png){land} System architecture: clients, service, data and outside services
+
+**Data and outside services.** Firestore stores the documents, Redis stores short-lived codes and counters, Firebase Authentication stores passwords, and Cloud Messaging delivers notifications. Gemini and Groq supply language models. The service works without Redis, without a model and without an SMS company in a reduced form.
 
 We considered three alternatives. A relational database would have given joins and constraints; the original plan was PostgreSQL. We chose Firestore because its free plan and its integration with sign-in and messaging let the team reach a deployed system early. The price is paid in code: relations and uniqueness are enforced by transactions in the service, and each such rule has a test. A separate Python service for artificial intelligence was planned and dropped, because the two face models run in Node.js through ONNX Runtime and a second server would double the operating effort. Finally, direct access from clients to Firestore is the usual style of small Firebase projects. We rejected it since permission, consent, rate limits and the audit log would then be spread over rules files and two client programs.
 
@@ -61,39 +62,41 @@ We considered three alternatives. A relational database would have given joins a
 
 The browser never needs to know the address of the service. The portal forwards every request under `/v1` to it. This decision came from a real fault: some networks in Egypt could open the Vercel site and not the Render address, so that sign-in failed with a misleading network message. Since the portal forwards the calls, one reachable host is enough. The same path also removes a class of cross-origin errors.
 
-![deployment](diagrams/deployment.png) Cloud deployment and the path of a release
+![deployment](diagrams/deployment.png){h=5.2} Cloud deployment and the path of a release
 
 ### 2.2.3 Use case diagrams
 
 {fig:usecase-global} gives the overview. Each actor has a separate group of use cases; the shared ones are signing in, receiving notifications and changing language or theme. Two relations deserve attention. Dispensing **includes** verifying the signature, so there is no path that dispenses without a check. Opening an emergency profile **includes** notifying the patient, so there is no silent opening.
 
-![usecase-global](diagrams/usecase-global.png){h=3.7} Global use case diagram
+![usecase-global](diagrams/usecase-global.png){h=3.25} Global use case diagram
 
 **Patient** ({fig:usecase-patient}). The patient has the longest list since the record belongs to them. The use cases form four groups: the record itself (allergies, history, who opened it), sharing (code, grants, contacts), visits (search, book, move, cancel, arrive) and medicines (prescriptions, pickup code, reminders). Actions that expose the record, such as creating a share code or showing a pickup code, include a renewed proof of identity.
 
-![usecase-patient](diagrams/usecase-patient.png) Use cases of the patient
+![usecase-patient](diagrams/usecase-patient.png){h=3.6} Use cases of the patient
 
 **Doctor** ({fig:usecase-doctor}). The doctor's cases begin with a grant. Without it, the record cannot be opened. Signing a prescription includes a safety check, and the check runs again on the server at the moment of signing. The doctor can override a serious warning only with a reason and an explanation of at least 15 characters, which are stored with the prescription.
 
-![usecase-doctor](diagrams/usecase-doctor.png){h=3.7} Use cases of the doctor
+![usecase-doctor](diagrams/usecase-doctor.png){h=3.25} Use cases of the doctor
 
 **Pharmacist** ({fig:usecase-pharmacist}). The pharmacist can verify in three ways: by scanning the patient's code, by typing the number of a paper copy with its code, or by a one-time code sent to the patient. Each way ends in the same check of signature, state, expiry and remaining quantity. Reporting a suspected forgery creates a flag for the administrator.
 
-![usecase-pharmacist](diagrams/usecase-pharmacist.png){h=3.7} Use cases of the pharmacist
+![usecase-pharmacist](diagrams/usecase-pharmacist.png){h=3.25} Use cases of the pharmacist
 
 **Emergency crew** ({fig:usecase-paramedic}). Identification by National ID, card or face leads to the same result: a session of 60 minutes. A session can be extended once by 30 minutes. The crew can call the emergency contacts that the patient allowed to be shared.
 
-![usecase-paramedic](diagrams/usecase-paramedic.png){h=3.7} Use cases of the emergency crew
+![usecase-paramedic](diagrams/usecase-paramedic.png){h=3.25} Use cases of the emergency crew
+
+**Secretary and pharmacy team.** Their use cases are shown with their work in section 3.21 ({fig:usecase-secretary} and {fig:usecase-pharmacy-team}).
 
 **Administrator** ({fig:usecase-admin}). The administrator approves licences, manages facilities, reviews emergency openings and flags, checks the audit log, and watches health and backups. No use case leads to a medical record. This is a deliberate separation: the person who controls accounts must not be able to read them.
 
-![usecase-admin](diagrams/usecase-admin.png){h=3.7} Use cases of the administrator
+![usecase-admin](diagrams/usecase-admin.png){h=3.25} Use cases of the administrator
 
 ### 2.2.4 Data flow diagrams
 
-The context diagram in {fig:dfd-level-0} treats the system as a single process. It shows five human sources and destinations and the outside services. It makes one privacy decision visible: only a question from which names and numbers were removed flows to the language model, and only a title without medical content flows to the messaging service.
+The context diagram in {fig:dfd-level-0} treats the system as a single process. It shows the people and the outside services that give and receive data. It makes one privacy decision visible: only a question from which names and numbers were removed flows to the language model, and only a title without medical content flows to the messaging service.
 
-![dfd-level-0](diagrams/dfd-level-0.png){h=3.7} Data flow diagram, level 0 (context)
+![dfd-level-0](diagrams/dfd-level-0.png){h=3.25} Data flow diagram, level 0 (context)
 
 Level 1 in {fig:dfd-level-1} divides the system into its main processes and data stores. Accounts and consent come first because the other processes read their results. The visit process writes encounters and prescriptions; the dispensing process reads prescriptions and changes the remaining quantity. The emergency process reads a small part of the record and writes a session. Every process writes to the audit store, and no process except administration reads it. The notification process receives short event names and combines them with prepared texts, so that a medical detail cannot reach a lock screen by accident.
 
@@ -101,33 +104,33 @@ Level 1 in {fig:dfd-level-1} divides the system into its main processes and data
 
 ### 2.2.5 Data model and normalisation
 
-The database holds 46 collections. {fig:erd-overview} shows the important entities and relations; the six diagrams that follow show the attributes by subject.
+The database holds 72 collections. {fig:erd-overview} shows the important entities of the medical core; the six diagrams that follow show the attributes by subject. The data of clinic, payments, orders and measurements follow in Part V of Chapter 3.
 
 ![erd-overview](diagrams/erd-overview.png){land} Entity-relationship overview
 
 **Identity** ({fig:erd-identity}). A row in `users` holds what is common to all roles. A patient or a practitioner has a second document **with the same identifier**, which is a one-to-one relation without a foreign key. A practitioner can work in several facilities, and a facility has several practitioners; `practitioner_facilities` resolves this many-to-many relation.
 
-![erd-identity](diagrams/erd-identity.png){h=4.6} Data model: accounts, practitioners and facilities
+![erd-identity](diagrams/erd-identity.png){h=3.6} Data model: accounts, practitioners and facilities
 
 **Consent and access** ({fig:erd-consent}). A grant connects one patient with one doctor, has a level (read, or read and write), an end and an optional time of withdrawal. A share code leads to a grant and can be used once. Consent to a purpose, for example to the assistant, is stored with the version of the text and the time. Emergency sessions are a separate entity since they are not based on consent but on the protection of life.
 
-![erd-consent](diagrams/erd-consent.png){h=4.6} Data model: consent, grants and emergency sessions
+![erd-consent](diagrams/erd-consent.png){h=3.6} Data model: consent, grants and emergency sessions
 
 **Clinical data** ({fig:erd-clinical}). Allergies, conditions and medicines are entries of `medical_records` with a type, a code and a source. The source tells whether the patient reported the fact or a doctor confirmed it. Encounters hold the visit, with notes encrypted.
 
-![erd-clinical](diagrams/erd-clinical.png){h=4.6} Data model: clinical records and encounters
+![erd-clinical](diagrams/erd-clinical.png){h=3.6} Data model: clinical records and encounters
 
 **Prescriptions** ({fig:erd-prescription}). A prescription has items, and each item has a prescribed and a dispensed quantity. A dispensation records one visit to a pharmacy. The signature and the number of the signing key are part of the prescription, so that a change of key does not invalidate old documents.
 
-![erd-prescription](diagrams/erd-prescription.png){h=4.6} Data model: prescriptions and dispensing
+![erd-prescription](diagrams/erd-prescription.png){h=3.6} Data model: prescriptions and dispensing
 
 **Appointments and medicines at home** ({fig:erd-medication}). A doctor has one schedule. A booking is stored with its start and end. The collection `booking_locks` holds one document for each doctor and day and one for each patient; section 3.12.3 explains how these prevent a double booking. A medication schedule produces dose entries.
 
-![erd-medication](diagrams/erd-medication.png){h=4.6} Data model: appointments, schedules and doses
+![erd-medication](diagrams/erd-medication.png){h=3.6} Data model: appointments, schedules and doses
 
 **Operation** ({fig:erd-operations}). Audit entries, notifications, the message queue, push addresses, backups and security flags support the running of the system.
 
-![erd-operations](diagrams/erd-operations.png){h=4.6} Data model: audit, messages and backup
+![erd-operations](diagrams/erd-operations.png){h=3.6} Data model: audit, messages and backup
 
 **Normalisation.** The logical model was designed in third normal form and then changed on purpose where a document database reads faster with a copy. {tab:normalisation} follows one prescription through the normal forms.
 
@@ -141,7 +144,7 @@ The database holds 46 collections. {fig:erd-overview} shows the important entiti
 
 Three copies were then introduced deliberately. A signed prescription keeps the name and strength of each medicine as they were at signing, because a signed document must not change when the medicine list is updated. The doctor's schedule keeps the doctor's name so that a search reads one collection. A notification keeps its target page. In each case the copy is either historical or refreshed by the same module that changes the original.
 
-**State of a document.** Two documents have a life that must be controlled. {fig:state-prescription} shows that a prescription moves from issued to partly or fully dispensed, or ends by cancellation or expiry. A partly dispensed prescription can no longer be cancelled by the doctor. {fig:state-appointment} shows an appointment. A booking is confirmed at once: there is no approval step, because the published hours already express the doctor's agreement.
+**State of a document.** Four documents have a life that must be controlled: prescription, appointment, payment and order. The last two are described in Part V. {fig:state-prescription} shows that a prescription moves from issued to partly or fully dispensed, or ends by cancellation or expiry. A partly dispensed prescription can no longer be cancelled by the doctor. {fig:state-appointment} shows an appointment. A booking is confirmed at once: there is no approval step, because the published hours already express the doctor's agreement.
 
 ![state-prescription](diagrams/state-prescription.png){h=4.2} States of a prescription
 

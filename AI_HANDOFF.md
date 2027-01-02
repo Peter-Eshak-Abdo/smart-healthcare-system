@@ -15,9 +15,8 @@ are as they are, and how to release, test and rebuild the book.
 | Graduation book | `docs/Smart-Healthcare-System-Documentation.docx` and `.pdf` |
 | Demo accounts | `docs/DEMO-ACCOUNTS.md` |
 
-State on 1 January 2027: Vercel and Render follow `main`. The patient site and the Android app 1.4.0 are built from the commit of the tag
-`v1.4.0`. The four new indexes and the demo accounts of the new roles are live. The live demo records were cleaned on 1 January.
-Still open: one full live repeat (issue #78).
+State on 2 January 2027: Vercel and Render follow `main`. The patient site and the Android app 1.5.0 are built from the commit of the tag
+`v1.5.0`. Paymob and OneSignal wait for the keys of the owner (`info.md`, section 4).
 
 For people who test by hand, `info.md` has links, accounts and steps. `README.md` is the public face; its pictures and animations lie in
 `docs/assets/readme`, so that it does not depend on other sites. `social-preview.png` there is for GitHub → Settings → Social preview (only by hand).
@@ -154,7 +153,25 @@ Open work:
   their test cards first. Nobody has done this yet.
 - **Governorates** come from `packages/contracts/src/geo`; `npm run geo:build` writes the copy for the app, and CI fails while it is old.
 - The icon on the home screen changes on Android only, when the switch in the settings is on, and after the app is left: changing it while open would close the app. iPhones keep the general icon.
-- **The book** (`docs/Smart-Healthcare-System-Documentation.*`) still describes version 1.3.0. Section 8 says how to rebuild it.
+
+### Version 1.5.0: trust, emergency, daily health
+
+| Part | API | Portal | App |
+|---|---|---|---|
+| Emergency card, 123 | `modules/patients/emergency-card.ts` | `lib/offline/card.ts`, `/emergency-card` | `features/emergency_card` |
+| Follow-up rule | `modules/appointments/follow-up.ts` | booking page, `/doctor/clinic` | `features/appointments` |
+| Online payment | `modules/payments/gateway.ts` | `/payment/callback`, `/admin/payments` | `features/payments` |
+| Push | `integrations/push-channels.ts` | `lib/notifications`, `public/push` | `core/services/push_service.dart` |
+| Public check, print | `/v1/public/prescriptions/verify` | `/verify-rx`, print page | – |
+| Measurements, lab reports | `modules/record` | `/patient/health` | `features/health` |
+| Who opened it, devices | `modules/record`, `modules/auth` | `/patient/access`, security page | the same pages |
+
+- **Only signed fields of Paymob count.** The order number beside them (`merchant_order_id`) is not covered by the HMAC; a payment is matched by Paymob's own order number (`order.id`), which is signed. Keep it so.
+- **One device, one push service.** The form of the saved address decides: `onesignal:…` OneSignal, a JSON object our own web push, anything else Firebase.
+- **A follow-up is used up by booking it** and given back by cancelling. The check runs again inside the booking transaction.
+- **Lab files** lie encrypted in parts in `lab_report_parts`, because there is no storage bucket.
+- **Signing out one device** ends its session at the next request (`sign_ins`), not only its refresh token.
+- The findings of the security review and what was decided: `docs/security_audit.md`.
 
 ## 7. Tests
 
@@ -210,7 +227,7 @@ powershell -File scripts/docs/to-pdf.ps1      # contents and page numbers in Wor
 - Test results: `scripts/docs/qa.json` and `scripts/docs/book/41-live-status.md`. Update both after each live run.
 - Names, student numbers and supervisors on both covers: `TEAM`, `cover` and `back_cover` in `generate_docs.py`. Logos: `docs/assets/logos`.
 - Pictures: `docs/assets/screenshots`, taken on the live sites with `E2E_SHOTS`.
-- State on 31 December 2026: 170 pages (the limit is 170), 136 figures, 64 numbered tables. If text is added, remove some elsewhere.
+- State on 2 January 2027: 170 pages (the limit is 170). Two desktop pictures that follow each other stand side by side. If text is added, remove some elsewhere.
 
 ## 9. Before real people use it
 

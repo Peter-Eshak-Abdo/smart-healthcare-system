@@ -6,13 +6,15 @@ The project set out to let medical information follow the patient, with the pati
 
 The main technical achievements are:
 
-1. **One set of rules for all clients.** Five roles, two client programs and one service share contracts that are checked by the compiler and by tests. Clients cannot reach medical data directly.
+1. **One set of rules for all clients.** Eight roles, two client programs and one service share contracts that are checked by the compiler and by tests. Clients cannot reach medical data directly.
 2. **A verifiable prescription.** Canonical JSON and Ed25519 make a prescription provable for anybody with the public key. Codes that work once prevent double dispensing.
 3. **A hybrid assistant that puts rules first.** Twenty danger rules in Egyptian Arabic and English understand negation, old events and signs that are spread over several messages. The model works only behind them and in front of another filter.
 4. **An emergency path with accountability.** Three ways to identify a patient, a profile limited in content and time, notice to the patient and review by an administrator.
 5. **Correctness under competition.** Booking, dispensing, codes and reminders are protected by transactions, and tests let two users collide on purpose.
 6. **Operation with free services.** Several model keys, a message queue, encrypted backups with a weekly restore drill, and a page that shows the state of each part.
-7. **A complete Arabic interface.** Right to left, in everyday Egyptian Arabic, on desktop and phone, with checked contrast.
+7. **Money that can be explained.** One state machine for every way of paying, thirty special cases with a test each, and a ledger in which a changed line is noticed.
+8. **The daily work of a clinic and a pharmacy.** Queue, follow-up rule, stock, orders and a link for tills, without giving anybody a view of a medical record who does not need one.
+9. **A complete Arabic interface.** Right to left, in everyday Egyptian Arabic, on desktop and phone, with checked contrast.
 
 {tab:objective-result} returns to the objectives of Chapter 1.
 
@@ -27,6 +29,7 @@ The main technical achievements are:
 | O6 | Complete Arabic interface | Reached |
 | O7 | Operation that survives failures | Reached in tests; restore on the real project not yet practised |
 | O8 | Automated evidence for each role | See section 4.2 for the exact state of each site |
+| O9 | Daily work of clinic and pharmacy | Reached; the card company and OneSignal wait for real accounts |
 
 **What we learned.** The hardest faults were not in complicated algorithms but at the borders: between two programs with different ideas of a field, between a server and a browser that draw the same page, between a failure and an empty list. The message "check your internet connection" hid the real cause, an address that could not be reached. For safety, rules that a person can read and test proved more useful than a model that nobody can explain.
 
@@ -45,10 +48,12 @@ The main technical achievements are:
 | Face recognition | Tested with 16 photos only; no protection against a photo in front of the camera during an emergency search |
 | Prices | From an open list of 20 June 2026, not from the Drug Authority |
 | Second factor | Available but not compulsory in the demonstration |
-| Messages | No SMS provider; push to a real Android phone was not tested |
+| Messages | No SMS provider; OneSignal has no account yet; push to a real Android phone was not tested |
 | Free plans | The service sleeps when idle; reminders can be late |
 | Users | No study with patients, doctors or pharmacists from outside the team |
-| Not built | Receptionist, waiting time in minutes, stock, medicine requests, video visits, payment |
+| Payment | InstaPay transfers are confirmed by a person; Paymob was not run with a real merchant account; real use needs a contract and an accountant |
+| Speech | In browsers, the speech service of the browser's maker is used |
+| Not built | Video visits, own couriers, a direct link to laboratories |
 
 ### 5.2.2 Roadmap
 

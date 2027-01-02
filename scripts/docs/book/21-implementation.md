@@ -24,6 +24,11 @@ The service is divided by subject and not by technical layer. Each module owns i
 | `assistant`, `ai` | Conversation, summaries, dictation, photos | `assistant_sessions`, `ai_cache` |
 | `notifications` | Inbox and push addresses | `notifications`, `push_tokens` |
 | `admin` | Licences, facilities, audit, health, backup | `pending_approvals`, `system_logs`, `backups` |
+| `clinic`, `team` | Queue, days off, follow-up days, medicine list, staff and their rights | `queue_entries`, `clinic_settings`, `staff_members` |
+| `payments` | State machine, ledger, receipts, payment company | `payments`, `payment_ledger` |
+| `commerce` | Orders, stock, shifts, tills | `pharmacy_orders`, `pharmacy_stock`, `pos_keys` |
+| `record` | Measurements, laboratory reports | `vitals`, `lab_reports` |
+| `me`, `system`, `operations` | Profile, settings, health of the parts | `user_profiles` |
 | `ref`, `health` | Medicines, diagnoses, allergens; health and public keys | reference collections |
 
 The package `contracts` deserves a separate mention. Each request and answer is described once as a Zod schema. The service validates against it, the web portal takes its types from it, and the OpenAPI description is generated from it. A test fails when a route exists without a description. This removed a whole group of errors in which a client and the service disagree about a field name.
@@ -38,7 +43,9 @@ The package `contracts` deserves a separate mention. Each request and answer is 
 | Application | Flutter 3, Riverpod, go_router | One code base for Android and web; good Arabic text shaping |
 | Database | Cloud Firestore | Free plan, transactions, no server to maintain |
 | Accounts | Firebase Authentication | Tested password storage, reset by email, second factor |
-| Messages | Firebase Cloud Messaging | Same service for browser and phone |
+| Messages | OneSignal, Web Push, Firebase Cloud Messaging | Free; the second and third work without the first |
+| Payment | Paymob, and a built-in test company | Egyptian cards and wallets, no monthly fee |
+| Maps | OpenStreetMap with Leaflet and flutter_map | No key and no cost |
 | Short-lived data | Redis (Upstash) | Expiry and atomic counters; the service falls back to memory on one server |
 | Language models | Google Gemini, Groq | Free limits, two independent providers |
 | Face models | YuNet and SFace with ONNX Runtime | Open licences; run on our own server, so no photo leaves it |
@@ -82,6 +89,15 @@ The functional requirements in {tab:functional} are a selection of the 200 user 
 | F22 | Admin | Approve, refuse, suspend and restore practitioners | Must |
 | F23 | Admin | Verify and export the audit log; review emergency openings and flags | Must |
 | F24 | Admin | See the health of each part; create, test and download backups | Must |
+| F25 | Patient | Book a follow-up only after a completed examination with the same doctor and within the doctor's days | Must |
+| F26 | Patient | Pay by InstaPay, cash or card; receive a receipt that anybody can check | Must |
+| F27 | Patient | Order medicines from a pharmacy and follow the delivery | Should |
+| F28 | Patient | Record measurements and laboratory reports; have a report explained | Should |
+| F29 | Patient | Speak to the assistant and hear the answer | Should |
+| F30 | Patient | See every signed-in device and end one | Must |
+| F31 | Secretary | Run the queue, take payments, enter days off; never see a record | Must |
+| F32 | Pharmacy | Keep stock and dates, prepare orders, close a shift, connect a till | Should |
+| F33 | Guest | Check a printed prescription without an account | Must |
 
 [[table: nonfunctional | 0.6,1.3,3.2,1.5]] Non-functional requirements
 | No. | Quality | Requirement | Verified by |

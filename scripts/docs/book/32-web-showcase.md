@@ -12,19 +12,17 @@ The start page names the promise of the system before its functions: the patient
 
 The sign-in page ({fig:web-login-desktop}) has two fields, the link to reset a password and the link to register.
 
-![web-login-desktop](screenshots/web-login-desktop.png){h=2.35} Sign-in page, desktop
-
 In the first step of registration ({fig:web-signup-step1-desktop}) the role is chosen with four cards. The second step ({fig:web-signup-patient-desktop}) shows the fields of the chosen role; both buttons, back and create, stay visible.
+
+![web-login-desktop](screenshots/web-login-desktop.png){h=2.35} Sign-in page, desktop
 
 ![web-signup-step1-desktop](screenshots/web-signup-step1-desktop.png){h=2.35} Registration, step 1
 
 ![web-signup-patient-desktop](screenshots/web-signup-patient-desktop.png){h=2.35} Registration, step 2 for a patient
 
-A doctor gives a licence number and specialty instead ({fig:web-signup-doctor-desktop}). The reset page ({fig:web-reset-desktop}) gives the same answer for a known and an unknown address.
-
 ![web-signup-doctor-desktop](screenshots/web-signup-doctor-desktop.png){h=2.35} Registration, step 2 for a doctor
 
-![web-reset-desktop](screenshots/web-reset-desktop.png){h=2.35} Password reset
+A doctor gives a licence number and specialty instead ({fig:web-signup-doctor-desktop}). The reset page ({fig:web-landing-mobile}) gives the same answer for a known and an unknown address.
 
 [[phones: web-landing-mobile, web-login-mobile, web-signup-patient-mobile, web-reset-mobile]] Entrance on a phone: start page, sign-in, registration and password reset
 
@@ -136,8 +134,7 @@ The audit page ({fig:web-admin-audit-desktop}) can check the whole chain. Emerge
 
 ![web-admin-emergency-review-desktop](screenshots/web-admin-emergency-review-desktop.png){h=2.35} Administrator: review of emergency openings
 
-The bell in the header exists in every portal ({fig:web-notifications-desktop}). Its texts name an event and not a medical fact.
+The bell in the header exists in every portal ({fig:web-patient-access-mobile} shows it on a phone). Its texts name an event and not a medical fact.
 
-![web-notifications-desktop](screenshots/web-notifications-desktop.png){h=2.35} Notifications panel
 
 [[phones: web-admin-home-mobile, web-admin-users-mobile, web-admin-system-mobile, web-admin-audit-mobile]] Administrator on a phone: overview, users, system and audit log

@@ -106,7 +106,7 @@ The patient code or National ID is what an emergency crew or a doctor asks for.
 
 ## 3. Tests by role
 
-Best order: 3.1 to 3.11 in one go takes about an hour. Tests 3.4 to 3.6 belong together, because one prescription goes through all of them.
+New in version 1.5.0: section 3.17. Best order: 3.1 to 3.11 in one go takes about an hour. Tests 3.4 to 3.6 belong together, because one prescription goes through all of them.
 
 ### 3.1 Sign-up, step 1 and step 2 (both sites and the app)
 
@@ -302,6 +302,37 @@ Use two browser profiles. **No real money moves.** The InstaPay address of the d
 3. [ ] After signing in, the icon of the browser tab and the sign in the page show the role; after signing out the general one is back.
    Android: **الإعدادات** can also change the icon on the home screen. On iPhone the icon stays the general one.
 
+### 3.17 New in version 1.5.0
+
+**Emergency card and 123 (Mona)**
+
+1. [ ] Sign in, then home → **كارت الطوارئ** → blood type, allergies, illnesses, medicines, contact, National ID and a QR code.
+2. [ ] Switch the internet off and open the card again → the same card at once. Scan the QR code with a normal phone camera: it shows the medical summary as text, without the National ID.
+3. [ ] **اتصل بالإسعاف 123**: a phone opens its dialler with 123. **Do not press call.** A computer shows a bar with the number, a copy button and the contact.
+
+**Follow-up visit**
+
+4. [ ] Mona books with a doctor who never examined her → **استشارة** is off, the reason is written, and one press changes to **كشف**.
+5. [ ] After a completed examination with Karim → **استشارة** is open, with the last day. Karim: **العيادة** → days (3 to 30) and number of follow-ups.
+
+**A printed prescription that anybody can check**
+
+6. [ ] Mona or Karim: open a prescription → print → choose A5 or A4. Scan the QR code with a phone that is not signed in → genuine or not, doctor, date, dispensed or not. No patient, no medicine.
+
+**Measurements and lab reports (Mona)**
+
+7. [ ] **القياسات والتحاليل** → write blood pressure and sugar → chart and level. Add a photo or PDF of a lab report → **اشرحه بكلام بسيط** (agree the first time).
+
+**Voice, openness, devices**
+
+8. [ ] Assistant → microphone → speak → the words appear in the field; press send. The loudspeaker under an answer reads it.
+9. [ ] **الدكاترة والصلاحيات** → who opened the record, role, place, time and reason.
+10. [ ] **الأمان** → **الأجهزة الداخلة على حسابك** → **خرّجه** for one, or **خرّج كل الأجهزة التانية**. That device is out at its next action.
+
+**Administrator**
+
+11. [ ] **المدفوعات** shows which payment company is active and which key is missing. **النظام والنسخ** → messages sent, by which service, and why one failed.
+
 All 30 special cases and their tests: [docs/payment_edge_cases_and_stories.md](docs/payment_edge_cases_and_stories.md).
 
 ### After the tests: tidy up
@@ -349,7 +380,7 @@ How it was measured, and what we took from other projects: [docs/github_research
 | [#82](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/82) [#83](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/83) [#84](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/84) | After it, first: one app file per processor, shorter QR codes, fixed test questions for the assistant |
 | [#85](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/85) [#86](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/86) [#87](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/87) [#88](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/88) [#89](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/89) [#90](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/90) | Then: medicine interactions, FHIR export, Arabic spellings, stronger face check, speed and accessibility checks, safer builds |
 | [#91](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/91) [#92](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/92) | Later: answer memory for several servers, only the texts a page shows |
-| [#24](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/24) [#27](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/27) | Older: legacy penicillin rows, Firebase Storage |
+| [#27](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/issues/27) | Older: Firebase Storage |
 
 ### New Gemini keys in Render
 

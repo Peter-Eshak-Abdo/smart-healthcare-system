@@ -17,7 +17,7 @@ The portal is a Next.js 16 application with the App Router. Folder names in brac
 | `e2e`, `tests` | Browser journeys; unit and component tests |
 
 ```
-TREE web-admin 4
+TREE web-admin 3
 ```
 
 **Server and client components.** A page is a server component unless it needs interaction. The layout of a portal reads the session cookie on the server, asks the service who the user is, and redirects when the role does not fit. Interactive parts load their data with TanStack Query, which gives each page the three states that a medical screen must distinguish: loading, failed, and loaded but empty. A failed request is never drawn as an empty list. "No allergies" and "we could not load the allergies" must not look alike.
@@ -48,7 +48,7 @@ Arabic is the default language. The components use logical directions (`start` a
 
 {fig:journey-web-entry} shows the entrance: a guest reaches the start page, signs in or registers, and arrives at the portal of the role. A practitioner whose licence was not yet reviewed sees a waiting page. An address that belongs to another role leads to a page that explains this and offers the way back.
 
-![journey-web-entry](diagrams/journey-web-entry.png) User flow: entrance and registration
+![journey-web-entry](diagrams/journey-web-entry.png){h=5.2} User flow: entrance and registration
 
 {fig:journey-web-patient} continues for the patient. The start page of the portal is the centre, and no important function is more than two steps away from it.
 
