@@ -116,18 +116,17 @@ def sign_in(who):
         time.sleep(2)
     if len(fields) < 2:
         raise SystemExit("::error::The sign-in fields were not found")
-    for i, value in enumerate((f"{who}@smarthealth.eg", PASSWORD)):
-        # The page moves while the keyboard is open, so each field is looked up again.
-        fields = [n for n in nodes() if "EditText" in n[1]]
-        sh(f"input tap {fields[i][2]} {fields[i][3]}")
-        time.sleep(3)
-        sh("input text '" + value.replace("'", "") + "'")
-        time.sleep(2)
-        if "mInputShown=true" in sh("dumpsys input_method"):
-            sh("input keyevent 4")
-        time.sleep(3)
+    sh(f"input tap {fields[0][2]} {fields[0][3]}")
+    time.sleep(3)
+    sh(f"input text '{who}@smarthealth.eg'")
+    time.sleep(1)
+    sh("input keyevent 66")  # Enter goes on to the password
+    time.sleep(2)
+    sh("input text '" + PASSWORD.replace("'", "") + "'")
+    time.sleep(1)
     print("Typed:", [len(n[0]) for n in nodes() if "EditText" in n[1]], "characters", flush=True)
-    tap(f"^({any_of('authSignInBtn')})$", "The sign-in button")
+    sh("input keyevent 66")  # and then signs in
+    time.sleep(4)
 
 
 def icon():
