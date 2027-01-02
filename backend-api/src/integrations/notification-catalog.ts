@@ -95,6 +95,13 @@ const CATALOG: Record<string, Entry> = {
       en: { title: 'Upcoming appointment', body: 'You have an appointment soon. Open SmartHealth for details.' },
     },
   },
+  follow_up_reminder: {
+    route: 'appointments',
+    copy: {
+      ar: { title: 'ميعاد الاستشارة قرّب', body: 'عندك استشارة قريب. جهّز التحاليل اللي الدكتور طلبها.' },
+      en: { title: 'Upcoming follow-up', body: 'You have a follow-up visit soon. Have any tests the doctor asked for ready.' },
+    },
+  },
   appointment_cancelled_by_clinic: {
     route: 'appointments',
     urgent: true,

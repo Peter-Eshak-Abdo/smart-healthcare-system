@@ -15428,6 +15428,165 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  /v1/notifications/push-config:
+    get:
+      summary: Through which service this browser or phone should receive push messages
+      tags:
+        - Notifications
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Public identifiers only
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  onesignal:
+                    type:
+                      - object
+                      - 'null'
+                    properties:
+                      app_id:
+                        type: string
+                        format: uuid
+                      external_id:
+                        type: string
+                    required:
+                      - app_id
+                      - external_id
+                    additionalProperties: false
+                  vapid_public_key:
+                    type:
+                      - string
+                      - 'null'
+                required:
+                  - onesignal
+                  - vapid_public_key
+                additionalProperties: false
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/admin/notifications:
+    get:
+      summary: The newest messages and what happened to them, without who they were for
+      tags:
+        - Admin
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  channels:
+                    type: object
+                    properties:
+                      onesignal:
+                        type: boolean
+                      webpush:
+                        type: boolean
+                      fcm:
+                        type: boolean
+                      sms:
+                        type: boolean
+                    required:
+                      - onesignal
+                      - webpush
+                      - fcm
+                      - sms
+                    additionalProperties: false
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        channel:
+                          type: string
+                          enum:
+                            - push
+                            - sms
+                            - in_app
+                        title:
+                          type: object
+                          properties:
+                            en:
+                              type: string
+                            ar:
+                              type: string
+                          required:
+                            - en
+                            - ar
+                          additionalProperties: false
+                        status:
+                          type: string
+                          enum:
+                            - pending
+                            - sent
+                            - failed
+                        attempts:
+                          type: integer
+                          minimum: 0
+                        created_at:
+                          type: string
+                          format: date-time
+                        sent_at:
+                          type:
+                            - string
+                            - 'null'
+                          format: date-time
+                        delivery:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              channel:
+                                type: string
+                                enum:
+                                  - onesignal
+                                  - webpush
+                                  - fcm
+                              sent:
+                                type: integer
+                              failed:
+                                type: integer
+                              message_id:
+                                type: string
+                            required:
+                              - channel
+                              - sent
+                              - failed
+                            additionalProperties: false
+                      required:
+                        - id
+                        - channel
+                        - title
+                        - status
+                        - attempts
+                        - created_at
+                        - sent_at
+                        - delivery
+                      additionalProperties: false
+                required:
+                  - channels
+                  - data
+                additionalProperties: false
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /v1/notifications/push-tokens:
     put:
       summary: Link this browser or phone to the signed-in user for push messages
@@ -15451,6 +15610,10 @@ paths:
                     - web
                     - android
                     - ios
+                fallback:
+                  type: string
+                  minLength: 20
+                  maxLength: 4096
                 own_reminders:
                   type: object
                   properties:

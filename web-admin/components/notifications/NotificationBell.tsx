@@ -14,6 +14,7 @@ import type { z } from 'zod';
 import { announceChange } from '@/lib/api/changes';
 import { apiFetch } from '@/lib/api/client';
 import { formatCairoDateTime } from '@/lib/format/date';
+import { PUSH_ARRIVED } from '@/lib/notifications/onesignal';
 import { linkPush, pushState, type PushState } from '@/lib/notifications/push';
 import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 
@@ -99,7 +100,7 @@ export function NotificationBell() {
   // Signed in and already allowed: refresh the token, which Firebase changes from time to time.
   useEffect(() => {
     setPush(pushState());
-    linkPush({ ask: false }).catch(() => undefined);
+    linkPush({ ask: false }).then(setPush).catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -109,9 +110,14 @@ export function NotificationBell() {
       if (data?.isFirebaseMessaging) void client.invalidateQueries({ queryKey: UNREAD });
       if (data?.type === 'sh-open' && data.route) go(data.route, data.notification_id);
     };
+    const arrived = () => void client.invalidateQueries({ queryKey: UNREAD });
+    window.addEventListener(PUSH_ARRIVED, arrived);
     navigator.serviceWorker.addEventListener('message', onMessage);
     navigator.serviceWorker.startMessages();
-    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener(PUSH_ARRIVED, arrived);
+      navigator.serviceWorker.removeEventListener('message', onMessage);
+    };
   }, [client, go]);
 
   useEffect(() => {

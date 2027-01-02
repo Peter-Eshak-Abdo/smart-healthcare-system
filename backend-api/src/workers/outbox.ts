@@ -18,7 +18,7 @@ export async function processOutboxBatch(
   for (const doc of snap.docs) {
     const data = doc.data() as NotificationDispatchItem & { attempts: number };
     try {
-      await notifier.send({
+      const delivery = await notifier.send({
         id: doc.id,
         user_id: data.user_id,
         channel: data.channel,
@@ -29,6 +29,8 @@ export async function processOutboxBatch(
         status: 'sent',
         attempts: (data.attempts ?? 0) + 1,
         sent_at: new Date().toISOString(),
+        // Empty: the person has no linked device, or switched this kind off. It is in the inbox either way.
+        ...(data.channel === 'push' ? { delivery: delivery ?? [] } : {}),
       });
     } catch (err) {
       const nextAttempts = (data.attempts ?? 0) + 1;

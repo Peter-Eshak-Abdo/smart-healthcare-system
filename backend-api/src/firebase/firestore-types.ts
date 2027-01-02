@@ -430,6 +430,8 @@ export interface PushTokenDoc {
   user_id: string;
   token: string;
   platform: 'web' | 'android' | 'ios';
+  /** Firebase address of a phone linked through OneSignal, for when OneSignal does not answer. */
+  fallback?: string | null;
   /** Medicine alarms the app planned on the device: see `RegisterPushTokenRequestSchema`. */
   own_reminders?: { at: string; until: string } | null;
   updated_at: string;

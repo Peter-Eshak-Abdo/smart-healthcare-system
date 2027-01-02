@@ -11,13 +11,16 @@ const authEmulatorOrigin = AUTH_EMULATOR_HOST ? `http://${AUTH_EMULATOR_HOST}` :
 const OSM = 'https://tile.openstreetmap.org';
 const GOOGLE = GOOGLE_MAPS_KEY ? ' https://maps.googleapis.com https://maps.gstatic.com' : '';
 
+// Used only when the server has keys of OneSignal; its worker (public/push/onesignal) loads from here too.
+const ONESIGNAL_CDN = 'https://cdn.onesignal.com';
+
 const cspDirectives = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://apis.google.com${GOOGLE}`,
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://apis.google.com ${ONESIGNAL_CDN}${GOOGLE}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${OSM}${GOOGLE}`,
   "font-src 'self' https: data:",
-  `connect-src 'self' ${authEmulatorOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://nominatim.openstreetmap.org${GOOGLE}`.replace(/\s+/g, ' '),
+  `connect-src 'self' ${authEmulatorOrigin} https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://nominatim.openstreetmap.org https://api.onesignal.com https://onesignal.com${GOOGLE}`.replace(/\s+/g, ' '),
   "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
   "frame-ancestors 'none'",
   "media-src 'self'",

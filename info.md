@@ -360,6 +360,42 @@ How it was measured, and what we took from other projects: [docs/github_research
 
 Never put a key into a file of this repository: it is public.
 
+### Keys to paste: real payments and OneSignal
+
+Everything works without them: online payment uses the built-in test company, and Firebase sends the messages. All keys go into **Render only** (Dashboard, service `smart-healthcare-system`, Environment, Add Environment Variable, Save). Vercel, Firebase and the app need nothing: they ask the server. Never put a key in a file of the project or in a chat.
+
+**Paymob (card and mobile wallets).** Sign up at accept.paymob.com. Test mode works at once; real money needs Paymob's contract.
+
+| Name in Render | Where it is in Paymob's dashboard |
+|---|---|
+| `PAYMENT_GATEWAY` | Type `paymob` |
+| `PAYMOB_SECRET_KEY` | Settings, API Keys, Secret key (`egy_sk_test_…`) |
+| `PAYMOB_PUBLIC_KEY` | The same page, Public key (`egy_pk_test_…`) |
+| `PAYMOB_HMAC_SECRET` | The same page, HMAC |
+| `PAYMOB_API_KEY` | The same page, API key. Optional: lets the server ask about a payment whose message was lost |
+| `PAYMOB_CARD_INTEGRATION_ID` | Settings, Payment Integrations, the number of the card integration |
+| `PAYMOB_WALLET_INTEGRATION_ID` | The same page, the number of the mobile wallet integration |
+
+Then, in each integration at Paymob, set **Transaction processed callback** to `https://smart-healthcare-system-huyh.onrender.com/v1/payments/webhooks/paymob` and **Transaction response callback** to `https://smart-healthcare-system-web-admin.vercel.app/payment/callback`.
+
+Check: sign in as administrator, Payments. "Payment company" must say **Paymob: test mode**; if a key is missing, its name is written there. To take real money, replace the two keys and the two numbers with the live ones: the page then says **Paymob: real money**. To go back at any time, set `PAYMENT_GATEWAY` to `sandbox`, or to `off`.
+
+**InstaPay and bank transfer.** No key. In the clinic's and the pharmacy's settings, write the InstaPay address and, if you like, the payment link (`https://ipn.eg/…`) from the InstaPay app.
+
+**OneSignal.** Create a free app at onesignal.com with two platforms:
+
+1. **Web**, custom code: site address `https://smart-healthcare-system-web-admin.vercel.app`, service worker path `/push/onesignal/`, file `OneSignalSDKWorker.js`, scope `/push/onesignal/`.
+2. **Google Android (FCM)**: upload a service account file of the Firebase project (Firebase console, Project settings, Service accounts, Generate new private key). Without this step phones stay with Firebase by themselves.
+
+| Name in Render | Where it is in OneSignal's dashboard |
+|---|---|
+| `ONESIGNAL_APP_ID` | Settings, Keys & IDs, OneSignal App ID |
+| `ONESIGNAL_REST_API_KEY` | The same page, REST API key (`os_v2_app_…`) |
+
+Check: administrator, System, "Messages sent". OneSignal must be **on**. Sign in again on one device, let it receive a message, and the line says "OneSignal · 1 accepted".
+
+**Our own web push (optional).** `npx web-push generate-vapid-keys` prints two values for `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Used when OneSignal is not set or is blocked in the browser.
+
 ### The day of the defence
 
 - [ ] One hour before: open `/v1/ready` until all parts say `ok`

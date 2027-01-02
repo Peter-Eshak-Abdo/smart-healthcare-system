@@ -87,7 +87,7 @@ export async function processReminders(db: Firestore, now: Date = new Date()): P
       if (a?.status !== 'booked' || !a.reminder_at || a.reminder_at > nowIso) return 0;
       tx.update(ref, { reminder_at: null });
       if (a.starts_at <= nowIso) return 0;
-      queue(tx, a.patient_id, 'appointment_reminder', { appointment_id: a.id });
+      queue(tx, a.patient_id, a.visit_type === 'follow_up' ? 'follow_up_reminder' : 'appointment_reminder', { appointment_id: a.id });
       return 1;
     });
   }

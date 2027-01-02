@@ -11,8 +11,10 @@ import type { AppDeps } from '../../app-deps.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
 import { COLLECTIONS, type NotificationDoc, type PushTokenDoc } from '../../firebase/firestore-types.js';
 import { describe } from '../../integrations/notification-catalog.js';
+import { acceptsToken, oneSignalReady, webPushReady } from '../../integrations/push-channels.js';
 import { requirePermission } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
+import { AppError } from '../../shared/errors.js';
 
 async function unreadCount(db: Firestore, userId: string): Promise<number> {
   const snap = await db
@@ -107,13 +109,25 @@ export function notificationRoutes(deps: AppDeps): Router {
     },
   );
 
+  router.get('/notifications/push-config', signedIn, (_req, res) => {
+    const { env } = deps;
+    res.status(200).json({
+      // OneSignal knows people by a code that means nothing outside this system.
+      onesignal: oneSignalReady(env)
+        ? { app_id: env.ONESIGNAL_APP_ID, external_id: deps.fieldCipher.blindIndex(res.locals.auth!.userId, 'push_alias').toString('hex').slice(0, 32) }
+        : null,
+      vapid_public_key: webPushReady(env) ? env.VAPID_PUBLIC_KEY : null,
+    });
+  });
+
   router.put(
     '/notifications/push-tokens',
     signedIn,
     validate({ body: RegisterPushTokenRequestSchema }),
     async (_req, res, next) => {
       try {
-        const body = res.locals.validated!.body as Pick<PushTokenDoc, 'token' | 'platform' | 'own_reminders'>;
+        const body = res.locals.validated!.body as Pick<PushTokenDoc, 'token' | 'platform' | 'own_reminders' | 'fallback'>;
+        if (!acceptsToken(deps.env, body.token)) throw new AppError('VALIDATION_FAILED', { detail: 'push_token' });
         const id = createHash('sha256').update(body.token).digest('hex');
         await requireDb(deps)
           .collection(COLLECTIONS.pushTokens)
@@ -123,6 +137,7 @@ export function notificationRoutes(deps: AppDeps): Router {
             user_id: res.locals.auth!.userId,
             token: body.token,
             platform: body.platform,
+            fallback: body.fallback ?? null,
             own_reminders: body.own_reminders ?? null,
             updated_at: new Date().toISOString(),
           } satisfies PushTokenDoc);

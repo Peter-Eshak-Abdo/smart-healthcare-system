@@ -245,6 +245,8 @@ import {
   NotificationsUnreadResponseSchema,
   PushTokenIdParamSchema,
   RegisterPushTokenRequestSchema,
+  PushConfigResponseSchema,
+  AdminNotificationsResponseSchema,
   RegisterPushTokenResponseSchema,
 } from '../src/schemas/notifications.js';
 import {
@@ -1055,6 +1057,22 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     security: authSec,
     request: { body: jsonBody(MarkNotificationsReadRequestSchema) },
     responses: { 200: { description: 'Unread count', ...jsonBody(NotificationsUnreadResponseSchema) }, 422: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/notifications/push-config',
+    summary: 'Through which service this browser or phone should receive push messages',
+    tags: ['Notifications'],
+    security: authSec,
+    responses: { 200: { description: 'Public identifiers only', ...jsonBody(PushConfigResponseSchema) }, 401: PROBLEM_RESPONSE },
+  });
+  registry.registerPath({
+    method: 'get',
+    path: '/v1/admin/notifications',
+    summary: 'The newest messages and what happened to them, without who they were for',
+    tags: ['Admin'],
+    security: authSec,
+    responses: { 200: { description: 'Messages', ...jsonBody(AdminNotificationsResponseSchema) }, 403: PROBLEM_RESPONSE },
   });
   registry.registerPath({
     method: 'put',

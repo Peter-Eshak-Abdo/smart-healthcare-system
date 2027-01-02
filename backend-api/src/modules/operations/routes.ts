@@ -11,6 +11,9 @@ import {
 import { requireDb } from '../../firebase/firestore-helpers.js';
 import { COLLECTIONS } from '../../firebase/firestore-types.js';
 import { requirePermission, requireRecentAuth } from '../../middleware/authorize.js';
+import { describe } from '../../integrations/notification-catalog.js';
+import { createSmsSender } from '../../integrations/notifier.js';
+import { oneSignalReady, webPushReady } from '../../integrations/push-channels.js';
 import { validate } from '../../middleware/validate.js';
 import { writeAuditLog } from '../../security/audit.js';
 import { checkSystemHealth } from './health.js';
@@ -34,6 +37,25 @@ export function operationsRoutes(deps: AppDeps): Router {
       res.status(200).json(await cached.result);
     } catch (err) {
       cached = null;
+      next(err);
+    }
+  });
+
+  router.get('/admin/notifications', operator, async (_req, res, next) => {
+    try {
+      const snap = await requireDb(deps).collection(COLLECTIONS.outboxEvents).orderBy('created_at', 'desc').limit(30).get();
+      const { env } = deps;
+      res.status(200).json({
+        channels: { onesignal: oneSignalReady(env), webpush: webPushReady(env), fcm: env.FCM_ENABLED, sms: createSmsSender(env) !== null },
+        data: snap.docs.map((d) => {
+          const e = d.data();
+          return {
+            id: e.id, channel: e.channel, title: describe(e.template).title, status: e.status, attempts: e.attempts ?? 0,
+            created_at: e.created_at, sent_at: e.sent_at ?? null, delivery: e.delivery ?? [],
+          };
+        }),
+      });
+    } catch (err) {
       next(err);
     }
   });

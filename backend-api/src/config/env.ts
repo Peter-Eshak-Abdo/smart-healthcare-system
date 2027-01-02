@@ -102,6 +102,12 @@ export const EnvSchema = z
       .string()
       .optional()
       .transform((v) => v !== 'false'),
+    /** OneSignal sends the push messages when both are set. Without them, or when it does not answer, ours are used. */
+    ONESIGNAL_APP_ID: z.string().uuid().optional(),
+    ONESIGNAL_REST_API_KEY: z.string().min(20).optional(),
+    /** Our own web push without any company: `npx web-push generate-vapid-keys`. */
+    VAPID_PUBLIC_KEY: z.string().regex(/^[A-Za-z0-9_-]{87}$/).optional(),
+    VAPID_PRIVATE_KEY: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional(),
     /** The API makes a backup every day by itself. `false` switches that off. */
     BACKUP_DAILY: z
       .string()

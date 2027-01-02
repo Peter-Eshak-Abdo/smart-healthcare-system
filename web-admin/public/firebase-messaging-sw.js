@@ -10,6 +10,16 @@ function target(data) {
   return { route: safe, url: new URL(APP === 'mobile' ? `/#${safe}` : safe, self.location.origin).href };
 }
 
+/** The sign of the person's role, if it is a picture of this site. */
+function ownPicture(address) {
+  try {
+    const url = new URL(address);
+    return url.origin === self.location.origin ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 const openWindows = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
 
 self.addEventListener('push', (event) => {
@@ -35,7 +45,7 @@ self.addEventListener('push', (event) => {
         data,
         tag: data.notification_id,
         dir: 'auto',
-        icon: APP === 'mobile' ? '/icons/Icon-192.png' : '/icon-192.png',
+        icon: ownPicture(data.icon) ?? (APP === 'mobile' ? '/icons/Icon-192.png' : '/icon-192.png'),
         requireInteraction: data.template === 'emergency_break_glass',
       });
     })(),

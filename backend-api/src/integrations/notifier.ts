@@ -8,6 +8,7 @@ import type { AppEnv } from '../config/env.js';
 import { COLLECTIONS, type PushTokenDoc, type UserDoc } from '../firebase/firestore-types.js';
 import { cairoTime } from '../shared/cairo-time.js';
 import { renderCopy, routeOf, type Locale } from './notification-catalog.js';
+import { createPushSender, type ChannelResult } from './push-channels.js';
 import type { RedisClientLike } from './redis.js';
 
 export interface NotificationDispatchItem {
@@ -19,7 +20,8 @@ export interface NotificationDispatchItem {
 }
 
 export interface NotifierPort {
-  send(item: NotificationDispatchItem): Promise<void>;
+  /** What happened on each channel, for the administrator. Nothing for messages that go nowhere. */
+  send(item: NotificationDispatchItem): Promise<ChannelResult[] | void>;
 }
 
 export interface PushMessage {
@@ -29,8 +31,8 @@ export interface PushMessage {
 }
 
 export interface PushSender {
-  /** Returns the tokens FCM reported as permanently invalid, so they can be pruned. */
-  sendToTokens(tokens: string[], message: PushMessage): Promise<{ invalidTokens: string[] }>;
+  /** Returns the addresses that are gone for good, so they can be removed, and what each channel did. */
+  sendToTokens(tokens: string[], message: PushMessage, fallbacks?: ReadonlyMap<string, string>): Promise<{ invalidTokens: string[]; results?: ChannelResult[] }>;
 }
 
 export interface SmsSender {
@@ -93,7 +95,7 @@ export function createFcmPushSender(logger: Logger): PushSender {
           logger.warn({ code }, 'FCM delivery failed for one device');
         }
       });
-      return { invalidTokens };
+      return { invalidTokens, results: [{ channel: 'fcm', sent: result.successCount, failed: result.failureCount }] };
     },
   };
 }
@@ -148,7 +150,7 @@ export function createSmsSender(
 export function wantsPush(notify: PreferencesDto['notify'], template: string, now = new Date()): boolean {
   if (template.startsWith('emergency_')) return notify.emergency;
   if (template.startsWith('medication_') && !notify.medicines) return false;
-  if (template.startsWith('appointment_') && !notify.visits) return false;
+  if (/^(appointment|follow_up)_/.test(template) && !notify.visits) return false;
   const { on, from, to } = notify.quiet;
   if (!on || from === to) return true;
   const time = cairoTime(now);
@@ -165,7 +167,7 @@ function ringsByItself(device: PushTokenDoc, item: NotificationDispatchItem): bo
 
 export interface NotifierDeps {
   logger: Logger;
-  env: Pick<AppEnv, 'FCM_ENABLED'> &
+  env: Pick<AppEnv, 'FCM_ENABLED' | 'PORTAL_URL' | 'ONESIGNAL_APP_ID' | 'ONESIGNAL_REST_API_KEY' | 'VAPID_PUBLIC_KEY' | 'VAPID_PRIVATE_KEY'> &
     Parameters<typeof createSmsSender>[0];
   db: Firestore | null;
   redis: Pick<RedisClientLike, 'get'>;
@@ -181,7 +183,7 @@ export interface NotifierDeps {
  */
 export function createNotifier(deps: NotifierDeps): NotifierPort {
   const { logger, db } = deps;
-  const pushSender = deps.pushSender ?? createFcmPushSender(logger);
+  const pushSender = deps.pushSender ?? createPushSender(deps.env, logger);
   const smsSender = deps.smsSender !== undefined ? deps.smsSender : createSmsSender(deps.env);
 
   async function loadUser(userId: string): Promise<UserDoc | null> {
@@ -190,7 +192,7 @@ export function createNotifier(deps: NotifierDeps): NotifierPort {
     return snap.exists ? (snap.data() as UserDoc) : null;
   }
 
-  async function sendPush(item: NotificationDispatchItem): Promise<void> {
+  async function sendPush(item: NotificationDispatchItem): Promise<ChannelResult[] | void> {
     if (!db || deps.env.FCM_ENABLED === false) {
       logger.info({ notification_id: item.id, template: item.template }, 'Push skipped (disabled or no database)');
       return;
@@ -206,20 +208,23 @@ export function createNotifier(deps: NotifierDeps): NotifierPort {
       db.collection(COLLECTIONS.pushTokens).where('user_id', '==', item.user_id).get(),
     ]);
     const tokens = new Set<string>();
+    const fallbacks = new Map<string, string>();
     for (const d of devices.docs) {
       const row = d.data() as { fcm_token?: string | null; revoked_at?: string | null };
       if (row.fcm_token && !row.revoked_at) tokens.add(row.fcm_token);
     }
     for (const d of pushTokens.docs) {
       const row = d.data() as PushTokenDoc;
-      if (!ringsByItself(row, item)) tokens.add(row.token);
+      if (ringsByItself(row, item)) continue;
+      tokens.add(row.token);
+      if (row.fallback) fallbacks.set(row.token, row.fallback);
     }
     if (tokens.size === 0) {
       logger.info({ notification_id: item.id, template: item.template }, 'No push-capable device for user');
       return;
     }
     const route = routeOf(item.template);
-    const { invalidTokens } = await pushSender.sendToTokens([...tokens], {
+    const { invalidTokens, results } = await pushSender.sendToTokens([...tokens], {
       ...renderCopy(item.template, locale),
       // `notification` makes the system show it when the app is closed; `data` tells the app where to go.
       data: {
@@ -227,8 +232,9 @@ export function createNotifier(deps: NotifierDeps): NotifierPort {
         notification_id: item.id,
         route_web: route.web,
         route_mobile: route.mobile,
+        icon: `${deps.env.PORTAL_URL}${user?.role ? `/brand/roles/${user.role}.png` : '/icon-192.png'}`,
       },
-    });
+    }, fallbacks);
     const dead = new Set(invalidTokens);
     await Promise.all([
       ...devices.docs
@@ -240,6 +246,7 @@ export function createNotifier(deps: NotifierDeps): NotifierPort {
       { notification_id: item.id, template: item.template, devices: tokens.size },
       'Push notification delivered without PHI payload',
     );
+    return results;
   }
 
   async function sendSms(item: NotificationDispatchItem): Promise<void> {

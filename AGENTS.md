@@ -69,6 +69,7 @@ Every setting is explained in `env.example`. Groups:
 | AI | `GEMINI_API_KEYS` `GROQ_API_KEY` `GEMINI_*_MODEL` `GROQ_*_MODEL` `AI_DAILY_LIMIT_*` | Local answers |
 | Backup | `BACKUP_DAILY` | No automatic backup |
 | Payments | `PAYMENT_GATEWAY` `PAYMOB_*` | `sandbox`: a test company, no real money |
+| Push | `ONESIGNAL_*` `VAPID_*` | Optional; without them Firebase sends. One device, one service: `docs/github_free_integrations_research.md` |
 | Map | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | OpenStreetMap |
 | Messages | `FCM_ENABLED` `SMS_PROVIDER` `TWILIO_*` or `SMS_WEBHOOK_*` | No SMS codes at the pharmacy |
 | Safety | `APP_ENV` `WEB_ORIGIN` `STAFF_MFA_REQUIRED` | Set `STAFF_MFA_REQUIRED=true` with real data |
