@@ -202,6 +202,46 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
       await context.setOffline(false);
     });
 
+    test('1.5.0: icon of the role, emergency card with and without internet, 123 on a computer, measurements, devices', async ({ page, context }) => {
+      // English on the large screen, Arabic on the phone.
+      const t = device === 'desktop'
+        ? { email: 'Email', password: 'Password', enter: 'Sign in', live: /Up to date/, saved: /Saved on this device/, call: /^Call an ambulance: 123/, free: /free/i, close: 'Close', add: /Write down a measurement/, devices: /Devices signed in/ }
+        : { email: 'البريد الإلكتروني', password: 'كلمة السر', enter: 'دخول', live: /محدّث/, saved: /محفوظ على الجهاز/, call: /^اتصل بالإسعاف: 123/, free: /مجاني/, close: 'قفل', add: /سجّل قياس/, devices: /الأجهزة الداخلة على حسابك/ };
+      const icon = page.locator('link[rel="icon"]').first();
+      const problems = await open(page);
+      await expect(icon).not.toHaveAttribute('href', /roles/);
+      if (device === 'desktop') await button(page, 'English').click();
+      await type(page, t.email, 'mona.patient@smarthealth.eg');
+      await type(page, t.password, DEMO_PASSWORD);
+      await button(page, t.enter).click();
+      await page.waitForURL((u) => u.hash === '#/p/home', { timeout: 60_000 });
+      await expect(icon).toHaveAttribute('href', /roles\/patient/);
+
+      await go(page, '/p/health');
+      await sees(page, t.add);
+      await shot(page, `app-health-${device}`);
+      await go(page, '/me');
+      await sees(page, t.devices);
+
+      await go(page, '/card');
+      await sees(page, t.live);
+      await sees(page, /O\+/);
+      await shot(page, `app-card-${device}`);
+      await button(page, t.call).click();
+      await sees(page, t.free);
+      await button(page, t.close).click();
+      expect(problems).toEqual([]);
+
+      await expect.poll(() => page.evaluate(async () => Boolean(await caches.match('/main.dart.js')) && Boolean(await caches.match('/'))), { timeout: 60_000 }).toBe(true);
+      await page.waitForTimeout(9000); // the page names its letters and pictures to the worker
+      await context.setOffline(true);
+      await page.goto('about:blank');
+      await open(page, '/card');
+      await sees(page, t.saved);
+      await sees(page, /O\+/);
+      await context.setOffline(false);
+    });
+
     test('addresses of the web portal lead to sign-in for that role, and settings are remembered', async ({ page }) => {
       const problems = await open(page, '/login');
       await page.goto('about:blank');
