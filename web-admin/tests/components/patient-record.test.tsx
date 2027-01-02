@@ -7,6 +7,7 @@ import PrintPrescriptionPage from '@/app/[locale]/print/prescriptions/[id]/page'
 import VerifyPrescriptionPage from '@/app/[locale]/verify-rx/[code]/page';
 import { LabReports } from '@/components/health/LabReports';
 import { ticksFor } from '@/components/health/TrendChart';
+import { limitFor, type VitalDto } from '@/components/health/text';
 import { AddVital, VitalsView } from '@/components/health/Vitals';
 import { SignIns } from '@/components/profile/SignIns';
 import en from '@/i18n/messages/en.json';
@@ -58,6 +59,17 @@ describe('measurements', () => {
   it('has round numbers on the side', () => {
     expect(ticksFor(78, 152)).toEqual([60, 80, 100, 120, 140, 160]);
     expect(ticksFor(70, 70)).toEqual([70, 71]);
+  });
+});
+
+describe('the limit line', () => {
+  it('follows the time of the meal, and is missing for a mixture and for children', () => {
+    const r = (sugar_time: VitalDto['sugar_time'], level: VitalDto['level'] = 'ok') => ({ sugar_time, level }) as VitalDto;
+    expect(limitFor('sugar', [r('fasting')])).toBe(126);
+    expect(limitFor('sugar', [r('random'), r('after_meal')])).toBe(200);
+    expect(limitFor('sugar', [r('fasting'), r('random')])).toBeUndefined();
+    expect(limitFor('bp', [r(null)])).toBe(140);
+    expect(limitFor('bp', [r(null, null)])).toBeUndefined();
   });
 });
 

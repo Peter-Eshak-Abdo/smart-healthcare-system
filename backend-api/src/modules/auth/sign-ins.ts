@@ -12,6 +12,7 @@ import { AppError } from '../../shared/errors.js';
 
 const SEEN_EVERY_MS = 3_600_000;
 const KEEP_MS = 60 * 24 * 3_600_000;
+const SHOWN = 50;
 /** Saved sign-ins and when they were last written, so that an open portal writes once an hour and reads nothing. */
 const written = new Map<string, number>();
 
@@ -55,11 +56,10 @@ export function signInRoutes(deps: AppDeps): Router {
   const router = Router();
 
   async function list(auth: AuthLocals) {
-    const rows = (await requireDb(deps).collection(COLLECTIONS.signIns).where('user_id', '==', auth.userId).limit(200).get()).docs.map((d) => d.data() as SignInDoc);
+    const rows = (await requireDb(deps).collection(COLLECTIONS.signIns).where('user_id', '==', auth.userId).orderBy('last_seen_at', 'desc').limit(SHOWN).get()).docs.map((d) => d.data() as SignInDoc);
     const since = new Date(Date.now() - KEEP_MS).toISOString();
     return rows
       .filter((r) => r.auth_time === auth.claims.auth_time || r.last_seen_at > since)
-      .sort((a, b) => b.last_seen_at.localeCompare(a.last_seen_at))
       .map((r) => ({ id: r.id, device: r.device, client: r.client, signed_in_at: new Date(r.auth_time * 1000).toISOString(), last_seen_at: r.last_seen_at, current: r.auth_time === auth.claims.auth_time }));
   }
 
@@ -103,8 +103,12 @@ export function signInRoutes(deps: AppDeps): Router {
   router.post('/auth/sessions/end-others', async (_req, res, next) => {
     try {
       const auth = res.locals.auth!;
-      const rows = (await requireDb(deps).collection(COLLECTIONS.signIns).where('user_id', '==', auth.userId).limit(200).get()).docs.map((d) => d.data() as SignInDoc);
-      await end(auth, rows.filter((r) => r.auth_time !== auth.claims.auth_time));
+      // A batch holds 500 changes. An account that is used on very many devices needs more than one.
+      for (let round = 0; round < 10; round += 1) {
+        const rows = (await requireDb(deps).collection(COLLECTIONS.signIns).where('user_id', '==', auth.userId).limit(200).get()).docs.map((d) => d.data() as SignInDoc);
+        await end(auth, rows.filter((r) => r.auth_time !== auth.claims.auth_time));
+        if (rows.length < 200) break;
+      }
       res.status(200).json({ data: await list(auth) });
     } catch (err) {
       next(err);

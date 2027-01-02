@@ -3500,6 +3500,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get devHere => 'الجهاز ده';
 
   @override
+  String get devMore => 'اعرض الباقي';
+
+  @override
+  String get devUnknown => 'جهاز غير معروف';
+
+  @override
   String get devEnd => 'خرّجه';
 
   @override

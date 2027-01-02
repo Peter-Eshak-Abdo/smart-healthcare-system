@@ -200,6 +200,7 @@ export default function DoctorEncounterWorkspacePage() {
             </button>
           </div>
 
+          {voiceNotice ? <p role="status" data-testid="scribe-problem" className="text-sm font-semibold text-warning">{voiceNotice}</p> : null}
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-background p-2.5">
             <input
               type="text"

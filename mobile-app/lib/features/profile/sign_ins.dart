@@ -30,6 +30,9 @@ class _List extends ConsumerStatefulWidget {
 }
 
 class _ListState extends ConsumerState<_List> with Sends {
+  static const int _first = 5;
+  bool _all = false;
+
   Future<void> _end(String question, Future<Json?> Function() work) async {
     if (await askSure(context, question) && await work() != null) await widget.page.reload();
   }
@@ -44,17 +47,18 @@ class _ListState extends ConsumerState<_List> with Sends {
       title: l.devTitle,
       children: <Widget>[
         Text(l.devHint, style: const TextStyle(height: 1.6)),
-        for (final Json s in widget.rows)
-          ListTile(
+        for (final (int i, Json s) in widget.rows.indexed)
+          if (_all || s['current'] == true || i < _first) ListTile(
             key: Key('sign-in-${s['id']}'),
             contentPadding: EdgeInsets.zero,
             leading: Icon(s['client'] == 'app' ? Icons.smartphone : Icons.computer, color: context.shColors.primary),
-            title: Text('${s['device']}'),
+            title: Text(s['device'] == 'Unknown device' ? l.devUnknown : '${s['device']}'),
             subtitle: Text('${l.devSeen} ${when(s['last_seen_at'])}'),
             trailing: s['current'] == true
                 ? ShStatusPill(label: l.devHere, icon: Icons.check_circle_outline, tone: ShPillTone.success)
                 : IconButton(tooltip: l.devEnd, icon: const Icon(Icons.logout), onPressed: busy ? null : () => _end(l.devEndAsk, () => send('$_path/${s['id']}', method: 'DELETE'))),
           ),
+        if (!_all && widget.rows.length > _first) TextButton(key: const Key('all-sign-ins'), onPressed: () => setState(() => _all = true), child: Text(l.devMore)),
         if (problem != null) ShProblemNote(problem!),
         const SizedBox(height: 8),
         if (widget.rows.any((Json s) => s['current'] != true))

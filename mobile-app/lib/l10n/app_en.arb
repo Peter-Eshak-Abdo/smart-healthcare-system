@@ -1148,6 +1148,8 @@
   "devHint": "If you see a device that is not yours, sign it out and change your password.",
   "devSeen": "Last used",
   "devHere": "This device",
+  "devMore": "Show the rest",
+  "devUnknown": "Unknown device",
   "devEnd": "Sign out",
   "devEndAsk": "This device will need to sign in again. Are you sure?",
   "devOthers": "Sign out all other devices",

@@ -3548,6 +3548,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devHere => 'This device';
 
   @override
+  String get devMore => 'Show the rest';
+
+  @override
+  String get devUnknown => 'Unknown device';
+
+  @override
   String get devEnd => 'Sign out';
 
   @override

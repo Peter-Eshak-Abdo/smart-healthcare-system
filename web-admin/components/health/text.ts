@@ -52,3 +52,11 @@ export const KINDS: VitalKind[] = ['bp', 'sugar', 'heart_rate', 'spo2', 'weight'
 export const LIMIT: Partial<Record<VitalKind, number>> = { bp: 140, sugar: 200, heart_rate: 100, spo2: 94 };
 export const reading = (v: VitalDto): string => (v.value2 === null ? String(v.value) : `${v.value}/${v.value2}`);
 export type { LabReportDto, VitalDto, VitalKind };
+
+/** The dashed line. Sugar has one limit before eating and another after it, so a mixture of both has no line. */
+export function limitFor(kind: VitalKind, rows: readonly VitalDto[]): number | undefined {
+  if (!rows.some((r) => r.level !== null)) return undefined;
+  if (kind !== 'sugar') return LIMIT[kind];
+  const fasting = rows.filter((r) => r.sugar_time === 'fasting').length;
+  return fasting === rows.length ? 126 : fasting === 0 ? LIMIT.sugar : undefined;
+}

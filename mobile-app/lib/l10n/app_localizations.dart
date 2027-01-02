@@ -6662,6 +6662,18 @@ abstract class AppLocalizations {
   /// **'الجهاز ده'**
   String get devHere;
 
+  /// No description provided for @devMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض الباقي'**
+  String get devMore;
+
+  /// No description provided for @devUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهاز غير معروف'**
+  String get devUnknown;
+
   /// No description provided for @devEnd.
   ///
   /// In ar, this message translates to:

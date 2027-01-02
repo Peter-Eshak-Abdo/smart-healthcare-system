@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { cairoFormat } from '@/lib/cairo';
 import { useLang, useText } from '@/lib/i18n/text';
-import { HEALTH, LIMIT, reading, type VitalDto, type VitalKind } from './text';
+import { HEALTH, limitFor, reading, type VitalDto, type VitalKind } from './text';
 
 const H = 190;
 const PAD = { top: 16, bottom: 26, start: 38, end: 16 };
@@ -33,7 +33,7 @@ export function TrendChart({ kind, rows }: { kind: VitalKind; rows: VitalDto[] }
   }, []);
 
   const points = [...rows].sort((a, b) => a.at.localeCompare(b.at));
-  const limit = points.some((p) => p.level !== null) ? LIMIT[kind] : undefined;
+  const limit = limitFor(kind, points);
   const all = points.flatMap((p) => (p.value2 === null ? [p.value] : [p.value, p.value2]));
   const ticks = ticksFor(Math.min(...all, limit ?? Infinity), Math.max(...all, limit ?? -Infinity));
   const [bottom, top] = [ticks[0]!, ticks[ticks.length - 1]!];

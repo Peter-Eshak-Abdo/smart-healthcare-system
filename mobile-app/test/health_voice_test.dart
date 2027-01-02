@@ -136,6 +136,14 @@ void main() {
     }
   });
 
+  test('the limit of sugar follows the time of the meal', () {
+    Json r(String time) => <String, Object?>{'level': 'ok', 'sugar_time': time};
+    expect(limitFor('sugar', <Json>[r('fasting')]), 126);
+    expect(limitFor('sugar', <Json>[r('random'), r('after_meal')]), 200);
+    expect(limitFor('sugar', <Json>[r('fasting'), r('random')]), isNull);
+    expect(limitFor('bp', <Json>[<String, Object?>{'level': null}]), isNull, reason: 'a child');
+  });
+
   testWidgets('a dangerous pressure is saved and offers the ambulance at once', (WidgetTester t) async {
     _api.answers['POST /v1/patients/me/vitals'] = (201, _bp('v9', 186, 124, 'urgent', 0));
     _api.answers['GET /v1/patients/me/vitals'] = <String, Object?>{'data': <Json>[_bp('v2', 142, 91, 'high', 3), _bp('v1', 128, 82, 'ok', 20)]};

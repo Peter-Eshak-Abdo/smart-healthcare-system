@@ -26,7 +26,6 @@ import {
   type PatientDoc,
   type PrescriptionDoc,
   type PrescriptionItemDoc,
-  type UserDoc,
 } from '../../firebase/firestore-types.js';
 import { requirePermission, requireStepUp } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';

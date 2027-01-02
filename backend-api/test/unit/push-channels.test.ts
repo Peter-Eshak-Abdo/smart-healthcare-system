@@ -57,7 +57,7 @@ describe('push messages reach each device through its own channel', () => {
   });
 
   it('our own web push sends the same message, and removes a browser that is gone', async () => {
-    const sendWeb = vi.fn(async (to: webpush.PushSubscription, _payload: string) => {
+    const sendWeb = vi.fn<(to: webpush.PushSubscription, payload: string) => Promise<webpush.SendResult>>(async (to) => {
       if (to.endpoint.endsWith('/gone')) throw Object.assign(new Error('gone'), { statusCode: 410 });
       return { statusCode: 201, body: '', headers: {} };
     });

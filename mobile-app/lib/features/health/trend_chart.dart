@@ -6,6 +6,14 @@ import '../care/care_data.dart' show Json;
 /// The line a reading should stay under (or above, for oxygen). For adults, as in the levels of the server.
 const Map<String, num> vitalLimit = <String, num>{'bp': 140, 'sugar': 200, 'heart_rate': 100, 'spo2': 94};
 
+/// Sugar has one limit before eating and another after it, so a mixture of both has no line.
+num? limitFor(String kind, List<Json> rows) {
+  if (!rows.any((Json r) => r['level'] != null)) return null;
+  if (kind != 'sugar') return vitalLimit[kind];
+  final int fasting = rows.where((Json r) => r['sugar_time'] == 'fasting').length;
+  return fasting == rows.length ? 126 : fasting == 0 ? vitalLimit['sugar'] : null;
+}
+
 String readingText(Json v) => v['value2'] == null ? _plain(v['value']) : '${_plain(v['value'])}/${_plain(v['value2'])}';
 String _plain(Object? n) => n is num && n == n.roundToDouble() ? '${n.round()}' : '$n';
 
@@ -56,7 +64,7 @@ class _TrendChartState extends State<TrendChart> {
                   final _Plot plot = _Plot(
                     points: points,
                     times: times,
-                    limit: points.any((Json p) => p['level'] != null) ? vitalLimit[widget.kind] : null,
+                    limit: limitFor(widget.kind, points),
                     at: at,
                     line: c.primary,
                     grid: c.border,
