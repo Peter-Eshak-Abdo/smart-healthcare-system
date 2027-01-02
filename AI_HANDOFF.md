@@ -33,6 +33,7 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
 | Push texts hold no name, medicine or diagnosis | They appear on lock screens |
 | Restoring is a command, not a button | Nobody overwrites live records by accident |
 | Backups lie in Firestore, encrypted | The free plan has no storage bucket. Download one weekly |
+| A backup waits when fewer than 5,000 free reads would be left that day (`backupMustWait`) | It reads every record; on 2 January 2027 backups of a live test run locked everybody out until 10:00 |
 | Booking uses lock documents | Firestore has no unique constraint |
 | Doctor and admin use the web only | The app shows them a button to the portal |
 | `useMotionTier()` when rendering, `detectMotionTier()` in effects | Device checks while rendering make server and browser disagree (React error 418) |
@@ -80,7 +81,7 @@ For people who test by hand, `info.md` has links, accounts and steps. `README.md
    cd mobile-app && flutter build apk --release --dart-define-from-file=<path>/defines-android.json
    cp build/app/outputs/flutter-apk/app-release.apk smarthealth.apk && sha256sum smarthealth.apk
    gh release create v<version> smarthealth.apk --prerelease --title "SmartHealth <version>" --notes-file <notes>
-   gh workflow run apk-smoke.yml -f tag=v<version>                 # installs and starts it on an emulator and lists the texts on the screen
+   gh workflow run apk-smoke.yml -f tag=v<version> -f journey=true # emulator: card with and without internet, 123, role icons (reads the live data)
    gh release edit v<version> --prerelease=false --latest
    ```
    It is signed with the Android debug key of the owner's computer (`~/.android/debug.keystore`), like 1.0.x, so a phone takes it as an update.

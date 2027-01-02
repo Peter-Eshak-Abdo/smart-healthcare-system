@@ -215,6 +215,7 @@ Use a volunteer who agrees, and delete the face afterwards with **امسح بي�
 2. [ ] **المستخدمين** → the doctor from 3.1 is waiting → **توثيق الترخيص** → that doctor can sign in.
 3. [ ] **النظام والنسخ** → every service with its state. The text messages service is off on purpose.
 4. [ ] **Backup:** **اعمل نسخة دلوقتي** → **اختبار** → "النسخة دي ينفع نسترجعها" → **تنزيل** (asks for the password).
+   "النسخة الاحتياطية هتستنى لبكرة" means that too few free reads are left today; it is made by itself the next day.
 5. [ ] **Restore:** never on the live site. It is a command, practised on emulators:
    ```
    npx firebase-tools emulators:start --only auth,firestore --project demo-smarthealth     # first terminal

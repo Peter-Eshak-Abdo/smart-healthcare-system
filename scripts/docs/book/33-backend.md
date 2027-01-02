@@ -241,7 +241,7 @@ A browser or phone receives an address (token) from Firebase. It is stored only 
 [[table: recovery | 1.8,1.4,3.2]] Recovery objectives
 | Objective | Target | Measured |
 |---|---|---|
-| Recovery point (RPO) | 24 hours | A backup is made when the last one is older than 24 hours |
+| Recovery point (RPO) | 24 hours | A backup is made when the last one is older than 24 hours; it waits a day when it would use up the free reads |
 | Recovery time (RTO) | 30 minutes, with a person and the keys at hand | 0.6 seconds for 918 documents on the emulator; not yet measured on the real project |
 
 ### 3.17.2 Making a backup

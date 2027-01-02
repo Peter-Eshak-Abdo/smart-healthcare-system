@@ -2,7 +2,7 @@
 
 Updated 2 January 2027. How to repeat it: `AI_HANDOFF.md`, section 7.
 
-**Version 1.5.0:** all 145 browser tests passed on local servers with the built portal and the built patient site: 143 in one run of 35 minutes, and two alone afterwards.
+**Version 1.5.0:** all 147 local browser tests passed with the built portal and the built patient site: 143 in one run of 35 minutes, two alone afterwards, and the two added during the live checks.
 One of the two ran out of time on the busy computer. The other looked for a link by its exact address, and the link now has the full address in front; the test was corrected.
 New: the emergency card with and without internet, calling 123, the follow-up rule, the public check of a prescription, measurements and lab reports, who opened the record,
 signed-in devices, tab icons of the roles, the return from the payment company.
@@ -34,10 +34,10 @@ were confirmed by emergency lookups. One old duplicate `PENICILLIN` row of Mona 
 
 | Suite | Result |
 |---|---|
-| API, `npm test -w backend-api` | 602 of 602 |
+| API, `npm test -w backend-api` | 608 of 608 |
 | Web components, `npm test -w web-admin` | 399 of 399 |
-| Flutter, `flutter test` | 193 of 193, analyzer clean |
-| Browser, `npx playwright test` | 145 of 145 |
+| Flutter, `flutter test` | 195 of 195, analyzer clean |
+| Browser, `npx playwright test` | 147 of 147; one more, a real push message, is run by hand on the live site |
 | Restore drill, weekly on GitHub | Passed |
 | Lint, types, builds, contracts, contrast, design sync, CodeQL, `npm audit` | Passed |
 
@@ -61,6 +61,30 @@ Across roles: allergy → blocked medicine → signature → dispensing; booking
 the assistant; notifications in an open and a closed page; making, testing and downloading a backup.
 
 ## 4. Live results
+
+### Version 1.5.0, 2 January 2027
+
+Real browsers against the public addresses, desktop 1440 × 900 and phone 390 × 844.
+
+| Run | Result |
+|---|---|
+| `record-and-safety` on Vercel: card, calling 123, follow-up rule, public check of a prescription, measurements, who opened the record, devices, tab icons | 17 of 17 |
+| `payments-and-orders` and `offline-and-access` on Vercel | 19 passed, 1 left out because it makes an account |
+| `portals-audit` on Vercel: every page of all eight roles | 24 of 24 |
+| `roles`, `patient-journey`, `status-pages` on Vercel | 35 of 35 |
+| `patient-site` on Firebase, also without internet | 22 of 22 |
+| `care-journey`, `notifications-and-system`, `clinic-and-medicines`, `security-and-er` on Vercel, first try | 8 of 13 |
+<!-- 1.5.0 second run -->
+
+**Found on the live system and mended the same day**
+
+- The live run used up the free daily limit of the database at 06:51 Cairo time, and both sites showed the "daily limit" page until 10:00. Four of the five failures above come
+  from this. A backup reads every record, and the browser test had just made some. A backup now waits for the next day when fewer than 5,000 free reads would be left (#103),
+  and the live run makes none.
+- The fifth failure is the browser: Chrome gives a private test window no push messages. `push-real.spec.ts` uses a normal profile instead.
+- The first version of 1.5.0 did not start on Render. Most likely one of the new settings there is empty or mistyped; such a setting now counts as not set and its name is logged (#102).
+- The card in the app said "no allergies recorded" when the server had sent no details. It now says that the details are missing (#102).
+- Without internet, a home page that had never been loaded gave no way to the saved card. It now has the button (#102).
 
 ### Version 1.4.0, 1 January 2027
 

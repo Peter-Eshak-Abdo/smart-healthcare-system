@@ -18,9 +18,9 @@
 [![Release](https://img.shields.io/github/v/release/Peter-Eshak-Abdo/smart-healthcare-system?label=release&color=1d6fd8)](https://github.com/Peter-Eshak-Abdo/smart-healthcare-system/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1d6fd8.svg)](LICENSE)
 
-![API tests](https://img.shields.io/badge/API_tests-602%2F602-2ea44f)
+![API tests](https://img.shields.io/badge/API_tests-608%2F608-2ea44f)
 ![Web tests](https://img.shields.io/badge/web_tests-399%2F399-2ea44f)
-![Flutter tests](https://img.shields.io/badge/Flutter_tests-193%2F193-2ea44f)
+![Flutter tests](https://img.shields.io/badge/Flutter_tests-195%2F195-2ea44f)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -28,7 +28,7 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20FCM-DD2C00?logo=firebase&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-APK-34A853?logo=android&logoColor=white)
 
-<img src="docs/assets/readme/numbers.svg" alt="8 roles, 1,194 automated tests, 2 live sites and an Android app, AES-256 field encryption, Ed25519 signed prescriptions">
+<img src="docs/assets/readme/numbers.svg" alt="8 roles, 1,202 automated tests, 2 live sites and an Android app, AES-256 field encryption, Ed25519 signed prescriptions">
 
 </div>
 
@@ -201,9 +201,9 @@ Windows notes and cloud setup: [req.md](req.md). Settings: [env.example](env.exa
 
 | Suite | Command | Result |
 |---|---|---|
-| API | `npm test -w backend-api` | 602 of 602 |
+| API | `npm test -w backend-api` | 608 of 608 |
 | Web | `npm test -w web-admin` | 399 of 399 |
-| Flutter | `cd mobile-app && flutter test` | 193 of 193 |
+| Flutter | `cd mobile-app && flutter test` | 195 of 195 |
 | Browser, local | `cd web-admin && npx playwright test --workers=2` | Every role on desktop, tablet and phone |
 | Browser, live sites | `gh workflow run live-e2e.yml` | [Test report](docs/qa_e2e_report.md) |
 
