@@ -1,7 +1,12 @@
+import { EventEmitter } from 'node:events';
 import type { Firestore } from 'firebase-admin/firestore';
 import type { Logger } from 'pino';
 import { COLLECTIONS } from '../firebase/firestore-types.js';
 import type { NotifierPort, NotificationDispatchItem } from '../integrations/notifier.js';
+
+const urgent = new EventEmitter();
+/** Sends what waits at once instead of with the next round. For a file that was opened in an emergency. */
+export const sendNow = (): boolean => urgent.emit('send');
 
 export async function processOutboxBatch(
   db: Firestore,
@@ -59,14 +64,26 @@ export function startOutboxWorker(
   // Each question costs a read even when nothing waits: every 10 s used a sixth of the free daily reads.
   intervalMs = 30_000,
 ): { stop: () => void } {
-  const timer = setInterval(() => {
-    void processOutboxBatch(db, notifier, logger).catch((err) => {
-      logger.error({ err: err instanceof Error ? err.message : 'unknown' }, 'Outbox loop failed');
-    });
-  }, intervalMs);
+  let running = false;
+  // One round at a time: a second one would send the same messages again.
+  const tick = () => {
+    if (running) return;
+    running = true;
+    void processOutboxBatch(db, notifier, logger)
+      .catch((err) => logger.error({ err: err instanceof Error ? err.message : 'unknown' }, 'Outbox loop failed'))
+      .finally(() => {
+        running = false;
+      });
+  };
+  const timer = setInterval(tick, intervalMs);
 
   timer.unref();
+  const now = () => setImmediate(tick);
+  urgent.on('send', now);
   return {
-    stop: () => clearInterval(timer),
+    stop: () => {
+      clearInterval(timer);
+      urgent.off('send', now);
+    },
   };
 }

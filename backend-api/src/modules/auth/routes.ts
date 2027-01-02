@@ -17,6 +17,7 @@ import { validateP256Spki } from '../../security/step-up.js';
 import { removePushTokens } from '../notifications/routes.js';
 import { AppError } from '../../shared/errors.js';
 import { registerAccount } from './register.js';
+import { forgetSignIns, signInRoutes } from './sign-ins.js';
 
 export function publicAuthRoutes(deps: AppDeps): Router {
   const router = Router();
@@ -211,6 +212,8 @@ export function authRoutes(deps: AppDeps): Router {
     },
   );
 
+  router.use(signInRoutes(deps));
+
   router.post('/auth/logout', async (_req, res, next) => {
     try {
       const auth = res.locals.auth!;
@@ -228,6 +231,7 @@ export function authRoutes(deps: AppDeps): Router {
           .setCustomClaims(auth.userId, { session_epoch: nextEpoch })
           .then(() => deps.firebaseAdmin.signOutUserGlobal(auth.userId)),
         removePushTokens(db, auth.userId),
+        forgetSignIns(db, auth.userId),
         writeAuditLog(db, auth, {
           action: 'AUTH_LOGOUT',
           resourceType: 'user',

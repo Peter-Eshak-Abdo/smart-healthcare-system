@@ -5,12 +5,14 @@ import {
   GrantIdParamSchema,
 } from '@smarthealth/contracts';
 import { Router } from 'express';
+import type { Firestore } from 'firebase-admin/firestore';
 import type { AppDeps } from '../../app-deps.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
 import {
   COLLECTIONS,
   type AccessGrantDoc,
   type PatientDoc,
+  type PractitionerDoc,
   type ShareCodeDoc,
   type SystemLogDoc,
 } from '../../firebase/firestore-types.js';
@@ -28,6 +30,16 @@ export function computeShareCodeHmac(
   return createHmac('sha256', blindIndexKey)
     .update(`share:${patientMrn.toUpperCase()}:${code}`, 'utf8')
     .digest();
+}
+
+/** Where the people of a log work, by the id of the person. */
+async function workplaces(db: Firestore, ids: Array<string | null>): Promise<Map<string, string>> {
+  const people = [...new Set(ids.filter((id): id is string => id !== null))];
+  const rows = await Promise.all(people.map((id) => db.collection(COLLECTIONS.practitioners).doc(id).get()));
+  const placeOf = new Map(rows.map((r, i) => [people[i]!, (r.data() as PractitionerDoc | undefined)?.facility_ids?.[0]] as const));
+  const places = [...new Set([...placeOf.values()].filter((id): id is string => id !== undefined))];
+  const names = new Map((await Promise.all(places.map((id) => db.collection(COLLECTIONS.facilities).doc(id).get()))).map((d) => [d.id, d.data()?.name as string | undefined]));
+  return new Map([...placeOf].flatMap(([person, place]) => (place && names.get(place) ? [[person, names.get(place)!] as const] : [])));
 }
 
 export function accessRoutes(deps: AppDeps): Router {
@@ -192,15 +204,19 @@ export function accessRoutes(deps: AppDeps): Router {
           .limit(windowSize(paging))
           .get();
 
+        const places = await workplaces(db, snap.docs.map((d) => d.data() as SystemLogDoc).filter((r) => r.actor_id !== auth.userId).map((r) => r.actor_id));
         const data = snap.docs.map((doc) => {
           const row = doc.data() as SystemLogDoc;
+          const why = row.metadata?.reason_code;
           return {
             id: row.id,
             occurred_at: row.occurred_at,
             actor_name: row.actor_name ?? 'System',
             actor_role: row.actor_role ?? 'system',
+            facility: places.get(row.actor_id ?? '') ?? null,
             action: row.action,
             resource_type: row.resource_type,
+            reason: row.action.startsWith('EMERGENCY') && typeof why === 'string' ? why : null,
           };
         });
         res.status(200).json(toPage(data, paging));

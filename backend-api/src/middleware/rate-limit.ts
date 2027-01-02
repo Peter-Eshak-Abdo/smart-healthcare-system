@@ -13,6 +13,7 @@ export type RateBucket =
   | 'emergency_manual_search'
   | 'rx_check'
   | 'rx_verify_fail'
+  | 'webhook_fail'
   | 'share_code_fail'
   | 'assistant_msg'
   | 'biometric_enroll_fail'
@@ -37,6 +38,8 @@ export const BUCKET_CONFIGS: Record<RateBucket, BucketConfig> = {
   emergency_manual_search: { points: 20, duration: 3600, blockDuration: 600 },
   rx_check: { points: 60, duration: 60, blockDuration: 30 },
   rx_verify_fail: { points: 10, duration: 3600, blockDuration: 3600 },
+  // Only forged messages count, so the payment company itself is never slowed down.
+  webhook_fail: { points: 20, duration: 300, blockDuration: 900 },
   share_code_fail: { points: 5, duration: 900, blockDuration: 900 },
   assistant_msg: { points: 30, duration: 3600, blockDuration: 3600 },
   biometric_enroll_fail: { points: 5, duration: 3600, blockDuration: 86_400 },

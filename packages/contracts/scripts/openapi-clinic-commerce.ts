@@ -7,6 +7,7 @@ import * as shop from '../src/schemas/commerce.js';
 import { PatientIdParamSchema } from '../src/schemas/doctor.js';
 import * as pay from '../src/schemas/payments.js';
 import * as profile from '../src/schemas/profile.js';
+import * as record from '../src/schemas/record.js';
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 interface Extra {
@@ -58,6 +59,24 @@ const PAYMENTS: Row[] = [
   ['get', '/admin/finance', 'Totals, disputes and how often payments moved to another way', pay.AdminFinanceResponseSchema],
   ['put', '/admin/finance/instapay', 'Switch InstaPay on or off during an outage', null, { body: pay.SetInstapayRequestSchema }],
   ['get', '/admin/finance/export', 'Ledger as CSV without names or medical data', null, { query: pay.DateRangeQuerySchema }],
+];
+
+const L = { params: record.LabReportIdParamSchema };
+const RECORD: Row[] = [
+  ['get', '/patients/me/vitals', 'My measurements, newest first', record.VitalsResponseSchema, { query: record.VitalsQuerySchema }],
+  ['post', '/patients/me/vitals', 'Write down a measurement', record.VitalDtoSchema, { body: record.AddVitalRequestSchema, status: 201 }],
+  ['delete', '/patients/me/vitals/{vitalId}', 'Remove a measurement', null, { params: record.VitalIdParamSchema }],
+  ['get', '/patients/me/lab-reports', 'My lab reports', record.LabReportsResponseSchema],
+  ['post', '/patients/me/lab-reports', 'Keep a lab report: multipart with `file` (PDF or picture, up to 3 MB), `title` and `date`', record.LabReportDtoSchema, { status: 201 }],
+  ['get', '/patients/me/lab-reports/{reportId}/file', 'The file itself', null, L],
+  ['post', '/patients/me/lab-reports/{reportId}/explain', 'Explain the report in plain words; never a diagnosis', record.LabReportDtoSchema, { ...L, body: record.ExplainLabReportRequestSchema }],
+  ['delete', '/patients/me/lab-reports/{reportId}', 'Remove a lab report and its file', null, L],
+  ['get', '/doctor/patients/{patientId}/vitals', 'Measurements of a patient who gave access', record.VitalsResponseSchema, { params: PatientIdParamSchema, query: record.VitalsQuerySchema }],
+  ['get', '/doctor/patients/{patientId}/lab-reports', 'Lab reports of a patient who gave access', record.LabReportsResponseSchema, { params: PatientIdParamSchema }],
+  ['get', '/doctor/patients/{patientId}/lab-reports/{reportId}/file', 'The file itself; the patient sees that it was opened', null, { params: record.DoctorLabFileParamSchema }],
+  ['get', '/auth/sessions', 'Where my account is signed in', record.SignInsResponseSchema],
+  ['delete', '/auth/sessions/{signInId}', 'Sign out one other device', null, { params: record.SignInIdParamSchema }],
+  ['post', '/auth/sessions/end-others', 'Sign out every device except this one', record.SignInsResponseSchema],
 ];
 
 const CLINIC: Row[] = [
@@ -152,7 +171,7 @@ export function registerClinicAndCommerce(registry: OpenAPIRegistry): void {
   registry.registerComponent('securitySchemes', 'PosKey', { type: 'apiKey', in: 'header', name: 'X-Api-Key' });
   // Each request and answer is written once, under the name it has in this package.
   const names = new Map<unknown, string>(
-    Object.entries({ ...clinic, ...shop, ...pay, ...profile, ClinicalAnswerSchema, ClinicalQuestionRequestSchema, SetVisitTypeRequestSchema }).map(([name, schema]) => [schema, name.replace(/Schema$/, '')]),
+    Object.entries({ ...clinic, ...shop, ...pay, ...profile, ...record, ClinicalAnswerSchema, ClinicalQuestionRequestSchema, SetVisitTypeRequestSchema }).map(([name, schema]) => [schema, name.replace(/Schema$/, '')]),
   );
   const written = new Set<string>();
   const json = (schema: z.ZodTypeAny) => {
@@ -180,11 +199,13 @@ export function registerClinicAndCommerce(registry: OpenAPIRegistry): void {
   add(
     [
       ['post', '/public/payments/return', 'The result of an online payment, for the page after it; no sign-in and no names', pay.PaymentReturnResponseSchema, { body: pay.PaymentReturnRequestSchema }],
+      ['get', '/public/prescriptions/{code}', 'Check a printed prescription by its code; no patient and no medicine', record.PublicRxResponseSchema, { params: record.RxCodeParamSchema }],
       ['get', '/public/receipts/{code}', 'Check a printed receipt by its code; no names', pay.PublicReceiptResponseSchema, { params: pay.ReceiptCodeParamSchema }],
       ['post', '/payments/webhooks/{provider}', 'Signed message of a payment provider; a repeated one changes nothing', pay.WebhookAckSchema, { params: pay.WebhookProviderParamSchema }],
     ],
     'Payments', '/v1', null,
   );
+  add(RECORD, 'Patient record', '/v1', user);
   add(CLINIC, 'Clinic', '/v1', user);
   add(SHOP, 'Pharmacy orders', '/v1', user);
   add(ACCOUNT, 'Me', '/v1', user);

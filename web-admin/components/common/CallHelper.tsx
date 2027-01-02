@@ -74,7 +74,7 @@ export function CallHelper() {
             ))}
           </div>
         </div>
-        <button type="button" aria-label={t('close')} data-icon-only className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted" onClick={() => setNumber(null)}>
+        <button type="button" aria-label={t('close')} data-testid="call-close" data-icon-only className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted" onClick={() => setNumber(null)}>
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>

@@ -184,7 +184,7 @@ export function BookDoctor({ onBooked }: { onBooked: () => void }) {
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 {[d.facility.name, d.governorate].filter(Boolean).join(' · ')}
               </span>
-              <span className="clinical-num text-sm font-semibold text-foreground">{t('fee', { fee: d.fee_egp })}</span>
+              <span className="text-sm font-semibold tabular-nums text-foreground">{t('fee', { fee: d.fee_egp })}</span>
             </button>
           </li>
         ))}

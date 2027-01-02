@@ -995,6 +995,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logEmergencyRead => 'viewed your emergency profile';
 
   @override
+  String get logEmergencyContacts => 'viewed your emergency contacts';
+
+  @override
+  String get logEmergencyLonger => 'extended the emergency access';
+
+  @override
+  String get logEmergencyClosed => 'ended the emergency access';
+
+  @override
   String get logRxIssued => 'issued you a new prescription';
 
   @override
@@ -3367,4 +3376,245 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payInstapayLink => 'Pay in the InstaPay app';
+
+  @override
+  String get healthTitle => 'Measurements and labs';
+
+  @override
+  String get healthYes => 'Yes';
+
+  @override
+  String get homeActHealth => 'Pressure, sugar and labs';
+
+  @override
+  String get vitBp => 'Blood pressure';
+
+  @override
+  String get vitSugar => 'Blood sugar';
+
+  @override
+  String get vitHeart => 'Heart rate';
+
+  @override
+  String get vitOxygen => 'Oxygen';
+
+  @override
+  String get vitWeight => 'Weight';
+
+  @override
+  String get vitUnitBp => 'mmHg';
+
+  @override
+  String get vitUnitSugar => 'mg/dL';
+
+  @override
+  String get vitUnitHeart => 'per minute';
+
+  @override
+  String get vitUnitWeight => 'kg';
+
+  @override
+  String get vitUpper => 'Upper number';
+
+  @override
+  String get vitLower => 'Lower number';
+
+  @override
+  String get vitFasting => 'Fasting';
+
+  @override
+  String get vitAfterMeal => 'After a meal';
+
+  @override
+  String get vitRandom => 'Any time';
+
+  @override
+  String get vitLevelOk => 'Usual';
+
+  @override
+  String get vitLevelLow => 'Below usual';
+
+  @override
+  String get vitLevelHigh => 'Above usual';
+
+  @override
+  String get vitLevelUrgent => 'Act now';
+
+  @override
+  String get vitAdd => 'Write down a measurement';
+
+  @override
+  String get vitSave => 'Save measurement';
+
+  @override
+  String get vitSaved => 'Saved';
+
+  @override
+  String get vitBad =>
+      'Check the number. For blood pressure the first number is the larger one.';
+
+  @override
+  String get vitUrgent =>
+      'This number is dangerous. With chest pain, dizziness or trouble breathing, call the ambulance now. If you feel well, rest five minutes, measure again and call your doctor.';
+
+  @override
+  String get vitTrends => 'My measurements, 3 months';
+
+  @override
+  String get vitNone => 'No measurements yet. Write down the first one.';
+
+  @override
+  String get vitTable => 'All readings';
+
+  @override
+  String get vitRemove => 'Remove';
+
+  @override
+  String get vitRemoveAsk => 'Remove this measurement?';
+
+  @override
+  String get vitGeneral =>
+      'These limits are general ones for adults and no diagnosis. Your doctor may set others for you.';
+
+  @override
+  String get labTitle => 'Lab reports';
+
+  @override
+  String get labName => 'Name of the test';
+
+  @override
+  String get labNameHint => 'Example: complete blood count';
+
+  @override
+  String get labNameFirst => 'Write the name of the test first.';
+
+  @override
+  String get labCamera => 'Take a picture';
+
+  @override
+  String get labGallery => 'From pictures';
+
+  @override
+  String get labPdf => 'PDF file';
+
+  @override
+  String get labFileHint =>
+      'Up to 3 MB. Stored encrypted; only you and a doctor you allow can see it.';
+
+  @override
+  String get labTooBig => 'The file is larger than 3 MB.';
+
+  @override
+  String get labNone => 'No lab reports saved yet.';
+
+  @override
+  String get labOpen => 'Open the picture';
+
+  @override
+  String get labOpenPdf => 'Open it on the website';
+
+  @override
+  String get labExplain => 'Explain in plain words';
+
+  @override
+  String get labExplaining => 'Reading the report…';
+
+  @override
+  String get labRemoveAsk => 'Remove this report and its file?';
+
+  @override
+  String get labConsent =>
+      'The file will be sent to an AI service to read it. Do you agree?';
+
+  @override
+  String get labNoAi =>
+      'The reading service is not available right now. This is general advice; try again later.';
+
+  @override
+  String get labNotDoctor =>
+      'This explanation is from AI, can be wrong and is no diagnosis. Show the report to a doctor.';
+
+  @override
+  String get devTitle => 'Devices signed in to your account';
+
+  @override
+  String get devHint =>
+      'If you see a device that is not yours, sign it out and change your password.';
+
+  @override
+  String get devSeen => 'Last used';
+
+  @override
+  String get devHere => 'This device';
+
+  @override
+  String get devEnd => 'Sign out';
+
+  @override
+  String get devEndAsk =>
+      'This device will need to sign in again. Are you sure?';
+
+  @override
+  String get devOthers => 'Sign out all other devices';
+
+  @override
+  String get devOthersAsk =>
+      'Every device except this one is signed out. Are you sure?';
+
+  @override
+  String get devAll => 'Sign out everywhere, here too';
+
+  @override
+  String get devAllAsk =>
+      'You are signed out here and everywhere else. Are you sure?';
+
+  @override
+  String get voiceTalk => 'Speak instead of typing';
+
+  @override
+  String get voiceStop => 'Stop';
+
+  @override
+  String get voiceListening => 'Listening… speak now';
+
+  @override
+  String get voiceRead => 'Read aloud';
+
+  @override
+  String get voiceQuiet => 'Stop reading';
+
+  @override
+  String get voiceBlocked =>
+      'Allow the microphone in the settings of the phone, or type.';
+
+  @override
+  String get voiceSilence => 'I heard nothing. Move closer and try again.';
+
+  @override
+  String get voiceService =>
+      'The voice service does not work on this device. Please type.';
+
+  @override
+  String get logVitals => 'viewed your measurements';
+
+  @override
+  String get logLabOpened => 'opened one of your lab reports';
+
+  @override
+  String get logWhy => 'Reason';
+
+  @override
+  String get whyUnconscious => 'unconscious';
+
+  @override
+  String get whyCannotSpeak => 'could not speak';
+
+  @override
+  String get whyConfused => 'confused';
+
+  @override
+  String get whyLanguage => 'language barrier';
+
+  @override
+  String get whyOther => 'another reason';
 }

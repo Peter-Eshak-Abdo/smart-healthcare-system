@@ -1,12 +1,12 @@
 'use client';
 
 import type { ReceiptDto } from '@smarthealth/contracts';
-import { Printer } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { LogoMark } from '@/components/brand/Logo';
 import { ProblemAlert } from '@/components/common/ProblemAlert';
+import { Paper } from '@/components/print/Paper';
 import { HoloLoader } from '@/components/skeletons/HoloSkeleton';
 import { useGet } from '@/lib/api/hooks';
 import { formatCairoDateTime } from '@/lib/format/date';
@@ -35,13 +35,12 @@ export default function ReceiptPage() {
     </tr>
   );
   return (
-    <main data-testid="receipt" dir="rtl" lang="ar" className="mx-auto my-4 max-w-2xl rounded-2xl bg-white p-6 text-black print:my-0 print:p-2">
+    <Paper testId="receipt">
       <header className="flex items-start justify-between gap-3 border-b-2 border-black pb-4">
         <div className="flex items-center gap-3">
           <LogoMark size={44} variant="light" />
           <div><h1 className="text-lg font-extrabold">{AR.title}</h1><p dir="ltr" lang="en" className="text-start text-sm">SmartHealth · {EN.title}</p></div>
         </div>
-        <button type="button" data-testid="print" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-black px-3 text-xs font-bold print:hidden"><Printer className="h-4 w-4" aria-hidden="true" />طباعة / PDF</button>
       </header>
       {r.is_test ? <p className="mt-3 border-2 border-dashed border-black p-2 text-center text-sm font-bold">تجربة، من غير فلوس حقيقية · <span dir="ltr" lang="en">Test only, no real money</span></p> : null}
       {q.data.from_snapshot ? <p className="mt-3 text-center text-xs">آخر نسخة محفوظة · <span dir="ltr" lang="en">Last saved copy</span></p> : null}
@@ -75,6 +74,6 @@ export default function ReceiptPage() {
         </div>
         {qr ? <img data-testid="receipt-qr" src={qr} alt={r.verify_url} className="h-28 w-28" /> : null}
       </footer>
-    </main>
+    </Paper>
   );
 }

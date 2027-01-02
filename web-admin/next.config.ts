@@ -34,6 +34,7 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   typedRoutes: true,
+  poweredByHeader: false,
   // Names the offline copy of the site (public/sw.js): a new version replaces the old copy.
   env: { NEXT_PUBLIC_BUILD_ID: (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(0, 12) },
   async rewrites() {

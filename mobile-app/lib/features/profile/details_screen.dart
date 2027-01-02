@@ -21,6 +21,7 @@ import '../care/care_widgets.dart';
 import '../patient/presentation/emergency_contacts_screen.dart' show relationLabel, relationships;
 import '../patient/presentation/patient_widgets.dart' show PatientSection;
 import '../payments/payment_screen.dart' show imageDataUrl, isIpa;
+import 'sign_ins.dart';
 import 'address_form.dart';
 
 /// Where "home" is for each role.
@@ -46,7 +47,7 @@ class DetailsScreen extends StatelessWidget {
             shape: HoloShape.form,
             builder: (BuildContext context, Json p, LiveState page) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[_Head(p: p, page: page), const _Work(), _Form(p: p, page: page)],
+              children: <Widget>[_Head(p: p, page: page), const _Work(), _Form(p: p, page: page), const SizedBox(height: 16), const SignIns()],
             ),
           ),
         ],

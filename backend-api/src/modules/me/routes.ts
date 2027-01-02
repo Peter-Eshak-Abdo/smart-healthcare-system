@@ -1,4 +1,5 @@
 import { PatchMeRequestSchema, PreferencesSchema, type PreferencesDto } from '@smarthealth/contracts';
+import { noteSignIn } from '../auth/sign-ins.js';
 import { Router } from 'express';
 import type { AppDeps } from '../../app-deps.js';
 import { requireDb } from '../../firebase/firestore-helpers.js';
@@ -129,10 +130,11 @@ export function meRoutes(deps: AppDeps): Router {
     };
   }
 
-  router.get('/me', async (_req, res, next) => {
+  router.get('/me', async (req, res, next) => {
     try {
       const auth = res.locals.auth!;
       const dto = await buildMeDto(auth);
+      noteSignIn(deps, auth, req);
       res.status(200).json(dto);
     } catch (err) {
       next(err);

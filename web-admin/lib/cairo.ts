@@ -17,6 +17,7 @@ export function cairoFormat(locale: string) {
   return {
     time: (iso: string) => at(iso, { hour: 'numeric', minute: '2-digit', hour12: true }),
     when: (iso: string) => at(iso, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }),
+    dayShort: (iso: string) => at(iso, { day: 'numeric', month: 'short' }),
     day: (iso: string) => at(iso, { weekday: 'long', day: 'numeric', month: 'long' }),
     /** For a plain `YYYY-MM-DD`; noon keeps it on the same day in every zone. */
     dayOf: (date: string) => at(`${date}T10:00:00Z`, { weekday: 'short', day: 'numeric', month: 'short' }),

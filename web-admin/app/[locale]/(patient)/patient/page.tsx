@@ -107,7 +107,7 @@ export default function PatientOverviewPage() {
 
       <ComingUp />
       <MyOrders collectable={collectable.length} />
-      <QuickActions actions={['book', 'medicines', 'ask', 'pickup', 'scan', 'offline']} />
+      <QuickActions actions={['book', 'medicines', 'health', 'ask', 'pickup', 'scan', 'offline']} />
 
       <div className="grid gap-5 lg:grid-cols-5">
         {/* key medical info */}

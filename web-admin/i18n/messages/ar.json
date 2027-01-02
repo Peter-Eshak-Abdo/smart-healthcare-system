@@ -70,7 +70,8 @@
       "medicines": "أدويتي",
       "pharmacies": "اطلب دواك",
       "orders": "طلباتي",
-      "payments": "مدفوعاتي"
+      "payments": "مدفوعاتي",
+      "health": "القياسات والتحاليل"
     }
   },
   "auth": {
@@ -780,13 +781,30 @@
         "SHARE_CODE_CREATED": "طلعت كود مشاركة",
         "EMERGENCY_SESSION_OPENED": "فتح طوارئ — الإسعاف وصل لملف الطوارئ بتاعك",
         "EMERGENCY_PROFILE_READ": "شاف ملف الطوارئ بتاعك",
+        "EMERGENCY_CONTACTS_READ": "شاف جهات الطوارئ بتاعتك",
+        "EMERGENCY_SESSION_EXTENDED": "مدّ وقت دخول الطوارئ",
+        "EMERGENCY_SESSION_CLOSED": "قفل دخول الطوارئ",
         "RX_ISSUED": "كتبلك روشتة جديدة",
         "RX_DISPENSED": "صرفلك روشتة",
         "RX_VERIFIED": "اتحقق من روشتة",
         "RX_CANCELLED": "لغى روشتة",
         "CONSENT_UPDATED": "حدّثت موافقاتك",
         "ACCESS_GRANT_REVOKED": "لغيت صلاحية دكتور",
+        "VITALS_VIEWED": "شاف قياساتك",
+        "LAB_REPORT_VIEWED": "فتح تحليل من تحاليلك",
+        "LAB_REPORT_ADDED": "ضفت تحليل",
+        "LAB_REPORT_REMOVED": "مسحت تحليل",
+        "LAB_REPORT_EXPLAINED": "طلبت شرح تحليل",
+        "AUTH_SESSION_ENDED": "خرجت جهاز تاني من حسابك",
         "OTHER": "نشاط على حسابك"
+      },
+      "reasons": {
+        "title": "السبب",
+        "unconscious": "فاقد الوعي",
+        "unable_to_communicate": "مش قادر يتكلم",
+        "altered_mental_status": "وعيه مش كامل",
+        "language_barrier": "مشكلة في اللغة",
+        "other": "سبب تاني"
       }
     },
     "contacts": {
@@ -1318,7 +1336,8 @@
       "audit": "سجل الرقابة",
       "review": "مراجعة الطوارئ",
       "system": "صحة النظام",
-      "history": "سجل الصرف"
+      "history": "سجل الصرف",
+      "health": "الضغط والسكر"
     },
     "clinic": {
       "title": "عيادة النهارده",

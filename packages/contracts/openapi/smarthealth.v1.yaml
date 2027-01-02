@@ -2729,6 +2729,73 @@ components:
         - amount_egp
         - is_test
       additionalProperties: false
+    PublicRxResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        signature_intact:
+          type:
+            - boolean
+            - 'null'
+        rx_number:
+          type:
+            - string
+            - 'null'
+        doctor_name:
+          type:
+            - string
+            - 'null'
+        specialty:
+          type:
+            - string
+            - 'null'
+        licence_number:
+          type:
+            - string
+            - 'null'
+        facility:
+          type:
+            - string
+            - 'null'
+        issued_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        expires_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        status:
+          type:
+            - string
+            - 'null'
+          enum:
+            - pending
+            - partially_dispensed
+            - dispensed
+            - cancelled
+            - expired
+            - null
+        medicines:
+          type:
+            - integer
+            - 'null'
+      required:
+        - valid
+        - signature_intact
+        - rx_number
+        - doctor_name
+        - specialty
+        - licence_number
+        - facility
+        - issued_at
+        - expires_at
+        - status
+        - medicines
+      additionalProperties: false
     PublicReceiptResponse:
       type: object
       properties:
@@ -2802,6 +2869,399 @@ components:
       required:
         - received
         - duplicate
+      additionalProperties: false
+    VitalsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              kind:
+                type: string
+                enum:
+                  - bp
+                  - sugar
+                  - heart_rate
+                  - spo2
+                  - weight
+              value:
+                type: number
+              value2:
+                type:
+                  - number
+                  - 'null'
+              sugar_time:
+                type:
+                  - string
+                  - 'null'
+                enum:
+                  - fasting
+                  - after_meal
+                  - random
+                  - null
+              at:
+                type: string
+                format: date-time
+              note:
+                type:
+                  - string
+                  - 'null'
+              level:
+                type:
+                  - string
+                  - 'null'
+                enum:
+                  - low
+                  - ok
+                  - high
+                  - urgent
+                  - null
+            required:
+              - id
+              - kind
+              - value
+              - value2
+              - sugar_time
+              - at
+              - note
+              - level
+            additionalProperties: false
+      required:
+        - data
+      additionalProperties: false
+    AddVitalRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - bp
+            - sugar
+            - heart_rate
+            - spo2
+            - weight
+        value:
+          type: number
+        value2:
+          type:
+            - number
+            - 'null'
+          minimum: 30
+          maximum: 180
+          default: null
+        sugar_time:
+          type:
+            - string
+            - 'null'
+          enum:
+            - fasting
+            - after_meal
+            - random
+            - null
+          default: null
+        at:
+          type: string
+          format: date-time
+        note:
+          type:
+            - string
+            - 'null'
+          maxLength: 200
+          default: null
+      required:
+        - kind
+        - value
+      additionalProperties: false
+    VitalDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - bp
+            - sugar
+            - heart_rate
+            - spo2
+            - weight
+        value:
+          type: number
+        value2:
+          type:
+            - number
+            - 'null'
+        sugar_time:
+          type:
+            - string
+            - 'null'
+          enum:
+            - fasting
+            - after_meal
+            - random
+            - null
+        at:
+          type: string
+          format: date-time
+        note:
+          type:
+            - string
+            - 'null'
+        level:
+          type:
+            - string
+            - 'null'
+          enum:
+            - low
+            - ok
+            - high
+            - urgent
+            - null
+      required:
+        - id
+        - kind
+        - value
+        - value2
+        - sugar_time
+        - at
+        - note
+        - level
+      additionalProperties: false
+    LabReportsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              title:
+                type: string
+              date:
+                type: string
+                pattern: ^\d{4}-\d{2}-\d{2}$
+              type:
+                type: string
+                enum:
+                  - application/pdf
+                  - image/jpeg
+                  - image/png
+                  - image/webp
+              size:
+                type: integer
+              created_at:
+                type: string
+                format: date-time
+              explanation:
+                type:
+                  - object
+                  - 'null'
+                properties:
+                  summary:
+                    type: string
+                  abnormal_values:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        test_name:
+                          type: string
+                        value:
+                          type: string
+                        status:
+                          type: string
+                          enum:
+                            - high
+                            - low
+                            - critical
+                            - normal
+                        meaning:
+                          type: string
+                      required:
+                        - test_name
+                        - value
+                        - status
+                        - meaning
+                      additionalProperties: false
+                  recommended_specialty_code:
+                    type: string
+                  next_steps:
+                    type: array
+                    items:
+                      type: string
+                  by_ai:
+                    type: boolean
+                  locale:
+                    type: string
+                    enum:
+                      - ar
+                      - en
+                  at:
+                    type: string
+                    format: date-time
+                required:
+                  - summary
+                  - abnormal_values
+                  - recommended_specialty_code
+                  - next_steps
+                  - by_ai
+                  - locale
+                  - at
+                additionalProperties: false
+            required:
+              - id
+              - title
+              - date
+              - type
+              - size
+              - created_at
+              - explanation
+            additionalProperties: false
+      required:
+        - data
+      additionalProperties: false
+    LabReportDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        date:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        type:
+          type: string
+          enum:
+            - application/pdf
+            - image/jpeg
+            - image/png
+            - image/webp
+        size:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        explanation:
+          type:
+            - object
+            - 'null'
+          properties:
+            summary:
+              type: string
+            abnormal_values:
+              type: array
+              items:
+                type: object
+                properties:
+                  test_name:
+                    type: string
+                  value:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - high
+                      - low
+                      - critical
+                      - normal
+                  meaning:
+                    type: string
+                required:
+                  - test_name
+                  - value
+                  - status
+                  - meaning
+                additionalProperties: false
+            recommended_specialty_code:
+              type: string
+            next_steps:
+              type: array
+              items:
+                type: string
+            by_ai:
+              type: boolean
+            locale:
+              type: string
+              enum:
+                - ar
+                - en
+            at:
+              type: string
+              format: date-time
+          required:
+            - summary
+            - abnormal_values
+            - recommended_specialty_code
+            - next_steps
+            - by_ai
+            - locale
+            - at
+          additionalProperties: false
+      required:
+        - id
+        - title
+        - date
+        - type
+        - size
+        - created_at
+        - explanation
+      additionalProperties: false
+    ExplainLabReportRequest:
+      type: object
+      properties:
+        locale:
+          type: string
+          enum:
+            - ar
+            - en
+          default: ar
+      additionalProperties: false
+    SignInsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              device:
+                type: string
+              client:
+                type: string
+                enum:
+                  - web
+                  - app
+              signed_in_at:
+                type: string
+                format: date-time
+              last_seen_at:
+                type: string
+                format: date-time
+              current:
+                type: boolean
+            required:
+              - id
+              - device
+              - client
+              - signed_in_at
+              - last_seen_at
+              - current
+            additionalProperties: false
+      required:
+        - data
       additionalProperties: false
     ClinicQueueResponse:
       type: object
@@ -11843,49 +12303,36 @@ paths:
                     items:
                       type: object
                       properties:
-                        at:
+                        id:
+                          type: string
+                        occurred_at:
                           type: string
                           format: date-time
-                        actor:
-                          type: object
-                          properties:
-                            name:
-                              type: string
-                            role:
-                              type: string
-                              enum:
-                                - patient
-                                - doctor
-                                - secretary
-                                - pharmacist
-                                - pharmacy_manager
-                                - pharmacy_staff
-                                - paramedic
-                                - admin
-                            facility:
-                              type:
-                                - string
-                                - 'null'
-                          required:
-                            - name
-                            - role
-                            - facility
-                          additionalProperties: false
+                        actor_name:
+                          type: string
+                        actor_role:
+                          type: string
+                        facility:
+                          type:
+                            - string
+                            - 'null'
                         action:
                           type: string
-                        context:
+                        resource_type:
                           type: string
-                          enum:
-                            - grant
-                            - emergency
-                            - pharmacy
-                            - self
-                            - system
+                        reason:
+                          type:
+                            - string
+                            - 'null'
                       required:
-                        - at
-                        - actor
+                        - id
+                        - occurred_at
+                        - actor_name
+                        - actor_role
+                        - facility
                         - action
-                        - context
+                        - resource_type
+                        - reason
                       additionalProperties: false
                   page:
                     type: object
@@ -16461,6 +16908,9 @@ paths:
                     type: integer
                   verification_code_hint:
                     type: string
+                  verify_url:
+                    type: string
+                    format: uri
                 required:
                   - id
                   - rx_number
@@ -17085,6 +17535,9 @@ paths:
                     type: integer
                   verification_code_hint:
                     type: string
+                  verify_url:
+                    type: string
+                    format: uri
                 required:
                   - id
                   - rx_number
@@ -17420,6 +17873,9 @@ paths:
                     type: integer
                   verification_code_hint:
                     type: string
+                  verify_url:
+                    type: string
+                    format: uri
                 required:
                   - id
                   - rx_number
@@ -17927,6 +18383,9 @@ paths:
                         type: integer
                       verification_code_hint:
                         type: string
+                      verify_url:
+                        type: string
+                        format: uri
                     required:
                       - id
                       - rx_number
@@ -18346,6 +18805,9 @@ paths:
                         type: integer
                       verification_code_hint:
                         type: string
+                      verify_url:
+                        type: string
+                        format: uri
                     required:
                       - id
                       - rx_number
@@ -22921,6 +23383,9 @@ paths:
                     type: integer
                   verification_code_hint:
                     type: string
+                  verify_url:
+                    type: string
+                    format: uri
                 required:
                   - id
                   - rx_number
@@ -24610,6 +25075,55 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  /v1/public/prescriptions/{code}:
+    get:
+      tags:
+        - Payments
+      summary: Check a printed prescription by its code; no patient and no medicine
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Za-z0-9-]{1,128}_[a-f0-9]{24}$
+          required: true
+          name: code
+          in: path
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicRxResponse'
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /v1/public/receipts/{code}:
     get:
       tags:
@@ -24680,6 +25194,691 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookAck'
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/patients/me/vitals:
+    get:
+      tags:
+        - Patient record
+      summary: My measurements, newest first
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: integer
+            minimum: 7
+            maximum: 365
+            default: 90
+          required: false
+          name: days
+          in: query
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VitalsResponse'
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    post:
+      tags:
+        - Patient record
+      summary: Write down a measurement
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddVitalRequest'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VitalDto'
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/patients/me/vitals/{vitalId}:
+    delete:
+      tags:
+        - Patient record
+      summary: Remove a measurement
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: vitalId
+          in: path
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/patients/me/lab-reports:
+    get:
+      tags:
+        - Patient record
+      summary: My lab reports
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabReportsResponse'
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+    post:
+      tags:
+        - Patient record
+      summary: >-
+        Keep a lab report: multipart with `file` (PDF or picture, up to 3 MB),
+        `title` and `date`
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabReportDto'
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/patients/me/lab-reports/{reportId}/file:
+    get:
+      tags:
+        - Patient record
+      summary: The file itself
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: reportId
+          in: path
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/patients/me/lab-reports/{reportId}/explain:
+    post:
+      tags:
+        - Patient record
+      summary: Explain the report in plain words; never a diagnosis
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: reportId
+          in: path
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExplainLabReportRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabReportDto'
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/patients/me/lab-reports/{reportId}:
+    delete:
+      tags:
+        - Patient record
+      summary: Remove a lab report and its file
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: reportId
+          in: path
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/doctor/patients/{patientId}/vitals:
+    get:
+      tags:
+        - Patient record
+      summary: Measurements of a patient who gave access
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,128}$
+          required: true
+          name: patientId
+          in: path
+        - schema:
+            type: integer
+            minimum: 7
+            maximum: 365
+            default: 90
+          required: false
+          name: days
+          in: query
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VitalsResponse'
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/doctor/patients/{patientId}/lab-reports:
+    get:
+      tags:
+        - Patient record
+      summary: Lab reports of a patient who gave access
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,128}$
+          required: true
+          name: patientId
+          in: path
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabReportsResponse'
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/doctor/patients/{patientId}/lab-reports/{reportId}/file:
+    get:
+      tags:
+        - Patient record
+      summary: The file itself; the patient sees that it was opened
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,128}$
+          required: true
+          name: patientId
+          in: path
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: reportId
+          in: path
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/auth/sessions:
+    get:
+      tags:
+        - Patient record
+      summary: Where my account is signed in
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInsResponse'
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/auth/sessions/{signInId}:
+    delete:
+      tags:
+        - Patient record
+      summary: Sign out one other device
+      security:
+        - BearerAuth: []
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[a-f0-9]{32}$
+          required: true
+          name: signInId
+          in: path
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '409':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: RFC 9457 Problem Details error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /v1/auth/sessions/end-others:
+    post:
+      tags:
+        - Patient record
+      summary: Sign out every device except this one
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInsResponse'
         '401':
           description: RFC 9457 Problem Details error
           content:

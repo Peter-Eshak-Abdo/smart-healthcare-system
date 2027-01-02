@@ -7,6 +7,7 @@ const KEPT = [
   /^\/v1\/me$/,
   /^\/v1\/patients\/me\/(critical-info|emergency-contacts|medication-schedules|adherence|access-grants)$/,
   /^\/v1\/patients\/me\/doses(\?|$)/,
+  /^\/v1\/patients\/me\/vitals\?days=90$/,
   /^\/v1\/patients\/me\/prescriptions\?limit=50$/,
   /^\/v1\/patients\/me\/medical-history\?type=all$/,
   /^\/v1\/appointments$/,

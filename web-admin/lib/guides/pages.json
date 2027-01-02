@@ -232,6 +232,30 @@
   ]
  },
  {
+  "id": "emergency-card",
+  "match": "/emergency-card",
+  "title": {
+   "ar": "كارت الطوارئ",
+   "en": "Emergency card"
+  },
+  "intro": {
+   "ar": "الكارت ده بيفتح حتى من غير نت. وريه لأي حد بيساعدك.",
+   "en": "This card opens even without internet. Show it to anyone who helps you."
+  },
+  "steps": [
+   {
+    "target": "a[href=\"tel:123\"]",
+    "ar": "في خطر؟ دوس هنا واتصل بالإسعاف على طول.",
+    "en": "In danger? Press here to call the ambulance at once."
+   },
+   {
+    "target": "main",
+    "ar": "فصيلة الدم والحساسية والأدوية مكتوبين قدام المسعف.",
+    "en": "Blood type, allergies and medicines are in front of the paramedic."
+   }
+  ]
+ },
+ {
   "id": "legal",
   "match": "/terms|/privacy",
   "title": {
@@ -372,6 +396,40 @@
   ]
  },
  {
+  "id": "patient-health",
+  "match": "/patient/health",
+  "title": {
+   "ar": "القياسات والتحاليل",
+   "en": "Measurements and labs"
+  },
+  "intro": {
+   "ar": "سجّل ضغطك وسكرك، واحفظ تحاليلك في مكان واحد.",
+   "en": "Write down your pressure and sugar, and keep your lab reports in one place."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"add-vital\"]",
+    "ar": "اختار قست إيه، واكتب الرقم، ودوس «احفظ القياس».",
+    "en": "Choose what you measured, write the number and press “Save measurement”."
+   },
+   {
+    "target": "[data-testid=\"vitals\"]",
+    "ar": "هنا بتشوف الرقم ماشي لفوق ولا لتحت مع الوقت.",
+    "en": "Here you see whether the number goes up or down with time."
+   },
+   {
+    "target": "[data-testid=\"add-lab\"]",
+    "ar": "صوّر التحليل أو اختار ملف PDF، واحفظه.",
+    "en": "Take a picture of the report or choose a PDF, and save it."
+   },
+   {
+    "target": "[data-testid=\"lab-reports\"]",
+    "ar": "دوس «اشرحه بكلام بسيط» عشان تفهم التحليل. ده مش بدل الدكتور.",
+    "en": "Press “Explain in plain words” to understand a report. It does not replace a doctor."
+   }
+  ]
+ },
+ {
   "id": "patient-history",
   "match": "/patient/history",
   "title": {
@@ -409,8 +467,8 @@
    },
    {
     "target": "[data-testid=\"access-log\"]",
-    "ar": "هنا كل مرة حد فتح ملفك فيها.",
-    "en": "Here is every time someone opened your file."
+    "ar": "هنا كل مرة حد فتح ملفك: مين، وبيشتغل فين، وإمتى، وليه.",
+    "en": "Here is every time someone opened your file: who, where they work, when and why."
    }
   ]
  },
@@ -461,6 +519,11 @@
     "en": "Write in your own words: “My stomach hurts since yesterday”."
    },
    {
+    "target": "[data-testid=\"assistant-mic\"]",
+    "ar": "مش عايز تكتب؟ دوس على الميكروفون واتكلم.",
+    "en": "Do not want to type? Press the microphone and speak."
+   },
+   {
     "target": "[data-testid=\"assistant-send\"]",
     "ar": "دوس «إرسال» واستنى الرد.",
     "en": "Press “Send” and wait for the answer."
@@ -498,6 +561,11 @@
     "target": "[data-testid=\"ai-consent\"]",
     "ar": "هنا توافق أو توقف استخدام الذكاء الاصطناعي.",
     "en": "Agree to or stop the use of AI here."
+   },
+   {
+    "target": "[data-testid=\"sign-ins\"]",
+    "ar": "هنا كل جهاز داخل على حسابك. خرّج أي جهاز مش بتاعك.",
+    "en": "Here is every device signed in to your account. Sign out any that is not yours."
    }
   ]
  },
@@ -1248,6 +1316,30 @@
   ]
  },
  {
+  "id": "payment-callback",
+  "match": "/payment/callback",
+  "title": {
+   "ar": "نتيجة الدفع",
+   "en": "Result of the payment"
+  },
+  "intro": {
+   "ar": "هنا بتعرف الفلوس وصلت ولا لأ.",
+   "en": "Here you learn whether the money arrived."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"payment-result\"]",
+    "ar": "أخضر يعني وصلت. لو لسه بتتراجع، استنى وما تدفعش تاني.",
+    "en": "Green means it arrived. While it is being checked, wait and do not pay again."
+   },
+   {
+    "target": "[data-testid=\"open-payment\"]",
+    "ar": "من هنا تفتح الدفعة والإيصال.",
+    "en": "Open the payment and its receipt here."
+   }
+  ]
+ },
+ {
   "id": "receipt",
   "match": "/receipt/:id",
   "title": {
@@ -1263,6 +1355,25 @@
     "target": "main",
     "ar": "لو العلامة خضرا، الإيصال صادر مننا ومتغيرش.",
     "en": "A green mark means we issued it and nobody changed it."
+   }
+  ]
+ },
+ {
+  "id": "verify-rx",
+  "match": "/verify-rx/*",
+  "title": {
+   "ar": "التأكد من روشتة",
+   "en": "Check a prescription"
+  },
+  "intro": {
+   "ar": "الصفحة دي بتقولك الروشتة الورق حقيقية ولا لأ. مش محتاج حساب.",
+   "en": "This page tells you whether a paper prescription is genuine. You need no account."
+  },
+  "steps": [
+   {
+    "target": "[data-testid=\"rx-check\"]",
+    "ar": "العلامة الخضرا معناها إن الدكتور وقّعها ومحدش غيّرها.",
+    "en": "The green mark means that the doctor signed it and nobody changed it."
    }
   ]
  },

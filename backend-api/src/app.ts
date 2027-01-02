@@ -37,7 +37,9 @@ import { patientRoutes } from './modules/patients/routes.js';
 import { faceVerificationRoutes } from './modules/pharmacy/face-verification.js';
 import { paymentRoutes, publicPaymentRoutes } from './modules/payments/routes.js';
 import { pharmacyRoutes } from './modules/pharmacy/routes.js';
+import { publicPrescriptionRoutes } from './modules/prescriptions/public.js';
 import { prescriptionRoutes } from './modules/prescriptions/routes.js';
+import { recordRoutes } from './modules/record/routes.js';
 import { refRoutes } from './modules/ref/routes.js';
 import { systemRoutes } from './modules/system/routes.js';
 import { AppError } from './shared/errors.js';
@@ -113,7 +115,7 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
 
   // Receipt checks (QR code) and messages of the payment company carry their own signature.
   app.use('/v1/public', deps.rateLimit.middleware('auth_ip', clientAddress));
-  app.use('/v1', publicPaymentRoutes(deps));
+  app.use('/v1', publicPaymentRoutes(deps), publicPrescriptionRoutes(deps));
 
   // 7. Authentication -> AuthContext validation
   app.use(
@@ -135,6 +137,7 @@ export function buildApp(env: AppEnv, opts: BuildAppOptions = {}): Express {
     profileRoutes(deps),
     notificationRoutes(deps),
     patientRoutes(deps),
+    recordRoutes(deps),
     biometricRoutes(deps, opts.biometricAnalyzer),
     accessRoutes(deps),
     doctorRoutes(deps),

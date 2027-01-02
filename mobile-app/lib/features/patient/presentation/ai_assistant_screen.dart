@@ -1,8 +1,12 @@
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/call.dart';
+import '../../../core/voice/dictation.dart';
+import '../../../core/voice/voice.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/offline/offline_assistant.dart';
 import '../../../core/providers/app_providers.dart';
@@ -60,8 +64,30 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
         encryptedStorage: ref.read(encryptedStorageProvider),
       );
 
+  late final Voice _voice = ref.read(voiceProvider);
+  late final Dictation _dictation = ref.read(dictationProvider);
+
+  /// What was already typed stays in front of what is spoken.
+  Future<void> _talk() async {
+    if (_dictation.listening.value) return _dictation.stop();
+    await _voice.stop();
+    final String typed = _inputCtrl.text.trim();
+    await _dictation.start((String heard) {
+      if (mounted) _inputCtrl.text = <String>[typed, heard].where((String s) => s.isNotEmpty).join(' ');
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _dictation.problem.value = null;
+    _voice;
+  }
+
   @override
   void dispose() {
+    unawaited(_dictation.stop());
+    unawaited(_voice.stop());
     _inputCtrl.dispose();
     super.dispose();
   }
@@ -119,6 +145,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       return;
     }
 
+    unawaited(_dictation.stop());
     _inputCtrl.clear();
     setState(() {
       _messages.add(_ChatEntry(isUser: true, text: text));
@@ -427,6 +454,16 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                           ),
                         ),
                       ],
+                      if (!m.isUser)
+                        ValueListenableBuilder<String?>(
+                          valueListenable: _voice.reading,
+                          builder: (BuildContext context, String? now, _) => TextButton.icon(
+                            key: Key('read-aloud-$idx'),
+                            onPressed: () => now == m.text ? _voice.stop() : _voice.speak(m.text),
+                            icon: Icon(now == m.text ? Icons.stop_circle_outlined : Icons.volume_up_outlined),
+                            label: Text(now == m.text ? l10n.voiceQuiet : l10n.voiceRead),
+                          ),
+                        ),
                       if (m.evidence != null) Evidence(m.evidence!),
                       if (m.followUps.isNotEmpty) ...<Widget>[
                         const SizedBox(height: 8),
@@ -491,6 +528,26 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                   .toList(),
             ),
           ),
+        ListenableBuilder(
+          listenable: Listenable.merge(<Listenable>[_dictation.listening, _dictation.problem]),
+          builder: (BuildContext context, _) {
+            final DictationProblem? why = _dictation.problem.value;
+            if (!_dictation.listening.value && why == null) return const SizedBox.shrink();
+            return Padding(
+              key: const Key('assistant-voice'),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 4),
+              child: Text(
+                switch (why) {
+                  null => l10n.voiceListening,
+                  DictationProblem.blocked => l10n.voiceBlocked,
+                  DictationProblem.silence => l10n.voiceSilence,
+                  DictationProblem.service => l10n.voiceService,
+                },
+                style: TextStyle(fontWeight: FontWeight.w700, color: why == null ? colors.primary : colors.warning),
+              ),
+            );
+          },
+        ),
         Padding(
           // The shell's floating tab bar overlays the body (extendBody), and Scaffold reports its
           // height through MediaQuery.padding — without this the input sat underneath the bar.
@@ -524,7 +581,19 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
+              ValueListenableBuilder<bool>(
+                valueListenable: _dictation.listening,
+                builder: (BuildContext context, bool on, _) => IconButton.filledTonal(
+                  key: const Key('assistant-mic'),
+                  tooltip: on ? l10n.voiceStop : l10n.voiceTalk,
+                  isSelected: on,
+                  onPressed: _sending ? null : _talk,
+                  icon: const Icon(Icons.mic_none_rounded),
+                  selectedIcon: Icon(Icons.stop_rounded, color: colors.danger),
+                ),
+              ),
+              const SizedBox(width: 4),
               IconButton.filled(
                 key: const Key('assistant-send'),
                 tooltip: l10n.assistantSend,

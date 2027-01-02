@@ -1904,6 +1904,24 @@ abstract class AppLocalizations {
   /// **'شاف ملف الطوارئ بتاعك'**
   String get logEmergencyRead;
 
+  /// No description provided for @logEmergencyContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاف جهات الطوارئ بتاعتك'**
+  String get logEmergencyContacts;
+
+  /// No description provided for @logEmergencyLonger.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدّ وقت دخول الطوارئ'**
+  String get logEmergencyLonger;
+
+  /// No description provided for @logEmergencyClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل دخول الطوارئ'**
+  String get logEmergencyClosed;
+
   /// No description provided for @logRxIssued.
   ///
   /// In ar, this message translates to:
@@ -6319,6 +6337,462 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ادفع من تطبيق إنستاباي'**
   String get payInstapayLink;
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القياسات والتحاليل'**
+  String get healthTitle;
+
+  /// No description provided for @healthYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه'**
+  String get healthYes;
+
+  /// No description provided for @homeActHealth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضغط والسكر والتحاليل'**
+  String get homeActHealth;
+
+  /// No description provided for @vitBp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضغط'**
+  String get vitBp;
+
+  /// No description provided for @vitSugar.
+  ///
+  /// In ar, this message translates to:
+  /// **'السكر'**
+  String get vitSugar;
+
+  /// No description provided for @vitHeart.
+  ///
+  /// In ar, this message translates to:
+  /// **'النبض'**
+  String get vitHeart;
+
+  /// No description provided for @vitOxygen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكسجين'**
+  String get vitOxygen;
+
+  /// No description provided for @vitWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن'**
+  String get vitWeight;
+
+  /// No description provided for @vitUnitBp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مم زئبق'**
+  String get vitUnitBp;
+
+  /// No description provided for @vitUnitSugar.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجم/دل'**
+  String get vitUnitSugar;
+
+  /// No description provided for @vitUnitHeart.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الدقيقة'**
+  String get vitUnitHeart;
+
+  /// No description provided for @vitUnitWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'كجم'**
+  String get vitUnitWeight;
+
+  /// No description provided for @vitUpper.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الكبير'**
+  String get vitUpper;
+
+  /// No description provided for @vitLower.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الصغير'**
+  String get vitLower;
+
+  /// No description provided for @vitFasting.
+  ///
+  /// In ar, this message translates to:
+  /// **'صايم'**
+  String get vitFasting;
+
+  /// No description provided for @vitAfterMeal.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الأكل'**
+  String get vitAfterMeal;
+
+  /// No description provided for @vitRandom.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي وقت'**
+  String get vitRandom;
+
+  /// No description provided for @vitLevelOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'في المعتاد'**
+  String get vitLevelOk;
+
+  /// No description provided for @vitLevelLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل من المعتاد'**
+  String get vitLevelLow;
+
+  /// No description provided for @vitLevelHigh.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعلى من المعتاد'**
+  String get vitLevelHigh;
+
+  /// No description provided for @vitLevelUrgent.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج تتصرف دلوقتي'**
+  String get vitLevelUrgent;
+
+  /// No description provided for @vitAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل قياس'**
+  String get vitAdd;
+
+  /// No description provided for @vitSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ القياس'**
+  String get vitSave;
+
+  /// No description provided for @vitSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجّل'**
+  String get vitSaved;
+
+  /// No description provided for @vitBad.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع الرقم. في الضغط، الرقم الأول أكبر من التاني.'**
+  String get vitBad;
+
+  /// No description provided for @vitUrgent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم ده خطر. لو حاسس بألم في الصدر أو دوخة أو صعوبة في النفس، اتصل بالإسعاف دلوقتي. ولو كويس، ارتاح خمس دقايق وقيس تاني وكلّم دكتورك.'**
+  String get vitUrgent;
+
+  /// No description provided for @vitTrends.
+  ///
+  /// In ar, this message translates to:
+  /// **'قياساتي في 3 شهور'**
+  String get vitTrends;
+
+  /// No description provided for @vitNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش قياسات. سجّل أول واحد.'**
+  String get vitNone;
+
+  /// No description provided for @vitTable.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل القراءات'**
+  String get vitTable;
+
+  /// No description provided for @vitRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get vitRemove;
+
+  /// No description provided for @vitRemoveAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمسح القياس ده؟'**
+  String get vitRemoveAsk;
+
+  /// No description provided for @vitGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحدود دي عامة للكبار ومش تشخيص. دكتورك ممكن يحدد لك أرقام تانية.'**
+  String get vitGeneral;
+
+  /// No description provided for @labTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحاليل'**
+  String get labTitle;
+
+  /// No description provided for @labName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم التحليل'**
+  String get labName;
+
+  /// No description provided for @labNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: صورة دم كاملة'**
+  String get labNameHint;
+
+  /// No description provided for @labNameFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم التحليل الأول.'**
+  String get labNameFirst;
+
+  /// No description provided for @labCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر التحليل'**
+  String get labCamera;
+
+  /// No description provided for @labGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الصور'**
+  String get labGallery;
+
+  /// No description provided for @labPdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف PDF'**
+  String get labPdf;
+
+  /// No description provided for @labFileHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد 3 ميجا. بيتحفظ مشفّر ومحدش يشوفه غيرك والدكتور اللي تديله إذن.'**
+  String get labFileHint;
+
+  /// No description provided for @labTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف أكبر من 3 ميجا.'**
+  String get labTooBig;
+
+  /// No description provided for @labNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش تحاليل محفوظة.'**
+  String get labNone;
+
+  /// No description provided for @labOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الصورة'**
+  String get labOpen;
+
+  /// No description provided for @labOpenPdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتحه في الموقع'**
+  String get labOpenPdf;
+
+  /// No description provided for @labExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشرحه بكلام بسيط'**
+  String get labExplain;
+
+  /// No description provided for @labExplaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنقرا التحليل…'**
+  String get labExplaining;
+
+  /// No description provided for @labRemoveAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمسح التحليل ده وملفه؟'**
+  String get labRemoveAsk;
+
+  /// No description provided for @labConsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف هيتبعت لخدمة ذكاء اصطناعي عشان تقراه. موافق؟'**
+  String get labConsent;
+
+  /// No description provided for @labNoAi.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة القراية مش متاحة دلوقتي. ده كلام عام، جرّب تاني بعد شوية.'**
+  String get labNoAi;
+
+  /// No description provided for @labNotDoctor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشرح من ذكاء اصطناعي وممكن يغلط، ومش تشخيص. ورّي التحليل لدكتور.'**
+  String get labNotDoctor;
+
+  /// No description provided for @devTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجهزة الداخلة على حسابك'**
+  String get devTitle;
+
+  /// No description provided for @devHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو شفت جهاز مش بتاعك، خرّجه وغيّر كلمة السر.'**
+  String get devHint;
+
+  /// No description provided for @devSeen.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر استخدام'**
+  String get devSeen;
+
+  /// No description provided for @devHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز ده'**
+  String get devHere;
+
+  /// No description provided for @devEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'خرّجه'**
+  String get devEnd;
+
+  /// No description provided for @devEndAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز ده هيحتاج يسجل دخول من جديد. متأكد؟'**
+  String get devEndAsk;
+
+  /// No description provided for @devOthers.
+  ///
+  /// In ar, this message translates to:
+  /// **'خرّج كل الأجهزة التانية'**
+  String get devOthers;
+
+  /// No description provided for @devOthersAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأجهزة هتخرج ما عدا ده. متأكد؟'**
+  String get devOthersAsk;
+
+  /// No description provided for @devAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'خرّج كل الأجهزة وأنا كمان'**
+  String get devAll;
+
+  /// No description provided for @devAllAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتخرج من هنا ومن كل مكان. متأكد؟'**
+  String get devAllAsk;
+
+  /// No description provided for @voiceTalk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتكلم بدل ما تكتب'**
+  String get voiceTalk;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'كفاية كده'**
+  String get voiceStop;
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In ar, this message translates to:
+  /// **'سامعك… اتكلم'**
+  String get voiceListening;
+
+  /// No description provided for @voiceRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقراهولي'**
+  String get voiceRead;
+
+  /// No description provided for @voiceQuiet.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف القراية'**
+  String get voiceQuiet;
+
+  /// No description provided for @voiceBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح للتطبيق بالميكروفون من إعدادات الموبايل، أو اكتب.'**
+  String get voiceBlocked;
+
+  /// No description provided for @voiceSilence.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سمعتش حاجة. قرّب من الموبايل وجرّب تاني.'**
+  String get voiceSilence;
+
+  /// No description provided for @voiceService.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة الصوت مش شغالة على الجهاز ده. اكتب سؤالك.'**
+  String get voiceService;
+
+  /// No description provided for @logVitals.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاف قياساتك'**
+  String get logVitals;
+
+  /// No description provided for @logLabOpened.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح تحليل من تحاليلك'**
+  String get logLabOpened;
+
+  /// No description provided for @logWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get logWhy;
+
+  /// No description provided for @whyUnconscious.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاقد الوعي'**
+  String get whyUnconscious;
+
+  /// No description provided for @whyCannotSpeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادر يتكلم'**
+  String get whyCannotSpeak;
+
+  /// No description provided for @whyConfused.
+  ///
+  /// In ar, this message translates to:
+  /// **'وعيه مش كامل'**
+  String get whyConfused;
+
+  /// No description provided for @whyLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشكلة في اللغة'**
+  String get whyLanguage;
+
+  /// No description provided for @whyOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب تاني'**
+  String get whyOther;
 }
 
 class _AppLocalizationsDelegate

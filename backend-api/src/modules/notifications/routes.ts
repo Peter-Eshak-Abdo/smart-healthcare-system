@@ -139,6 +139,7 @@ export function notificationRoutes(deps: AppDeps): Router {
             platform: body.platform,
             fallback: body.fallback ?? null,
             own_reminders: body.own_reminders ?? null,
+            auth_time: res.locals.auth!.claims.auth_time ?? null,
             updated_at: new Date().toISOString(),
           } satisfies PushTokenDoc);
         res.status(200).json({ id });

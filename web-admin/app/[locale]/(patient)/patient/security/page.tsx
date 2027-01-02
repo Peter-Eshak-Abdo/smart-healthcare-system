@@ -9,6 +9,7 @@ import { FaceEnrolment } from '@/components/patient/FaceEnrolment';
 import { useFormat } from '@/components/patient/patient-api';
 import { useConfirmPassword, useStepUp } from '@/components/patient/StepUpProvider';
 import { Muted, Section, SkeletonRows } from '@/components/patient/ui';
+import { SignIns } from '@/components/profile/SignIns';
 import { apiFetch } from '@/lib/api/client';
 import { ApiRequestError } from '@/lib/api/errors';
 import { addPasskey, listPasskeys, passkeysAvailable, removePasskey } from '@/lib/auth/passkeys';
@@ -208,6 +209,7 @@ export default function PatientSecurityPage() {
       <EmergencyFace />
       <Passkeys />
       <AiConsent />
+      <SignIns />
     </div>
   );
 }

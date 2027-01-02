@@ -18,6 +18,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/motion_tokens.dart';
 import 'core/time/cairo_time.dart';
 import 'core/widgets/sh_surfaces.dart';
+import 'features/health/health_screen.dart';
 import 'features/auth/presentation/role_selector.dart';
 import 'features/auth/presentation/account_status_screen.dart';
 import 'features/auth/presentation/forgot_password_screen.dart';
@@ -219,6 +220,7 @@ final routerProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext context, GoRouterState state) =>
             const AppointmentsScreen(),
       ),
+      GoRoute(path: '/p/health', builder: (_, _) => const HealthScreen()),
       GoRoute(path: '/me', builder: (_, _) => const DetailsScreen()),
       GoRoute(path: '/p/pharmacies', builder: (_, _) => const PharmaciesScreen()),
       GoRoute(path: '/p/pharmacies/:id', builder: (_, GoRouterState s) => CheckoutScreen(pharmacyId: s.pathParameters['id']!)),

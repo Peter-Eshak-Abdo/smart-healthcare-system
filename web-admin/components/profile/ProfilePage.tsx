@@ -14,6 +14,7 @@ import { useGet, useSend } from '@/lib/api/hooks';
 import { defineText, useLang, useText } from '@/lib/i18n/text';
 import { smallDataUrl } from '@/lib/vision/data-url';
 import { Avatar } from './Avatar';
+import { SignIns } from './SignIns';
 
 const TEXT = defineText(
   {
@@ -215,6 +216,7 @@ export function ProfilePage() {
       </section>
       <Work />
       <ProfileForm profile={p} />
+      {me.data && me.data.role !== 'patient' ? <SignIns /> : null}
     </div>
   );
 }

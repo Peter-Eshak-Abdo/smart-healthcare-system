@@ -49,7 +49,7 @@ export default function PaymentCallbackPage() {
     queryKey: ['payment-return', back?.id],
     queryFn: () => apiFetch<Answer>('/v1/public/payments/return', { method: 'POST', body: { payment_id: back!.id, params: back!.params } }),
     enabled: Boolean(back?.id),
-    refetchInterval: (s) => (s.state.data?.state === 'pending' && s.state.dataUpdateCount < ASK_TIMES ? 5000 : false),
+    refetchInterval: (s) => (s.state.data?.state === 'pending' && s.state.dataUpdateCount < ASK_TIMES ? 10_000 : false),
   });
   const r = q.data;
   const look = r ? LOOK[r.state] : null;

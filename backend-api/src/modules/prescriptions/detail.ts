@@ -9,10 +9,11 @@ import {
 } from '../../firebase/firestore-types.js';
 import { aad } from '../../security/crypto/field-cipher.js';
 import { AppError } from '../../shared/errors.js';
+import { publicRxUrl } from './public.js';
 
 export async function loadPrescriptionDetail(
   db: Firestore,
-  deps: Pick<AppDeps, 'fieldCipher'>,
+  deps: Pick<AppDeps, 'fieldCipher' | 'env'>,
   rxId: string,
   viewerRole: AppRole,
 ) {
@@ -123,5 +124,6 @@ export async function loadPrescriptionDetail(
       value_b64: rx.signature_b64,
     },
     version: rx.version,
+    verify_url: publicRxUrl(deps, rx.id),
   };
 }

@@ -77,8 +77,8 @@ export async function newPatient(): Promise<{ email: string; call: Call }> {
 export const TEST_DOCTOR = 'sherif.peds@smarthealth.eg';
 
 /** A new patient gives the doctor access, and the doctor signs a prescription. Returns the pickup code. */
-export async function signedPrescription(): Promise<{ rxNumber: string; token: string; tampered: string }> {
-  const [{ call: patient }, doctor] = await Promise.all([newPatient(), as(TEST_DOCTOR)]);
+export async function signedPrescription(): Promise<{ rxNumber: string; token: string; tampered: string; id: string; email: string; patient: Call; verifyUrl: string }> {
+  const [{ call: patient, email }, doctor] = await Promise.all([newPatient(), as(TEST_DOCTOR)]);
   const me = await patient('GET', '/v1/me');
   const patient_id = me.id as string;
   const { code } = await patient(
@@ -109,7 +109,8 @@ export async function signedPrescription(): Promise<{ rxNumber: string; token: s
   // Changing one letter in the middle breaks the Ed25519 signature.
   const at = Math.floor(token.length / 2);
   const tampered = token.slice(0, at) + (token[at] === 'A' ? 'B' : 'A') + token.slice(at + 1);
-  return { rxNumber: rx.rx_number as string, token, tampered };
+  const verifyUrl = (await patient('GET', `/v1/patients/me/prescriptions/${rx.id}`)).verify_url as string;
+  return { rxNumber: rx.rx_number as string, token, tampered, id: rx.id as string, email, patient, verifyUrl };
 }
 
 /** The newest reset code the Auth emulator "sent". A live project sends a real e-mail instead. */

@@ -84,11 +84,16 @@ export function publicPaymentRoutes(deps: AppDeps): Router {
     try {
       const { provider } = res.locals.validated!.params as { provider: string };
       if (service.provider?.id !== provider) throw new AppError('RESOURCE_NOT_FOUND');
+      const sender = req.ip ?? 'unknown';
+      await deps.rateLimit.assertNotBlocked('webhook_fail', sender);
       const event = service.provider.readWebhook(
         { 'x-smarthealth-signature': req.header('x-smarthealth-signature'), 'x-hmac': req.header('x-hmac') ?? (typeof req.query.hmac === 'string' ? req.query.hmac : undefined) },
         req.body,
       );
-      if (!event) throw new AppError('PAY_SIGNATURE_INVALID');
+      if (!event) {
+        await deps.rateLimit.consume('webhook_fail', sender);
+        throw new AppError('PAY_SIGNATURE_INVALID');
+      }
       const duplicate = event !== 'ignored' && (await service.gatewayEvent(event)).duplicate;
       res.status(200).json({ received: true, duplicate });
     } catch (err) {

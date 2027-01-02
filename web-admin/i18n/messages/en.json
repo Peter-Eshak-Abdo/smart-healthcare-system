@@ -70,7 +70,8 @@
       "medicines": "My medicines",
       "pharmacies": "Order medicine",
       "orders": "My orders",
-      "payments": "My payments"
+      "payments": "My payments",
+      "health": "Measurements & labs"
     }
   },
   "auth": {
@@ -780,13 +781,30 @@
         "SHARE_CODE_CREATED": "you created a share code",
         "EMERGENCY_SESSION_OPENED": "emergency access — paramedics reached your emergency profile",
         "EMERGENCY_PROFILE_READ": "viewed your emergency profile",
+        "EMERGENCY_CONTACTS_READ": "viewed your emergency contacts",
+        "EMERGENCY_SESSION_EXTENDED": "extended the emergency access",
+        "EMERGENCY_SESSION_CLOSED": "ended the emergency access",
         "RX_ISSUED": "issued you a prescription",
         "RX_DISPENSED": "dispensed a prescription",
         "RX_VERIFIED": "verified a prescription",
         "RX_CANCELLED": "cancelled a prescription",
         "CONSENT_UPDATED": "you updated your consents",
         "ACCESS_GRANT_REVOKED": "you revoked a doctor’s access",
+        "VITALS_VIEWED": "viewed your measurements",
+        "LAB_REPORT_VIEWED": "opened one of your lab reports",
+        "LAB_REPORT_ADDED": "you added a lab report",
+        "LAB_REPORT_REMOVED": "you removed a lab report",
+        "LAB_REPORT_EXPLAINED": "you asked for an explanation of a lab report",
+        "AUTH_SESSION_ENDED": "you signed another device out",
         "OTHER": "activity on your account"
+      },
+      "reasons": {
+        "title": "Reason",
+        "unconscious": "unconscious",
+        "unable_to_communicate": "could not speak",
+        "altered_mental_status": "confused",
+        "language_barrier": "language barrier",
+        "other": "another reason"
       }
     },
     "contacts": {
@@ -1318,7 +1336,8 @@
       "audit": "Audit log",
       "review": "Emergency review",
       "system": "System health",
-      "history": "Dispensing log"
+      "history": "Dispensing log",
+      "health": "Pressure and sugar"
     },
     "clinic": {
       "title": "Today's clinic",

@@ -38,7 +38,7 @@ export function VisitKind({ types, right, value, onChange }: { types: z.infer<ty
       <div role="group" aria-label={t.kind} className="flex flex-wrap gap-2">
         {types.map((v) => (
           <button key={v.type} type="button" data-testid={`kind-${v.type}`} aria-pressed={value === v.type} aria-describedby={v.type === 'follow_up' ? 'follow-up-why' : undefined} disabled={!v.available} className={value === v.type ? BTN_PRIMARY : BTN_SECONDARY} onClick={() => onChange(v.type)}>
-            {t[v.type]} · <span className="clinical-num">{fill(t.fee, { fee: v.fee_egp })}</span>
+            {t[v.type]} · <span className="tabular-nums">{fill(t.fee, { fee: v.fee_egp })}</span>
           </button>
         ))}
       </div>

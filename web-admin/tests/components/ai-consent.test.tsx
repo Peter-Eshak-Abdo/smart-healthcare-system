@@ -9,6 +9,7 @@ const apiFetch = vi.fn();
 vi.mock('@/lib/api/client', () => ({ apiFetch: (...a: unknown[]) => apiFetch(...a) }));
 vi.mock('@/lib/auth/passkeys', () => ({ passkeysAvailable: async () => false, listPasskeys: async () => [], addPasskey: vi.fn(), removePasskey: vi.fn() }));
 vi.mock('@/components/patient/StepUpProvider', () => ({ useStepUp: () => vi.fn(), useConfirmPassword: () => vi.fn() }));
+vi.mock('@/components/profile/SignIns', () => ({ SignIns: () => null }));
 vi.mock('@/components/patient/FaceEnrolment', () => ({ FaceEnrolment: () => null }));
 afterEach(cleanup);
 

@@ -1,7 +1,7 @@
 'use client';
 
 import type { LucideIcon } from 'lucide-react';
-import { CalendarPlus, CalendarDays, ClipboardList, FileText, IdCard, KeyRound, MessageCircleHeart, PhoneCall, Pill, QrCode, ScanLine, Server, ShieldAlert, Users } from 'lucide-react';
+import { CalendarPlus, CalendarDays, ClipboardList, FileText, HeartPulse, IdCard, KeyRound, MessageCircleHeart, PhoneCall, Pill, QrCode, ScanLine, Server, ShieldAlert, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -9,6 +9,7 @@ const ACTIONS = {
   book: ['/patient/appointments', CalendarPlus],
   medicines: ['/patient/medicines', Pill],
   ask: ['/patient/assistant', MessageCircleHeart],
+  health: ['/patient/health', HeartPulse],
   pickup: ['/patient/prescriptions', QrCode],
   scan: ['/patient/scanner', ScanLine],
   offline: ['/emergency-card', IdCard],
