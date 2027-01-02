@@ -171,6 +171,7 @@ Open work:
 - **One device, one push service.** The form of the saved address decides: `onesignal:…` OneSignal, a JSON object our own web push, anything else Firebase.
 - **A follow-up is used up by booking it** and given back by cancelling. The check runs again inside the booking transaction.
 - **Lab files** lie encrypted in parts in `lab_report_parts`, because there is no storage bucket.
+- **A session that ended elsewhere** (the demo accounts are shared, and signing out ends every session): `web-admin/lib/auth/session-ended.ts` stops the requests and leads to sign-in. Only the four sign-in codes do that; a wrong pickup code is also 401 and stays on the page.
 - **Signing out one device** ends its session at the next request (`sign_ins`), not only its refresh token.
 - The findings of the security review and what was decided: `docs/security_audit.md`.
 
@@ -197,6 +198,8 @@ The tests write into patients of their own (`newPatient()` in `e2e/api.ts`) and 
 example after a rehearsal, put them back (first without `--apply`, to look):
 ```
 DEMO_API_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app FIREBASE_WEB_API_KEY=<public web key> npm run demo:clean -w backend-api -- --apply
+# on the morning of a demonstration: today's queue, payments, orders and shifts for every role (about 3,000 reads, 5 minutes)
+DEMO_API_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app FIREBASE_WEB_API_KEY=<public web key> npm run demo:day -w backend-api
 ```
 **Is it the site or the network?** On 31 December connections from the team's network to `*.web.app` broke for minutes (`ERR_CONNECTION_RESET`,
 during the TLS handshake), while Vercel and other Google addresses answered. The same tests from GitHub's network tell the two apart; failure

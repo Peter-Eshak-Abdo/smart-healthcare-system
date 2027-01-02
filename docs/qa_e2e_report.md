@@ -2,6 +2,11 @@
 
 Updated 2 January 2027. How to repeat it: `AI_HANDOFF.md`, section 7.
 
+**After 1.5.0, 2 January 2027:** a page whose account was signed out on another device went on asking the API and filled the console with 401 answers. It now leads to
+sign-in with an explanation, and back to the same page afterwards (`e2e/session-ended.spec.ts`, passed locally). The audit of every portal page ran with the data of
+`demo:day`: 23 of 24 passed in the first run; Dr. Karim's desktop pages ran out of time on the busy computer and passed alone. The pictures showed numbers of the clinic queue in the
+wrong order in Arabic (new / follow-up / representative); corrected after that run and covered by type check and unit tests only. Unit tests: portal 405, API 608, contracts 3.
+
 **Version 1.5.0:** all 147 local browser tests passed with the built portal and the built patient site: 143 in one run of 35 minutes, two alone afterwards, and the two added during the live checks.
 One of the two ran out of time on the busy computer. The other looked for a link by its exact address, and the link now has the full address in front; the test was corrected.
 New: the emergency card with and without internet, calling 123, the follow-up rule, the public check of a prescription, measurements and lab reports, who opened the record,

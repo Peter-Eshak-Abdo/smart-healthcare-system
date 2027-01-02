@@ -32,7 +32,7 @@ export function Stat({ icon: Icon, label, value, tone = 'info', href, testId }: 
     <>
       <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', TONES[tone])}><Icon className="h-5 w-5" aria-hidden="true" /></span>
       <span className="min-w-0">
-        <span className="clinical-num block truncate text-lg font-extrabold text-foreground">{value}</span>
+        <span className="block truncate text-lg font-extrabold text-foreground"><span className="clinical-num">{value}</span></span>
         <span className="block text-xs leading-snug text-muted-foreground">{label}</span>
       </span>
     </>

@@ -13,6 +13,7 @@ import {
   type WebLocale,
 } from '@/lib/auth/portal';
 import { claimVault } from '@/lib/offline/vault';
+import { setLeaving } from '@/lib/auth/session-ended';
 import { signOutFirebaseBrowser, syncFirebaseSessionCookie } from '@/lib/firebase/client';
 
 /**
@@ -28,6 +29,7 @@ export async function completeSignIn(
 ): Promise<{ me: MeResponse | null; destination: string }> {
   const token = await user.getIdToken(true);
   await syncFirebaseSessionCookie(token);
+  setLeaving(false);
 
   const nextPath = safeNextPath(next);
   // The emergency card is a page of its own, outside the patient's portal.

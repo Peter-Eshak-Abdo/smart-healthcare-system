@@ -52,7 +52,7 @@ for minutes; Vercel is not affected. A phone as hotspot also helps.
 | أحمد محمود الشافعي | `ahmed.patient@smarthealth.eg` | `SH-EG000204` | `27808211910255` | A+, takes Marevan, allergic to painkillers like ibuprofen |
 | فاطمة علي عبدالرحمن | `fatma.patient@smarthealth.eg` | `SH-EG000306` | `28503140110364` | B+, diabetes, no allergies |
 | عمر حسن المنصوري | `omar.patient@smarthealth.eg` | `SH-EG000408` | `26511020210495` | AB+, blood pressure and asthma, allergic to ibuprofen |
-| مريم يوسف صادق | `mariam.patient@smarthealth.eg` | `SH-EG000510` | `30101252110506` | O-, healthy, for a fresh start |
+| مريم يوسف صادق | `mariam.patient@smarthealth.eg` | `SH-EG000510` | `30101252110506` | O-, healthy; low iron, credit at Dr. Karim's clinic |
 
 The patient code or National ID is what an emergency crew or a doctor asks for.
 
@@ -341,6 +341,7 @@ All 30 special cases and their tests: [docs/payment_edge_cases_and_stories.md](d
 ```
 npm run demo:clean -w backend-api               # shows what does not belong into the five patient records
 npm run demo:clean -w backend-api -- --apply    # removes it
+npm run demo:day -w backend-api                 # today's queue, payments, orders and shifts for every role
 ```
 For the live site set `DEMO_API_BASE_URL=https://smart-healthcare-system-web-admin.vercel.app` and `FIREBASE_WEB_API_KEY=<public web key>` first. It withdraws added
 allergies, double diagnoses and Panadol prescriptions that nobody collected. Dispensed prescriptions stay, because they are signed history.

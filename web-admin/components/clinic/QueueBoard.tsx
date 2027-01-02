@@ -95,7 +95,7 @@ function QueueRow({ i, line, today, canPay, act }: { i: QueueItem; line: QueueIt
         <span className="clinical-num flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-base font-extrabold text-primary">{i.queue_number ?? '–'}</span>
         <div className="min-w-0">
           <p className="font-bold text-foreground">{i.name}</p>
-          <p className="text-xs text-muted-foreground">{t.kind[i.kind]}{i.company ? ` · ${i.company}` : ''}{i.product ? ` · ${i.product}` : ''}{i.starts_at ? <span className="clinical-num"> · {fmt.time(i.starts_at)}</span> : null}{i.fee_egp > 0 ? <span className="clinical-num"> · {money(i.fee_egp, locale)}</span> : null}</p>
+          <p className="text-xs text-muted-foreground">{t.kind[i.kind]}{i.company ? ` · ${i.company}` : ''}{i.product ? ` · ${i.product}` : ''}{i.starts_at ? <> · <span className="clinical-num">{fmt.time(i.starts_at)}</span></> : null}{i.fee_egp > 0 ? <> · <span className="clinical-num">{money(i.fee_egp, locale)}</span></> : null}</p>
           {i.eta && i.position ? <p className="mt-1 text-sm font-semibold text-primary">{t.eta} <span className="clinical-num">{fmt.time(i.eta)}</span>{i.wait_minutes ? <span className="text-muted-foreground">{` (${i.wait_minutes} ${t.min})`}</span> : null}</p> : null}
           {i.priority_reason ? <p className="mt-1 text-xs font-semibold text-destructive">{i.priority_reason}</p> : null}
         </div>
@@ -140,7 +140,7 @@ export function QueueBoard({ canPay }: { canPay: boolean }) {
       {d ? (
         <StatGrid>
           <Stat icon={Users} label={t.waiting} value={<span data-testid="waiting">{d.counts.waiting}</span>} />
-          <Stat icon={UserPlus} label={`${t.kind.new} / ${t.kind.follow_up} / ${t.kind.rep}`} value={`${d.counts.new} / ${d.counts.follow_up} / ${d.counts.rep}`} tone="quiet" />
+          <Stat icon={UserPlus} label={`${t.kind.new} / ${t.kind.follow_up} / ${t.kind.rep}`} value={<bdi dir={locale === 'ar' ? 'rtl' : 'ltr'}>{`${d.counts.new} / ${d.counts.follow_up} / ${d.counts.rep}`}</bdi>} tone="quiet" />
           <Stat icon={Clock} label={t.expected} value={d.counts.expected} tone="warn" />
           <Stat icon={Clock} label={t.ends} value={d.ends_at ? fmt.time(d.ends_at) : '—'} tone="good" />
         </StatGrid>

@@ -39,7 +39,7 @@ export function CartLine({ line, onQuantity }: { line: QuoteLine; onQuantity: (n
         {line.needs_approval && !line.blocked ? <Chip tone="warn" testId="needs-approval"><AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />{t.approval}</Chip> : null}
       </div>
       {line.needs_approval && !line.blocked ? <p className="mt-1 text-xs text-muted-foreground">{t.approvalWhy}</p> : null}
-      {line.blocked ? <p role="alert" className="mt-2 text-sm font-semibold text-destructive">{t.blocked[line.blocked]}{line.blocked === 'out_of_stock' ? <span className="clinical-num"> · {t.left}: {line.available}</span> : null}</p> : null}
+      {line.blocked ? <p role="alert" className="mt-2 text-sm font-semibold text-destructive">{t.blocked[line.blocked]}{line.blocked === 'out_of_stock' ? <> · {t.left}: <span className="clinical-num">{line.available}</span></> : null}</p> : null}
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <div className="flex items-center overflow-hidden rounded-xl border border-border">
           <button type="button" data-testid="less" data-icon-only aria-label={`${t.less} ${name}`} className={step} onClick={() => onQuantity(line.quantity - 1)}><Minus className="h-4 w-4" aria-hidden="true" /></button>

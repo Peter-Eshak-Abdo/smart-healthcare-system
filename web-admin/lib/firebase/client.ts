@@ -10,6 +10,7 @@ import {
   type MultiFactorResolver,
 } from 'firebase/auth';
 
+import { setLeaving } from '@/lib/auth/session-ended';
 import { SIGNED_OUT } from '@/lib/auth/signed-out';
 import { BROWSER_API_BASE, AUTH_EMULATOR_HOST, FIREBASE_WEB_CONFIG } from '@/lib/env';
 
@@ -101,6 +102,7 @@ export function startSessionCookieSync(): () => void {
  * sign out of Firebase, clear the HTTP-only cookie and any client storage.
  */
 export async function signOutFirebaseBrowser(): Promise<void> {
+  setLeaving(true);
   const auth = getFirebaseBrowserAuth();
   const token = await auth?.currentUser?.getIdToken().catch(() => undefined);
   if (token) {

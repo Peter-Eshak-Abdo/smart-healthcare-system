@@ -25,6 +25,7 @@ import { InstallBanner } from '@/components/pwa/InstallApp';
 import { AuthFlowError, localePrefix } from '@/lib/auth/portal';
 import { isAppRole, portalPath, roleOfPath } from '@/lib/auth/roles';
 import { completeSignIn } from '@/lib/auth/session-client';
+import { isRefusedByFirebase, sessionEndedError } from '@/lib/auth/session-ended';
 import { WidgetBoundary } from '@/components/common/WidgetBoundary';
 import {
   getFirebaseBrowserAuth,
@@ -92,9 +93,12 @@ export default function LoginPage() {
       .then(async () => {
         if (auth.currentUser) await finish(auth.currentUser);
         // Nobody is signed in here any more: the start page must stop sending this browser to sign-in.
-        else await fetch('/api/auth/session', { method: 'DELETE' });
+        else {
+          if (readParam('reason') === 'session') setError(sessionEndedError());
+          await fetch('/api/auth/session', { method: 'DELETE' });
+        }
       })
-      .catch((err: unknown) => setError(err))
+      .catch((err: unknown) => setError(isRefusedByFirebase(err) ? sessionEndedError() : err))
       .finally(() => setResuming(false));
   }, []);
 

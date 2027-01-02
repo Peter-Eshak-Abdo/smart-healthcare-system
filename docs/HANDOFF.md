@@ -155,6 +155,7 @@ Updated 2 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDO
 
 - [ ] `npm run seed:lite` against the demo project, then sign in once as each role
 - [ ] `npm run demo:journey -w backend-api` to fill in a visit, a prescription and a dispensing
+- [ ] On the day itself: `npm run demo:day -w backend-api`, because the clinic queue is empty every morning (`DEMO-ACCOUNTS.md`, section 5b)
 - [ ] Gemini and Groq keys set; ask the assistant one normal question and one red flag
 - [ ] Second copy: emulators on a laptop (`CLAUDE.md`), tested **without internet**
 - [ ] A recorded video of the whole journey, in case both fail

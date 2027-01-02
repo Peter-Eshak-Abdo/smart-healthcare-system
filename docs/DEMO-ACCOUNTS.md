@@ -76,6 +76,21 @@ All **24 core interactive demo accounts** below are provisioned in **Firebase Au
 
 They come with `npm run seed:commerce -w backend-api -- --apply`, after `seed:lite`. It overwrites nothing that exists.
 
+### Data for every page, on the morning of a demonstration
+
+`npm run demo:day -w backend-api` works through the API as these people and fills today's queue, payments in every state, orders in every stage, shifts, days off,
+measurements, lab reports and medicine times. The queue belongs to one day, so run it again on each day you want to show. A second run on the same day adds nothing.
+The commands for the live sites are in `AI_HANDOFF.md`, section 9.
+
+| Sign in as | What is there |
+|---|---|
+| `noha.secretary`, `karim.doctor` | Ten visits today: finished, with the doctor, waiting, urgent, absent, a representative. A transfer to check, one paid too little, a refund to send, a complaint. Two days off |
+| `heba.neuro`, `youssef.ortho`, `nadia.cardio` | A small queue (nobody waits at Dr. Nadia's), money of today, days off, own medicine list |
+| `salma.pharmacist`, `hany.manager`, `mai.staff` | Orders from "new" to "delivered", one nobody opened the door for, a transfer to check, a complaint, an open shift and the next three days |
+| `amr`, `khaled`, `rania`, `dina` (`.pharmacist`) | A new order and a delivered one |
+| The five patients | Address, lab report, measurements, bookings, payments, orders. Mariam also has credit at Dr. Karim's clinic |
+| `admin` | The payments, refunds and complaints of all of them, and a report about a doubtful prescription |
+
 ---
 
 ## 6. Copy-Paste Seeding Commands (Firebase-Spark Safe)
