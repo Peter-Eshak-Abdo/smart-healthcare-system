@@ -207,7 +207,7 @@ def main():
     sh(f"am force-stop {PKG}")
     start()
     allow_dialogs()
-    tap(any_of("homeActOffline"), "The card button on the home page", scroll=True, seconds=60)
+    tap(any_of("homeActOffline", "authOfflineCardBtn"), "The card button on the home page", scroll=True, seconds=60)
     check("no internet, app started anew: the saved card is there", find(any_of("ecSaved"), seconds=20) and find(blood, seconds=10))
     tap(any_of("ecCall"), "The call button")
     check("123 without internet: the phone app opens with the number", called("123"))
