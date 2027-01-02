@@ -78,4 +78,5 @@ jobs:
             screen.xml
             logcat.txt
             emulator.log
+            phone-*.png
           if-no-files-found: ignore

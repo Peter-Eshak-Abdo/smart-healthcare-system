@@ -25,7 +25,7 @@ test('a booking reaches a browser in which the site is closed', async () => {
     await context.grantPermissions(['notifications'], { origin });
     const { email, call } = await newPatient();
     const page = await context.newPage();
-    const saved = page.waitForResponse((r) => r.url().includes('/v1/notifications/') && r.request().method() === 'POST' && /push|token|device/.test(r.url()), { timeout: 90_000 });
+    const saved = page.waitForResponse((r) => r.url().endsWith('/v1/notifications/push-tokens') && r.request().method() === 'PUT', { timeout: 90_000 });
     await signIn(page, email, '/patient');
     await page.getByTestId('notification-bell').first().click();
     const enable = page.getByTestId('enable-push');

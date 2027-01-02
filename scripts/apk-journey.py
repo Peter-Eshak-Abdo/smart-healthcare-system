@@ -18,6 +18,7 @@ PKG = "app.smarthealth.smarthealth_mobile"
 TEXTS = [json.loads((ROOT / f"mobile-app/lib/l10n/app_{x}.arb").read_text("utf8")) for x in ("ar", "en")]
 PASSWORD = re.search(r"DEMO_PASSWORD[^'\"\n]*['\"]([^'\"]+)", (ROOT / "web-admin/e2e/helpers.ts").read_text("utf8"))[1]
 results = []
+shots = []
 
 
 def adb(*args, check=False):
@@ -70,7 +71,10 @@ def find(pattern, seconds=30, scroll=False):
 
 
 def look():
-    """The texts on the screen for the log, without what was typed."""
+    """A picture and the texts of the screen for the log, without what was typed."""
+    shots.append(0)
+    with open(f"phone-{len(shots)}.png", "wb") as f:
+        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=90).stdout)
     print("On the screen:", [x[0][:60] for x in nodes() if "EditText" not in x[1]][:40], flush=True)
 
 
@@ -129,8 +133,9 @@ def sign_in(who):
         fields = [n for n in nodes() if "EditText" in n[1]]
         if len(fields) >= 2:
             break
-        time.sleep(2)
+        allow_dialogs()
     if len(fields) < 2:
+        look()
         raise SystemExit("::error::The sign-in fields were not found")
     sh(f"input tap {fields[0][2]} {fields[0][3]}")
     time.sleep(3)
@@ -177,6 +182,7 @@ def called(number):
     idle = "mCallState=0" in sh("dumpsys telephony.registry")
     print("In front:", front[0].strip()[:120] if front else None, "· number shown:", bool(shown), "· no call:", idle, flush=True)
     if dialer and not shown:
+        print("Digits:", [ascii(n[0]) for n in nodes() if "EditText" in n[1]], flush=True)
         look()
     return dialer and shown and idle
 

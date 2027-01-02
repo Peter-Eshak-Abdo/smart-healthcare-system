@@ -79,7 +79,7 @@ Real browsers against the public addresses, desktop 1440 × 900 and phone 390 ×
 **Found on the live system and mended the same day**
 
 - The live run used up the free daily limit of the database at 06:51 Cairo time, and both sites showed the "daily limit" page until 10:00. Four of the five failures above come
-  from this. A backup reads every record, and the browser test had just made some. A backup now waits for the next day when fewer than 5,000 free reads would be left (#103),
+  from this. A backup reads every record (10,622 that day), and the browser test made one; a second one stopped halfway at the limit. A backup now waits for the next day when fewer than 5,000 free reads would be left (#103),
   and the live run makes none.
 - The fifth failure is the browser: Chrome gives a private test window no push messages. `push-real.spec.ts` uses a normal profile instead.
 - The first version of 1.5.0 did not start on Render. Most likely one of the new settings there is empty or mistyped; such a setting now counts as not set and its name is logged (#102).

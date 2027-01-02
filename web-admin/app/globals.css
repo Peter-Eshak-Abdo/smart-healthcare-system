@@ -67,6 +67,13 @@
 }
 
 @layer base {
+  /* The parts that the browser draws itself, such as scrollbars, lists and calendars, follow the theme. */
+  :root, [data-theme='dark'], [data-theme='emergency'] {
+    color-scheme: dark;
+  }
+  [data-theme='light'], [data-theme='sunlight'] {
+    color-scheme: light;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv02", "cv03", "cv04";
@@ -240,6 +247,9 @@ h3 {
 }
 
 @media print {
+  :root, [data-theme] {
+    color-scheme: light !important;
+  }
   .no-print {
     display: none !important;
   }
