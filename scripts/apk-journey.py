@@ -173,14 +173,21 @@ def network(on):
     time.sleep(6)
 
 
+def front():
+    """The activity that is in front."""
+    top = re.search(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[^\n]*", sh("dumpsys activity activities"))
+    return top[0].strip()[:120] if top else ""
+
+
 def called(number):
     """The phone app is in front with the number typed in, and nothing is being called."""
     time.sleep(3)
-    front = re.search(r"(?:topResumedActivity|mResumedActivity|ResumedActivity)[^\n]*", sh("dumpsys activity activities"))
-    dialer = bool(front and "dialer" in front[0].lower())
-    shown = find(rf"(^|\D){number}(\D|$)", seconds=10) if dialer else None
+    top = front()
+    dialer = "dialer" in top.lower()
+    # Some phone apps group the digits: "1 23".
+    shown = find(r"(^|\D)" + r"[\s-]?".join(number) + r"(\D|$)", seconds=10) if dialer else None
     idle = "mCallState=0" in sh("dumpsys telephony.registry")
-    print("In front:", front[0].strip()[:120] if front else None, "· number shown:", bool(shown), "· no call:", idle, flush=True)
+    print("In front:", top, "· number shown:", bool(shown), "· no call:", idle, flush=True)
     if dialer and not shown:
         print("Digits:", [ascii(n[0]) for n in nodes() if "EditText" in n[1]], flush=True)
         look()
@@ -240,6 +247,7 @@ def main():
         raise SystemExit("::error::The sign-in page did not come after signing out")
     check("after sign-out: general icon", icon_becomes("General"))
     start()
+    print("After the change of the icon:", front(), flush=True)
     sign_in("khaled.pharmacist")
     time.sleep(12)
     allow_dialogs()
@@ -251,4 +259,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        with open("journey-log.txt", "w", encoding="utf8") as f:
+            f.write(adb("logcat", "-d"))
