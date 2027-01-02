@@ -20,9 +20,11 @@ const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['500', '700'], variab
 
 const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000';
 
+const siteTitle = (locale: string): string => (locale === 'en' ? 'Smart Healthcare System' : 'نظام الرعاية الصحية الذكي');
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const en = (await params).locale === 'en';
-  const title = en ? 'Smart Healthcare System' : 'نظام الرعاية الصحية الذكي';
+  const title = siteTitle(en ? 'en' : 'ar');
   const description = en
     ? 'One medical record for patients, doctors, pharmacists and emergency teams.'
     : 'ملف طبي واحد للمريض والدكتور والصيدلي وفريق الطوارئ.';
@@ -81,7 +83,7 @@ export default async function LocaleLayout({
       </head>
       <body>
         <NextIntlClientProvider messages={messages}>
-          <AppProviders>{children}</AppProviders>
+          <AppProviders title={siteTitle(locale)}>{children}</AppProviders>
         </NextIntlClientProvider>
       </body>
     </html>

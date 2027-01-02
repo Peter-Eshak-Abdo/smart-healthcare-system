@@ -64,7 +64,7 @@ async function viaOneSignal(env: PushEnv, tokens: string[], m: PushMessage, fetc
       contents: { en: m.body },
       data: m.data,
       web_url: new URL(m.data.route_web ?? '/', env.PORTAL_URL).href,
-      ...(m.data.icon ? { chrome_web_icon: m.data.icon } : {}),
+      ...(m.data.icon ? { chrome_web_icon: m.data.icon, large_icon: m.data.icon } : {}),
       priority: 10,
       ttl: 86_400,
       // A second attempt after a lost answer does not ring twice.

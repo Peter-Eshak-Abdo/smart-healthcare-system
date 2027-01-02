@@ -36,7 +36,7 @@ describe('going back to a page', () => {
     vi.stubGlobal('fetch', fetchMock);
     render(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <AppProviders><Site /></AppProviders>
+        <AppProviders title="SmartHealth"><Site /></AppProviders>
       </NextIntlClientProvider>,
     );
     await screen.findByText('answer 1');

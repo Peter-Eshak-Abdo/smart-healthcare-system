@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest_10y.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../brand/role_icon.dart';
 import '../prefs/preferences.dart';
 import '../services/push_service.dart' show PushPermission;
 import '../time/cairo_time.dart';
@@ -134,6 +135,8 @@ class ReminderService {
         // A locked phone that hides private notifications hides the name of the medicine too.
         visibility: NotificationVisibility.private,
         color: const Color(0xFF2563EB),
+        // The small sign in the status bar must be one colour; the picture beside the text shows the role.
+        largeIcon: DrawableResourceAndroidBitmap(activeRole.value == null ? '@mipmap/ic_launcher' : '@mipmap/ic_role_${activeRole.value}'),
         actions: <AndroidNotificationAction>[
           AndroidNotificationAction('taken', w.taken, showsUserInterface: true),
           AndroidNotificationAction('later', w.later, showsUserInterface: true),

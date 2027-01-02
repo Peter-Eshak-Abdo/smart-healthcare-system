@@ -18,6 +18,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/motion_tokens.dart';
 import 'core/time/cairo_time.dart';
 import 'core/widgets/sh_surfaces.dart';
+import 'features/auth/presentation/role_selector.dart';
 import 'features/auth/presentation/account_status_screen.dart';
 import 'features/auth/presentation/forgot_password_screen.dart';
 import 'features/auth/presentation/login_screen.dart';
@@ -293,6 +294,7 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     restoreRole(ref.read(sharedPreferencesProvider));
+    activeRole.addListener(_newTitle);
     _stopPush = ref.read(pushServiceProvider).listen(
           onMessage: () => ref.read(pushArrivedProvider.notifier).state++,
           // The router sends a signed-out person to the sign-in page.
@@ -374,6 +376,7 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     _clock?.cancel();
     unawaited(_session.cancel());
     unawaited(_rings.cancel());
+    activeRole.removeListener(_newTitle);
     unawaited(_stopPush());
     super.dispose();
   }
@@ -395,6 +398,10 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     if (state == AppLifecycleState.resumed) unawaited(ref.read(doseBookProvider.notifier).replan());
   }
 
+  void _newTitle() {
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final Locale locale = ref.watch(localeProvider);
@@ -406,7 +413,8 @@ class _SmartHealthAppState extends ConsumerState<SmartHealthApp>
     final GoRouter router = ref.watch(routerProvider);
 
     return MaterialApp.router(
-      title: 'SmartHealth',
+      // The browser tab, and the list of open apps on a phone.
+      onGenerateTitle: (BuildContext ctx) => appTitle(AppLocalizations.of(ctx), activeRole.value),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: <LocalizationsDelegate<dynamic>>[
