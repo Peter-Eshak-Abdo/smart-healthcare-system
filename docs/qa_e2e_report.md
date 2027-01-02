@@ -28,7 +28,7 @@ were confirmed by emergency lookups. One old duplicate `PENICILLIN` row of Mona 
 | Where | Portal (Vercel) | Patient site (Firebase) |
 |---|---|---|
 | Local, complete system with emulators and invented data | **All journeys pass** | **All journeys pass** |
-| Live, on the public addresses | **All journeys run passed** with 1.4.0 (section 4) | **All journeys run passed** with 1.4.0 (section 4) |
+| Live, on the public addresses | **All journeys run passed** with 1.5.0 (section 4) | **All journeys run passed** with 1.5.0 (section 4) |
 
 ## 2. Automated suites
 
@@ -74,7 +74,9 @@ Real browsers against the public addresses, desktop 1440 × 900 and phone 390 ×
 | `roles`, `patient-journey`, `status-pages` on Vercel | 35 of 35 |
 | `patient-site` on Firebase, also without internet | 22 of 22 |
 | `care-journey`, `notifications-and-system`, `clinic-and-medicines`, `security-and-er` on Vercel, first try | 8 of 13 |
-<!-- 1.5.0 second run -->
+| Second try after the limit started anew: passkey, two look-ups by National ID, the notice to the patient | 4 of 4 |
+| `patient-site`, the new 1.5.0 journey on Firebase: card with and without internet, 123, role icon, measurements, devices; English on the desktop, Arabic on the phone | 2 of 2 |
+| `push-real` on Vercel: a booking reaches a real Chrome in which the site is closed, through Firebase | 1 of 1 |
 
 **Found on the live system and mended the same day**
 
@@ -85,6 +87,13 @@ Real browsers against the public addresses, desktop 1440 × 900 and phone 390 ×
 - The first version of 1.5.0 did not start on Render. Most likely one of the new settings there is empty or mistyped; such a setting now counts as not set and its name is logged (#102).
 - The card in the app said "no allergies recorded" when the server had sent no details. It now says that the details are missing (#102).
 - Without internet, a home page that had never been loaded gave no way to the saved card. It now has the button (#102).
+
+- The Android app changed its home-screen icon as soon as it was out of sight, and Android then closed its window. Whoever opened the app again at once, or came back from the
+  phone or the pictures right after signing in, could find it closed. The icon now changes only when the person leaves the app. Found by the phone test.
+- In the dark theme the scrollbars and calendars of the portal were white. They now follow the theme. Only a real Chrome window showed it; test windows hide scrollbars.
+
+The 28 test accounts of this day are deactivated. No order, payment or visit of the tests is open. Mona has 13 sample measurements for the demonstration.
+Not tested: a real phone, and the real accounts of Paymob and OneSignal (their keys are not there yet).
 
 ### Version 1.4.0, 1 January 2027
 

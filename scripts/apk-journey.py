@@ -217,6 +217,15 @@ def main():
     if not signed:
         look()
     check("signed in: the card shows the newest data", signed)
+    tap(any_of("ecCall"), "The call button")
+    called("123")
+    time.sleep(12)  # as long as a short call
+    for _ in range(3):
+        sh("input keyevent 4")
+        time.sleep(3)
+        if "dialer" not in front().lower():
+            break
+    check("back from the call: the card is still open", PKG in front() and find(any_of("ecCall"), seconds=10))
     check("home screen: icon of the patient", icon_becomes("patient"))
 
     network(False)

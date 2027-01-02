@@ -135,17 +135,18 @@ Updated 2 January 2027. Releasing, testing and rebuilding the book: `../AI_HANDO
 | Reminders | The Android app rings by itself. In a closed browser they need push and an awake server; the free Render plan sleeps |
 | Without internet | Reading only: booking, visits, prescriptions, dispensing and emergency lookups need the server. The offline assistant knows its own topics and is no diagnosis |
 | Backups | Daily and encrypted, but in the same Firebase project: download one each week. Restoring was practised on emulators only |
+| List of users | Page n reads all rows before it: the first page costs 50 reads, going through 950 users about 10,000. Search by name or address instead |
 | Server only, no screen | Pharmacy face check, visit entered in error, staff-to-facility links, batch number, fraud list |
 | Not built | Video visits, an own courier app, tax invoices |
 
 ## 5. For the owner
 
-1. Set new Gemini keys in Render (`GEMINI_API_KEYS`); Google refuses the present one.
+1. The three Gemini keys in Render answer (2 January 2027). `/admin/system` shows the state of each.
 2. Deploy new Firestore indexes **before** merging the code that needs them (`runbooks/deploy.md`).
 3. Paste the keys of Paymob and OneSignal when the accounts exist: names, places and addresses in `../info.md`, section 4. Renew any till key that was used before 1.5.0; old logs held it.
 4. Issue #27: Firebase Storage is not enabled and needs the Blaze plan. Nothing depends on it.
 5. Dependabot pull requests: CI passes on #51, #52, #55, #57, #59 and #60; it fails on #53, #54, #56 and #58, which need code changes.
-6. CodeQL: the two alerts (#26 and #23) are answered in `security_audit.md`.
+6. CodeQL has no open alert; #23, #26 and #30 were mended in the code (`security_audit.md`).
    Pull request #64 is part of #65 and can be closed.
 7. Run `npm run keys:dev` for the live service if any key was ever shared.
 

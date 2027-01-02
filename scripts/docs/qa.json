@@ -98,8 +98,8 @@
   {
    "name": "Browser journeys, live",
    "tool": "Playwright",
-   "result": "29 of 29",
-   "command": "`npx playwright test offline-and-access roles patient-site`"
+   "result": "131 of 133",
+   "command": "`npx playwright test` with the live settings"
   },
   {
    "name": "Restore drill",
